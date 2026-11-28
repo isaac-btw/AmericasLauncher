@@ -2,6 +2,8 @@
 using System.IO;
 using System.Windows;
 
+using static AmericasLauncher.Localization.UiStrings;
+
 namespace AmericasLauncher;
 
 public partial class App : Application
@@ -19,7 +21,7 @@ public partial class App : Application
 
     private static void ReportCrash(Exception? ex)
     {
-        var text = ex?.ToString() ?? "Unknown error";
+        var text = ex?.ToString() ?? Get("UnknownError");
         try
         {
             var dir = Path.Combine(
@@ -29,6 +31,6 @@ public partial class App : Application
         }
         catch { /* logging must never crash the app */ }
 
-        MessageBox.Show(text, "Americas Launcher crashed", MessageBoxButton.OK, MessageBoxImage.Error);
+        MessageBox.Show(text, Get("LauncherCrashed"), MessageBoxButton.OK, MessageBoxImage.Error);
     }
 }

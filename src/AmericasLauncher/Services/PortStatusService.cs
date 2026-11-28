@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Net.Http;
 using System.Text.Json;
+using static AmericasLauncher.Localization.UiStrings;
 
 namespace AmericasLauncher.Services;
 
@@ -74,10 +75,10 @@ public sealed class PortStatusService
                 if (eff.TryGetProperty("nuked", out var nukedEl) && nukedEl.ValueKind == JsonValueKind.True)
                     continue;
 
-                var name = eff.TryGetProperty("name", out var nEl) ? nEl.GetString() ?? "Unknown" : "Unknown";
+                var name = eff.TryGetProperty("name", out var nEl) ? nEl.GetString() ?? Get("Unknown") : Get("Unknown");
                 var repo = eff.TryGetProperty("repo", out var rEl) && rEl.ValueKind == JsonValueKind.String
-                    ? rEl.GetString() ?? "Private build"
-                    : "Private build";
+                    ? rEl.GetString() ?? Get("PrivateBuild")
+                    : Get("PrivateBuild");
                 var stars = eff.TryGetProperty("stats", out var statsEl) && statsEl.TryGetProperty("stars", out var stEl) && stEl.TryGetInt32(out var sVal)
                     ? sVal
                     : 0;
@@ -100,13 +101,13 @@ public sealed class PortStatusService
 
         var milestones = new List<PortMilestone>
         {
-            new("groundwork", "Groundwork", 0, leader.Score >= 0),
-            new("loads", "Exe runs", 10, leader.Score >= 10),
-            new("boots", "First frame", 20, leader.Score >= 20),
-            new("menu", "Main menu", 30, leader.Score >= 30),
-            new("world", "In the world", 40, leader.Score >= 40),
-            new("playable", "Playable", 50, leader.Score >= 50),
-            new("complete", "Complete", 100, leader.Score >= 100)
+            new("groundwork", Get("Groundwork"), 0, leader.Score >= 0),
+            new("loads", Get("ExeRuns"), 10, leader.Score >= 10),
+            new("boots", Get("FirstFrame"), 20, leader.Score >= 20),
+            new("menu", Get("MainMenu"), 30, leader.Score >= 30),
+            new("world", Get("InTheWorld"), 40, leader.Score >= 40),
+            new("playable", Get("Playable"), 50, leader.Score >= 50),
+            new("complete", Get("Complete"), 100, leader.Score >= 100)
         };
 
         var changes = new List<PortChangeItem>();
@@ -151,10 +152,10 @@ public sealed class PortStatusService
         var hasGta = eff.TryGetProperty("gta", out var gtaEl) && gtaEl.ValueKind == JsonValueKind.Object;
         var ladder = new (string Key, string Label, double At)[]
         {
-            ("loads", "Exe runs", 10),
-            ("boots", "First frame", 20),
-            ("menu", "Main menu", 30),
-            ("world", "In the world", 40),
+            ("loads", "ExeRuns", 10),
+            ("boots", "FirstFrame", 20),
+            ("menu", "MainMenu", 30),
+            ("world", "InTheWorld", 40),
             ("playable", "Playable", 50)
         };
 
@@ -184,7 +185,7 @@ public sealed class PortStatusService
         var renderVal = hasGta ? ReadClamp01(gtaEl, "render") : 0.0;
         var fps = hasGta ? ReadDouble(gtaEl, "fps") : 0.0;
         var perfVal = Math.Clamp(fps / 30.0, 0.0, 1.0);
-        var (stabVal, stabLabel) = hasGta ? ReadStability(gtaEl) : (0.0, "Unknown");
+        var (stabVal, stabLabel) = hasGta ? ReadStability(gtaEl) : (0.0, Get("Unknown"));
 
         if (reached == "Playable")
         {
@@ -198,7 +199,7 @@ public sealed class PortStatusService
 
         return (
             Math.Round(score, 1),
-            reached,
+            Get(reached),
             StoryLabel(storyVal),
             RenderLabel(renderVal),
             fps,
@@ -228,17 +229,17 @@ public sealed class PortStatusService
 
     private static (double Value, string Label) ReadStability(JsonElement gta)
     {
-        if (!gta.TryGetProperty("stability", out var el)) return (0.0, "Unknown");
+        if (!gta.TryGetProperty("stability", out var el)) return (0.0, Get("Unknown"));
         if (el.ValueKind == JsonValueKind.String)
         {
             return (el.GetString() ?? "") switch
             {
-                "constant" => (0.0, "Crashes constantly"),
-                "often" => (0.25, "Crashes often"),
-                "sometimes" => (0.55, "Crashes sometimes"),
-                "rarely" => (0.8, "Rarely crashes"),
-                "stable" => (1.0, "Stable"),
-                _ => (0.0, "Unknown")
+                "constant" => (0.0, Get("CrashesConstantly")),
+                "often" => (0.25, Get("CrashesOften")),
+                "sometimes" => (0.55, Get("CrashesSometimes")),
+                "rarely" => (0.8, Get("RarelyCrashes")),
+                "stable" => (1.0, Get("Stable")),
+                _ => (0.0, Get("Unknown"))
             };
         }
 
@@ -247,36 +248,36 @@ public sealed class PortStatusService
             var v = Math.Clamp(num, 0.0, 1.0);
             var options = new (double Val, string Label)[]
             {
-                (0.0, "Crashes constantly"),
-                (0.25, "Crashes often"),
-                (0.55, "Crashes sometimes"),
-                (0.8, "Rarely crashes"),
-                (1.0, "Stable")
+                (0.0, Get("CrashesConstantly")),
+                (0.25, Get("CrashesOften")),
+                (0.55, Get("CrashesSometimes")),
+                (0.8, Get("RarelyCrashes")),
+                (1.0, Get("Stable"))
             };
             var best = options.OrderBy(o => Math.Abs(o.Val - v)).First();
             return (v, best.Label);
         }
 
-        return (0.0, "Unknown");
+        return (0.0, Get("Unknown"));
     }
 
     private static string StoryLabel(double v) => v switch
     {
-        >= 1.0 => "100% completion",
-        >= 0.85 => "Main story to the credits",
-        >= 0.6 => "Half the story",
-        >= 0.4 => "First act",
-        >= 0.25 => "First missions",
-        >= 0.1 => "Prologue cleared",
-        _ => "Stuck in the opening"
+        >= 1.0 => Get("StoryComplete"),
+        >= 0.85 => Get("StoryCredits"),
+        >= 0.6 => Get("HalfStory"),
+        >= 0.4 => Get("FirstAct"),
+        >= 0.25 => Get("FirstMissions"),
+        >= 0.1 => Get("PrologueCleared"),
+        _ => Get("StuckInOpening")
     };
 
     private static string RenderLabel(double v) => v switch
     {
-        >= 1.0 => "Matches the console",
-        >= 0.75 => "Close to the console, minor glitches",
-        >= 0.5 => "Lit, but major effects missing",
-        >= 0.25 => "Shapes drawn, mostly unlit or black",
-        _ => "Black or broken"
+        >= 1.0 => Get("RenderMatchesConsole"),
+        >= 0.75 => Get("RenderMinorGlitches"),
+        >= 0.5 => Get("RenderMajorEffectsMissing"),
+        >= 0.25 => Get("RenderUnlit"),
+        _ => Get("RenderBroken")
     };
 }

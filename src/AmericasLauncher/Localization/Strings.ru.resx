@@ -1,0 +1,928 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="Add" xml:space="preserve">
+    <value>+ Добавить</value>
+  </data>
+  <data name="AddVariableTooltip" xml:space="preserve">
+    <value>Добавить переменную</value>
+  </data>
+  <data name="Auto" xml:space="preserve">
+    <value>Авто</value>
+  </data>
+  <data name="AutoUpdateOff" xml:space="preserve">
+    <value>Автообновление: выкл.</value>
+  </data>
+  <data name="AutoUpdateOn" xml:space="preserve">
+    <value>Автообновление: вкл.</value>
+  </data>
+  <data name="BeforeLaunching" xml:space="preserve">
+    <value>Перед запуском игры</value>
+  </data>
+  <data name="BeforeLaunchingNotice" xml:space="preserve">
+    <value>Перед запуском игры:
+
+• Игра сама заполняет кэш конвейеров во время игры. Кэш обычно готов ко второму или третьему запуску.
+
+• Некоторые раннеры поддерживают только один режим консоли. Если видите чёрный экран или игра вылетает, переключитесь с Xbox Series S на Series X или наоборот.
+
+• Рекомендуемые параметры и их описание доступны в настройках.</value>
+  </data>
+  <data name="Browse" xml:space="preserve">
+    <value>Обзор…</value>
+  </data>
+  <data name="Build" xml:space="preserve">
+    <value>⚙  Собрать</value>
+  </data>
+  <data name="BuildSourceFirst" xml:space="preserve">
+    <value>Сначала нажмите «Обновить исходники», а затем «Собрать».</value>
+  </data>
+  <data name="BuildTooltip" xml:space="preserve">
+    <value>Собирает уже скачанные исходники без обновления.</value>
+  </data>
+  <data name="CheckForUpdates" xml:space="preserve">
+    <value>Проверить обновления</value>
+  </data>
+  <data name="CheckForUpdatesFailed" xml:space="preserve">
+    <value>Не удалось проверить обновления: {0}</value>
+  </data>
+  <data name="CheckForUpdatesTitle" xml:space="preserve">
+    <value>Проверить обновления</value>
+  </data>
+  <data name="CheckForUpdatesUnavailable" xml:space="preserve">
+    <value>Не удалось проверить обновления</value>
+  </data>
+  <data name="CheckingForUpdates" xml:space="preserve">
+    <value>Проверяем обновления…</value>
+  </data>
+  <data name="ChooseNvidiaFolder" xml:space="preserve">
+    <value>Выберите папку с файлами и исполняемым файлом игры</value>
+  </data>
+  <data name="ClickHere" xml:space="preserve">
+    <value>Написать</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Завершено</value>
+  </data>
+  <data name="ConfirmCoolStart" xml:space="preserve">
+    <value>Полный сброс удалит все установленные раннеры (VIctory / XCL), кэш конвейеров и шейдеров и сбросит локальные файлы Americas Launcher.
+
+Продолжить?</value>
+  </data>
+  <data name="ConfirmRemoveVariables" xml:space="preserve">
+    <value>Удалить все переменные окружения ({0}) для {1}?</value>
+  </data>
+  <data name="ConsoleLabel" xml:space="preserve">
+    <value>КОНСОЛЬ</value>
+  </data>
+  <data name="ConsoleOff" xml:space="preserve">
+    <value>Консоль: выкл.</value>
+  </data>
+  <data name="ConsoleTooltip" xml:space="preserve">
+    <value>Переключает режим этого раннера между Xbox Series X, Xbox Series S и «Выкл.».</value>
+  </data>
+  <data name="ConsoleUnavailable" xml:space="preserve">
+    <value>Консоль: недоступно</value>
+  </data>
+  <data name="ConsoleUnavailableTooltip" xml:space="preserve">
+    <value>Этот раннер не поддерживает выбор консоли.</value>
+  </data>
+  <data name="CoolStart" xml:space="preserve">
+    <value>Полный сброс</value>
+  </data>
+  <data name="CoolStartConfirmTitle" xml:space="preserve">
+    <value>Подтверждение полного сброса</value>
+  </data>
+  <data name="CoolStartDone" xml:space="preserve">
+    <value>Полный сброс завершён. Раннеры и локальные файлы сброшены.</value>
+  </data>
+  <data name="CoolStartFailed" xml:space="preserve">
+    <value>Не удалось выполнить полный сброс: {0}</value>
+  </data>
+  <data name="CoolStartReset" xml:space="preserve">
+    <value>Полный сброс</value>
+  </data>
+  <data name="CoolStartTooltip" xml:space="preserve">
+    <value>Удалить раннеры, кэш и локальные файлы Americas Launcher</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>Не удалось скопировать: {0}</value>
+  </data>
+  <data name="CopyList" xml:space="preserve">
+    <value>Копировать список</value>
+  </data>
+  <data name="CopyListTooltip" xml:space="preserve">
+    <value>Скопировать переменные в формате NAME=value</value>
+  </data>
+  <data name="CrashesConstantly" xml:space="preserve">
+    <value>Постоянные вылеты</value>
+  </data>
+  <data name="CrashesOften" xml:space="preserve">
+    <value>Частые вылеты</value>
+  </data>
+  <data name="CrashesSometimes" xml:space="preserve">
+    <value>Периодические вылеты</value>
+  </data>
+  <data name="CurrentVersion" xml:space="preserve">
+    <value>Текущая версия</value>
+  </data>
+  <data name="CurrentVersionNumber" xml:space="preserve">
+    <value>Текущая версия: v{0}</value>
+  </data>
+  <data name="CustomDirectories" xml:space="preserve">
+    <value>Пользовательские папки</value>
+  </data>
+  <data name="CustomRunner1Heading" xml:space="preserve">
+    <value>1. Свой раннер 1</value>
+  </data>
+  <data name="CustomRunner2Heading" xml:space="preserve">
+    <value>2. Свой раннер 2</value>
+  </data>
+  <data name="CustomRunner3Heading" xml:space="preserve">
+    <value>3. Свой раннер 3</value>
+  </data>
+  <data name="CustomRunners" xml:space="preserve">
+    <value>Пользовательские раннеры</value>
+  </data>
+  <data name="CustomRunnersDescription" xml:space="preserve">
+    <value>Три слота для пользовательских раннеров. Введите адрес репозитория GitHub без .git в конце. Пример: https://github.com/Marvisak/VIctory</value>
+  </data>
+  <data name="CustomUrlCleared" xml:space="preserve">
+    <value>Адрес удалён. Кнопки этого раннера недоступны, пока не указан адрес GitHub.</value>
+  </data>
+  <data name="Default" xml:space="preserve">
+    <value>По умолчанию</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="DeleteCache" xml:space="preserve">
+    <value>Удалить кэш</value>
+  </data>
+  <data name="DeleteCacheFailed" xml:space="preserve">
+    <value>Не удалось удалить кэш конвейеров: {0}</value>
+  </data>
+  <data name="DeleteRunnerFailed" xml:space="preserve">
+    <value>Не удалось удалить {0}: {1}</value>
+  </data>
+  <data name="DlaaNative" xml:space="preserve">
+    <value>DLAA (нативное)</value>
+  </data>
+  <data name="DlssBalanced" xml:space="preserve">
+    <value>Баланс</value>
+  </data>
+  <data name="DlssDescription" xml:space="preserve">
+    <value>Параметры из меню F1 в игре сохраняются в victory-settings.txt. Остальное содержимое файла сохраняется. Изменения вступят в силу при следующем запуске.</value>
+  </data>
+  <data name="DlssLocked" xml:space="preserve">
+    <value>Чтобы изменить эти параметры, установите раннер Nvidia - VIctory и запустите игру. Файл настроек создаётся при первом запуске.</value>
+  </data>
+  <data name="DlssModel" xml:space="preserve">
+    <value>МОДЕЛЬ DLSS</value>
+  </data>
+  <data name="DlssQuality" xml:space="preserve">
+    <value>Качество</value>
+  </data>
+  <data name="DlssSettings" xml:space="preserve">
+    <value>3. Настройки DLSS</value>
+  </data>
+  <data name="DownloadedNotBuilt" xml:space="preserve">
+    <value>Исходники скачаны, сборки ещё нет</value>
+  </data>
+  <data name="EmptyEnvironment" xml:space="preserve">
+    <value>Переменных пока нет. Добавьте переменную или вставьте строки в формате NAME=value.</value>
+  </data>
+  <data name="EmulatorNotInstalled" xml:space="preserve">
+    <value>Версия эмулятора: не установлен</value>
+  </data>
+  <data name="EmulatorVersionEmpty" xml:space="preserve">
+    <value>Версия эмулятора: —</value>
+  </data>
+  <data name="EmulatorVersionPrefix" xml:space="preserve">
+    <value>Версия эмулятора: </value>
+  </data>
+  <data name="EnvironmentVariables" xml:space="preserve">
+    <value>ПЕРЕМЕННЫЕ ОКРУЖЕНИЯ</value>
+  </data>
+  <data name="EnvironmentVariablesHeading" xml:space="preserve">
+    <value>Переменные окружения:</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Ошибка</value>
+  </data>
+  <data name="ExeMustBeInGameFolder" xml:space="preserve">
+    <value>Исполняемый файл игры должен находиться в выбранной папке игры.</value>
+  </data>
+  <data name="ExeRuns" xml:space="preserve">
+    <value>Запускается EXE</value>
+  </data>
+  <data name="ExtraArguments" xml:space="preserve">
+    <value>ДОПОЛНИТЕЛЬНЫЕ АРГУМЕНТЫ</value>
+  </data>
+  <data name="ExtraArgumentsName" xml:space="preserve">
+    <value>Дополнительные аргументы</value>
+  </data>
+  <data name="ExtraArgumentsTooltip" xml:space="preserve">
+    <value>Добавляются после аргументов раннера, например --console series-s</value>
+  </data>
+  <data name="FirstAct" xml:space="preserve">
+    <value>Первый акт</value>
+  </data>
+  <data name="FirstFrame" xml:space="preserve">
+    <value>Первый кадр</value>
+  </data>
+  <data name="FirstMissions" xml:space="preserve">
+    <value>Первые задания</value>
+  </data>
+  <data name="FrameGeneration" xml:space="preserve">
+    <value>ГЕНЕРАЦИЯ КАДРОВ</value>
+  </data>
+  <data name="FrameGenerationMax" xml:space="preserve">
+    <value>6× (макс.)</value>
+  </data>
+  <data name="FrameGenerationType" xml:space="preserve">
+    <value>ТИП ГЕНЕРАЦИИ КАДРОВ</value>
+  </data>
+  <data name="FrameRateCap" xml:space="preserve">
+    <value>ОГРАНИЧЕНИЕ FPS</value>
+  </data>
+  <data name="FsrOlderCards" xml:space="preserve">
+    <value>FSR 3 (старые видеокарты)</value>
+  </data>
+  <data name="Fullscreen" xml:space="preserve">
+    <value>Полноэкранный режим без рамки</value>
+  </data>
+  <data name="GameExeFilter" xml:space="preserve">
+    <value>Исполняемый файл игры (*.exe)|*.exe|Все файлы|*.*</value>
+  </data>
+  <data name="GameExecutable" xml:space="preserve">
+    <value>Исполняемый файл игры</value>
+  </data>
+  <data name="GameFolder" xml:space="preserve">
+    <value>Папка игры</value>
+  </data>
+  <data name="GameFrameRate" xml:space="preserve">
+    <value>30 (как в игре)</value>
+  </data>
+  <data name="GitHubPage" xml:space="preserve">
+    <value>Страница на GitHub</value>
+  </data>
+  <data name="GitUnavailable" xml:space="preserve">
+    <value>Git недоступен</value>
+  </data>
+  <data name="GpuAmd" xml:space="preserve">
+    <value>Видеокарта: AMD</value>
+  </data>
+  <data name="GpuNvidia" xml:space="preserve">
+    <value>Видеокарта: Nvidia</value>
+  </data>
+  <data name="GpuOff" xml:space="preserve">
+    <value>Видеокарта: выкл.</value>
+  </data>
+  <data name="GpuTooltip" xml:space="preserve">
+    <value>Выберите AMD или Nvidia. В положении «Выкл.» рекомендуемые настройки отключены.</value>
+  </data>
+  <data name="Groundwork" xml:space="preserve">
+    <value>Подготовка</value>
+  </data>
+  <data name="HalfStory" xml:space="preserve">
+    <value>Половина сюжета</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Главная</value>
+  </data>
+  <data name="InGameSettingsTip" xml:space="preserve">
+    <value>В игре нажмите F1, чтобы открыть меню настроек DLSS, генерации кадров, ограничения FPS и других параметров.</value>
+  </data>
+  <data name="InTheWorld" xml:space="preserve">
+    <value>Игровой мир</value>
+  </data>
+  <data name="Install" xml:space="preserve">
+    <value>Установить</value>
+  </data>
+  <data name="InstallFailed" xml:space="preserve">
+    <value>Ошибка установки: {0}</value>
+  </data>
+  <data name="InstallFirst" xml:space="preserve">
+    <value>Сначала нажмите «Установить / обновить».</value>
+  </data>
+  <data name="InstallUpdate" xml:space="preserve">
+    <value>Установить / обновить</value>
+  </data>
+  <data name="InstalledRunners" xml:space="preserve">
+    <value>Установленные раннеры</value>
+  </data>
+  <data name="InterfaceLanguage" xml:space="preserve">
+    <value>Язык интерфейса</value>
+  </data>
+  <data name="Keybinds" xml:space="preserve">
+    <value>Назначение клавиш</value>
+  </data>
+  <data name="KeybindsDialog" xml:space="preserve">
+    <value>Назначение клавиш мыши и клавиатуры</value>
+  </data>
+  <data name="KeybindsInstructions" xml:space="preserve">
+    <value>Отметьте «Мышь и клавиатура» и сохраните настройки. Чтобы изменить клавиши, откройте в игре F1 → KEY BINDINGS (MOUSE AND KEYBOARD). Они сохраняются в файле bindings.ini в папке {0}.</value>
+  </data>
+  <data name="LanguageRestartHint" xml:space="preserve">
+    <value>Новый язык будет применён при следующем открытии лаунчера.</value>
+  </data>
+  <data name="Launch" xml:space="preserve">
+    <value>Запуск</value>
+  </data>
+  <data name="LaunchGame" xml:space="preserve">
+    <value>▶  Запустить игру</value>
+  </data>
+  <data name="LaunchOptions" xml:space="preserve">
+    <value>Параметры запуска</value>
+  </data>
+  <data name="LaunchOptionsArgs" xml:space="preserve">
+    <value>, аргументы: {0}</value>
+  </data>
+  <data name="LaunchOptionsDescription" xml:space="preserve">
+    <value>Дополнительные параметры для каждого раннера. Сохраняются автоматически и применяются при каждом запуске.</value>
+  </data>
+  <data name="LaunchOptionsVariableCount" xml:space="preserve">
+    <value>Переменных: {0}</value>
+  </data>
+  <data name="LauncherCrashed" xml:space="preserve">
+    <value>Сбой Americas Launcher</value>
+  </data>
+  <data name="LauncherLatestRelease" xml:space="preserve">
+    <value>Последний релиз: {0} (текущая версия: v{1}).</value>
+  </data>
+  <data name="LauncherUpToDate" xml:space="preserve">
+    <value>Установлена актуальная версия (v{0}).</value>
+  </data>
+  <data name="LauncherUpdateAvailable" xml:space="preserve">
+    <value>Доступно обновление: {0} (текущая версия: v{1}).</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>Не удалось загрузить: {0}</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Загрузка…</value>
+  </data>
+  <data name="Log" xml:space="preserve">
+    <value>Журнал</value>
+  </data>
+  <data name="MainMenu" xml:space="preserve">
+    <value>Главное меню</value>
+  </data>
+  <data name="MaximizeRestore" xml:space="preserve">
+    <value>Развернуть / восстановить</value>
+  </data>
+  <data name="MfgUnlocker" xml:space="preserve">
+    <value>MFG Unlocker (мод, RTX 20/30)</value>
+  </data>
+  <data name="MfgUnlockerTooltip" xml:space="preserve">
+    <value>Сторонний мод для генерации кадров DLSS на RTX 20 и 30.</value>
+  </data>
+  <data name="Minimize" xml:space="preserve">
+    <value>Свернуть</value>
+  </data>
+  <data name="MissingGamePaths" xml:space="preserve">
+    <value>Укажите папку и исполняемый файл игры в настройках.</value>
+  </data>
+  <data name="MouseCapture" xml:space="preserve">
+    <value>Захват курсора</value>
+  </data>
+  <data name="MouseKeyboard" xml:space="preserve">
+    <value>Мышь и клавиатура</value>
+  </data>
+  <data name="MouseKeyboardTooltip" xml:space="preserve">
+    <value>Включает управление мышью и клавиатурой. Клавиши настраиваются в меню F1 → KEY BINDINGS в игре.</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="NewUpdateAvailable" xml:space="preserve">
+    <value>Доступно обновление</value>
+  </data>
+  <data name="NewVersion" xml:space="preserve">
+    <value>Новая версия</value>
+  </data>
+  <data name="NoEnvironmentVariables" xml:space="preserve">
+    <value>Переменных окружения нет.</value>
+  </data>
+  <data name="NoInstalledRunners" xml:space="preserve">
+    <value>Раннеры пока не установлены. Установите один на странице «Запуск».</value>
+  </data>
+  <data name="NoLaunchOptions" xml:space="preserve">
+    <value>Дополнительных параметров запуска нет.</value>
+  </data>
+  <data name="NoLauncherReleases" xml:space="preserve">
+    <value>Релизов пока нет (текущая версия: v{0}).</value>
+  </data>
+  <data name="NoRecommendedSettings" xml:space="preserve">
+    <value>У этого раннера нет рекомендуемых настроек.</value>
+  </data>
+  <data name="NoRunnerUrl" xml:space="preserve">
+    <value>Для этого раннера ещё не указан адрес репозитория GitHub.</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Без ограничения</value>
+  </data>
+  <data name="NotInstalled" xml:space="preserve">
+    <value>Не установлен</value>
+  </data>
+  <data name="NothingToCopy" xml:space="preserve">
+    <value>Пока нечего копировать.</value>
+  </data>
+  <data name="NothingToPaste" xml:space="preserve">
+    <value>Нечего вставить. Сначала скопируйте строки в формате NAME=value.</value>
+  </data>
+  <data name="NvidiaCheckFailed" xml:space="preserve">
+    <value>Не удалось проверить обновления. Проверьте подключение к сети.</value>
+  </data>
+  <data name="NvidiaCheckTooltip" xml:space="preserve">
+    <value>Ищет новую версию раннера.</value>
+  </data>
+  <data name="NvidiaDescription" xml:space="preserve">
+    <value>Подходит для видеокарт Nvidia. Кнопка «Установить» скачивает последнюю версию victory.exe, а «Играть с генерацией кадров» запускает её и выводит журнал ниже.</value>
+  </data>
+  <data name="NvidiaDownloadBytes" xml:space="preserve">
+    <value>Скачивание victory.exe… {0} МБ</value>
+  </data>
+  <data name="NvidiaDownloadPercent" xml:space="preserve">
+    <value>Скачивание victory.exe… {0}%</value>
+  </data>
+  <data name="NvidiaDownloading" xml:space="preserve">
+    <value>Скачивание victory.exe…</value>
+  </data>
+  <data name="NvidiaGetRunner" xml:space="preserve">
+    <value>1. Установка раннера</value>
+  </data>
+  <data name="NvidiaInstallNotice" xml:space="preserve">
+    <value>Скачайте victory.exe в папку с файлами игры, в которой находится game_scarlett_master.exe.
+
+Выберите эту папку.</value>
+  </data>
+  <data name="NvidiaInstallTooltip" xml:space="preserve">
+    <value>Скачивает последнюю версию victory.exe в выбранную папку.</value>
+  </data>
+  <data name="NvidiaInstalled" xml:space="preserve">
+    <value>Установлен: {0}</value>
+  </data>
+  <data name="NvidiaLatestUnknownInstalled" xml:space="preserve">
+    <value>Последняя версия: {0}. Установленная версия неизвестна. Для обновления нажмите «Установить».</value>
+  </data>
+  <data name="NvidiaNotInstalled" xml:space="preserve">
+    <value>Раннер ещё не установлен. Нажмите «Установить».</value>
+  </data>
+  <data name="NvidiaPlay" xml:space="preserve">
+    <value>Играть с генерацией кадров</value>
+  </data>
+  <data name="NvidiaPlaySection" xml:space="preserve">
+    <value>2. Запуск игры</value>
+  </data>
+  <data name="NvidiaPlayTooltip" xml:space="preserve">
+    <value>Запускает скачанный victory.exe.</value>
+  </data>
+  <data name="NvidiaRelease" xml:space="preserve">
+    <value> (версия {0})</value>
+  </data>
+  <data name="NvidiaReleaseUnreadable" xml:space="preserve">
+    <value>Не удалось получить данные о последней версии.</value>
+  </data>
+  <data name="NvidiaSettingsLoaded" xml:space="preserve">
+    <value>Загружено из {0}</value>
+  </data>
+  <data name="NvidiaSettingsSaved" xml:space="preserve">
+    <value>Сохранено. Изменения вступят в силу при следующем запуске victory.exe.</value>
+  </data>
+  <data name="NvidiaUpToDate" xml:space="preserve">
+    <value>Установлена актуальная версия ({0}).</value>
+  </data>
+  <data name="NvidiaUpdateAvailable" xml:space="preserve">
+    <value>Доступно обновление ({0} → {1}). Нажмите «Установить».</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="OpenBrowserFailed" xml:space="preserve">
+    <value>Не удалось открыть браузер: {0}</value>
+  </data>
+  <data name="OpenGitHub" xml:space="preserve">
+    <value>Открыть на GitHub ↗</value>
+  </data>
+  <data name="OpenRelease" xml:space="preserve">
+    <value>Открыть страницу релиза</value>
+  </data>
+  <data name="OptionsNotSaved" xml:space="preserve">
+    <value>Не сохранено: {0}</value>
+  </data>
+  <data name="OptionsRowsSkipped" xml:space="preserve">
+    <value>{0} Пропущено строк: {1}. {2}</value>
+  </data>
+  <data name="OptionsSaved" xml:space="preserve">
+    <value>Сохранено.</value>
+  </data>
+  <data name="PasteList" xml:space="preserve">
+    <value>Вставить список</value>
+  </data>
+  <data name="PasteListTooltip" xml:space="preserve">
+    <value>Добавить строки NAME=value из буфера обмена</value>
+  </data>
+  <data name="Performance" xml:space="preserve">
+    <value>Производительность</value>
+  </data>
+  <data name="PipelineCache" xml:space="preserve">
+    <value>Кэш конвейеров</value>
+  </data>
+  <data name="Playable" xml:space="preserve">
+    <value>Можно играть</value>
+  </data>
+  <data name="PortChanges" xml:space="preserve">
+    <value>Что изменилось</value>
+  </data>
+  <data name="PortDataSource" xml:space="preserve">
+    <value>Источник актуальных данных: </value>
+  </data>
+  <data name="PortOverall" xml:space="preserve">
+    <value>Общий прогресс · наиболее продвинутый проект</value>
+  </data>
+  <data name="PortStatus" xml:space="preserve">
+    <value>Ход портирования</value>
+  </data>
+  <data name="PortTop3" xml:space="preserve">
+    <value>Среднее по трём лидерам: {0:0.0}% · Этап: {1}</value>
+  </data>
+  <data name="PortTop3Empty" xml:space="preserve">
+    <value>Среднее по трём лидерам: —%</value>
+  </data>
+  <data name="PortUpdated" xml:space="preserve">
+    <value>Обновлено</value>
+  </data>
+  <data name="PortUpdatedDate" xml:space="preserve">
+    <value>Обновлено: {0}</value>
+  </data>
+  <data name="PreloadShaders" xml:space="preserve">
+    <value>Предзагрузка шейдеров (один раз)</value>
+  </data>
+  <data name="PreloadShadersTooltip" xml:space="preserve">
+    <value>Компилирует все шейдеры перед следующим запуском с генерацией кадров. Это может занять много времени.</value>
+  </data>
+  <data name="PrivateBuild" xml:space="preserve">
+    <value>Закрытая сборка</value>
+  </data>
+  <data name="PrologueCleared" xml:space="preserve">
+    <value>Пролог пройден</value>
+  </data>
+  <data name="QuestionsRequests" xml:space="preserve">
+    <value>Вопросы и предложения?</value>
+  </data>
+  <data name="RarelyCrashes" xml:space="preserve">
+    <value>Редкие вылеты</value>
+  </data>
+  <data name="RecommendedArguments" xml:space="preserve">
+    <value>Аргументы: {0}</value>
+  </data>
+  <data name="RecommendedDescription" xml:space="preserve">
+    <value>Рекомендации проекта раннера применяются при каждом запуске. Ваши параметры запуска ниже имеют приоритет. Выберите видеокарту на странице «Запуск».</value>
+  </data>
+  <data name="RecommendedDisabledGpu" xml:space="preserve">
+    <value>Выбор видеокарты отключён, поэтому рекомендуемые настройки не применяются.</value>
+  </data>
+  <data name="RecommendedDisabledNvidia" xml:space="preserve">
+    <value>Nvidia - VIctory управляет своими настройками самостоятельно.</value>
+  </data>
+  <data name="RecommendedOff" xml:space="preserve">
+    <value>Рекомендуемые настройки: выкл.</value>
+  </data>
+  <data name="RecommendedOn" xml:space="preserve">
+    <value>Рекомендуемые настройки: вкл.</value>
+  </data>
+  <data name="RecommendedSettings" xml:space="preserve">
+    <value>Рекомендуемые настройки</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="RefreshSizes" xml:space="preserve">
+    <value>Обновить размеры</value>
+  </data>
+  <data name="ReleaseNotes" xml:space="preserve">
+    <value>История версий</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="RemoveAll" xml:space="preserve">
+    <value>Удалить всё</value>
+  </data>
+  <data name="RemoveAllTooltip" xml:space="preserve">
+    <value>Удалить все переменные этого раннера</value>
+  </data>
+  <data name="RemoveAllVariables" xml:space="preserve">
+    <value>Удалить все переменные</value>
+  </data>
+  <data name="RemoveVariable" xml:space="preserve">
+    <value>Удалить переменную</value>
+  </data>
+  <data name="RenderBroken" xml:space="preserve">
+    <value>Чёрный экран или сбои</value>
+  </data>
+  <data name="RenderMajorEffectsMissing" xml:space="preserve">
+    <value>Есть освещение, нет основных эффектов</value>
+  </data>
+  <data name="RenderMatchesConsole" xml:space="preserve">
+    <value>Как на консоли</value>
+  </data>
+  <data name="RenderMinorGlitches" xml:space="preserve">
+    <value>Почти как на консоли, мелкие дефекты</value>
+  </data>
+  <data name="RenderUnlit" xml:space="preserve">
+    <value>Видна геометрия, почти нет освещения</value>
+  </data>
+  <data name="Rendering" xml:space="preserve">
+    <value>Отрисовка</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="ReviewBeforeBuildDescription" xml:space="preserve">
+    <value>Разделяет установку и обновление на два действия. «Обновить исходники» скачивает код через Git, а «Собрать» собирает уже скачанный код. Так изменения можно проверить до сборки.</value>
+  </data>
+  <data name="ReviewBeforeBuildOff" xml:space="preserve">
+    <value>Проверка перед сборкой: выкл.</value>
+  </data>
+  <data name="ReviewBeforeBuildOn" xml:space="preserve">
+    <value>Проверка перед сборкой: вкл.</value>
+  </data>
+  <data name="Runner" xml:space="preserve">
+    <value>Раннер</value>
+  </data>
+  <data name="RunnerBroken" xml:space="preserve">
+    <value>Красный: репозиторий раннера удалён или недоступен.</value>
+  </data>
+  <data name="RunnerLabel" xml:space="preserve">
+    <value>РАННЕР</value>
+  </data>
+  <data name="RunnerLaunchOptionsTooltip" xml:space="preserve">
+    <value>Параметры запуска этого раннера</value>
+  </data>
+  <data name="RunnerName_custom" xml:space="preserve">
+    <value>Свой раннер 1</value>
+  </data>
+  <data name="RunnerName_custom2" xml:space="preserve">
+    <value>Свой раннер 2</value>
+  </data>
+  <data name="RunnerName_custom3" xml:space="preserve">
+    <value>Свой раннер 3</value>
+  </data>
+  <data name="RunnerNotBuilt" xml:space="preserve">
+    <value>Чёрный: раннер ещё не собран.</value>
+  </data>
+  <data name="RunnerNotInstalled" xml:space="preserve">
+    <value>Чёрный: раннер ещё не установлен.</value>
+  </data>
+  <data name="RunnerNotes_Dexnom" xml:space="preserve">
+    <value>Подходит для AMD и Nvidia</value>
+  </data>
+  <data name="RunnerNotes_VIctory-origin" xml:space="preserve">
+    <value>Рекомендаций по GPU нет</value>
+  </data>
+  <data name="RunnerNotes_cgbj" xml:space="preserve">
+    <value>Лучше работает на Nvidia</value>
+  </data>
+  <data name="RunnerNotes_custom" xml:space="preserve">
+    <value>Свой репозиторий GitHub</value>
+  </data>
+  <data name="RunnerNotes_custom2" xml:space="preserve">
+    <value>Свой репозиторий GitHub</value>
+  </data>
+  <data name="RunnerNotes_custom3" xml:space="preserve">
+    <value>Свой репозиторий GitHub</value>
+  </data>
+  <data name="RunnerNotes_klbf-lab" xml:space="preserve">
+    <value>Лучше работает на AMD</value>
+  </data>
+  <data name="RunnerNotes_nvidia" xml:space="preserve">
+    <value>Отдельная страница в разделе «Запуск» → Nvidia - VIctory</value>
+  </data>
+  <data name="RunnerNotes_xcl" xml:space="preserve">
+    <value>Подходит для AMD и Nvidia</value>
+  </data>
+  <data name="RunnerSettings" xml:space="preserve">
+    <value>Настройки раннера</value>
+  </data>
+  <data name="RunnerSourceAvailable" xml:space="preserve">
+    <value>Жёлтый: есть новые исходники («Обновить исходники») либо скачанные исходники ещё не собраны («Собрать»).</value>
+  </data>
+  <data name="RunnerStatus" xml:space="preserve">
+    <value>Статус раннера</value>
+  </data>
+  <data name="RunnerUpToDate" xml:space="preserve">
+    <value>Зелёный: установлена актуальная версия раннера.</value>
+  </data>
+  <data name="RunnerUpdateAvailable" xml:space="preserve">
+    <value>Жёлтый: раннер установлен, доступно обновление.</value>
+  </data>
+  <data name="Runners" xml:space="preserve">
+    <value>Раннеры</value>
+  </data>
+  <data name="RunnersDescription" xml:space="preserve">
+    <value>Выберите раннер, чтобы открыть его репозиторий на GitHub.</value>
+  </data>
+  <data name="RunnersFolder" xml:space="preserve">
+    <value>Папка раннеров</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>Не удалось сохранить: {0}</value>
+  </data>
+  <data name="SaveSettings" xml:space="preserve">
+    <value>Сохранить настройки</value>
+  </data>
+  <data name="SavedUrl" xml:space="preserve">
+    <value>Сохранено: {0}</value>
+  </data>
+  <data name="SelectCustomCacheDir" xml:space="preserve">
+    <value>Выберите папку для кэша конвейеров и шейдеров</value>
+  </data>
+  <data name="SelectCustomRunnersDir" xml:space="preserve">
+    <value>Выберите папку для раннеров</value>
+  </data>
+  <data name="SelectGameExe" xml:space="preserve">
+    <value>Выбрать EXE игры</value>
+  </data>
+  <data name="SelectGameExeDialog" xml:space="preserve">
+    <value>Выберите исполняемый файл игры (Game.exe)</value>
+  </data>
+  <data name="SelectGameFolder" xml:space="preserve">
+    <value>Выбрать папку игры</value>
+  </data>
+  <data name="SelectGameFolderDialog" xml:space="preserve">
+    <value>Выберите папку игры</value>
+  </data>
+  <data name="SelectRunner" xml:space="preserve">
+    <value>Выберите раннер</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Отправить</value>
+  </data>
+  <data name="SeriesSBalanced" xml:space="preserve">
+    <value>1113×626 (баланс)</value>
+  </data>
+  <data name="SeriesSFaster" xml:space="preserve">
+    <value>Series S (быстрее)</value>
+  </data>
+  <data name="SeriesSPerformance" xml:space="preserve">
+    <value>960×540 (производительность)</value>
+  </data>
+  <data name="SeriesSPicture" xml:space="preserve">
+    <value>РАЗРЕШЕНИЕ SERIES S (РЕЖИМ DLSS)</value>
+  </data>
+  <data name="SeriesSQuality" xml:space="preserve">
+    <value>1280×720 (качество)</value>
+  </data>
+  <data name="SeriesXPicture" xml:space="preserve">
+    <value>РАЗРЕШЕНИЕ SERIES X</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="SettingsDescription" xml:space="preserve">
+    <value>Язык интерфейса, пути к файлам игры, хранилище и обновления лаунчера.</value>
+  </data>
+  <data name="SetupComplete" xml:space="preserve">
+    <value>Готово. Можно запускать игру.</value>
+  </data>
+  <data name="SetupIncomplete" xml:space="preserve">
+    <value>Установка не завершилась. См. сообщения выше.</value>
+  </data>
+  <data name="ShaderCache" xml:space="preserve">
+    <value>Кэш конвейеров и шейдеров</value>
+  </data>
+  <data name="ShowFps" xml:space="preserve">
+    <value>Счётчик FPS</value>
+  </data>
+  <data name="ShowFpsTooltip" xml:space="preserve">
+    <value>Показывает частоту кадров в верхней части экрана.</value>
+  </data>
+  <data name="SkippedLines" xml:space="preserve">
+    <value> Пропущено строк: {0}. {1}</value>
+  </data>
+  <data name="SourceAndBuild" xml:space="preserve">
+    <value>Исходники: {0} · сборка: {1}</value>
+  </data>
+  <data name="SourceNewerThanBuild" xml:space="preserve">
+    <value>Исходники новее сборки</value>
+  </data>
+  <data name="SourceNotBuilt" xml:space="preserve">
+    <value>Исходники: {0} · сборки ещё нет</value>
+  </data>
+  <data name="SourceUpdateIncomplete" xml:space="preserve">
+    <value>Обновление исходников не завершилось. См. сообщения выше.</value>
+  </data>
+  <data name="Stability" xml:space="preserve">
+    <value>Стабильность</value>
+  </data>
+  <data name="Stable" xml:space="preserve">
+    <value>Стабильно</value>
+  </data>
+  <data name="StatsPanel" xml:space="preserve">
+    <value>Панель статистики (F3)</value>
+  </data>
+  <data name="StatsPanelTooltip" xml:space="preserve">
+    <value>Показывает панель статистики в игре.</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Остановить</value>
+  </data>
+  <data name="StopGame" xml:space="preserve">
+    <value>■  Остановить игру</value>
+  </data>
+  <data name="StorageCache" xml:space="preserve">
+    <value>Хранилище и кэш</value>
+  </data>
+  <data name="StoryComplete" xml:space="preserve">
+    <value>Пройдено на 100%</value>
+  </data>
+  <data name="StoryCredits" xml:space="preserve">
+    <value>Сюжет до титров</value>
+  </data>
+  <data name="StoryProgress" xml:space="preserve">
+    <value>Прохождение сюжета</value>
+  </data>
+  <data name="StuckInOpening" xml:space="preserve">
+    <value>Застревает в начале</value>
+  </data>
+  <data name="TitleUpdate" xml:space="preserve">
+    <value>— доступно обновление</value>
+  </data>
+  <data name="ToastCloses" xml:space="preserve">
+    <value>Закроется через 15 с</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Неизвестно</value>
+  </data>
+  <data name="UnknownError" xml:space="preserve">
+    <value>Неизвестная ошибка</value>
+  </data>
+  <data name="UpToDate" xml:space="preserve">
+    <value>Установлена актуальная версия</value>
+  </data>
+  <data name="UpdateAvailableTooltip" xml:space="preserve">
+    <value>Доступно обновление лаунчера</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>Не удалось обновить: {0}</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>Обновить сейчас</value>
+  </data>
+  <data name="UpdateSource" xml:space="preserve">
+    <value>↻  Обновить исходники</value>
+  </data>
+  <data name="UpdateSourceTooltip" xml:space="preserve">
+    <value>Скачивает или обновляет исходники раннера через Git без сборки и запуска.</value>
+  </data>
+  <data name="UpdatedTo" xml:space="preserve">
+    <value>Обновлено до версии {0}</value>
+  </data>
+  <data name="Upscale1080" xml:space="preserve">
+    <value>С 1080p до 1440p</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="VariableName" xml:space="preserve">
+    <value>Имя переменной</value>
+  </data>
+  <data name="VariableNameDuplicate" xml:space="preserve">
+    <value>Выше уже есть переменная с таким именем.</value>
+  </data>
+  <data name="VariableNameEquals" xml:space="preserve">
+    <value>Имя не может содержать знак =.</value>
+  </data>
+  <data name="VariableNameRequired" xml:space="preserve">
+    <value>Укажите имя.</value>
+  </data>
+  <data name="VariableRowError" xml:space="preserve">
+    <value>Строка {0}: {1}</value>
+  </data>
+  <data name="VariableValue" xml:space="preserve">
+    <value>Значение переменной</value>
+  </data>
+  <data name="VariablesCopied" xml:space="preserve">
+    <value>В буфер обмена скопировано переменных: {0}.</value>
+  </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>Добро пожаловать в Americas Launcher</value>
+  </data>
+  <data name="WelcomeDescription" xml:space="preserve">
+    <value>Установите раннер, задайте параметры и запустите свою копию игры. Лаунчер бесплатен и всегда останется бесплатным.</value>
+  </data>
+</root>

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.ComponentModel;
+using AmericasLauncher.Localization;
 using System.Text.Json.Serialization;
 
 namespace AmericasLauncher.Models;
@@ -104,6 +105,9 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     [JsonIgnore] public bool UsesConsoleEnv => string.Equals(Id, "xcl", StringComparison.OrdinalIgnoreCase);
 
     [JsonPropertyName("notes")] public string? Notes { get; set; }
+
+    [JsonIgnore] public string DisplayName => UiStrings.Find($"RunnerName_{Id}") ?? Name;
+    [JsonIgnore] public string? DisplayNotes => UiStrings.Find($"RunnerNotes_{Id}") ?? Notes;
 
     public override string ToString() => Name;
 }

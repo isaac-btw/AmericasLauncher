@@ -6,6 +6,8 @@ using System.Net;
 using System.Net.Http;
 using System.Text.Json;
 
+using static AmericasLauncher.Localization.UiStrings;
+
 namespace AmericasLauncher.Services;
 
 public sealed record LauncherUpdateResult(
@@ -56,7 +58,7 @@ public sealed class LauncherUpdateService
                 ReleaseUrl: null,
                 DownloadUrl: null,
                 ReleaseNotes: null,
-                Message: $"No releases published yet (current: v{CurrentVersionString}).");
+                Message: Get("NoLauncherReleases", CurrentVersionString));
         }
 
         resp.EnsureSuccessStatusCode();
@@ -112,7 +114,7 @@ public sealed class LauncherUpdateService
                     ReleaseUrl: url,
                     DownloadUrl: downloadUrl,
                     ReleaseNotes: notes,
-                    Message: $"Update available: {tag} (current: v{CurrentVersionString}).");
+                    Message: Get("LauncherUpdateAvailable", tag, CurrentVersionString));
             }
 
             return new LauncherUpdateResult(
@@ -122,7 +124,7 @@ public sealed class LauncherUpdateService
                 ReleaseUrl: url,
                 DownloadUrl: downloadUrl,
                 ReleaseNotes: notes,
-                Message: $"You are up to date (v{CurrentVersionString}).");
+                Message: Get("LauncherUpToDate", CurrentVersionString));
         }
 
         return new LauncherUpdateResult(
@@ -132,7 +134,7 @@ public sealed class LauncherUpdateService
             ReleaseUrl: url,
             DownloadUrl: downloadUrl,
             ReleaseNotes: notes,
-            Message: $"Latest release: {tag} (current: v{CurrentVersionString}).");
+            Message: Get("LauncherLatestRelease", tag, CurrentVersionString));
     }
 
     /// <summary>Writes an update problem to %LocalAppData%\AmericasLauncher\update.log. Never throws.</summary>

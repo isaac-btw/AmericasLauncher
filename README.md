@@ -14,6 +14,7 @@ A modern Windows launcher that automatically sets up, updates, builds, and launc
 
 ## Features
 
+- **Interface language:** Choose **English** or **Русский** under **Settings → Interface language**, then reopen the launcher. The choice is saved for future launches.
 - **Modern 720p UI:** Clean dark navy & patriot-themed interface with custom window controls and 9 selectable runner cards.
 - **One-Click Install / Update:**
   - Automatically checks and installs missing dependencies via `winget` (Git, Visual Studio C++ Build Tools, Rust).

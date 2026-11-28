@@ -1,0 +1,928 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="Add" xml:space="preserve">
+    <value>+ Add</value>
+  </data>
+  <data name="AddVariableTooltip" xml:space="preserve">
+    <value>Add a variable</value>
+  </data>
+  <data name="Auto" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="AutoUpdateOff" xml:space="preserve">
+    <value>Auto Update: OFF</value>
+  </data>
+  <data name="AutoUpdateOn" xml:space="preserve">
+    <value>Auto Update: ON</value>
+  </data>
+  <data name="BeforeLaunching" xml:space="preserve">
+    <value>Before you launch</value>
+  </data>
+  <data name="BeforeLaunchingNotice" xml:space="preserve">
+    <value>Before the game starts:
+
+• The Pipeline option no longer exists. The game already collects its cache while you play. By the second or third time you play, the pipelines are built.
+
+• The Xbox Series S / X option does not work with some runners. If you get a black screen or a crash, try the other Xbox Series version.
+
+• Using each runner's recommended settings is advised. You can see the recommended settings and what they do in Settings.</value>
+  </data>
+  <data name="Browse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="Build" xml:space="preserve">
+    <value>⚙  Build</value>
+  </data>
+  <data name="BuildSourceFirst" xml:space="preserve">
+    <value>Click 'Update Source', then 'Build' first.</value>
+  </data>
+  <data name="BuildTooltip" xml:space="preserve">
+    <value>Build the source that is already downloaded. The source is not updated.</value>
+  </data>
+  <data name="CheckForUpdates" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="CheckForUpdatesFailed" xml:space="preserve">
+    <value>Could not check for updates: {0}</value>
+  </data>
+  <data name="CheckForUpdatesTitle" xml:space="preserve">
+    <value>Check for Updates</value>
+  </data>
+  <data name="CheckForUpdatesUnavailable" xml:space="preserve">
+    <value>Could not check for updates</value>
+  </data>
+  <data name="CheckingForUpdates" xml:space="preserve">
+    <value>Checking for updates...</value>
+  </data>
+  <data name="ChooseNvidiaFolder" xml:space="preserve">
+    <value>Choose the folder with your game files and exe</value>
+  </data>
+  <data name="ClickHere" xml:space="preserve">
+    <value>Click here</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Complete</value>
+  </data>
+  <data name="ConfirmCoolStart" xml:space="preserve">
+    <value>Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset Americas Launcher local files.
+
+Are you sure you want to start fresh?</value>
+  </data>
+  <data name="ConfirmRemoveVariables" xml:space="preserve">
+    <value>Remove all {0} environment variable(s) for {1}?</value>
+  </data>
+  <data name="ConsoleLabel" xml:space="preserve">
+    <value>CONSOLE</value>
+  </data>
+  <data name="ConsoleOff" xml:space="preserve">
+    <value>Console: OFF</value>
+  </data>
+  <data name="ConsoleTooltip" xml:space="preserve">
+    <value>Click to cycle between Xbox Series X, Xbox Series S, and OFF for this runner.</value>
+  </data>
+  <data name="ConsoleUnavailable" xml:space="preserve">
+    <value>Console: N/A</value>
+  </data>
+  <data name="ConsoleUnavailableTooltip" xml:space="preserve">
+    <value>This runner has no console selection.</value>
+  </data>
+  <data name="CoolStart" xml:space="preserve">
+    <value>Cool Start</value>
+  </data>
+  <data name="CoolStartConfirmTitle" xml:space="preserve">
+    <value>Cool Start (Clean Reset)</value>
+  </data>
+  <data name="CoolStartDone" xml:space="preserve">
+    <value>Cool Start complete. All runners and local files have been reset.</value>
+  </data>
+  <data name="CoolStartFailed" xml:space="preserve">
+    <value>Cool Start failed: {0}</value>
+  </data>
+  <data name="CoolStartReset" xml:space="preserve">
+    <value>Cool Start (Reset)</value>
+  </data>
+  <data name="CoolStartTooltip" xml:space="preserve">
+    <value>Delete all runners, cache, and Americas Launcher local files to start fresh</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>Could not copy: {0}</value>
+  </data>
+  <data name="CopyList" xml:space="preserve">
+    <value>Copy list</value>
+  </data>
+  <data name="CopyListTooltip" xml:space="preserve">
+    <value>Copy these variables as NAME=value lines</value>
+  </data>
+  <data name="CrashesConstantly" xml:space="preserve">
+    <value>Crashes constantly</value>
+  </data>
+  <data name="CrashesOften" xml:space="preserve">
+    <value>Crashes often</value>
+  </data>
+  <data name="CrashesSometimes" xml:space="preserve">
+    <value>Crashes sometimes</value>
+  </data>
+  <data name="CurrentVersion" xml:space="preserve">
+    <value>Current version</value>
+  </data>
+  <data name="CurrentVersionNumber" xml:space="preserve">
+    <value>Current version: v{0}</value>
+  </data>
+  <data name="CustomDirectories" xml:space="preserve">
+    <value>Custom Directories</value>
+  </data>
+  <data name="CustomRunner1Heading" xml:space="preserve">
+    <value>1. Custom Runner 1</value>
+  </data>
+  <data name="CustomRunner2Heading" xml:space="preserve">
+    <value>2. Custom Runner 2</value>
+  </data>
+  <data name="CustomRunner3Heading" xml:space="preserve">
+    <value>3. Custom Runner 3</value>
+  </data>
+  <data name="CustomRunners" xml:space="preserve">
+    <value>Custom Runners</value>
+  </data>
+  <data name="CustomRunnersDescription" xml:space="preserve">
+    <value>Three slots for your own runners. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory</value>
+  </data>
+  <data name="CustomUrlCleared" xml:space="preserve">
+    <value>Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set.</value>
+  </data>
+  <data name="Default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DeleteCache" xml:space="preserve">
+    <value>Delete Cache</value>
+  </data>
+  <data name="DeleteCacheFailed" xml:space="preserve">
+    <value>Failed to delete pipeline cache: {0}</value>
+  </data>
+  <data name="DeleteRunnerFailed" xml:space="preserve">
+    <value>Failed to delete {0}: {1}</value>
+  </data>
+  <data name="DlaaNative" xml:space="preserve">
+    <value>DLAA (native)</value>
+  </data>
+  <data name="DlssBalanced" xml:space="preserve">
+    <value>Balanced</value>
+  </data>
+  <data name="DlssDescription" xml:space="preserve">
+    <value>The same settings as the game's F1 menu, saved to victory-settings.txt (only these are changed; the rest of the file stays as it is). Applies at the next start.</value>
+  </data>
+  <data name="DlssLocked" xml:space="preserve">
+    <value>To change these settings, install the Nvidia - VIctory runner and run the game once. The settings file is created automatically when it runs.</value>
+  </data>
+  <data name="DlssModel" xml:space="preserve">
+    <value>DLSS MODEL</value>
+  </data>
+  <data name="DlssQuality" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="DlssSettings" xml:space="preserve">
+    <value>3. DLSS settings</value>
+  </data>
+  <data name="DownloadedNotBuilt" xml:space="preserve">
+    <value>Downloaded, not built</value>
+  </data>
+  <data name="EmptyEnvironment" xml:space="preserve">
+    <value>None yet. Add one, or paste a list of NAME=value lines.</value>
+  </data>
+  <data name="EmulatorNotInstalled" xml:space="preserve">
+    <value>Emulator version: not installed</value>
+  </data>
+  <data name="EmulatorVersionEmpty" xml:space="preserve">
+    <value>Emulator version: -</value>
+  </data>
+  <data name="EmulatorVersionPrefix" xml:space="preserve">
+    <value>Emulator version: </value>
+  </data>
+  <data name="EnvironmentVariables" xml:space="preserve">
+    <value>ENVIRONMENT VARIABLES</value>
+  </data>
+  <data name="EnvironmentVariablesHeading" xml:space="preserve">
+    <value>Environment variables:</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ExeMustBeInGameFolder" xml:space="preserve">
+    <value>The game exe must be inside the selected game folder.</value>
+  </data>
+  <data name="ExeRuns" xml:space="preserve">
+    <value>Exe runs</value>
+  </data>
+  <data name="ExtraArguments" xml:space="preserve">
+    <value>EXTRA ARGUMENTS</value>
+  </data>
+  <data name="ExtraArgumentsName" xml:space="preserve">
+    <value>Extra arguments</value>
+  </data>
+  <data name="ExtraArgumentsTooltip" xml:space="preserve">
+    <value>Added after the runner's own arguments, e.g. --console series-s</value>
+  </data>
+  <data name="FirstAct" xml:space="preserve">
+    <value>First act</value>
+  </data>
+  <data name="FirstFrame" xml:space="preserve">
+    <value>First frame</value>
+  </data>
+  <data name="FirstMissions" xml:space="preserve">
+    <value>First missions</value>
+  </data>
+  <data name="FrameGeneration" xml:space="preserve">
+    <value>FRAME GENERATION</value>
+  </data>
+  <data name="FrameGenerationMax" xml:space="preserve">
+    <value>6x (most)</value>
+  </data>
+  <data name="FrameGenerationType" xml:space="preserve">
+    <value>FRAME GEN TYPE</value>
+  </data>
+  <data name="FrameRateCap" xml:space="preserve">
+    <value>FRAME RATE CAP</value>
+  </data>
+  <data name="FsrOlderCards" xml:space="preserve">
+    <value>FSR 3 (older cards)</value>
+  </data>
+  <data name="Fullscreen" xml:space="preserve">
+    <value>Fullscreen (no border)</value>
+  </data>
+  <data name="GameExeFilter" xml:space="preserve">
+    <value>Game executable (*.exe)|*.exe|All files|*.*</value>
+  </data>
+  <data name="GameExecutable" xml:space="preserve">
+    <value>Game Executable</value>
+  </data>
+  <data name="GameFolder" xml:space="preserve">
+    <value>Game Folder</value>
+  </data>
+  <data name="GameFrameRate" xml:space="preserve">
+    <value>30 (the game)</value>
+  </data>
+  <data name="GitHubPage" xml:space="preserve">
+    <value>Github Page</value>
+  </data>
+  <data name="GitUnavailable" xml:space="preserve">
+    <value>Git is unavailable</value>
+  </data>
+  <data name="GpuAmd" xml:space="preserve">
+    <value>GPU: AMD</value>
+  </data>
+  <data name="GpuNvidia" xml:space="preserve">
+    <value>GPU: Nvidia</value>
+  </data>
+  <data name="GpuOff" xml:space="preserve">
+    <value>GPU: Off</value>
+  </data>
+  <data name="GpuTooltip" xml:space="preserve">
+    <value>Choose your graphics card (AMD, Nvidia, or Off). When Off, recommended settings are disabled.</value>
+  </data>
+  <data name="Groundwork" xml:space="preserve">
+    <value>Groundwork</value>
+  </data>
+  <data name="HalfStory" xml:space="preserve">
+    <value>Half the story</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="InGameSettingsTip" xml:space="preserve">
+    <value>Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more).</value>
+  </data>
+  <data name="InTheWorld" xml:space="preserve">
+    <value>In the world</value>
+  </data>
+  <data name="Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="InstallFailed" xml:space="preserve">
+    <value>Install failed: {0}</value>
+  </data>
+  <data name="InstallFirst" xml:space="preserve">
+    <value>Click 'Install / Update' first.</value>
+  </data>
+  <data name="InstallUpdate" xml:space="preserve">
+    <value>Install / Update</value>
+  </data>
+  <data name="InstalledRunners" xml:space="preserve">
+    <value>Installed Runners</value>
+  </data>
+  <data name="InterfaceLanguage" xml:space="preserve">
+    <value>Interface language</value>
+  </data>
+  <data name="Keybinds" xml:space="preserve">
+    <value>Keybinds</value>
+  </data>
+  <data name="KeybindsDialog" xml:space="preserve">
+    <value>Keybinds (mouse and keyboard)</value>
+  </data>
+  <data name="KeybindsInstructions" xml:space="preserve">
+    <value>Tick "Mouse and keyboard" and save. In the game, press F1 &gt; KEY BINDINGS (MOUSE AND KEYBOARD) to change the keys. They are saved in bindings.ini in {0}.</value>
+  </data>
+  <data name="LanguageRestartHint" xml:space="preserve">
+    <value>Changes apply the next time you open the launcher.</value>
+  </data>
+  <data name="Launch" xml:space="preserve">
+    <value>Launch</value>
+  </data>
+  <data name="LaunchGame" xml:space="preserve">
+    <value>▶  Launch Game</value>
+  </data>
+  <data name="LaunchOptions" xml:space="preserve">
+    <value>Launch Options</value>
+  </data>
+  <data name="LaunchOptionsArgs" xml:space="preserve">
+    <value>, arguments: {0}</value>
+  </data>
+  <data name="LaunchOptionsDescription" xml:space="preserve">
+    <value>Extra settings for each runner. Used every time it starts. Saved automatically.</value>
+  </data>
+  <data name="LaunchOptionsVariableCount" xml:space="preserve">
+    <value>{0} variable(s)</value>
+  </data>
+  <data name="LauncherCrashed" xml:space="preserve">
+    <value>Americas Launcher crashed</value>
+  </data>
+  <data name="LauncherLatestRelease" xml:space="preserve">
+    <value>Latest release: {0} (current: v{1}).</value>
+  </data>
+  <data name="LauncherUpToDate" xml:space="preserve">
+    <value>You are up to date (v{0}).</value>
+  </data>
+  <data name="LauncherUpdateAvailable" xml:space="preserve">
+    <value>Update available: {0} (current: v{1}).</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>Failed to load: {0}</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="Log" xml:space="preserve">
+    <value>Log</value>
+  </data>
+  <data name="MainMenu" xml:space="preserve">
+    <value>Main menu</value>
+  </data>
+  <data name="MaximizeRestore" xml:space="preserve">
+    <value>Maximize / Restore</value>
+  </data>
+  <data name="MfgUnlocker" xml:space="preserve">
+    <value>MFG Unlocker (mod, RTX 20/30)</value>
+  </data>
+  <data name="MfgUnlockerTooltip" xml:space="preserve">
+    <value>A mod, not from this project: DLSS frame generation on RTX 20 and 30 cards.</value>
+  </data>
+  <data name="Minimize" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="MissingGamePaths" xml:space="preserve">
+    <value>Game Folder and Game Exe are not selected. Please select them in Settings.</value>
+  </data>
+  <data name="MouseCapture" xml:space="preserve">
+    <value>Mouse capture</value>
+  </data>
+  <data name="MouseKeyboard" xml:space="preserve">
+    <value>Mouse and keyboard</value>
+  </data>
+  <data name="MouseKeyboardTooltip" xml:space="preserve">
+    <value>Plays with mouse and keyboard (F1 &gt; KEY BINDINGS in the game changes the keys).</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="NewUpdateAvailable" xml:space="preserve">
+    <value>New update available</value>
+  </data>
+  <data name="NewVersion" xml:space="preserve">
+    <value>New Version</value>
+  </data>
+  <data name="NoEnvironmentVariables" xml:space="preserve">
+    <value>Environment variables: none.</value>
+  </data>
+  <data name="NoInstalledRunners" xml:space="preserve">
+    <value>No runners are installed yet. Install one on the Launch page first.</value>
+  </data>
+  <data name="NoLaunchOptions" xml:space="preserve">
+    <value>No launch options. It starts normally.</value>
+  </data>
+  <data name="NoLauncherReleases" xml:space="preserve">
+    <value>No releases published yet (current: v{0}).</value>
+  </data>
+  <data name="NoRecommendedSettings" xml:space="preserve">
+    <value>This runner has no recommended settings.</value>
+  </data>
+  <data name="NoRunnerUrl" xml:space="preserve">
+    <value>No GitHub URL is set for this runner yet.</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="NotInstalled" xml:space="preserve">
+    <value>Not installed</value>
+  </data>
+  <data name="NothingToCopy" xml:space="preserve">
+    <value>Nothing to copy yet.</value>
+  </data>
+  <data name="NothingToPaste" xml:space="preserve">
+    <value>Nothing to paste: copy lines like NAME=value first.</value>
+  </data>
+  <data name="NvidiaCheckFailed" xml:space="preserve">
+    <value>Could not check (offline?).</value>
+  </data>
+  <data name="NvidiaCheckTooltip" xml:space="preserve">
+    <value>Checks whether the runner has a newer release.</value>
+  </data>
+  <data name="NvidiaDescription" xml:space="preserve">
+    <value>Best with Nvidia. Install downloads the newest victory.exe from the runner's releases; Play with Framegen starts it and shows its log below.</value>
+  </data>
+  <data name="NvidiaDownloadBytes" xml:space="preserve">
+    <value>Downloading victory.exe... {0} MB</value>
+  </data>
+  <data name="NvidiaDownloadPercent" xml:space="preserve">
+    <value>Downloading victory.exe... {0}%</value>
+  </data>
+  <data name="NvidiaDownloading" xml:space="preserve">
+    <value>Downloading victory.exe...</value>
+  </data>
+  <data name="NvidiaGetRunner" xml:space="preserve">
+    <value>1. Get the runner</value>
+  </data>
+  <data name="NvidiaInstallNotice" xml:space="preserve">
+    <value>victory.exe must be downloaded into the folder where your game files and the game's exe are (the folder that contains game_scarlett_master.exe).
+
+Next, choose that folder.</value>
+  </data>
+  <data name="NvidiaInstallTooltip" xml:space="preserve">
+    <value>Downloads the newest victory.exe (asks where to save it).</value>
+  </data>
+  <data name="NvidiaInstalled" xml:space="preserve">
+    <value>Installed: {0}</value>
+  </data>
+  <data name="NvidiaLatestUnknownInstalled" xml:space="preserve">
+    <value>Latest release: {0}. The installed version is unknown: click Install to update.</value>
+  </data>
+  <data name="NvidiaNotInstalled" xml:space="preserve">
+    <value>Not installed yet. Click Install.</value>
+  </data>
+  <data name="NvidiaPlay" xml:space="preserve">
+    <value>Play with Framegen</value>
+  </data>
+  <data name="NvidiaPlaySection" xml:space="preserve">
+    <value>2. Play</value>
+  </data>
+  <data name="NvidiaPlayTooltip" xml:space="preserve">
+    <value>Starts the downloaded victory.exe.</value>
+  </data>
+  <data name="NvidiaRelease" xml:space="preserve">
+    <value> (release {0})</value>
+  </data>
+  <data name="NvidiaReleaseUnreadable" xml:space="preserve">
+    <value>Could not read the latest release.</value>
+  </data>
+  <data name="NvidiaSettingsLoaded" xml:space="preserve">
+    <value>Loaded from {0}</value>
+  </data>
+  <data name="NvidiaSettingsSaved" xml:space="preserve">
+    <value>Saved. Applies at the next start of victory.exe.</value>
+  </data>
+  <data name="NvidiaUpToDate" xml:space="preserve">
+    <value>Up to date (release {0}).</value>
+  </data>
+  <data name="NvidiaUpdateAvailable" xml:space="preserve">
+    <value>An update is available ({0} -&gt; {1}). Click Install to update.</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="OpenBrowserFailed" xml:space="preserve">
+    <value>Could not open browser: {0}</value>
+  </data>
+  <data name="OpenGitHub" xml:space="preserve">
+    <value>Open GitHub ↗</value>
+  </data>
+  <data name="OpenRelease" xml:space="preserve">
+    <value>Open Release</value>
+  </data>
+  <data name="OptionsNotSaved" xml:space="preserve">
+    <value>Not saved: {0}</value>
+  </data>
+  <data name="OptionsRowsSkipped" xml:space="preserve">
+    <value>{0} {1} row(s) skipped. {2}</value>
+  </data>
+  <data name="OptionsSaved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="PasteList" xml:space="preserve">
+    <value>Paste list</value>
+  </data>
+  <data name="PasteListTooltip" xml:space="preserve">
+    <value>Add NAME=value lines from the clipboard</value>
+  </data>
+  <data name="Performance" xml:space="preserve">
+    <value>Performance</value>
+  </data>
+  <data name="PipelineCache" xml:space="preserve">
+    <value>Pipeline Cache</value>
+  </data>
+  <data name="Playable" xml:space="preserve">
+    <value>Playable</value>
+  </data>
+  <data name="PortChanges" xml:space="preserve">
+    <value>What changed</value>
+  </data>
+  <data name="PortDataSource" xml:space="preserve">
+    <value>Data is fetched live from </value>
+  </data>
+  <data name="PortOverall" xml:space="preserve">
+    <value>Overall progress · closest effort to playable</value>
+  </data>
+  <data name="PortStatus" xml:space="preserve">
+    <value>Port Status</value>
+  </data>
+  <data name="PortTop3" xml:space="preserve">
+    <value>Top 3 avg: {0:0.0}% · Reached: {1}</value>
+  </data>
+  <data name="PortTop3Empty" xml:space="preserve">
+    <value>Top 3 avg: --%</value>
+  </data>
+  <data name="PortUpdated" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="PortUpdatedDate" xml:space="preserve">
+    <value>Updated: {0}</value>
+  </data>
+  <data name="PreloadShaders" xml:space="preserve">
+    <value>Preload shaders (next start only)</value>
+  </data>
+  <data name="PreloadShadersTooltip" xml:space="preserve">
+    <value>Makes every shader before the game starts: takes a while, maybe a long time. Done once, at the next Play with Framegen.</value>
+  </data>
+  <data name="PrivateBuild" xml:space="preserve">
+    <value>Private build</value>
+  </data>
+  <data name="PrologueCleared" xml:space="preserve">
+    <value>Prologue cleared</value>
+  </data>
+  <data name="QuestionsRequests" xml:space="preserve">
+    <value>Questions &amp; Requests?</value>
+  </data>
+  <data name="RarelyCrashes" xml:space="preserve">
+    <value>Rarely crashes</value>
+  </data>
+  <data name="RecommendedArguments" xml:space="preserve">
+    <value>Arguments: {0}</value>
+  </data>
+  <data name="RecommendedDescription" xml:space="preserve">
+    <value>Each runner's own project recommends settings for how to run the game. They are applied every time you launch. Your own Launch Options below win over them. Choose your graphics card with the GPU button on the Launch screen.</value>
+  </data>
+  <data name="RecommendedDisabledGpu" xml:space="preserve">
+    <value>GPU is set to Off — recommended settings are disabled.</value>
+  </data>
+  <data name="RecommendedDisabledNvidia" xml:space="preserve">
+    <value>Recommended settings are disabled for Nvidia - VIctory Based (the runner manages its own settings).</value>
+  </data>
+  <data name="RecommendedOff" xml:space="preserve">
+    <value>Recommended settings: OFF</value>
+  </data>
+  <data name="RecommendedOn" xml:space="preserve">
+    <value>Recommended settings: ON</value>
+  </data>
+  <data name="RecommendedSettings" xml:space="preserve">
+    <value>Recommended Settings</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="RefreshSizes" xml:space="preserve">
+    <value>Refresh Sizes</value>
+  </data>
+  <data name="ReleaseNotes" xml:space="preserve">
+    <value>Release Notes</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="RemoveAll" xml:space="preserve">
+    <value>Remove all</value>
+  </data>
+  <data name="RemoveAllTooltip" xml:space="preserve">
+    <value>Remove every variable for this runner</value>
+  </data>
+  <data name="RemoveAllVariables" xml:space="preserve">
+    <value>Remove all variables</value>
+  </data>
+  <data name="RemoveVariable" xml:space="preserve">
+    <value>Remove variable</value>
+  </data>
+  <data name="RenderBroken" xml:space="preserve">
+    <value>Black or broken</value>
+  </data>
+  <data name="RenderMajorEffectsMissing" xml:space="preserve">
+    <value>Lit, but major effects missing</value>
+  </data>
+  <data name="RenderMatchesConsole" xml:space="preserve">
+    <value>Matches the console</value>
+  </data>
+  <data name="RenderMinorGlitches" xml:space="preserve">
+    <value>Close to the console, minor glitches</value>
+  </data>
+  <data name="RenderUnlit" xml:space="preserve">
+    <value>Shapes drawn, mostly unlit or black</value>
+  </data>
+  <data name="Rendering" xml:space="preserve">
+    <value>Rendering</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="ReviewBeforeBuildDescription" xml:space="preserve">
+    <value>Splits Install / Update into Update Source (downloads the runner with git, builds and runs nothing) and Build (builds the downloaded source without updating it), so a runner's new code can be checked before it is built.</value>
+  </data>
+  <data name="ReviewBeforeBuildOff" xml:space="preserve">
+    <value>Review Before Build: OFF</value>
+  </data>
+  <data name="ReviewBeforeBuildOn" xml:space="preserve">
+    <value>Review Before Build: ON</value>
+  </data>
+  <data name="Runner" xml:space="preserve">
+    <value>Runner</value>
+  </data>
+  <data name="RunnerBroken" xml:space="preserve">
+    <value>Red: Runner repository was deleted or is no longer working.</value>
+  </data>
+  <data name="RunnerLabel" xml:space="preserve">
+    <value>RUNNER</value>
+  </data>
+  <data name="RunnerLaunchOptionsTooltip" xml:space="preserve">
+    <value>Launch options for this runner</value>
+  </data>
+  <data name="RunnerName_custom" xml:space="preserve">
+    <value>Custom Runner 1</value>
+  </data>
+  <data name="RunnerName_custom2" xml:space="preserve">
+    <value>Custom Runner 2</value>
+  </data>
+  <data name="RunnerName_custom3" xml:space="preserve">
+    <value>Custom Runner 3</value>
+  </data>
+  <data name="RunnerNotBuilt" xml:space="preserve">
+    <value>Black: Runner is not built yet.</value>
+  </data>
+  <data name="RunnerNotInstalled" xml:space="preserve">
+    <value>Black: Runner is not installed yet.</value>
+  </data>
+  <data name="RunnerNotes_Dexnom" xml:space="preserve">
+    <value>Best with Both</value>
+  </data>
+  <data name="RunnerNotes_VIctory-origin" xml:space="preserve">
+    <value>Best with Unknown</value>
+  </data>
+  <data name="RunnerNotes_cgbj" xml:space="preserve">
+    <value>Best with Nvidia</value>
+  </data>
+  <data name="RunnerNotes_custom" xml:space="preserve">
+    <value>Custom GitHub Repository</value>
+  </data>
+  <data name="RunnerNotes_custom2" xml:space="preserve">
+    <value>Custom GitHub Repository</value>
+  </data>
+  <data name="RunnerNotes_custom3" xml:space="preserve">
+    <value>Custom GitHub Repository</value>
+  </data>
+  <data name="RunnerNotes_klbf-lab" xml:space="preserve">
+    <value>Best with AMD</value>
+  </data>
+  <data name="RunnerNotes_nvidia" xml:space="preserve">
+    <value>Has its own page: Launch &gt; Nvidia - VIctory</value>
+  </data>
+  <data name="RunnerNotes_xcl" xml:space="preserve">
+    <value>Best with Both</value>
+  </data>
+  <data name="RunnerSettings" xml:space="preserve">
+    <value>Runner Settings</value>
+  </data>
+  <data name="RunnerSourceAvailable" xml:space="preserve">
+    <value>Yellow: New source upstream (Update Source), or downloaded but not built yet (Build).</value>
+  </data>
+  <data name="RunnerStatus" xml:space="preserve">
+    <value>Runner Status</value>
+  </data>
+  <data name="RunnerUpToDate" xml:space="preserve">
+    <value>Green: Runner is installed and up to date.</value>
+  </data>
+  <data name="RunnerUpdateAvailable" xml:space="preserve">
+    <value>Yellow: Runner is installed, but an update is available.</value>
+  </data>
+  <data name="Runners" xml:space="preserve">
+    <value>Runners</value>
+  </data>
+  <data name="RunnersDescription" xml:space="preserve">
+    <value>Click any runner to open its GitHub repository in your browser.</value>
+  </data>
+  <data name="RunnersFolder" xml:space="preserve">
+    <value>Runners Folder</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>Could not save: {0}</value>
+  </data>
+  <data name="SaveSettings" xml:space="preserve">
+    <value>Save settings</value>
+  </data>
+  <data name="SavedUrl" xml:space="preserve">
+    <value>Saved: {0}</value>
+  </data>
+  <data name="SelectCustomCacheDir" xml:space="preserve">
+    <value>Select Custom Pipeline / Shader Cache Directory</value>
+  </data>
+  <data name="SelectCustomRunnersDir" xml:space="preserve">
+    <value>Select Custom Runners Directory</value>
+  </data>
+  <data name="SelectGameExe" xml:space="preserve">
+    <value>Select Game Exe</value>
+  </data>
+  <data name="SelectGameExeDialog" xml:space="preserve">
+    <value>Select the game exe (Game.exe)</value>
+  </data>
+  <data name="SelectGameFolder" xml:space="preserve">
+    <value>Select Game Folder</value>
+  </data>
+  <data name="SelectGameFolderDialog" xml:space="preserve">
+    <value>Select the game folder</value>
+  </data>
+  <data name="SelectRunner" xml:space="preserve">
+    <value>Please select a runner</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="SeriesSBalanced" xml:space="preserve">
+    <value>1113x626 (Balanced)</value>
+  </data>
+  <data name="SeriesSFaster" xml:space="preserve">
+    <value>Series S (faster)</value>
+  </data>
+  <data name="SeriesSPerformance" xml:space="preserve">
+    <value>960x540 (Performance)</value>
+  </data>
+  <data name="SeriesSPicture" xml:space="preserve">
+    <value>SERIES S PICTURE (sets the DLSS mode)</value>
+  </data>
+  <data name="SeriesSQuality" xml:space="preserve">
+    <value>1280x720 (Quality)</value>
+  </data>
+  <data name="SeriesXPicture" xml:space="preserve">
+    <value>SERIES X PICTURE</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsDescription" xml:space="preserve">
+    <value>Configure your game directory, executable path, storage, and launcher updates.</value>
+  </data>
+  <data name="SetupComplete" xml:space="preserve">
+    <value>Done. You can launch the game now.</value>
+  </data>
+  <data name="SetupIncomplete" xml:space="preserve">
+    <value>Setup did not finish. Check the messages above.</value>
+  </data>
+  <data name="ShaderCache" xml:space="preserve">
+    <value>Pipeline / Shader Cache</value>
+  </data>
+  <data name="ShowFps" xml:space="preserve">
+    <value>FPS at the top</value>
+  </data>
+  <data name="ShowFpsTooltip" xml:space="preserve">
+    <value>Shows the frame rate at the top of the picture.</value>
+  </data>
+  <data name="SkippedLines" xml:space="preserve">
+    <value> Skipped {0} line(s). {1}</value>
+  </data>
+  <data name="SourceAndBuild" xml:space="preserve">
+    <value>Source: {0} · built: {1}</value>
+  </data>
+  <data name="SourceNewerThanBuild" xml:space="preserve">
+    <value>Source newer than build</value>
+  </data>
+  <data name="SourceNotBuilt" xml:space="preserve">
+    <value>Source: {0} · not built yet</value>
+  </data>
+  <data name="SourceUpdateIncomplete" xml:space="preserve">
+    <value>Source update did not finish. Check the messages above.</value>
+  </data>
+  <data name="Stability" xml:space="preserve">
+    <value>Stability</value>
+  </data>
+  <data name="Stable" xml:space="preserve">
+    <value>Stable</value>
+  </data>
+  <data name="StatsPanel" xml:space="preserve">
+    <value>Stats panel (F3)</value>
+  </data>
+  <data name="StatsPanelTooltip" xml:space="preserve">
+    <value>The stats panel in the game.</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="StopGame" xml:space="preserve">
+    <value>■  Stop Game</value>
+  </data>
+  <data name="StorageCache" xml:space="preserve">
+    <value>Storage &amp; Cache</value>
+  </data>
+  <data name="StoryComplete" xml:space="preserve">
+    <value>100% completion</value>
+  </data>
+  <data name="StoryCredits" xml:space="preserve">
+    <value>Main story to the credits</value>
+  </data>
+  <data name="StoryProgress" xml:space="preserve">
+    <value>Story progress</value>
+  </data>
+  <data name="StuckInOpening" xml:space="preserve">
+    <value>Stuck in the opening</value>
+  </data>
+  <data name="TitleUpdate" xml:space="preserve">
+    <value>- New Update available</value>
+  </data>
+  <data name="ToastCloses" xml:space="preserve">
+    <value>Closes in 15s</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="UnknownError" xml:space="preserve">
+    <value>Unknown error</value>
+  </data>
+  <data name="UpToDate" xml:space="preserve">
+    <value>Up to date</value>
+  </data>
+  <data name="UpdateAvailableTooltip" xml:space="preserve">
+    <value>A new launcher update is available</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>Update failed: {0}</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>Update Now</value>
+  </data>
+  <data name="UpdateSource" xml:space="preserve">
+    <value>↻  Update Source</value>
+  </data>
+  <data name="UpdateSourceTooltip" xml:space="preserve">
+    <value>Download or update the runner's source with git. Nothing is built or run.</value>
+  </data>
+  <data name="UpdatedTo" xml:space="preserve">
+    <value>Updated to {0}</value>
+  </data>
+  <data name="Upscale1080" xml:space="preserve">
+    <value>1080p to 1440p</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="VariableName" xml:space="preserve">
+    <value>Variable name</value>
+  </data>
+  <data name="VariableNameDuplicate" xml:space="preserve">
+    <value>This name is already in a row above.</value>
+  </data>
+  <data name="VariableNameEquals" xml:space="preserve">
+    <value>A name cannot contain =.</value>
+  </data>
+  <data name="VariableNameRequired" xml:space="preserve">
+    <value>Add a name.</value>
+  </data>
+  <data name="VariableRowError" xml:space="preserve">
+    <value>Row {0}: {1}</value>
+  </data>
+  <data name="VariableValue" xml:space="preserve">
+    <value>Variable value</value>
+  </data>
+  <data name="VariablesCopied" xml:space="preserve">
+    <value>Copied {0} variable(s) to the clipboard.</value>
+  </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>Welcome to Americas Launcher</value>
+  </data>
+  <data name="WelcomeDescription" xml:space="preserve">
+    <value>Install a runner, choose your settings and launch your own copy of the game. The Launcher is free and will always remain free.</value>
+  </data>
+</root>

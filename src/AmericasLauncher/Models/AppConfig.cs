@@ -3,6 +3,8 @@ namespace AmericasLauncher.Models;
 
 public sealed class AppConfig
 {
+    public string Language { get; set; } = "en";
+
     /// <summary>Nvidia - VIctory page: the folder victory.exe was downloaded to (next to the game files and exe).</summary>
     public string NvidiaFolder { get; set; } = "";
 
