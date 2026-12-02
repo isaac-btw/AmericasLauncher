@@ -38,7 +38,7 @@ Windows üzerinde Xbox Series X|S (GDK) uyumluluk katmanlarını otomatik olarak
 | **KLBF-LAB** | VIctory fork | AMD | [PastiiJay/klbf-lab](https://github.com/PastiiJay/klbf-lab) |
 | **VIctory(Original)** | Orijinal VIctory uyumluluk katmanı | Unknown | [Marvisak/VIctory](https://github.com/Marvisak/VIctory) |
 | **hyphenn - VIctory Based** | VIctory fork | Unknown | [fxceless/victory-fork](https://github.com/fxceless/victory-fork) |
-| **Nvidia - VIctory Based** | VIctory fork (AvatarManz tabanlı) | Nvidia | [trustno1-coder/VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) |
+| **Darner** | VIctory fork (AvatarManz tabanlı) | Nvidia | [TrustNo1-Coder/Darner](https://codeberg.org/TrustNo1-Coder/Darner) |
 | **CGBJ - Victory Based** | VIctory fork | Nvidia | [DoubleGhosty/cool_fox](https://github.com/DoubleGhosty/cool_fox) |
 | **Custom Runner 1 / 2 / 3** | Kendi reponuz (VIctory fork gibi derlenir) | Unknown | Settings > Custom Runners'a girdiğiniz URL |
 

@@ -36,7 +36,7 @@
 | **KLBF-LAB** | VIctory फ़ॉर्क | AMD | [PastiiJay/klbf-lab](https://github.com/PastiiJay/klbf-lab) |
 | **VIctory(Original)** | मूल VIctory कम्पैटिबिलिटी लेयर | Unknown | [Marvisak/VIctory](https://github.com/Marvisak/VIctory) |
 | **hyphenn - VIctory Based** | VIctory फ़ॉर्क | Unknown | [fxceless/victory-fork](https://github.com/fxceless/victory-fork) |
-| **Nvidia - VIctory Based** | VIctory फ़ॉर्क (AvatarManz पर आधारित) | Nvidia | [trustno1-coder/VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) |
+| **Darner** | VIctory फ़ॉर्क (AvatarManz पर आधारित) | Nvidia | [TrustNo1-Coder/Darner](https://codeberg.org/TrustNo1-Coder/Darner) |
 | **CGBJ - Victory Based** | VIctory फ़ॉर्क | Nvidia | [DoubleGhosty/cool_fox](https://github.com/DoubleGhosty/cool_fox) |
 | **Custom Runner 1 / 2 / 3** | आपकी अपनी रिपॉज़िटरी (VIctory फ़ॉर्क की तरह बिल्ड होती है) | Unknown | Settings > Custom Runners में दिया गया URL |
 

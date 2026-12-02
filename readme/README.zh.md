@@ -36,7 +36,7 @@
 | **KLBF-LAB** | VIctory 分支 | AMD | [PastiiJay/klbf-lab](https://github.com/PastiiJay/klbf-lab) |
 | **VIctory(Original)** | 原版 VIctory 兼容层 | Unknown | [Marvisak/VIctory](https://github.com/Marvisak/VIctory) |
 | **hyphenn - VIctory Based** | VIctory 分支 | Unknown | [fxceless/victory-fork](https://github.com/fxceless/victory-fork) |
-| **Nvidia - VIctory Based** | VIctory 分支（基于 AvatarManz） | Nvidia | [trustno1-coder/VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) |
+| **Darner** | VIctory 分支（基于 AvatarManz） | Nvidia | [TrustNo1-Coder/Darner](https://codeberg.org/TrustNo1-Coder/Darner) |
 | **CGBJ - Victory Based** | VIctory 分支 | Nvidia | [DoubleGhosty/cool_fox](https://github.com/DoubleGhosty/cool_fox) |
 | **Custom Runner 1 / 2 / 3** | 您自己的仓库（按 VIctory 分支方式编译） | Unknown | 在 Settings > Custom Runners 中填写的 URL |
 

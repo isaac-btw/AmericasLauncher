@@ -36,7 +36,7 @@ Un launcher moderno per Windows che configura, aggiorna, compila e avvia automat
 | **KLBF-LAB** | Fork di VIctory | AMD | [PastiiJay/klbf-lab](https://github.com/PastiiJay/klbf-lab) |
 | **VIctory(Original)** | Livello di compatibilità VIctory originale | Unknown | [Marvisak/VIctory](https://github.com/Marvisak/VIctory) |
 | **hyphenn - VIctory Based** | Fork di VIctory | Unknown | [fxceless/victory-fork](https://github.com/fxceless/victory-fork) |
-| **Nvidia - VIctory Based** | Fork di VIctory (basato su AvatarManz) | Nvidia | [trustno1-coder/VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) |
+| **Darner** | Fork di VIctory (basato su AvatarManz) | Nvidia | [TrustNo1-Coder/Darner](https://codeberg.org/TrustNo1-Coder/Darner) |
 | **CGBJ - Victory Based** | Fork di VIctory | Nvidia | [DoubleGhosty/cool_fox](https://github.com/DoubleGhosty/cool_fox) |
 | **Custom Runner 1 / 2 / 3** | Il tuo repository (si compila come un fork di VIctory) | Unknown | L'URL inserito in Settings > Custom Runners |
 

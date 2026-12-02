@@ -6,7 +6,7 @@ using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
-// Save and Mods pages: they only show a folder of the Darner runner (victory.exe) and open it. Nothing is changed.
+// Save and Mods pages: they only show a folder of the Darner runner and open it. Nothing is changed.
 public partial class MainWindow
 {
     private const int MaxListedFiles = 500;

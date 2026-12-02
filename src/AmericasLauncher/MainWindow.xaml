@@ -1203,7 +1203,7 @@
                     </Grid>
                 </ScrollViewer>
 
-                <!-- VIEW: NVIDIA - VICTORY BASED (a sub-page of Launch; victory.exe runs here and logs to its own log) -->
+                <!-- VIEW: NVIDIA - VICTORY BASED (a sub-page of Launch; Darner runs here and logs to its own log) -->
                 <Grid x:Name="NvidiaView" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>
@@ -1215,7 +1215,7 @@
                             <Run Text="Darner" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
                             <Run Text="  by TrustNo1-Coder" FontSize="11.5" FontWeight="Normal" Foreground="#94A3B8"/>
                         </TextBlock>
-                        <TextBlock Text="Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest victory.exe from the Darner releases on Codeberg; Play with Framegen starts it and shows its log below."
+                        <TextBlock Text="Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on Codeberg; Play with Framegen starts it and shows its log below."
                                    FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,12"/>
 
                         <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
@@ -1228,8 +1228,8 @@
                                    HorizontalOffset="-6" StaysOpen="False" AllowsTransparency="True">
                                 <Border Background="#1A2030" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="10" Padding="8">
                                     <StackPanel MinWidth="200">
-                                        <Button Style="{StaticResource SecondaryButton}" Content="Delete victory.exe in folder"
-                                                ToolTip="Deletes the victory.exe in the folder you chose." Click="NvidiaDeleteExe_Click"/>
+                                        <Button Style="{StaticResource SecondaryButton}" Content="Delete Darner executable in folder"
+                                                ToolTip="Deletes the Darner executable in the folder you chose." Click="NvidiaDeleteExe_Click"/>
                                     </StackPanel>
                                 </Border>
                             </Popup>
@@ -1238,15 +1238,15 @@
                                 <TextBlock x:Name="NvidiaStatusText" Text="" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="NvidiaInstallButton" Style="{StaticResource PatriotBlueButton}" Content="Install ▾"
-                                            Margin="0,0,10,0" ToolTip="Install last downloads the newest victory.exe. Install old lets you pick an earlier release. Both ask where to save it." Click="NvidiaInstall_Click"/>
+                                            Margin="0,0,10,0" ToolTip="Install last downloads the newest darner.exe. Install old lets you pick an earlier release. Both ask where to save it." Click="NvidiaInstall_Click"/>
                                     <Popup x:Name="NvidiaInstallMenu" PlacementTarget="{Binding ElementName=NvidiaInstallButton}" Placement="Bottom"
                                            StaysOpen="False" AllowsTransparency="True">
                                         <Border Background="#1A2030" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,4,0,0">
                                             <StackPanel MinWidth="170">
                                                 <Button x:Name="NvidiaInstallLastButton" Style="{StaticResource SecondaryButton}" Content="Install last" Margin="0,0,0,6"
-                                                        ToolTip="Downloads the newest victory.exe." Click="NvidiaInstallLast_Click"/>
+                                                        ToolTip="Downloads the newest darner.exe." Click="NvidiaInstallLast_Click"/>
                                                 <Button x:Name="NvidiaInstallOldButton" Style="{StaticResource SecondaryButton}" Content="Install old"
-                                                        ToolTip="Pick an earlier release of victory.exe, for when the newest one is broken." Click="NvidiaInstallOld_Click"/>
+                                                        ToolTip="Pick an earlier release of Darner, for when the newest one is broken." Click="NvidiaInstallOld_Click"/>
                                             </StackPanel>
                                         </Border>
                                     </Popup>
@@ -1439,7 +1439,7 @@
                                 <Button x:Name="NvidiaStopButton" Style="{StaticResource SecondaryButton}" Content="Stop"
                                         Margin="0,0,12,0" IsEnabled="False" Click="NvidiaStop_Click"/>
                                 <Button x:Name="NvidiaFramegenButton" Style="{StaticResource PatriotRedButton}" Content="Launch Game"
-                                        FontSize="15" FontWeight="Bold" Padding="34,13" ToolTip="Starts the downloaded victory.exe." Click="NvidiaFramegen_Click"/>
+                                        FontSize="15" FontWeight="Bold" Padding="34,13" ToolTip="Starts the downloaded Darner executable." Click="NvidiaFramegen_Click"/>
                             </StackPanel>
                         </Grid>
                     </Border>

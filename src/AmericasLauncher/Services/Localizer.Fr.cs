@@ -86,10 +86,10 @@ Release Notes ||| Notes de version
 Buy me a coffee ||| Offrez-moi un café
 Runner: {0}. Check Update, Build, then Play. ||| Runner : {0}. Vérifier les mises à jour, Compiler, puis Jouer.
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| Configurez une fois : choisissez un runner et ses réglages. Ensuite, il ne reste que Vérifier les mises à jour, Compiler et Jouer.
-Darner has nothing to build: Update downloads victory.exe. ||| Darner n'a rien à compiler : Mettre à jour télécharge victory.exe.
+Darner has nothing to build: Update downloads darner.exe. ||| Darner n'a rien à compiler : Mettre à jour télécharge darner.exe.
 Setup saved. Press Check Update. ||| Configuration enregistrée. Appuyez sur Vérifier les mises à jour.
 Checking... ||| Vérification...
-victory.exe is not downloaded yet. Press Update. ||| victory.exe n'est pas encore téléchargé. Appuyez sur Mettre à jour.
+Darner is not downloaded yet. Press Update. ||| Darner n'est pas encore téléchargé. Appuyez sur Mettre à jour.
 A new release is available ({0}). Press Update. ||| Une nouvelle version est disponible ({0}). Appuyez sur Mettre à jour.
 A new release is available. Press Update. ||| Une nouvelle version est disponible. Appuyez sur Mettre à jour.
 Up to date. ||| À jour.
@@ -114,26 +114,27 @@ Delete the Quick Play setup? Installed runners and their settings are kept. ||| 
 Start a new setup? It replaces the current one. ||| Démarrer une nouvelle configuration ? Elle remplacera la configuration actuelle.
 # ---- nvidia page
   by TrustNo1-Coder |||   par TrustNo1-Coder
-Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest victory.exe from the Darner releases on Codeberg; Play with Framegen starts it and shows its log below. ||| Anciennement Nvidia - VIctory : renommé Darner, mais il fonctionne de la même façon. Idéal avec Nvidia. Installer télécharge le victory.exe le plus récent depuis les versions de Darner sur Codeberg ; Jouer avec Framegen le lance et affiche son journal ci-dessous.
+Formerly Nvidia - VIctory: renamed to Darner, but it still runs the same. Best with Nvidia. Install downloads the newest darner.exe from the Darner releases on Codeberg; Play with Framegen starts it and shows its log below. ||| Anciennement Nvidia - VIctory : renommé Darner, mais il fonctionne de la même façon. Idéal avec Nvidia. Installer télécharge le darner.exe le plus récent depuis les versions de Darner sur Codeberg ; Jouer avec Framegen le lance et affiche son journal ci-dessous.
 1. Get the runner ||| 1. Obtenir le runner
 Install ▾ ||| Installer ▾
 Install last ||| Installer la dernière
 Install old ||| Installer une ancienne
-Downloads the newest victory.exe. ||| Télécharge le victory.exe le plus récent.
-Install last downloads the newest victory.exe. Install old lets you pick an earlier release. Both ask where to save it. ||| « Installer la dernière » télécharge le victory.exe le plus récent. « Installer une ancienne » vous laisse choisir une version antérieure. Les deux demandent où l'enregistrer.
-Pick an earlier release of victory.exe, for when the newest one is broken. ||| Choisissez une version antérieure de victory.exe, au cas où la plus récente ne fonctionne pas.
+Downloads the newest darner.exe. ||| Télécharge le darner.exe le plus récent.
+Install last downloads the newest darner.exe. Install old lets you pick an earlier release. Both ask where to save it. ||| « Installer la dernière » télécharge le darner.exe le plus récent. « Installer une ancienne » vous laisse choisir une version antérieure. Les deux demandent où l'enregistrer.
+Pick an earlier release of Darner, for when the newest one is broken. ||| Choisissez une version antérieure de Darner, au cas où la plus récente ne fonctionne pas.
 Install an older version ||| Installer une version antérieure
-Choose a release of victory.exe to download: ||| Choisissez une version de victory.exe à télécharger :
+Choose a Darner release to download: ||| Choisissez une version de Darner à télécharger :
 Loading releases... ||| Chargement des versions...
 Could not load the releases: {0} ||| Impossible de charger les versions : {0}
-No releases with a victory.exe were found. ||| Aucune version avec un victory.exe n'a été trouvée.
+No releases with a Darner executable were found. ||| Aucune version avec un exécutable de Darner n'a été trouvée.
+The latest Darner release has no downloadable executable. ||| La dernière version de Darner ne contient aucun exécutable téléchargeable.
 {0}  (installed) ||| {0}  (installée)
 Install old ||| Installer une ancienne
 Check for updates ||| Vérifier les mises à jour
 Checks whether the runner has a newer release. ||| Vérifie si le runner a une version plus récente.
 2. Play ||| 2. Jouer
 Play with Framegen ||| Jouer avec Framegen
-Starts the downloaded victory.exe. ||| Lance le victory.exe téléchargé.
+Starts the downloaded Darner executable. ||| Lance l’exécutable de Darner téléchargé.
 Stop ||| Arrêter
 3. DLSS settings ||| 3. Réglages DLSS
 The same settings as the game's F1 menu, saved to victory-settings.txt (only these are changed; the rest of the file stays as it is). Applies at the next start. ||| Les mêmes réglages que le menu F1 du jeu, enregistrés dans victory-settings.txt (seuls ceux-ci sont modifiés ; le reste du fichier reste tel quel). Ils s'appliquent au prochain démarrage.
@@ -166,19 +167,19 @@ Log ||| Journal
 Installed: {0} (release {1}) ||| Installée : {0} (version {1})
 Installed: {0} ||| Installée : {0}
 Not installed yet. Click Install. ||| Pas encore installé. Cliquez sur Installer.
-Downloading victory.exe... ||| Téléchargement de victory.exe...
-Downloading victory.exe... {n0}% ||| Téléchargement de victory.exe... {n0} %
-Downloading victory.exe... {n0} MB ||| Téléchargement de victory.exe... {n0} Mo
+Downloading {0}... ||| Téléchargement de {0}...
+Downloading {0}... {n1}% ||| Téléchargement de {0}... {n1} %
+Downloading {0}... {n1} MB ||| Téléchargement de {0}... {n1} Mo
 Install failed: {0} ||| Échec de l'installation : {0}
 Latest release: {0}. The installed version is unknown: click Install to update. ||| Dernière version : {0}. La version installée est inconnue : cliquez sur Installer pour mettre à jour.
 Up to date (release {0}). ||| À jour (version {0}).
 An update is available ({0} -> {1}). Click Install to update. ||| Une mise à jour est disponible ({0} -> {1}). Cliquez sur Installer pour mettre à jour.
 Could not check (offline?). ||| Impossible de vérifier (hors ligne ?).
 Loaded from {0} ||| Chargé depuis {0}
-Saved. Applies at the next start of victory.exe. ||| Enregistré. S'appliquera au prochain lancement de victory.exe.
+Saved. Applies at the next start of Darner. ||| Enregistré. S'appliquera au prochain lancement de Darner.
 Could not save: {0} ||| Impossible d'enregistrer : {0}
 Choose the folder with your game files and exe ||| Choisissez le dossier contenant les fichiers et l'exe du jeu
-victory.exe must be downloaded into the folder where your game files and the game's exe are (the folder that contains game_scarlett_master.exe). ||| victory.exe doit être téléchargé dans le dossier où se trouvent les fichiers et l'exe du jeu (le dossier qui contient game_scarlett_master.exe).
+The Darner executable must be downloaded into the folder where your game files and the game's exe are (the folder that contains game_scarlett_master.exe). ||| L’exécutable de Darner doit être téléchargé dans le dossier où se trouvent les fichiers et l'exe du jeu (le dossier qui contient game_scarlett_master.exe).
 Next, choose that folder. ||| Ensuite, choisissez ce dossier.
 # ---- keybinds window
 Mouse and keyboard defaults (Darner) ||| Touches souris et clavier par défaut (Darner)
@@ -408,11 +409,11 @@ Picture ||| Image
 Hardware ray tracing ||| Ray tracing matériel
 The rays of the game on the ray tracing cores of the card. A trial: in place of Ray tracing above, not with it. The ray tracing shaders are translated again. ||| Les rayons du jeu sur les cœurs de ray tracing de la carte. Un essai : à la place du ray tracing ci-dessus, et non avec lui. Les shaders de ray tracing sont de nouveau traduits.
 More options ||| Plus d'options
-Delete victory.exe in folder ||| Supprimer victory.exe du dossier
-Deletes the victory.exe in the folder you chose. ||| Supprime le victory.exe du dossier que vous avez choisi.
-Stop the game before deleting victory.exe. ||| Arrêtez le jeu avant de supprimer victory.exe.
-There is no victory.exe to delete yet. Install the runner first. ||| Il n'y a pas encore de victory.exe à supprimer. Installez d'abord le runner.
-Could not delete victory.exe: {0} ||| Impossible de supprimer victory.exe : {0}
+Delete Darner executable in folder ||| Supprimer exécutable de Darner du dossier
+Deletes the Darner executable in the folder you chose. ||| Supprime l’exécutable de Darner du dossier que vous avez choisi.
+Stop the game before deleting the Darner executable. ||| Arrêtez le jeu avant de supprimer l’exécutable de Darner.
+There is no Darner executable to delete yet. Install the runner first. ||| Il n'y a pas encore d’exécutable de Darner à supprimer. Installez d'abord le runner.
+Could not delete the Darner executable: {0} ||| Impossible de supprimer l’exécutable de Darner : {0}
 1. Custom Runner 1 ||| 1. Runner personnalisé 1
 2. Custom Runner 2 ||| 2. Runner personnalisé 2
 3. Custom Runner 3 ||| 3. Runner personnalisé 3
