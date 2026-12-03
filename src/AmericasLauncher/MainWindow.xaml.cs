@@ -2211,54 +2211,70 @@ public partial class MainWindow : Window
         _launchProfile = profile;
         SetLaunchUi(true);
 
-        try
+        await Start(null);
+
+        // Also the restart Darner's F1 menu asks for on Linux (extraEnv: its variables).
+        async Task Start(IReadOnlyDictionary<string, string>? extraEnv)
         {
-            var options = _launchStore.Get(profile.Id);
-            var process = await _launcher.Launch(
-                profile, _config.GameFolder, _config.GameExe, Log,
-                onExited: () =>
-                {
-                    try { Dispatcher.Invoke(() => EndLaunch(cts)); }
-                    catch { /* the window is closing */ }
-                },
-                ct: cts.Token,
-                options: options,
-                consoleMode: SelectedConsoleMode,
-                gpu: SelectedGpu,
-                useRecommended: _config.UseRecommended);
-
-            // Stop was clicked just as the game process was being started: close it right away.
-            if (!ReferenceEquals(_launchCts, cts))
+            try
             {
-                try { process.Kill(entireProcessTree: true); } catch { /* already exited */ }
-                return;
-            }
-
-            _runningProcess = process;
-            // The log's input box writes to the game's input.
-            SetLogInputSender(text =>
-            {
-                try
-                {
-                    if (!process.HasExited)
+                var options = _launchStore.Get(profile.Id);
+                var process = await _launcher.Launch(
+                    profile, _config.GameFolder, _config.GameExe, Log,
+                    onExited: () =>
                     {
-                        process.StandardInput.WriteLine(text);
-                        process.StandardInput.Flush();
-                    }
+                        var restart = LaunchService.TakeDarnerRestart();
+                        try
+                        {
+                            Dispatcher.Invoke(() =>
+                            {
+                                if (restart == null || !ReferenceEquals(_launchCts, cts)) { EndLaunch(cts); return; }
+                                Log("Starting the game again (F1 menu)...");
+                                _ = Start(restart);
+                            });
+                        }
+                        catch { /* the window is closing */ }
+                    },
+                    ct: cts.Token,
+                    options: options,
+                    consoleMode: SelectedConsoleMode,
+                    gpu: SelectedGpu,
+                    useRecommended: _config.UseRecommended,
+                    extraEnv: extraEnv);
+
+                // Stop was clicked just as the game process was being started: close it right away.
+                if (!ReferenceEquals(_launchCts, cts))
+                {
+                    try { process.Kill(entireProcessTree: true); } catch { /* already exited */ }
+                    return;
                 }
-                catch { /* the game has exited */ }
-            });
-            Log("Started.");
-        }
-        catch (OperationCanceledException)
-        {
-            // Stop Game: StopGame() has already cleaned up and logged.
-            EndLaunch(cts);
-        }
-        catch (Exception ex)
-        {
-            if (ReferenceEquals(_launchCts, cts)) Log("ERROR: " + ex.Message);
-            EndLaunch(cts);
+
+                _runningProcess = process;
+                // The log's input box writes to the game's input.
+                SetLogInputSender(text =>
+                {
+                    try
+                    {
+                        if (!process.HasExited)
+                        {
+                            process.StandardInput.WriteLine(text);
+                            process.StandardInput.Flush();
+                        }
+                    }
+                    catch { /* the game has exited */ }
+                });
+                Log("Started.");
+            }
+            catch (OperationCanceledException)
+            {
+                // Stop Game: StopGame() has already cleaned up and logged.
+                EndLaunch(cts);
+            }
+            catch (Exception ex)
+            {
+                if (ReferenceEquals(_launchCts, cts)) Log("ERROR: " + ex.Message);
+                EndLaunch(cts);
+            }
         }
     }
 

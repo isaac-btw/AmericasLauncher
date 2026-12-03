@@ -15,7 +15,8 @@ public sealed class LaunchService
     public async Task<Process> Launch(
         RunnerProfile p, string gameFolder, string gameExe, Action<string> log,
         Action? onExited = null, CancellationToken ct = default,
-        RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true)
+        RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true,
+        IReadOnlyDictionary<string, string>? extraEnv = null)
     {
         var exe = RunnerService.ExePath(p);
         if (!File.Exists(exe)) throw new FileNotFoundException($"{p.Name} is not installed yet.", exe);
@@ -95,6 +96,8 @@ public sealed class LaunchService
             RedirectStandardInput = true   // the Launch log's input box writes to the game
         };
         LaunchOptionsService.Apply(psi.Environment, env);
+        foreach (var (k, v) in extraEnv ?? new Dictionary<string, string>()) psi.Environment[k] = v;
+        if (File.Exists(DarnerRestartFile)) File.Delete(DarnerRestartFile);   // a stale request
         psi.Environment["AL_EXE"] = exe;
         psi.Environment["AL_ARGS"] = args;
         psi.Environment["AL_LOG"] = GameLogPath;
@@ -145,6 +148,21 @@ public sealed class LaunchService
 
         tail = Task.Run(() => TailAsync(GameLogPath, log, tailDone.Token));
         return process;
+    }
+
+    private static string DarnerRestartFile => Path.Combine(Paths.GameLocalAppData, "darner", "darner-restart.txt");
+
+    /// <summary>
+    /// Linux: the variables of the restart Darner's F1 menu asked for (it cannot start itself again under Proton),
+    /// or null if it asked for none.
+    /// </summary>
+    public static Dictionary<string, string>? TakeDarnerRestart()
+    {
+        if (!OperatingSystem.IsLinux() || !File.Exists(DarnerRestartFile)) return null;
+        var vars = File.ReadAllLines(DarnerRestartFile).Select(l => l.Split('=', 2)).Where(kv => kv.Length == 2)
+            .ToDictionary(kv => kv[0].Trim(), kv => kv[1].Trim());
+        File.Delete(DarnerRestartFile);
+        return vars;
     }
 
     public static string GameLogPath => Path.Combine(Paths.Root, "logs", "game.log");
