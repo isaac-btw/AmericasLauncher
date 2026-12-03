@@ -101,7 +101,7 @@ public sealed class LaunchService
         if (OperatingSystem.IsLinux())
         {
             // umu-run (Proton) runs the exe; sh does the redirect that cmd does on Windows.
-            if (!await Proton.EnsureUmuAsync(log, ct)) throw new InvalidOperationException("umu-run is needed to run the runner.");
+            if (!await Proton.EnsureAsync(log, ct)) throw new InvalidOperationException("umu-run is needed to run the runner.");
             psi.FileName = exe;
             psi.Arguments = args;
             Proton.Wrap(psi);

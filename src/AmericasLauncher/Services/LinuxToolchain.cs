@@ -58,6 +58,17 @@ public static partial class Tools
         return client;
     }
 
+    /// <summary>The download link of the first asset of a GitHub repo's latest release whose name matches.</summary>
+    internal static async Task<string> LatestAssetUrlAsync(HttpClient http, string repo, Func<string, bool> match, CancellationToken ct)
+    {
+        using var release = JsonDocument.Parse(await http.GetStringAsync($"https://api.github.com/repos/{repo}/releases/latest", ct));
+        return release.RootElement.GetProperty("assets").EnumerateArray()
+            .Where(a => match(a.GetProperty("name").GetString() ?? ""))
+            .Select(a => a.GetProperty("browser_download_url").GetString())
+            .FirstOrDefault(u => u != null)
+            ?? throw new InvalidOperationException($"The latest {repo} release has no download for this computer.");
+    }
+
     private static readonly string[] CrossTools = ["clang-cl", "lld-link", "llvm-lib"];
 
     /// <summary>The Linux stand-in for the "vsbuildtools" dependency: LLVM's MSVC-style tools and cargo-xwin.</summary>
@@ -151,11 +162,7 @@ public static partial class Tools
         log("[..] Downloading cargo-xwin (builds Windows programs on Linux).");
         var arch = RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "aarch64" : "x86_64";
         using var http = Http();
-        var release = JsonDocument.Parse(await http.GetStringAsync("https://api.github.com/repos/rust-cross/cargo-xwin/releases/latest", ct));
-        var url = release.RootElement.GetProperty("assets").EnumerateArray()
-            .Select(a => a.GetProperty("browser_download_url").GetString())
-            .FirstOrDefault(u => u != null && u.EndsWith($".{arch}-unknown-linux-musl.tar.gz", StringComparison.Ordinal))
-            ?? throw new InvalidOperationException("No cargo-xwin download for this computer.");
+        var url = await LatestAssetUrlAsync(http, "rust-cross/cargo-xwin", n => n.EndsWith($".{arch}-unknown-linux-musl.tar.gz", StringComparison.Ordinal), ct);
         Directory.CreateDirectory(Bin);
         await using var gz = new GZipStream(await http.GetStreamAsync(url, ct), CompressionMode.Decompress);
         await using var tar = new TarReader(gz);

@@ -130,6 +130,7 @@ public static class ProcessRunner
         if (!string.IsNullOrEmpty(workingDirectory)) psi.WorkingDirectory = workingDirectory;
         NoGitPrompts(psi.Environment);
         if (environment != null) LaunchOptionsService.Apply(psi.Environment, environment);
+        if (fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) await Proton.EnsureAsync(log, ct);
 
         using var process = new Process { StartInfo = Proton.Wrap(psi) };
         process.Start();

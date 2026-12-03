@@ -2,9 +2,9 @@
 using System.Diagnostics;
 using System.Formats.Tar;
 using System.IO;
+using System.IO.Compression;
 using System.Net.Http;
 using System.Text;
-using System.Text.Json;
 
 namespace AmericasLauncher.Services;
 
@@ -14,8 +14,7 @@ namespace AmericasLauncher.Services;
 /// </summary>
 public static class Proton
 {
-    private const string UmuRepo = "Open-Wine-Components/umu-launcher";
-    private static readonly SemaphoreSlim UmuLock = new(1, 1);
+    private static readonly SemaphoreSlim DownloadLock = new(1, 1);
 
     private static string UmuDir => Path.Combine(Paths.Root, "tools", "umu");
     private static string BundledUmu => Path.Combine(UmuDir, "umu", "umu-run");
@@ -23,11 +22,66 @@ public static class Proton
     /// <summary>umu-run from PATH, else the copy the launcher downloaded, else null.</summary>
     public static string? UmuRun => Tools.Find("umu-run") ?? (File.Exists(BundledUmu) ? BundledUmu : null);
 
-    /// <summary>Downloads the umu-launcher zipapp when no umu-run is installed. Returns false if that failed.</summary>
-    public static async Task<bool> EnsureUmuAsync(Action<string> log, CancellationToken ct = default)
+    private static string DxcDir => Path.Combine(Paths.Root, "tools", "dxc");
+    private static bool HasDxc => File.Exists(Path.Combine(DxcDir, "dxcompiler.dll"));
+    private static bool _dxcFailed;   // tried once this session; Wrap does not retry every start
+
+    /// <summary>Gets what Wrap needs: umu-run and DXC. Returns false if umu-run is missing.</summary>
+    public static async Task<bool> EnsureAsync(Action<string> log, CancellationToken ct = default)
     {
-        if (!OperatingSystem.IsLinux() || UmuRun != null) return true;
-        await UmuLock.WaitAsync(ct);
+        if (!OperatingSystem.IsLinux()) return true;
+        await EnsureDxcAsync(log, ct);
+        return await EnsureUmuAsync(log, ct);
+    }
+
+    /// <summary>
+    /// Microsoft's DXC (dxcompiler.dll, dxil.dll). Windows compiles some runner shaders with its own d3dcompiler_47;
+    /// Wine's cannot, so the runners fall back to DXC (without it Darner shows a black screen).
+    /// </summary>
+    private static async Task EnsureDxcAsync(Action<string> log, CancellationToken ct)
+    {
+        if (HasDxc || _dxcFailed) return;
+        await DownloadLock.WaitAsync(ct);
+        var tmp = DxcDir + ".tmp";
+        try
+        {
+            if (HasDxc) return;
+            log("[..] Downloading DXC (Microsoft's shader compiler, needed under Proton)...");
+            using var http = Tools.Http();
+            var url = await Tools.LatestAssetUrlAsync(http, "microsoft/DirectXShaderCompiler",
+                n => n.StartsWith("dxc_", StringComparison.Ordinal) && n.EndsWith(".zip", StringComparison.Ordinal), ct);
+            if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
+            Directory.CreateDirectory(tmp);
+            var file = Path.Combine(tmp, "dxc.zip");
+            await using (var src = await http.GetStreamAsync(url, ct))
+            await using (var dst = File.Create(file))
+                await src.CopyToAsync(dst, ct);
+            using (var zip = ZipFile.OpenRead(file))
+                foreach (var dll in new[] { "dxcompiler.dll", "dxil.dll" })
+                    // entry names use backslashes
+                    zip.Entries.First(e => e.FullName.Replace('\\', '/') == "bin/x64/" + dll).ExtractToFile(Path.Combine(tmp, dll));
+            File.Delete(file);
+            if (Directory.Exists(DxcDir)) Directory.Delete(DxcDir, true);
+            Directory.Move(tmp, DxcDir);
+            log("[ok] DXC downloaded.");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _dxcFailed = true;
+            log("[!!] Could not download DXC, so some runners may show a black screen: " + ex.Message);
+        }
+        finally
+        {
+            try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch (IOException) { }
+            DownloadLock.Release();
+        }
+    }
+
+    /// <summary>Downloads the umu-launcher zipapp when no umu-run is installed. Returns false if that failed.</summary>
+    private static async Task<bool> EnsureUmuAsync(Action<string> log, CancellationToken ct)
+    {
+        if (UmuRun != null) return true;
+        await DownloadLock.WaitAsync(ct);
         try
         {
             if (UmuRun != null) return true;
@@ -38,11 +92,7 @@ public static class Proton
             }
             log("[..] Downloading umu-launcher (runs the runners with Proton)...");
             using var http = Tools.Http();
-            var release = await http.GetStringAsync($"https://api.github.com/repos/{UmuRepo}/releases/latest", ct);
-            var url = JsonDocument.Parse(release).RootElement.GetProperty("assets").EnumerateArray()
-                .Select(a => a.GetProperty("browser_download_url").GetString())
-                .FirstOrDefault(u => u != null && u.EndsWith("-zipapp.tar", StringComparison.Ordinal))
-                ?? throw new InvalidOperationException("The umu-launcher release has no zipapp.");
+            var url = await Tools.LatestAssetUrlAsync(http, "Open-Wine-Components/umu-launcher", n => n.EndsWith("-zipapp.tar", StringComparison.Ordinal), ct);
             var tmp = UmuDir + ".tmp";
             if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
             Directory.CreateDirectory(tmp);
@@ -58,7 +108,7 @@ public static class Proton
             log("[!!] Could not download umu-launcher: " + ex.Message);
             return false;
         }
-        finally { UmuLock.Release(); }
+        finally { DownloadLock.Release(); }
     }
 
     /// <summary>The path as a Windows program in the prefix sees it (Z: is the Linux root).</summary>
@@ -73,9 +123,9 @@ public static class Proton
     {
         if (!OperatingSystem.IsLinux() || !psi.FileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return psi;
         var umu = UmuRun;
-        if (umu == null)
+        if (umu == null || !HasDxc)
         {
-            EnsureUmuAsync(_ => { }).GetAwaiter().GetResult();
+            EnsureAsync(_ => { }).GetAwaiter().GetResult();
             umu = UmuRun ?? throw new InvalidOperationException(
                 "umu-run was not found and could not be downloaded. Install umu-launcher (and python3) with your package manager.");
         }
@@ -100,6 +150,13 @@ public static class Proton
             env.TryAdd("PROTON_ENABLE_NVAPI", "1");
             env.TryAdd("VKD3D_DISABLE_EXTENSIONS", "VK_NV_raw_access_chains");
             env.TryAdd("VKD3D_CONFIG", "no_descriptor_heap");
+        }
+        if (HasDxc)
+        {
+            // DXC for runners that load it by name (Wine's PATH) or are told where it is.
+            var dxc = WinPath(DxcDir);
+            env.TryAdd("WINEPATH", dxc);
+            env.TryAdd("DARNER_DXC", dxc);
         }
         // Without hidraw, DualShock 4 / DualSense pads show up as XInput pads (Valve's list, as in Proton's own script).
         env.TryAdd("PROTON_DISABLE_HIDRAW", "0x054C/0x05C4,0x054C/0x09CC,0x054C/0x0BA0,0x054C/0x0CE6,0x054C/0x0DF2");
