@@ -113,11 +113,17 @@ public sealed class LaunchService
         }
         if (envConsole != null) psi.Environment["XCL_DEVICE_TYPE"] = envConsole;
 
+#if AVALONIA
+        var awake = await IdleInhibit.HoldAsync("A game is running");
+#else
+        IDisposable? awake = null;
+#endif
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
         var tailDone = new CancellationTokenSource();
         Task? tail = null;
         process.Exited += (_, _) =>
         {
+            awake?.Dispose();
             try
             {
                 tailDone.Cancel();
@@ -132,6 +138,7 @@ public sealed class LaunchService
 
         if (!process.Start())
         {
+            awake?.Dispose();
             process.Dispose();
             throw new InvalidOperationException("Failed to start the process.");
         }
