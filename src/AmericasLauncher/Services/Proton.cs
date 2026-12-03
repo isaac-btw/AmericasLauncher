@@ -36,7 +36,7 @@ public static class Proton
         if (!await EnsureUmuAsync(log, ct)) return false;
         if (!Directory.Exists(System32))
         {
-            log("[..] Setting up the Proton prefix (first start only; it also downloads Proton if it is missing, about 1 GB)...");
+            log("[..] Setting up the Proton prefix (first start only; it also downloads GE-Proton if it is missing, about 600 MB)...");
             var psi = new ProcessStartInfo(UmuRun!) { UseShellExecute = false };
             psi.ArgumentList.Add("");   // umu-run "": create the prefix, run nothing
             SetEnv(psi);
@@ -130,7 +130,7 @@ public static class Proton
                 await TarFile.ExtractToDirectoryAsync(tar, tmp, overwriteFiles: true, ct);
             if (Directory.Exists(UmuDir)) Directory.Delete(UmuDir, true);
             Directory.Move(tmp, UmuDir);
-            log("[ok] umu-launcher downloaded. The first start also downloads Proton (about 1 GB), so it takes a while.");
+            log("[ok] umu-launcher downloaded. The first start also downloads GE-Proton (about 600 MB), so it takes a while.");
             return UmuRun != null;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -181,6 +181,8 @@ public static class Proton
         var env = psi.Environment;
         env["WINEPREFIX"] = Paths.Prefix;
         env.TryAdd("GAMEID", "umu-default");
+        // umu downloads and updates it. UMU-Proton 11.0-2e crashes NVIDIA's shader compiler in Darner.
+        env.TryAdd("PROTONPATH", "GE-Proton");
         env.TryAdd("STORE", "none");
         // Known fixes for these runners on NVIDIA (GPU hangs and faults in vkd3d-proton) and DLSS.
         if (HasNvidia)
