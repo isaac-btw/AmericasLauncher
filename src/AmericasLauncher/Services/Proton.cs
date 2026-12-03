@@ -171,9 +171,13 @@ public static class Proton
     }
 
     /// <summary>The environment every start in the launcher's prefix gets.</summary>
+    private static string ShaderCache(string name) => Path.Combine(Paths.Root, "cache", name);
+
     private static void SetEnv(ProcessStartInfo psi)
     {
         Directory.CreateDirectory(Paths.Prefix);
+        Directory.CreateDirectory(ShaderCache("nvidia"));
+        Directory.CreateDirectory(ShaderCache("vkd3d"));
         var env = psi.Environment;
         env["WINEPREFIX"] = Paths.Prefix;
         env.TryAdd("GAMEID", "umu-default");
@@ -184,7 +188,14 @@ public static class Proton
             env.TryAdd("PROTON_ENABLE_NVAPI", "1");
             env.TryAdd("VKD3D_DISABLE_EXTENSIONS", "VK_NV_raw_access_chains");
             env.TryAdd("VKD3D_CONFIG", "no_descriptor_heap");
+            // Steam sets NVIDIA's shader disk cache for its own games, umu does not: without it every start
+            // compiles every pipeline again. A size of 4 GiB or more is read as 0.
+            env.TryAdd("__GL_SHADER_DISK_CACHE", "1");
+            env.TryAdd("__GL_SHADER_DISK_CACHE_PATH", ShaderCache("nvidia"));
+            env.TryAdd("__GL_SHADER_DISK_CACHE_SIZE", uint.MaxValue.ToString());
+            env.TryAdd("__GL_SHADER_DISK_CACHE_SKIP_CLEANUP", "1");
         }
+        env.TryAdd("VKD3D_SHADER_CACHE_PATH", ShaderCache("vkd3d"));
         // Without hidraw, DualShock 4 / DualSense pads show up as XInput pads (Valve's list, as in Proton's own script).
         env.TryAdd("PROTON_DISABLE_HIDRAW", "0x054C/0x05C4,0x054C/0x09CC,0x054C/0x0BA0,0x054C/0x0CE6,0x054C/0x0DF2");
     }
