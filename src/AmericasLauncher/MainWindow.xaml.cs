@@ -798,7 +798,7 @@ public partial class MainWindow : Window
         var home = Environment.GetEnvironmentVariable("VICTORY_HOME");
         var dir = !string.IsNullOrWhiteSpace(home)
             ? home
-            : Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA") ?? "", "darner");
+            : Path.Combine(Paths.GameLocalAppData, "darner");
         return Path.Combine(dir, "darner-settings.txt");
     }
 
