@@ -25,13 +25,43 @@ public static class Proton
     private static string DxcDir => Path.Combine(Paths.Root, "tools", "dxc");
     private static bool HasDxc => File.Exists(Path.Combine(DxcDir, "dxcompiler.dll"));
     private static bool _dxcFailed;   // tried once this session; Wrap does not retry every start
+    private static string System32 => Path.Combine(Paths.Prefix, "drive_c", "windows", "system32");
+    private static bool Ready => UmuRun != null && Directory.Exists(System32) && (HasDxc || _dxcFailed);
 
-    /// <summary>Gets what Wrap needs: umu-run and DXC. Returns false if umu-run is missing.</summary>
+    /// <summary>Gets what Wrap needs: umu-run, the prefix and DXC in it. Returns false if umu-run is missing.</summary>
     public static async Task<bool> EnsureAsync(Action<string> log, CancellationToken ct = default)
     {
         if (!OperatingSystem.IsLinux()) return true;
         await EnsureDxcAsync(log, ct);
-        return await EnsureUmuAsync(log, ct);
+        if (!await EnsureUmuAsync(log, ct)) return false;
+        if (!Directory.Exists(System32))
+        {
+            log("[..] Setting up the Proton prefix (first start only; it also downloads Proton if it is missing, about 1 GB)...");
+            var psi = new ProcessStartInfo(UmuRun!) { UseShellExecute = false };
+            psi.ArgumentList.Add("");   // umu-run "": create the prefix, run nothing
+            SetEnv(psi);
+            using var p = Process.Start(psi)!;
+            await p.WaitForExitAsync(ct);
+            log(Directory.Exists(System32) ? "[ok] Proton prefix ready." : $"[!!] The Proton prefix was not created (exit code {p.ExitCode}).");
+        }
+        InstallDxc();
+        return true;
+    }
+
+    /// <summary>Copies DXC into the prefix's system32: the runners load it by name from there.</summary>
+    private static void InstallDxc()
+    {
+        if (!HasDxc || !Directory.Exists(System32)) return;
+        try
+        {
+            foreach (var dll in new[] { "dxcompiler.dll", "dxil.dll" })
+            {
+                var src = Path.Combine(DxcDir, dll);
+                var dst = Path.Combine(System32, dll);
+                if (!File.Exists(dst) || new FileInfo(dst).Length != new FileInfo(src).Length) File.Copy(src, dst, true);
+            }
+        }
+        catch (IOException) { /* in use by a running runner: the copy there works */ }
     }
 
     /// <summary>
@@ -122,13 +152,10 @@ public static class Proton
     public static ProcessStartInfo Wrap(ProcessStartInfo psi)
     {
         if (!OperatingSystem.IsLinux() || !psi.FileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return psi;
-        var umu = UmuRun;
-        if (umu == null || !HasDxc)
-        {
-            EnsureAsync(_ => { }).GetAwaiter().GetResult();
-            umu = UmuRun ?? throw new InvalidOperationException(
-                "umu-run was not found and could not be downloaded. Install umu-launcher (and python3) with your package manager.");
-        }
+        if (!Ready) EnsureAsync(_ => { }).GetAwaiter().GetResult();   // callers normally await EnsureAsync first
+        InstallDxc();
+        var umu = UmuRun ?? throw new InvalidOperationException(
+            "umu-run was not found and could not be downloaded. Install umu-launcher (and python3) with your package manager.");
 
         var args = new List<string> { psi.FileName };
         args.AddRange(psi.ArgumentList.Count > 0 ? psi.ArgumentList : SplitArgs(psi.Arguments));
@@ -139,6 +166,13 @@ public static class Proton
         foreach (var a in args) psi.ArgumentList.Add(a);
         if (string.IsNullOrEmpty(psi.WorkingDirectory)) psi.WorkingDirectory = Path.GetDirectoryName(args[0]);
 
+        SetEnv(psi);
+        return psi;
+    }
+
+    /// <summary>The environment every start in the launcher's prefix gets.</summary>
+    private static void SetEnv(ProcessStartInfo psi)
+    {
         Directory.CreateDirectory(Paths.Prefix);
         var env = psi.Environment;
         env["WINEPREFIX"] = Paths.Prefix;
@@ -151,16 +185,8 @@ public static class Proton
             env.TryAdd("VKD3D_DISABLE_EXTENSIONS", "VK_NV_raw_access_chains");
             env.TryAdd("VKD3D_CONFIG", "no_descriptor_heap");
         }
-        if (HasDxc)
-        {
-            // DXC for runners that load it by name (Wine's PATH) or are told where it is.
-            var dxc = WinPath(DxcDir);
-            env.TryAdd("WINEPATH", dxc);
-            env.TryAdd("DARNER_DXC", dxc);
-        }
         // Without hidraw, DualShock 4 / DualSense pads show up as XInput pads (Valve's list, as in Proton's own script).
         env.TryAdd("PROTON_DISABLE_HIDRAW", "0x054C/0x05C4,0x054C/0x09CC,0x054C/0x0BA0,0x054C/0x0CE6,0x054C/0x0DF2");
-        return psi;
     }
 
     private static bool HasNvidia => Directory.Exists("/proc/driver/nvidia");

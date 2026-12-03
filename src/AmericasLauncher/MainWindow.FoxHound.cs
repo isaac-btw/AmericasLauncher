@@ -226,11 +226,12 @@ public partial class MainWindow
         }
     }
 
-    private void FoxHoundOpen_Click(object sender, RoutedEventArgs e)
+    private async void FoxHoundOpen_Click(object sender, RoutedEventArgs e)
     {
         if (!FoxHoundInstalled) return;
         try
         {
+            await Proton.EnsureAsync(s => FoxHoundStatusText.Text = s);
             Process.Start(Proton.Wrap(new ProcessStartInfo(FoxHoundExe) { WorkingDirectory = FoxHoundRoot, UseShellExecute = true }));
         }
         catch (Exception ex)

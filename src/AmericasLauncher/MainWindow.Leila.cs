@@ -199,7 +199,7 @@ public partial class MainWindow
     }
 
     /// <summary>Launch for Leila: starts leila.exe with no arguments. Leila itself handles the rest.</summary>
-    private void LaunchLeila(RunnerProfile profile)
+    private async void LaunchLeila(RunnerProfile profile)
     {
         var cts = new CancellationTokenSource();
         _launchCts = cts;
@@ -207,6 +207,7 @@ public partial class MainWindow
         SetLaunchUi(true);
         try
         {
+            await Proton.EnsureAsync(Log, cts.Token);
             var process = Process.Start(Proton.Wrap(new ProcessStartInfo(LeilaExe)
             {
                 WorkingDirectory = _config.LeilaFolder,
