@@ -494,5 +494,49 @@ Failed to load: ||| Не удалось загрузить:
 Install failed: ||| Установка не удалась:
 Loaded from ||| Загружено из
 Update failed: ||| Обновление не удалось:
+# System Check (Settings)
+System Check ||| Проверка системы
+Low FPS? Checks what on this PC can slow the game down (Resizable BAR, PCIe link, GPU scheduling, power plan) and copies a report to paste into a GitHub issue. ||| Низкий FPS? Проверяет, что на этом ПК может замедлять игру (Resizable BAR, канал PCIe, планирование GPU, схема питания), и копирует отчёт для вставки в issue на GitHub.
+Check Again ||| Проверить снова
+Copy Report ||| Копировать отчёт
+Copies the results, the selected runner and the last lines of game.log (your user folder is hidden) ||| Копирует результаты, выбранный раннер и последние строки game.log (папка пользователя скрыта)
+Checking... ||| Проверка...
+{n0} thing(s) can slow the game down. ||| Найдено проблем, которые могут замедлять игру: {n0}.
+Nothing found that slows the game down. ||| Ничего, что замедляет игру, не найдено.
+The check failed: {0} ||| Проверка не удалась: {0}
+Report copied. Paste it into your GitHub issue. ||| Отчёт скопирован. Вставьте его в issue на GitHub.
+Graphics card ||| Видеокарта
+Two graphics cards ||| Две видеокарты
+PCIe link ||| Канал PCIe
+CPU ||| Процессор
+Memory ||| Память
+GPU scheduling (HAGS) ||| Планирование GPU (HAGS)
+Game Mode ||| Игровой режим
+Power plan ||| Схема питания
+Not checked ||| Не проверено
+Not found ||| Не найдено
+Unknown ||| Неизвестно
+Built-in + dedicated ||| Встроенная + дискретная
+On ||| Вкл.
+Windows default (not set) ||| По умолчанию Windows (не задано)
+Off (BAR1 {n0} MiB) ||| Выкл. (BAR1 {n0} МиБ)
+On (BAR1 {0}) ||| Вкл. (BAR1 {0})
+Only checked on Nvidia cards. Make sure Resizable BAR (Smart Access Memory) is on in the BIOS. ||| Проверяется только на картах Nvidia. Убедитесь, что Resizable BAR (Smart Access Memory) включён в BIOS.
+DirectX did not list a graphics card. Install the newest driver of your card. ||| DirectX не нашёл видеокарту. Установите новейший драйвер для вашей карты.
+Less than 6 GB of video memory: lower the resolution and texture settings. ||| Меньше 6 ГБ видеопамяти: снизьте разрешение и качество текстур.
+This PC also has a built-in graphics chip. If the game is slow, make sure it runs on {0}: Windows Settings > System > Display > Graphics, add the runner's exe and pick High performance. ||| На этом ПК есть и встроенная графика. Если игра тормозит, убедитесь, что она работает на {0}: Параметры Windows > Система > Дисплей > Графика, добавьте exe раннера и выберите «Высокая производительность».
+nvidia-smi.exe was not found (it comes with the Nvidia driver). ||| nvidia-smi.exe не найден (он входит в драйвер Nvidia).
+The link between the board and the card is slower than Gen3 x16. The runners copy a lot between the CPU and the card every frame, so this costs FPS. Put the card in the first full-length (x16) slot, and check that no other card or M.2 drive shares its lanes. ||| Канал между платой и картой медленнее Gen3 x16. Раннеры каждый кадр копируют много данных между процессором и картой, поэтому это стоит FPS. Установите карту в первый полноразмерный слот (x16) и проверьте, что её линии не делит другая карта или M.2-диск.
+The CPU can only reach 256 MB of the card's memory at once, so the runners' uploads take a slow path. Turn on Above 4G Decoding and Resizable BAR (Re-Size BAR) in the BIOS, and turn off CSM. Very old boards and CPUs may not have it. ||| Процессор видит одновременно только 256 МБ памяти карты, поэтому загрузки раннеров идут медленным путём. Включите Above 4G Decoding и Resizable BAR (Re-Size BAR) в BIOS и выключите CSM. На очень старых платах и процессорах этого может не быть.
+nvidia-smi did not report BAR1. ||| nvidia-smi не сообщил BAR1.
+This CPU has no AVX2. The runners translate the game on the CPU and need a recent, fast one. ||| У этого процессора нет AVX2. Раннеры транслируют игру на процессоре, и им нужен современный быстрый процессор.
+Fewer than 8 threads: the runners do a lot of work on the CPU, and the game will be CPU-bound. ||| Меньше 8 потоков: раннеры много работают на процессоре, и игра упрётся в него.
+Less than 16 GB of memory: close other programs before you play. ||| Меньше 16 ГБ памяти: закройте другие программы перед игрой.
+Windows 10: the runners need the D3D12 Agility SDK, which the launcher adds when it builds them. ||| Windows 10: раннерам нужен D3D12 Agility SDK, лаунчер добавляет его при сборке.
+DLSS frame generation (Darner's Play with Framegen) needs it. Windows Settings > System > Display > Graphics > Change default graphics settings > Hardware-accelerated GPU scheduling: On, then restart the PC. ||| Он нужен для генерации кадров DLSS (Play with Framegen в Darner). Параметры Windows > Система > Дисплей > Графика > Изменить стандартные параметры графики > Планирование графического процессора с аппаратным ускорением: Вкл., затем перезагрузите ПК.
+Windows Settings > System > Display > Graphics > Change default graphics settings > Hardware-accelerated GPU scheduling: On, then restart the PC. ||| Параметры Windows > Система > Дисплей > Графика > Изменить стандартные параметры графики > Планирование графического процессора с аппаратным ускорением: Вкл., затем перезагрузите ПК.
+Windows Settings > Gaming > Game Mode: On keeps background work away from the game. ||| Параметры Windows > Игры > Игровой режим: Вкл. не даёт фоновым задачам мешать игре.
+Power saver slows the CPU down. Pick Balanced or High performance (Control Panel > Power Options). ||| Экономия энергии замедляет процессор. Выберите «Сбалансированная» или «Высокая производительность» (Панель управления > Электропитание).
+Balanced is fine on most PCs. On a laptop, plug it in and pick Best performance in Windows Settings > System > Power. ||| «Сбалансированная» подходит большинству ПК. На ноутбуке подключите зарядку и выберите «Максимальная производительность» в Параметры Windows > Система > Питание.
 """;
 }

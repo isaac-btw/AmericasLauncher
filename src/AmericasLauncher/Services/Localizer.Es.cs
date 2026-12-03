@@ -494,5 +494,49 @@ Failed to load: ||| No se pudo cargar:
 Install failed: ||| La instalación falló:
 Loaded from ||| Cargado desde
 Update failed: ||| La actualización falló:
+# System Check (Settings)
+System Check ||| Comprobación del sistema
+Low FPS? Checks what on this PC can slow the game down (Resizable BAR, PCIe link, GPU scheduling, power plan) and copies a report to paste into a GitHub issue. ||| ¿FPS bajos? Comprueba qué puede ralentizar el juego en este PC (Resizable BAR, enlace PCIe, programación de GPU, plan de energía) y copia un informe para pegarlo en un issue de GitHub.
+Check Again ||| Comprobar de nuevo
+Copy Report ||| Copiar informe
+Copies the results, the selected runner and the last lines of game.log (your user folder is hidden) ||| Copia los resultados, el runner seleccionado y las últimas líneas de game.log (tu carpeta de usuario se oculta)
+Checking... ||| Comprobando...
+{n0} thing(s) can slow the game down. ||| {n0} cosa(s) pueden ralentizar el juego.
+Nothing found that slows the game down. ||| No se encontró nada que ralentice el juego.
+The check failed: {0} ||| La comprobación falló: {0}
+Report copied. Paste it into your GitHub issue. ||| Informe copiado. Pégalo en tu issue de GitHub.
+Graphics card ||| Tarjeta gráfica
+Two graphics cards ||| Dos tarjetas gráficas
+PCIe link ||| Enlace PCIe
+CPU ||| CPU
+Memory ||| Memoria
+GPU scheduling (HAGS) ||| Programación de GPU (HAGS)
+Game Mode ||| Modo de juego
+Power plan ||| Plan de energía
+Not checked ||| No comprobado
+Not found ||| No encontrado
+Unknown ||| Desconocido
+Built-in + dedicated ||| Integrada + dedicada
+On ||| Activado
+Windows default (not set) ||| Predeterminado de Windows (sin ajustar)
+Off (BAR1 {n0} MiB) ||| Desactivado (BAR1 {n0} MiB)
+On (BAR1 {0}) ||| Activado (BAR1 {0})
+Only checked on Nvidia cards. Make sure Resizable BAR (Smart Access Memory) is on in the BIOS. ||| Solo se comprueba en tarjetas Nvidia. Asegúrate de que Resizable BAR (Smart Access Memory) está activado en la BIOS.
+DirectX did not list a graphics card. Install the newest driver of your card. ||| DirectX no encontró ninguna tarjeta gráfica. Instala el controlador más reciente de tu tarjeta.
+Less than 6 GB of video memory: lower the resolution and texture settings. ||| Menos de 6 GB de memoria de vídeo: baja la resolución y la calidad de texturas.
+This PC also has a built-in graphics chip. If the game is slow, make sure it runs on {0}: Windows Settings > System > Display > Graphics, add the runner's exe and pick High performance. ||| Este PC también tiene gráficos integrados. Si el juego va lento, asegúrate de que se ejecuta en {0}: Configuración de Windows > Sistema > Pantalla > Gráficos, añade el exe del runner y elige Alto rendimiento.
+nvidia-smi.exe was not found (it comes with the Nvidia driver). ||| No se encontró nvidia-smi.exe (viene con el controlador de Nvidia).
+The link between the board and the card is slower than Gen3 x16. The runners copy a lot between the CPU and the card every frame, so this costs FPS. Put the card in the first full-length (x16) slot, and check that no other card or M.2 drive shares its lanes. ||| El enlace entre la placa y la tarjeta es más lento que Gen3 x16. Los runners copian muchos datos entre la CPU y la tarjeta en cada fotograma, así que esto cuesta FPS. Pon la tarjeta en la primera ranura de longitud completa (x16) y comprueba que ninguna otra tarjeta o unidad M.2 comparte sus líneas.
+The CPU can only reach 256 MB of the card's memory at once, so the runners' uploads take a slow path. Turn on Above 4G Decoding and Resizable BAR (Re-Size BAR) in the BIOS, and turn off CSM. Very old boards and CPUs may not have it. ||| La CPU solo puede acceder a 256 MB de la memoria de la tarjeta a la vez, así que las subidas de los runners van por un camino lento. Activa Above 4G Decoding y Resizable BAR (Re-Size BAR) en la BIOS y desactiva CSM. Las placas y CPU muy antiguas pueden no tenerlo.
+nvidia-smi did not report BAR1. ||| nvidia-smi no informó de BAR1.
+This CPU has no AVX2. The runners translate the game on the CPU and need a recent, fast one. ||| Esta CPU no tiene AVX2. Los runners traducen el juego en la CPU y necesitan una reciente y rápida.
+Fewer than 8 threads: the runners do a lot of work on the CPU, and the game will be CPU-bound. ||| Menos de 8 hilos: los runners trabajan mucho en la CPU y el juego estará limitado por ella.
+Less than 16 GB of memory: close other programs before you play. ||| Menos de 16 GB de memoria: cierra otros programas antes de jugar.
+Windows 10: the runners need the D3D12 Agility SDK, which the launcher adds when it builds them. ||| Windows 10: los runners necesitan el D3D12 Agility SDK, que el launcher añade al compilarlos.
+DLSS frame generation (Darner's Play with Framegen) needs it. Windows Settings > System > Display > Graphics > Change default graphics settings > Hardware-accelerated GPU scheduling: On, then restart the PC. ||| La generación de fotogramas DLSS (Play with Framegen de Darner) la necesita. Configuración de Windows > Sistema > Pantalla > Gráficos > Cambiar la configuración de gráficos predeterminada > Programación de GPU acelerada por hardware: Activado, y reinicia el PC.
+Windows Settings > System > Display > Graphics > Change default graphics settings > Hardware-accelerated GPU scheduling: On, then restart the PC. ||| Configuración de Windows > Sistema > Pantalla > Gráficos > Cambiar la configuración de gráficos predeterminada > Programación de GPU acelerada por hardware: Activado, y reinicia el PC.
+Windows Settings > Gaming > Game Mode: On keeps background work away from the game. ||| Configuración de Windows > Juegos > Modo de juego: Activado aparta el trabajo en segundo plano del juego.
+Power saver slows the CPU down. Pick Balanced or High performance (Control Panel > Power Options). ||| Economizador ralentiza la CPU. Elige Equilibrado o Alto rendimiento (Panel de control > Opciones de energía).
+Balanced is fine on most PCs. On a laptop, plug it in and pick Best performance in Windows Settings > System > Power. ||| Equilibrado va bien en la mayoría de PC. En un portátil, conéctalo a la corriente y elige Máximo rendimiento en Configuración de Windows > Sistema > Energía.
 """;
 }

@@ -484,5 +484,49 @@ Failed to load: ||| Yüklenemedi:
 Install failed: ||| Kurulum başarısız:
 Loaded from ||| Şuradan yüklendi:
 Update failed: ||| Güncelleme başarısız:
+# System Check (Settings)
+System Check ||| Sistem kontrolü
+Low FPS? Checks what on this PC can slow the game down (Resizable BAR, PCIe link, GPU scheduling, power plan) and copies a report to paste into a GitHub issue. ||| FPS düşük mü? Bu bilgisayarda oyunu yavaşlatabilecek şeylere bakar (Resizable BAR, PCIe bağlantısı, GPU zamanlaması, güç planı) ve GitHub issue'suna yapıştırmak için bir rapor kopyalar.
+Check Again ||| Tekrar kontrol et
+Copy Report ||| Raporu kopyala
+Copies the results, the selected runner and the last lines of game.log (your user folder is hidden) ||| Sonuçları, seçili runner'ı ve game.log'un son satırlarını kopyalar (kullanıcı klasörün gizlenir)
+Checking... ||| Kontrol ediliyor...
+{n0} thing(s) can slow the game down. ||| Oyunu yavaşlatabilecek {n0} şey bulundu.
+Nothing found that slows the game down. ||| Oyunu yavaşlatan bir şey bulunmadı.
+The check failed: {0} ||| Kontrol başarısız oldu: {0}
+Report copied. Paste it into your GitHub issue. ||| Rapor kopyalandı. GitHub issue'na yapıştır.
+Graphics card ||| Ekran kartı
+Two graphics cards ||| İki ekran kartı
+PCIe link ||| PCIe bağlantısı
+CPU ||| İşlemci
+Memory ||| Bellek (RAM)
+GPU scheduling (HAGS) ||| GPU zamanlaması (HAGS)
+Game Mode ||| Oyun Modu
+Power plan ||| Güç planı
+Not checked ||| Kontrol edilmedi
+Not found ||| Bulunamadı
+Unknown ||| Bilinmiyor
+Built-in + dedicated ||| Dahili + harici
+On ||| Açık
+Windows default (not set) ||| Windows varsayılanı (ayarlanmamış)
+Off (BAR1 {n0} MiB) ||| Kapalı (BAR1 {n0} MiB)
+On (BAR1 {0}) ||| Açık (BAR1 {0})
+Only checked on Nvidia cards. Make sure Resizable BAR (Smart Access Memory) is on in the BIOS. ||| Yalnızca Nvidia kartlarda kontrol edilir. BIOS'ta Resizable BAR'ın (Smart Access Memory) açık olduğundan emin ol.
+DirectX did not list a graphics card. Install the newest driver of your card. ||| DirectX bir ekran kartı listelemedi. Kartının en yeni sürücüsünü kur.
+Less than 6 GB of video memory: lower the resolution and texture settings. ||| 6 GB'tan az video belleği: çözünürlüğü ve doku ayarlarını düşür.
+This PC also has a built-in graphics chip. If the game is slow, make sure it runs on {0}: Windows Settings > System > Display > Graphics, add the runner's exe and pick High performance. ||| Bu bilgisayarda dahili bir grafik çipi de var. Oyun yavaşsa {0} üzerinde çalıştığından emin ol: Windows Ayarları > Sistem > Ekran > Grafik, runner'ın exe'sini ekle ve Yüksek performans'ı seç.
+nvidia-smi.exe was not found (it comes with the Nvidia driver). ||| nvidia-smi.exe bulunamadı (Nvidia sürücüsüyle gelir).
+The link between the board and the card is slower than Gen3 x16. The runners copy a lot between the CPU and the card every frame, so this costs FPS. Put the card in the first full-length (x16) slot, and check that no other card or M.2 drive shares its lanes. ||| Anakart ile kart arasındaki bağlantı Gen3 x16'dan yavaş. Runner'lar her karede işlemci ile kart arasında çok veri kopyalar, bu yüzden bu FPS'e mal olur. Kartı ilk tam boy (x16) yuvaya tak ve hatlarını başka bir kartın veya M.2 diskin paylaşmadığını kontrol et.
+The CPU can only reach 256 MB of the card's memory at once, so the runners' uploads take a slow path. Turn on Above 4G Decoding and Resizable BAR (Re-Size BAR) in the BIOS, and turn off CSM. Very old boards and CPUs may not have it. ||| İşlemci kartın belleğinin aynı anda yalnızca 256 MB'ına erişebiliyor, bu yüzden runner'ların yüklemeleri yavaş yoldan gidiyor. BIOS'ta Above 4G Decoding ve Resizable BAR'ı (Re-Size BAR) aç, CSM'i kapat. Çok eski anakart ve işlemcilerde bu özellik olmayabilir.
+nvidia-smi did not report BAR1. ||| nvidia-smi BAR1 bilgisini vermedi.
+This CPU has no AVX2. The runners translate the game on the CPU and need a recent, fast one. ||| Bu işlemcide AVX2 yok. Runner'lar oyunu işlemcide çevirir ve yeni, hızlı bir işlemci ister.
+Fewer than 8 threads: the runners do a lot of work on the CPU, and the game will be CPU-bound. ||| 8'den az iş parçacığı: runner'lar işlemcide çok iş yapar, oyun işlemciye takılır.
+Less than 16 GB of memory: close other programs before you play. ||| 16 GB'tan az bellek: oynamadan önce diğer programları kapat.
+Windows 10: the runners need the D3D12 Agility SDK, which the launcher adds when it builds them. ||| Windows 10: runner'lar D3D12 Agility SDK'ya ihtiyaç duyar, launcher onları derlerken bunu ekler.
+DLSS frame generation (Darner's Play with Framegen) needs it. Windows Settings > System > Display > Graphics > Change default graphics settings > Hardware-accelerated GPU scheduling: On, then restart the PC. ||| DLSS kare oluşturma (Darner'daki Play with Framegen) buna ihtiyaç duyar. Windows Ayarları > Sistem > Ekran > Grafik > Varsayılan grafik ayarlarını değiştir > Donanım hızlandırmalı GPU zamanlaması: Açık, sonra bilgisayarı yeniden başlat.
+Windows Settings > System > Display > Graphics > Change default graphics settings > Hardware-accelerated GPU scheduling: On, then restart the PC. ||| Windows Ayarları > Sistem > Ekran > Grafik > Varsayılan grafik ayarlarını değiştir > Donanım hızlandırmalı GPU zamanlaması: Açık, sonra bilgisayarı yeniden başlat.
+Windows Settings > Gaming > Game Mode: On keeps background work away from the game. ||| Windows Ayarları > Oyun > Oyun Modu: Açık, arka plan işlerini oyundan uzak tutar.
+Power saver slows the CPU down. Pick Balanced or High performance (Control Panel > Power Options). ||| Güç tasarrufu işlemciyi yavaşlatır. Dengeli veya Yüksek performans'ı seç (Denetim Masası > Güç Seçenekleri).
+Balanced is fine on most PCs. On a laptop, plug it in and pick Best performance in Windows Settings > System > Power. ||| Dengeli çoğu bilgisayarda yeterlidir. Dizüstünde şarja tak ve Windows Ayarları > Sistem > Güç bölümünde En iyi performans'ı seç.
 """;
 }
