@@ -19,6 +19,7 @@ Port Status ||| Status do port
 Runners ||| Runners
 Settings ||| Configurações
 Language ||| Idioma
+Restart the launcher to fully apply the language change. ||| Reinicie o launcher para aplicar completamente a mudança de idioma.
 A new launcher update is available ||| Há uma nova atualização do launcher disponível
 Questions & Requests? ||| Perguntas e sugestões?
 Click here ||| Clique aqui

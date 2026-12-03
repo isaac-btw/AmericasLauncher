@@ -18,6 +18,7 @@ Port Status ||| 移植进度
 Runners ||| 运行器
 Settings ||| 设置
 Language ||| 语言
+Restart the launcher to fully apply the language change. ||| 请重启启动器以完全应用语言更改。
 A new launcher update is available ||| 启动器有新版本可用
 Questions & Requests? ||| 有问题与建议？
 Click here ||| 点击这里

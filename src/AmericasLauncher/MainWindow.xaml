@@ -70,7 +70,7 @@
             <Setter Property="Foreground" Value="#CBD5E1"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="46"/>
+            <Setter Property="MinHeight" Value="46"/>
             <Setter Property="Margin" Value="0,4"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -81,7 +81,7 @@
                                 CornerRadius="10"
                                 BorderThickness="1"
                                 BorderBrush="Transparent"
-                                Padding="14,0">
+                                Padding="14,6">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="4"/>
@@ -96,7 +96,7 @@
                                         VerticalAlignment="Center"/>
                                 <ContentPresenter Grid.Column="2"
                                                   VerticalAlignment="Center"
-                                                  HorizontalAlignment="Left"/>
+                                                  HorizontalAlignment="Stretch"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -669,7 +669,6 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="28"/>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
@@ -698,118 +697,128 @@
 
                     <Border Grid.Row="1" Height="1" Background="#252E42" VerticalAlignment="Center"/>
 
-                    <!-- Navigation Items -->
-                    <StackPanel Grid.Row="2">
-                        <!-- Home -->
-                        <RadioButton x:Name="HomeNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
-                                     IsChecked="True"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🏠" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Home" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
+                    <ScrollViewer x:Name="SidebarNavigation" Grid.Row="2" Margin="0,0,0,10"
+                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <Grid MinHeight="{Binding ViewportHeight, ElementName=SidebarNavigation}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <!-- Navigation Items -->
+                            <StackPanel Grid.Row="0">
+                                <!-- Home -->
+                                <RadioButton x:Name="HomeNavButton" GroupName="Nav"
+                                             Style="{StaticResource NavRadioStyle}"
+                                             IsChecked="True"
+                                             Checked="Nav_Checked">
+                                    <DockPanel>
+                                        <TextBlock Text="🏠" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Home" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </RadioButton>
 
-                        <RadioButton x:Name="LaunchNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🚀" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Launch" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
+                                <RadioButton x:Name="LaunchNavButton" GroupName="Nav"
+                                             Style="{StaticResource NavRadioStyle}"
+                                             Checked="Nav_Checked">
+                                    <DockPanel>
+                                        <TextBlock Text="🚀" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Launch" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </RadioButton>
 
-                        <!-- Darner: a sub-page of Launch -->
-                        <RadioButton x:Name="NvidiaNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
-                                     Margin="22,-2,0,4"
-                                     Height="38"
-                                     FontSize="13"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="↳" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="#64748B"/>
-                                <TextBlock Text="Darner" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
+                                <!-- Darner: a sub-page of Launch -->
+                                <RadioButton x:Name="NvidiaNavButton" GroupName="Nav"
+                                             Style="{StaticResource NavRadioStyle}"
+                                             Margin="22,0,0,4"
+                                             MinHeight="38"
+                                             FontSize="13"
+                                             Checked="Nav_Checked">
+                                    <DockPanel>
+                                        <TextBlock Text="↳" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="#64748B"/>
+                                        <TextBlock Text="Darner" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </RadioButton>
 
-                        <!-- FoxHound: a sub-page of Launch (standalone program) -->
-                        <RadioButton x:Name="FoxHoundNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
-                                     Margin="22,-2,0,4"
-                                     Height="38"
-                                     FontSize="13"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="↳" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="#64748B"/>
-                                <TextBlock Text="FoxHound" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
+                                <!-- FoxHound: a sub-page of Launch (standalone program) -->
+                                <RadioButton x:Name="FoxHoundNavButton" GroupName="Nav"
+                                             Style="{StaticResource NavRadioStyle}"
+                                             Margin="22,0,0,4"
+                                             MinHeight="38"
+                                             FontSize="13"
+                                             Checked="Nav_Checked">
+                                    <DockPanel>
+                                        <TextBlock Text="↳" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="#64748B"/>
+                                        <TextBlock Text="FoxHound" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </RadioButton>
 
-                        <!-- Save and Mods (Darner based runners) -->
-                        <RadioButton x:Name="SaveNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="💾" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Darner Save" VerticalAlignment="Center"/>
+                                <!-- Save and Mods (Darner based runners) -->
+                                <RadioButton x:Name="SaveNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                    <DockPanel>
+                                        <TextBlock Text="💾" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Darner Save" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="SaveVictoryNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                    <DockPanel>
+                                        <TextBlock Text="💾" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="VIctory Based Runners Save" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="ModsNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                    <DockPanel>
+                                        <TextBlock Text="🧩" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Darner Mods" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="ModsVictoryNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
+                                    <DockPanel>
+                                        <TextBlock Text="🧩" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="VIctory Based Runners Mods" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </RadioButton>
                             </StackPanel>
-                        </RadioButton>
-                        <RadioButton x:Name="SaveVictoryNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="💾" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="VIctory Based Runners Save" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton x:Name="ModsNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🧩" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Darner Mods" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
-                        <RadioButton x:Name="ModsVictoryNavButton" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🧩" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="VIctory Based Runners Mods" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
-                    </StackPanel>
 
-                    <!-- Port Status, Runners and Settings: at the bottom, just above the links (Settings lowest) -->
-                    <StackPanel Grid.Row="3" VerticalAlignment="Bottom" Margin="0,0,0,10">
-                        <!-- Port Status -->
-                        <RadioButton x:Name="PortStatusNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="📡" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Port Status" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
+                            <!-- Port Status, Runners and Settings: at the bottom, just above the links (Settings lowest) -->
+                            <StackPanel Grid.Row="2">
+                                <!-- Port Status -->
+                                <RadioButton x:Name="PortStatusNavButton" GroupName="Nav"
+                                             Style="{StaticResource NavRadioStyle}"
+                                             Checked="Nav_Checked">
+                                    <DockPanel>
+                                        <TextBlock Text="📡" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Port Status" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </RadioButton>
 
-                        <!-- Runners -->
-                        <RadioButton x:Name="RunnersNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="📦" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Runners" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </RadioButton>
+                                <!-- Runners -->
+                                <RadioButton x:Name="RunnersNavButton" GroupName="Nav"
+                                             Style="{StaticResource NavRadioStyle}"
+                                             Checked="Nav_Checked">
+                                    <DockPanel>
+                                        <TextBlock Text="📦" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Runners" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </RadioButton>
 
-                        <RadioButton x:Name="SettingsNavButton" GroupName="Nav"
-                                     Style="{StaticResource NavRadioStyle}"
-                                     Checked="Nav_Checked">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="⚙" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Settings" VerticalAlignment="Center"/>
-                                <Ellipse x:Name="SettingsUpdateDot" Width="9" Height="9" Fill="#EAB308"
-                                         Margin="8,1,0,0" VerticalAlignment="Center" Visibility="Collapsed"
-                                         ToolTip="A new launcher update is available"/>
+                                <RadioButton x:Name="SettingsNavButton" GroupName="Nav"
+                                             Style="{StaticResource NavRadioStyle}"
+                                             Checked="Nav_Checked">
+                                    <DockPanel>
+                                        <TextBlock Text="⚙" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <Ellipse DockPanel.Dock="Right" x:Name="SettingsUpdateDot" Width="9" Height="9" Fill="#EAB308"
+                                                 Margin="8,1,0,0" VerticalAlignment="Center" Visibility="Collapsed"
+                                                 ToolTip="A new launcher update is available"/>
+                                        <TextBlock Text="Settings" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </RadioButton>
                             </StackPanel>
-                        </RadioButton>
-                    </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
 
                     <!-- Simple Launcher Version & Discussions Link -->
-                    <StackPanel Grid.Row="4" HorizontalAlignment="Center">
+                    <StackPanel Grid.Row="3" HorizontalAlignment="Center">
                         <TextBlock FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,6" TextAlignment="Center">
                             <Hyperlink NavigateUri="https://github.com/isaac-btw/AmericasLauncher/discussions"
                                        RequestNavigate="Hyperlink_RequestNavigate"
@@ -2454,11 +2463,19 @@
             </Grid>
         </Grid>
 
-        <!-- Shown while Auto Update downloads a new version at startup -->
-        <Border x:Name="AutoUpdateBanner" Grid.Row="2" Visibility="Collapsed" Panel.ZIndex="99"
-                Background="#1E293B" BorderBrush="#3B82F6" BorderThickness="1" CornerRadius="12" Padding="18,12"
-                Margin="0,0,16,16" VerticalAlignment="Bottom" HorizontalAlignment="Right" MaxWidth="420">
-            <TextBlock x:Name="AutoUpdateBannerText" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" TextWrapping="Wrap"/>
-        </Border>
+        <StackPanel Grid.Row="2" Panel.ZIndex="99" Margin="0,0,16,16" MaxWidth="420"
+                    VerticalAlignment="Bottom" HorizontalAlignment="Right" IsHitTestVisible="False">
+            <Border x:Name="LanguageRestartBanner" Visibility="Collapsed"
+                    Background="#1E293B" BorderBrush="#3B82F6" BorderThickness="1" CornerRadius="12" Padding="18,12">
+                <TextBlock Text="Restart the launcher to fully apply the language change."
+                           FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" TextWrapping="Wrap"/>
+            </Border>
+
+            <!-- Shown while Auto Update downloads a new version at startup -->
+            <Border x:Name="AutoUpdateBanner" Visibility="Collapsed" Margin="0,8,0,0"
+                    Background="#1E293B" BorderBrush="#3B82F6" BorderThickness="1" CornerRadius="12" Padding="18,12">
+                <TextBlock x:Name="AutoUpdateBannerText" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" TextWrapping="Wrap"/>
+            </Border>
+        </StackPanel>
     </Grid>
 </Window>

@@ -19,6 +19,7 @@ Port Status ||| Status portów
 Runners ||| Runnery
 Settings ||| Ustawienia
 Language ||| Język
+Restart the launcher to fully apply the language change. ||| Uruchom ponownie launcher, aby w pełni zastosować zmianę języka.
 A new launcher update is available ||| Dostępna jest nowa aktualizacja launchera
 Questions & Requests? ||| Pytania i prośby?
 Click here ||| Kliknij tutaj

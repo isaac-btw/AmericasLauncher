@@ -1757,6 +1757,7 @@ public partial class MainWindow : Window
     }
 
     private bool _languageInit;
+    private DispatcherTimer? _languageRestartTimer;
 
     private void Language_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
@@ -1764,6 +1765,21 @@ public partial class MainWindow : Window
         _config.Language = language;
         _configService.Save(_config);
         Localizer.SetLanguage(language);
+        LanguageRestartBanner.Visibility = Visibility.Visible;
+        Localizer.Apply(LanguageRestartBanner.Child);
+
+        if (_languageRestartTimer == null)
+        {
+            _languageRestartTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+            _languageRestartTimer.Tick += (_, _) =>
+            {
+                _languageRestartTimer.Stop();
+                LanguageRestartBanner.Visibility = Visibility.Collapsed;
+            };
+            Closed += (_, _) => _languageRestartTimer.Stop();
+        }
+        _languageRestartTimer.Stop();
+        _languageRestartTimer.Start();
     }
 
     private void AutoUpdate_Changed(object sender, RoutedEventArgs e)

@@ -18,6 +18,7 @@ Port Status ||| Port durumu
 Runners ||| Runner'lar
 Settings ||| Ayarlar
 Language ||| Dil
+Restart the launcher to fully apply the language change. ||| Dil değişikliğini tamamen uygulamak için başlatıcıyı yeniden başlatın.
 A new launcher update is available ||| Yeni bir launcher güncellemesi mevcut
 Questions & Requests? ||| Sorular ve istekler?
 Click here ||| Buraya tıkla
