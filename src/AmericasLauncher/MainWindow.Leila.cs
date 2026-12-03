@@ -2,11 +2,13 @@
 using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
+#if !AVALONIA
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Win32;
+#endif
 using AmericasLauncher.Models;
 using AmericasLauncher.Services;
-using Microsoft.Win32;
 
 namespace AmericasLauncher;
 
@@ -205,11 +207,11 @@ public partial class MainWindow
         SetLaunchUi(true);
         try
         {
-            var process = Process.Start(new ProcessStartInfo(LeilaExe)
+            var process = Process.Start(Proton.Wrap(new ProcessStartInfo(LeilaExe)
             {
                 WorkingDirectory = _config.LeilaFolder,
                 UseShellExecute = false
-            }) ?? throw new InvalidOperationException("leila.exe did not start");
+            })) ?? throw new InvalidOperationException("leila.exe did not start");
             process.EnableRaisingEvents = true;
             process.Exited += (_, _) =>
             {

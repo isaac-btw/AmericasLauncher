@@ -2,9 +2,12 @@
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
+#if !AVALONIA
 using System.Windows;
-using AmericasLauncher.Services;
 using System.Windows.Controls;
+using Microsoft.Win32;
+#endif
+using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
@@ -228,7 +231,7 @@ public partial class MainWindow
         if (!FoxHoundInstalled) return;
         try
         {
-            Process.Start(new ProcessStartInfo(FoxHoundExe) { WorkingDirectory = FoxHoundRoot, UseShellExecute = true });
+            Process.Start(Proton.Wrap(new ProcessStartInfo(FoxHoundExe) { WorkingDirectory = FoxHoundRoot, UseShellExecute = true }));
         }
         catch (Exception ex)
         {
@@ -244,8 +247,7 @@ public partial class MainWindow
 // ---- FoxHound settings: %LOCALAPPDATA%\foxhound\launcher.ini (the file its own window writes) ----
 public partial class MainWindow
 {
-    private static string FoxIniPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "foxhound", "launcher.ini");
+    private static string FoxIniPath => Path.Combine(Paths.GameLocalAppData, "foxhound", "launcher.ini");
 
     // Values in this file are paths with doubled backslashes (C:\\Game6\\...).
     private static readonly string[] FoxPathKeys = { "game_exe", "streamline_dir" };
@@ -359,13 +361,13 @@ public partial class MainWindow
 
     private void FoxBrowseExe_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new Microsoft.Win32.OpenFileDialog { Title = Localizer.T("Game exe (game_scarlett_master.exe)"), Filter = "Game executable (*.exe)|*.exe" };
+        var dlg = new OpenFileDialog { Title = Localizer.T("Game exe (game_scarlett_master.exe)"), Filter = "Game executable (*.exe)|*.exe" };
         if (dlg.ShowDialog(this) == true) FoxGameExeBox.Text = dlg.FileName;
     }
 
     private void FoxBrowseStreamline_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = Localizer.T("Streamline folder (bin\\x64)") };
+        var dlg = new OpenFolderDialog { Title = Localizer.T("Streamline folder (bin\\x64)") };
         if (dlg.ShowDialog(this) == true) FoxStreamlineBox.Text = dlg.FolderName;
     }
 }

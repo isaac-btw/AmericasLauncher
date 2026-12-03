@@ -2,14 +2,18 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
+#if !AVALONIA
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Navigation;
 using System.Windows.Threading;
+using Microsoft.Win32;
+#endif
 using AmericasLauncher.Controls;
 using AmericasLauncher.Models;
 using AmericasLauncher.Services;
-using Microsoft.Win32;
 
 namespace AmericasLauncher;
 
@@ -293,7 +297,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private (System.Windows.Controls.TextBox? Box, System.Windows.Controls.TextBlock? Status) CustomUi(string id) => id.ToLowerInvariant() switch
+    private (TextBox? Box, TextBlock? Status) CustomUi(string id) => id.ToLowerInvariant() switch
     {
         "custom2" => (CustomRunner2UrlBox, CustomRunner2UrlStatusText),
         "custom3" => (CustomRunner3UrlBox, CustomRunner3UrlStatusText),
@@ -394,7 +398,7 @@ public partial class MainWindow : Window
 
         try
         {
-            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var localAppData = Paths.GameLocalAppData;
             string[] dirsToDelete =
             [
                 Paths.Root,
@@ -761,9 +765,9 @@ public partial class MainWindow : Window
 
     private void NvidiaStop_Click(object sender, RoutedEventArgs e) => _nvidiaCts?.Cancel();
 
-    private void NvidiaInputBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    private void NvidiaInputBox_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key != System.Windows.Input.Key.Enter) return;
+        if (e.Key != Key.Enter) return;
         e.Handled = true;
         SendNvidiaInput();
     }
@@ -818,13 +822,13 @@ public partial class MainWindow : Window
         return d;
     }
 
-    private static string NvSelectedTag(System.Windows.Controls.ComboBox box) =>
-        (box.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Tag as string ?? "";
+    private static string NvSelectedTag(ComboBox box) =>
+        (box.SelectedItem as ComboBoxItem)?.Tag as string ?? "";
 
-    private static void NvSelectTag(System.Windows.Controls.ComboBox box, string tag, string fallback)
+    private static void NvSelectTag(ComboBox box, string tag, string fallback)
     {
         foreach (var o in box.Items)
-            if (o is System.Windows.Controls.ComboBoxItem it && string.Equals(it.Tag as string, tag, StringComparison.Ordinal))
+            if (o is ComboBoxItem it && string.Equals(it.Tag as string, tag, StringComparison.Ordinal))
             {
                 box.SelectedItem = it;
                 return;
@@ -893,7 +897,7 @@ public partial class MainWindow : Window
         var gray = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
         foreach (var group in NvOtherSettings.All.GroupBy(d => d.Group))
         {
-            NvOtherPanel.Children.Add(new System.Windows.Controls.TextBlock
+            NvOtherPanel.Children.Add(new TextBlock
             {
                 Text = group.Key,
                 FontSize = 12.5,
@@ -901,7 +905,7 @@ public partial class MainWindow : Window
                 Foreground = Brushes.White,
                 Margin = new Thickness(0, 8, 0, 8)
             });
-            var wrap = new System.Windows.Controls.WrapPanel();
+            var wrap = new WrapPanel();
             foreach (var def in group) wrap.Children.Add(BuildNvOtherRow(def, gray));
             NvOtherPanel.Children.Add(wrap);
         }
@@ -915,7 +919,7 @@ public partial class MainWindow : Window
     {
         if (NvIsSwitch(def))
         {
-            var box = new System.Windows.Controls.CheckBox
+            var box = new CheckBox
             {
                 Content = def.Label,
                 ToolTip = def.Hint,
@@ -923,14 +927,18 @@ public partial class MainWindow : Window
                 Margin = new Thickness(0, 0, 24, 10),
                 FontSize = 13
             };
+#if AVALONIA
+            box.IsCheckedChanged += NvSetting_Changed;
+#else
             box.Checked += NvSetting_Changed;
             box.Unchecked += NvSetting_Changed;
+#endif
             _nvOtherControls[def.Key] = box;
             return box;
         }
 
-        var panel = new System.Windows.Controls.StackPanel { Margin = new Thickness(0, 0, 24, 12), Width = 270 };
-        panel.Children.Add(new System.Windows.Controls.TextBlock
+        var panel = new StackPanel { Margin = new Thickness(0, 0, 24, 12), Width = 270 };
+        panel.Children.Add(new TextBlock
         {
             Text = def.Label.ToUpperInvariant(),
             FontSize = 11.5,
@@ -943,7 +951,7 @@ public partial class MainWindow : Window
 
         if (def.IsText)
         {
-            var text = new System.Windows.Controls.TextBox
+            var text = new TextBox
             {
                 Width = 260,
                 HorizontalAlignment = HorizontalAlignment.Left,
@@ -957,10 +965,10 @@ public partial class MainWindow : Window
             return panel;
         }
 
-        var combo = new System.Windows.Controls.ComboBox { Width = 260, HorizontalAlignment = HorizontalAlignment.Left, ToolTip = def.Hint };
+        var combo = new ComboBox { Width = 260, HorizontalAlignment = HorizontalAlignment.Left, ToolTip = def.Hint };
         if (TryFindResource("ModernComboBox") is Style comboStyle) combo.Style = comboStyle;
         foreach (var (value, label) in def.Values)
-            combo.Items.Add(new System.Windows.Controls.ComboBoxItem { Tag = value, Content = label });
+            combo.Items.Add(new ComboBoxItem { Tag = value, Content = label });
         combo.SelectedIndex = 0;
         combo.SelectionChanged += NvSetting_Changed;
         _nvOtherControls[def.Key] = combo;
@@ -981,13 +989,13 @@ public partial class MainWindow : Window
 
             switch (control)
             {
-                case System.Windows.Controls.CheckBox box:
+                case CheckBox box:
                     box.IsChecked = value == def.Values.First(x => x.Label == "On").Value;
                     break;
-                case System.Windows.Controls.TextBox text:
+                case TextBox text:
                     text.Text = value;
                     break;
-                case System.Windows.Controls.ComboBox combo:
+                case ComboBox combo:
                     NvSelectTag(combo, value, def.Default);
                     break;
             }
@@ -1002,11 +1010,11 @@ public partial class MainWindow : Window
             if (!_nvOtherControls.TryGetValue(def.Key, out var control)) continue;
             string value = control switch
             {
-                System.Windows.Controls.CheckBox box =>
+                CheckBox box =>
                     def.Values.First(x => x.Label == (box.IsChecked == true ? "On" : "Off")).Value,
-                System.Windows.Controls.TextBox text =>
+                TextBox text =>
                     text.Text.Replace("\r", "").Replace("\n", "").Trim(),
-                System.Windows.Controls.ComboBox combo => NvSelectedTag(combo),
+                ComboBox combo => NvSelectedTag(combo),
                 _ => def.Default
             };
             yield return (def.Key, value, def.Default);
@@ -1162,7 +1170,7 @@ public partial class MainWindow : Window
                 }
                 var body = string.Join(Environment.NewLine, lines).Trim();
 
-                ReleaseNotesPanel.Children.Add(new System.Windows.Controls.TextBlock
+                ReleaseNotesPanel.Children.Add(new TextBlock
                 {
                     Text = note.Tag,
                     FontSize = 15,
@@ -1170,7 +1178,7 @@ public partial class MainWindow : Window
                     Foreground = (Brush)new BrushConverter().ConvertFromString("#F8FAFC")!,
                     Margin = new Thickness(0, 10, 0, 4)
                 });
-                ReleaseNotesPanel.Children.Add(new System.Windows.Controls.TextBlock
+                ReleaseNotesPanel.Children.Add(new TextBlock
                 {
                     Text = body,
                     FontSize = 12.5,
@@ -1290,7 +1298,7 @@ public partial class MainWindow : Window
     /// <summary>The gear on a runner card: opens Settings with that runner's launch options (or Custom Runner settings).</summary>
     private void OpenRunnerSettings_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
+        if (sender is not Button { Tag: RunnerProfile profile }) return;
         e.Handled = true;
 
         if (IsCustomId(profile.Id))
@@ -1316,7 +1324,7 @@ public partial class MainWindow : Window
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => LaunchOptionsCard.BringIntoView());
     }
 
-    private void LaunchOptionsRunner_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    private void LaunchOptionsRunner_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_loadingLaunchOptions || LaunchOptionsRunnerBox.SelectedItem is not RunnerProfile profile) return;
         if (profile.Id == _launchOptionsRunner?.Id) return;
@@ -1351,14 +1359,14 @@ public partial class MainWindow : Window
         if (e.PropertyName is nameof(EnvVarRow.Name) or nameof(EnvVarRow.Value)) ScheduleLaunchOptionsSave();
     }
 
-    private void LaunchOptionsArgs_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e) =>
+    private void LaunchOptionsArgs_TextChanged(object sender, TextChangedEventArgs e) =>
         ScheduleLaunchOptionsSave();
 
     private void AddEnvRow_Click(object sender, RoutedEventArgs e) => AddEnvRow();
 
     private void RemoveEnvRow_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not System.Windows.Controls.Button { Tag: EnvVarRow row }) return;
+        if (sender is not Button { Tag: EnvVarRow row }) return;
         row.PropertyChanged -= EnvRow_PropertyChanged;
         _envRows.Remove(row);
         UpdateEnvRowsEmptyText();
@@ -1563,7 +1571,7 @@ public partial class MainWindow : Window
 
     private async void DeleteRunner_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
+        if (sender is not Button { Tag: RunnerProfile profile }) return;
         try
         {
             await Task.Run(() => RunnerService.DeleteDirectorySafe(RunnerService.SourceDir(profile)));
@@ -1621,7 +1629,7 @@ public partial class MainWindow : Window
 
     private void PortRepo_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is System.Windows.Controls.Button { Tag: string url } && url.Length > 0) OpenSite(url);
+        if (sender is Button { Tag: string url } && url.Length > 0) OpenSite(url);
     }
 
     private static void OpenSite(string url)
@@ -1754,9 +1762,9 @@ public partial class MainWindow : Window
 
     private bool _languageInit;
 
-    private void Language_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    private void Language_Changed(object sender, SelectionChangedEventArgs e)
     {
-        if (_languageInit || !IsLoaded || LanguageBox.SelectedItem is not System.Windows.Controls.ComboBoxItem { Tag: string language }) return;
+        if (_languageInit || !IsLoaded || LanguageBox.SelectedItem is not ComboBoxItem { Tag: string language }) return;
         _config.Language = language;
         _configService.Save(_config);
         Localizer.SetLanguage(language);
@@ -1796,7 +1804,7 @@ public partial class MainWindow : Window
 
     private void OpenRunnerGithub_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
+        if (sender is not Button { Tag: RunnerProfile profile }) return;
         var url = (profile.GitUrl ?? "").Trim();
         if (string.IsNullOrWhiteSpace(url))
         {
@@ -2266,9 +2274,9 @@ public partial class MainWindow : Window
         });
     }
 
-    private void LogInputBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    private void LogInputBox_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == System.Windows.Input.Key.Enter)
+        if (e.Key == Key.Enter)
         {
             e.Handled = true;
             SendCurrentLogInput();
