@@ -10,20 +10,22 @@ namespace AmericasLauncher.Services;
 /// </summary>
 public static class IdleInhibit
 {
-    /// <summary>Held until disposed. Null if no desktop service answered.</summary>
-    public static async Task<IDisposable?> HoldAsync(string reason)
+    /// <summary>Held until disposed. Null, and said in the log, if no desktop service answered.</summary>
+    public static async Task<IDisposable?> HoldAsync(string reason, Action<string> log)
     {
-        if (DBusAddress.Session is not { } address) return null;
+        if (DBusAddress.Session is not { } address) { log("[!!] The screen may dim while the game runs: no session bus."); return null; }
         var bus = new DBusConnection(address);
         try
         {
             await bus.ConnectAsync();
             try { await bus.CallMethodAsync(Portal(bus, reason)); }
             catch (DBusErrorReplyException) { await bus.CallMethodAsync(ScreenSaver(bus, reason)); }
+            log("[ok] The screen stays awake while the game runs.");
             return bus;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            log("[!!] The screen may dim while the game runs: " + ex.Message);
             bus.Dispose();
             return null;
         }

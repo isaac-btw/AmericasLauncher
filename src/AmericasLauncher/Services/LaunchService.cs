@@ -117,7 +117,7 @@ public sealed class LaunchService
         if (envConsole != null) psi.Environment["XCL_DEVICE_TYPE"] = envConsole;
 
 #if AVALONIA
-        var awake = await IdleInhibit.HoldAsync("A game is running");
+        var awake = await IdleInhibit.HoldAsync("A game is running", log);
 #else
         IDisposable? awake = null;
 #endif
