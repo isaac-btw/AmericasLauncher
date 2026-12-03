@@ -2344,6 +2344,57 @@
                         </Border>
 
 
+                        <!-- System Check: what on this PC can slow the runners down, and a report for GitHub issues -->
+                        <Border Background="#212838"
+                                BorderBrush="#2E3A52"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="20,16,20,18"
+                                Margin="0,0,0,16">
+                            <Expander x:Name="SystemCheckExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False" Expanded="SystemCheckExpander_Expanded">
+                                <Expander.Header>
+                                    <StackPanel>
+                                        <TextBlock Text="System Check" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                        <TextBlock Text="Low FPS? Checks what on this PC can slow the game down (Resizable BAR, PCIe link, GPU scheduling, power plan) and copies a report to paste into a GitHub issue."
+                                                   FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Expander.Header>
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="RunSystemCheckButton"
+                                                Grid.Column="0"
+                                                Style="{StaticResource PatriotBlueButton}"
+                                                Content="Check Again"
+                                                Padding="12,6"
+                                                Click="RunSystemCheck_Click"/>
+                                        <Button x:Name="CopySystemReportButton"
+                                                Grid.Column="1"
+                                                Style="{StaticResource SecondaryButton}"
+                                                Content="Copy Report"
+                                                Padding="12,6"
+                                                Margin="8,0,0,0"
+                                                IsEnabled="False"
+                                                ToolTip="Copies the results, the selected runner and the last lines of game.log (your user folder is hidden)"
+                                                Click="CopySystemReport_Click"/>
+                                        <TextBlock x:Name="SystemCheckStatus"
+                                                   Grid.Column="2"
+                                                   Margin="16,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="12.5"
+                                                   Foreground="#94A3B8"
+                                                   TextWrapping="Wrap"
+                                                   Text=""/>
+                                    </Grid>
+                                    <StackPanel x:Name="SystemCheckList"/>
+                                </StackPanel>
+                            </Expander>
+                        </Border>
+
                         <!-- Runner Builds: optional review step between downloading and building a runner -->
                         <Border Background="#212838"
                                 BorderBrush="#2E3A52"
