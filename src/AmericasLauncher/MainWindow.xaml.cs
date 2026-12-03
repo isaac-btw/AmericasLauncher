@@ -484,21 +484,16 @@ public partial class MainWindow : Window
 
     private static bool IsNvidiaProfile(RunnerProfile p) => string.Equals(p.Id, "nvidia", StringComparison.OrdinalIgnoreCase);
 
-    private const string NvidiaSite = "https://codefloe.com";
-    private const string NvidiaRepo = "TrustNo1/Darner";
-    // The versions and their download links come from this file in the launcher repository (read from the
-    // GitHub API, not the raw CDN, so a new line shows up at once). Line format: "Darner <tag> = <download url>"
-    private const string NvidiaLinkFile = "https://api.github.com/repos/isaac-btw/americaslauncher/contents/link-for-darner/link.txt?ref=main";
-    private static readonly System.Net.Http.HttpClient NvidiaHttp = CreateNvidiaHttp();
+    private static readonly System.Net.Http.HttpClient RunnerReleaseHttp = CreateRunnerReleaseHttp();
 
-    private static System.Net.Http.HttpClient CreateNvidiaHttp()
+    private static System.Net.Http.HttpClient CreateRunnerReleaseHttp()
     {
         var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(15) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
         return client;
     }
 
-    private string NvidiaExe => string.IsNullOrWhiteSpace(_config.NvidiaFolder) ? "" : Path.Combine(_config.NvidiaFolder, "darner.exe");
+    private string NvidiaExe => string.IsNullOrWhiteSpace(_config.NvidiaFolder) ? "" : ReleaseExecutable(RunnerDistribution.Darner, _config.NvidiaFolder, "darner.exe");
 
     private bool NvidiaInstalled => NvidiaExe != "" && File.Exists(NvidiaExe);
 
@@ -522,44 +517,6 @@ public partial class MainWindow : Window
     }
 
     private void NvidiaLog(string msg) => _nvidiaLogQueue.Enqueue(msg);
-
-    /// <summary>
-    /// Reads every "Darner &lt;tag&gt; = &lt;url&gt;" line of link.txt, newest first. The order of the lines in the file
-    /// does not matter: the tags are compared by their numbers (v2026.12.02.02 is newer than v2026.12.02.01).
-    /// </summary>
-    private static async Task<List<(string Tag, string Url)>> GetNvidiaLinksAsync()
-    {
-        using var req = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Get, NvidiaLinkFile);
-        req.Headers.Accept.ParseAdd("application/vnd.github.raw");
-        using var resp = await NvidiaHttp.SendAsync(req);
-        resp.EnsureSuccessStatusCode();
-        var text = await resp.Content.ReadAsStringAsync();
-        var list = new List<(string Tag, string Url)>();
-        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, @"Darner\s+(\S+)\s*=\s*(https?://\S+)"))
-            list.Add((m.Groups[1].Value, m.Groups[2].Value));
-        if (list.Count == 0) throw new InvalidOperationException("link.txt has no Darner download link.");
-        list.Sort((a, b) => CompareTags(b.Tag, a.Tag));
-        return list;
-    }
-
-    /// <summary>Compares two tags by the numbers they contain (v2026.12.02.10 &gt; v2026.12.02.9).</summary>
-    private static int CompareTags(string a, string b)
-    {
-        static long[] Numbers(string t) =>
-            System.Text.RegularExpressions.Regex.Matches(t, @"\d+").Select(m => long.Parse(m.Value)).ToArray();
-        var x = Numbers(a);
-        var y = Numbers(b);
-        for (var i = 0; i < Math.Max(x.Length, y.Length); i++)
-        {
-            var xi = i < x.Length ? x[i] : 0;
-            var yi = i < y.Length ? y[i] : 0;
-            if (xi != yi) return xi.CompareTo(yi);
-        }
-        return 0;
-    }
-
-    /// <summary>Reads link.txt: the newest Darner tag and the direct download link of its darner.exe.</summary>
-    private static async Task<(string Tag, string Url)> GetLatestNvidiaAsync() => (await GetNvidiaLinksAsync())[0];
 
     private void NvidiaInstall_Click(object sender, RoutedEventArgs e) => NvidiaInstallMenu.IsOpen = true;
 
@@ -597,123 +554,17 @@ public partial class MainWindow : Window
     private async void NvidiaInstallLast_Click(object sender, RoutedEventArgs e)
     {
         NvidiaInstallMenu.IsOpen = false;
-        await NvidiaInstallAsync(null, null);
+        await ShowRunnerReleasesAsync(RunnerDistribution.Darner);
     }
 
     private async void NvidiaInstallOld_Click(object sender, RoutedEventArgs e)
     {
         NvidiaInstallMenu.IsOpen = false;
-        await ShowNvidiaOldReleasesAsync();
+        await ShowRunnerReleasesAsync(RunnerDistribution.Darner);
     }
 
-    /// <summary>Downloads darner.exe into a folder the user picks. No tag = the newest release; else that release's file.</summary>
-    private async Task NvidiaInstallAsync(string? releaseTag, string? downloadUrl)
-    {
-        if (_nvidiaBusy || _nvidiaRunning) return;
-        LocBox.Show(
-            "darner.exe must be downloaded into the folder where your game files and the game's exe are " +
-            "(the folder that contains game_scarlett_master.exe).\n\nNext, choose that folder.",
-            "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
-
-        var dlg = new OpenFolderDialog
-        {
-            Title = Localizer.T("Choose the folder with your game files and exe"),
-            InitialDirectory = Directory.Exists(_config.NvidiaFolder) ? _config.NvidiaFolder
-                : Directory.Exists(_config.GameFolder) ? _config.GameFolder : ""
-        };
-        if (dlg.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dlg.FolderName)) return;
-
-        var folder = dlg.FolderName;
-        var target = Path.Combine(folder, "darner.exe");
-        var part = target + ".part";
-        _nvidiaBusy = true;
-        UpdateNvidiaState();
-        NvidiaStatusText.Text = "Downloading darner.exe...";
-        NvidiaLog(releaseTag == null
-            ? $"Downloading the newest darner.exe from {NvidiaSite}/{NvidiaRepo}/releases ..."
-            : $"Downloading darner.exe of release {releaseTag} from {NvidiaSite}/{NvidiaRepo}/releases ...");
-        try
-        {
-            var tag = releaseTag ?? "";
-            string exeUrl;
-            if (releaseTag == null)
-            {
-                // Install last: the tag and the download link come from link.txt.
-                var latest = await GetLatestNvidiaAsync();
-                tag = latest.Tag;
-                exeUrl = latest.Url;
-            }
-            else
-            {
-                // Install old: only the darner.exe file of the chosen release (never a zip).
-                exeUrl = downloadUrl ?? $"{NvidiaSite}/{NvidiaRepo}/releases/download/{tag}/darner.exe";
-            }
-            using (var resp = await NvidiaHttp.GetAsync(exeUrl,
-                       System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
-            {
-                resp.EnsureSuccessStatusCode();
-                var total = resp.Content.Headers.ContentLength ?? 0;
-                await using var input = await resp.Content.ReadAsStreamAsync();
-                await using var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None);
-                var buffer = new byte[81920];
-                long done = 0;
-                var lastShown = DateTime.MinValue;
-                int n;
-                while ((n = await input.ReadAsync(buffer)) > 0)
-                {
-                    await output.WriteAsync(buffer.AsMemory(0, n));
-                    done += n;
-                    if (DateTime.UtcNow - lastShown > TimeSpan.FromMilliseconds(300))
-                    {
-                        lastShown = DateTime.UtcNow;
-                        NvidiaStatusText.Text = total > 0
-                            ? $"Downloading darner.exe... {done * 100 / total}%"
-                            : $"Downloading darner.exe... {done / 1048576} MB";
-                    }
-                }
-            }
-            File.Move(part, target, overwrite: true);
-
-            _config.NvidiaFolder = folder;
-            _config.NvidiaTag = tag;
-            _configService.Save(_config);
-            NvidiaLog($"Downloaded: {target}" + (tag.Length > 0 ? $" (release {tag})" : ""));
-        }
-        catch (Exception ex)
-        {
-            try { if (File.Exists(part)) File.Delete(part); } catch { /* ignore */ }
-            NvidiaLog("Install failed: " + ex.Message);
-            NvidiaStatusText.Text = "Install failed: " + ex.Message;
-        }
-        finally
-        {
-            _nvidiaBusy = false;
-            UpdateNvidiaState();
-        }
-    }
-
-    private async void NvidiaCheck_Click(object sender, RoutedEventArgs e)
-    {
-        _nvidiaBusy = true;
-        UpdateNvidiaState();
-        NvidiaStatusText.Text = "Checking for updates...";
-        string message;
-        try
-        {
-            var latest = (await GetLatestNvidiaAsync()).Tag;
-            if (latest.Length == 0) message = "Could not read the latest release.";
-            else if (string.IsNullOrEmpty(_config.NvidiaTag)) message = $"Latest release: {latest}. The installed version is unknown: click Install to update.";
-            else if (string.Equals(latest, _config.NvidiaTag, StringComparison.OrdinalIgnoreCase)) message = $"Up to date (release {latest}).";
-            else message = $"An update is available ({_config.NvidiaTag} -> {latest}). Click Install to update.";
-        }
-        catch
-        {
-            message = "Could not check (offline?).";
-        }
-        _nvidiaBusy = false;
-        UpdateNvidiaState();
-        NvidiaStatusText.Text = message;
-    }
+    private async void NvidiaCheck_Click(object sender, RoutedEventArgs e) =>
+        await ShowRunnerReleasesAsync(RunnerDistribution.Darner);
 
     private async void NvidiaFramegen_Click(object sender, RoutedEventArgs e)
     {
@@ -1792,6 +1643,7 @@ public partial class MainWindow : Window
         InstallButton.Content = review ? "⚙  Build" : "Install / Update";
         InstallButton.ToolTip = review ? "Build the source that is already downloaded. The source is not updated." : null;
         UpdateRunnerLegendAndButtons(Selected);
+        UpdateLeilaButtons();
     }
 
     private void OpenRunnerGithub_Click(object sender, RoutedEventArgs e)
@@ -1860,6 +1712,14 @@ public partial class MainWindow : Window
 
         try
         {
+            if (IsLeila(profile))
+            {
+                var tag = string.IsNullOrWhiteSpace(_config.LeilaFolder) ? null : new RunnerInstallation(RunnerDistribution.Leila, _config.LeilaFolder, ReleaseStorage).Read().Installed?.Tag;
+                VersionText.Text = "Installed: " + (LeilaInstalled ? tag ?? _config.LeilaTag : "not installed");
+                SetStatus(ReleasePolicy(LeilaId).PinnedTag is { } pinned ? "Pinned: " + pinned : "Open Versions to check releases", Brushes.LightSlateGray);
+                SyncCardInstallState(profile, LeilaInstalled);
+                return;
+            }
             var gitAvailable = await CanCheckRunnerUpdatesAsync();
             if (ticket != _refreshCounter) return;
             if (!gitAvailable)
@@ -2004,7 +1864,7 @@ public partial class MainWindow : Window
     {
         if (!await CanCheckRunnerUpdatesAsync()) return;
 
-        var tasks = _launchProfiles.Select(async p =>
+        var tasks = _launchProfiles.Where(p => !IsLeila(p)).Select(async p =>
         {
             var state = await _runners.CheckHealthAsync(p);
             // Source already updated but not built yet: show it like an update (yellow).
@@ -2089,6 +1949,7 @@ public partial class MainWindow : Window
     private async void UpdateSource_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } profile) return;
+        if (IsLeila(profile)) { await ShowRunnerReleasesAsync(RunnerDistribution.Leila); return; }
         SetBusy(true);
         try
         {
@@ -2114,7 +1975,7 @@ public partial class MainWindow : Window
     private async void Install_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } profile) return;
-        if (IsLeila(profile)) { await LeilaInstallAsync(null, null); return; }   // prebuilt: nothing is built
+        if (IsLeila(profile)) { await ShowRunnerReleasesAsync(RunnerDistribution.Leila); return; }   // prebuilt: nothing is built
         SetBusy(true);
         try
         {

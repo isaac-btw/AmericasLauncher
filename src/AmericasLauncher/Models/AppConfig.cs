@@ -3,6 +3,19 @@ namespace AmericasLauncher.Models;
 
 public sealed class AppConfig
 {
+    /// <summary>Binary runner policies, independent of source builds and launcher self-updates.</summary>
+    public Dictionary<string, RunnerReleasePolicy> RunnerReleases { get; set; } = new();
+
+    public RunnerReleasePolicy GetReleasePolicy(string id)
+    {
+        RunnerReleases ??= new();
+        if (!RunnerReleases.TryGetValue(id, out var policy) || policy == null)
+            RunnerReleases[id] = policy = new();
+        if (!Enum.IsDefined(policy.Channel)) policy.Channel = ReleaseChannel.Stable;
+        if (string.IsNullOrWhiteSpace(policy.PinnedTag)) policy.PinnedTag = null;
+        return policy;
+    }
+
     /// <summary>Darner page: the folder darner.exe was downloaded to (next to the game files and exe).</summary>
     public string NvidiaFolder { get; set; } = "";
 

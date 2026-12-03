@@ -289,15 +289,11 @@ public partial class MainWindow
         {
             if (IsNvidiaProfile(p))
             {
-                if (!NvidiaInstalled) { _oneClickUpdateReady = true; OneClickStatusText.Text = "darner.exe is not downloaded yet. Press Update."; }
-                else
-                {
-                    var latest = (await GetLatestNvidiaAsync()).Tag;
-                    if (latest.Length == 0) OneClickStatusText.Text = "Could not read the latest release.";
-                    else if (!string.Equals(latest, _config.NvidiaTag, StringComparison.OrdinalIgnoreCase))
-                    { _oneClickUpdateReady = true; OneClickStatusText.Text = $"A new release is available ({latest}). Press Update."; }
-                    else OneClickStatusText.Text = $"Up to date (release {latest}).";
-                }
+                await ShowRunnerReleasesAsync(RunnerDistribution.Darner);
+            }
+            else if (IsLeila(p))
+            {
+                await ShowRunnerReleasesAsync(RunnerDistribution.Leila);
             }
             else if (IsMissingCustomUrl(p))
             {

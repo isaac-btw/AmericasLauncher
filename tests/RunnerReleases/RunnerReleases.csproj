@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/AmericasLauncher/Models/AppConfig.cs" Link="AppConfig.cs" />
+    <Compile Include="../../src/AmericasLauncher/Models/RunnerProfile.cs" Link="RunnerProfile.cs" />
+    <Compile Include="../../src/AmericasLauncher/Models/RunnerRelease.cs" Link="RunnerRelease.cs" />
+    <Compile Include="../../src/AmericasLauncher/Services/ConfigService.cs" Link="ConfigService.cs" />
+    <Compile Include="../../src/AmericasLauncher/Services/RunnerReleaseCatalog.cs" Link="RunnerReleaseCatalog.cs" />
+    <Compile Include="../../src/AmericasLauncher/Services/RunnerArtifactValidator.cs" Link="RunnerArtifactValidator.cs" />
+    <Compile Include="../../src/AmericasLauncher/Services/RunnerInstallation.cs" Link="RunnerInstallation.cs" />
+  </ItemGroup>
+</Project>

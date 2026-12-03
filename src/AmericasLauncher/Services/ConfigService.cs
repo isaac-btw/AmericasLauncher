@@ -16,13 +16,16 @@ public static class Paths
 public sealed class ConfigService
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+    private readonly string _file;
+
+    public ConfigService(string? file = null) => _file = file ?? Paths.ConfigFile;
 
     public AppConfig Load()
     {
         try
         {
-            if (File.Exists(Paths.ConfigFile))
-                return JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(Paths.ConfigFile)) ?? new AppConfig();
+            if (File.Exists(_file))
+                return JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(_file)) ?? new AppConfig();
         }
         catch (JsonException) { /* corrupt file: fall back to defaults */ }
         return new AppConfig();
@@ -30,8 +33,18 @@ public sealed class ConfigService
 
     public void Save(AppConfig config)
     {
-        Directory.CreateDirectory(Paths.Root);
-        File.WriteAllText(Paths.ConfigFile, JsonSerializer.Serialize(config, Options));
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_file))!);
+        var temporary = _file + ".tmp-" + Guid.NewGuid().ToString("N");
+        try
+        {
+            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                JsonSerializer.Serialize(stream, config, Options);
+                stream.Flush(flushToDisk: true);
+            }
+            File.Move(temporary, _file, overwrite: true);
+        }
+        finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
 
     public static List<RunnerProfile> LoadProfiles()

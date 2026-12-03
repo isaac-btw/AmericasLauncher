@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Diagnostics;
 using System.IO;
-using System.IO.Compression;
 using System.Windows;
 using AmericasLauncher.Services;
 using System.Windows.Controls;
@@ -13,14 +12,13 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     private const string FoxHoundRepo = "readmet3xt-lab/foxhound";
-    private const string FoxHoundZipName = "foxhound-windows-x64.zip";
 
     private bool _foxBusy;
     private string? _foxNote;   // the last result or problem, shown instead of the default status line
 
     private static string FoxHoundRoot => Path.Combine(Paths.Root, "foxhound");
-    private static string FoxHoundExe => Path.Combine(FoxHoundRoot, "Foxhound.exe");
-    private static bool FoxHoundInstalled => File.Exists(FoxHoundExe);
+    private string FoxHoundExe => ReleaseExecutable(RunnerDistribution.Foxhound, FoxHoundRoot, "Foxhound.exe");
+    private bool FoxHoundInstalled => File.Exists(FoxHoundExe);
 
     private void UpdateFoxHoundState()
     {
@@ -37,101 +35,11 @@ public partial class MainWindow
         FoxHoundOpenButton.IsEnabled = !_foxBusy && FoxHoundInstalled;
     }
 
-    /// <summary>The newest release's tag and the download address of the Windows zip (empty when the release has none).</summary>
-    private static async Task<(string Tag, string Url)> GetLatestFoxHoundAsync()
-    {
-        using var resp = await NvidiaHttp.GetAsync($"https://api.github.com/repos/{FoxHoundRepo}/releases/latest");
-        resp.EnsureSuccessStatusCode();
-        using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-        var root = doc.RootElement;
-        var tag = JsonText(root, "tag_name");
-        var url = "";
-        if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == System.Text.Json.JsonValueKind.Array)
-            foreach (var asset in assets.EnumerateArray())
-                if (string.Equals(JsonText(asset, "name"), FoxHoundZipName, StringComparison.OrdinalIgnoreCase))
-                    url = JsonText(asset, "browser_download_url");
-        return (tag, url);
-    }
+    private async void FoxHoundInstall_Click(object sender, RoutedEventArgs e) =>
+        await ShowRunnerReleasesAsync(RunnerDistribution.Foxhound);
 
-    private async void FoxHoundInstall_Click(object sender, RoutedEventArgs e)
-    {
-        if (_foxBusy) return;
-        _foxBusy = true;
-        _foxNote = null;
-        FoxHoundStatusText.Text = "Downloading FoxHound...";
-        UpdateFoxHoundState();
-        var part = Path.Combine(Path.GetTempPath(), "AmericasLauncher-foxhound.zip");
-        try
-        {
-            var (tag, url) = await GetLatestFoxHoundAsync();
-            if (url.Length == 0)
-                throw new InvalidOperationException($"the latest release has no {FoxHoundZipName}. Use the Releases page.");
-
-            using (var resp = await NvidiaHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
-            {
-                resp.EnsureSuccessStatusCode();
-                await using var input = await resp.Content.ReadAsStreamAsync();
-                await using var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None);
-                await input.CopyToAsync(output);
-            }
-
-            // The old copy is replaced. Its settings are not in this folder (they are in %LOCALAPPDATA%\foxhound).
-            FoxHoundStatusText.Text = "Unpacking...";
-            if (Directory.Exists(FoxHoundRoot)) Directory.Delete(FoxHoundRoot, recursive: true);
-            Directory.CreateDirectory(FoxHoundRoot);
-            ZipFile.ExtractToDirectory(part, FoxHoundRoot, overwriteFiles: true);
-
-            // A zip that wraps everything in one folder is unpacked one level down instead.
-            if (!File.Exists(FoxHoundExe))
-            {
-                var inner = Directory.GetDirectories(FoxHoundRoot).FirstOrDefault(d => File.Exists(Path.Combine(d, "Foxhound.exe")));
-                if (inner == null) throw new InvalidOperationException("Foxhound.exe was not found in the zip.");
-                foreach (var entry in Directory.GetFileSystemEntries(inner))
-                    Directory.Move(entry, Path.Combine(FoxHoundRoot, Path.GetFileName(entry)));
-                Directory.Delete(inner);
-            }
-
-            _config.FoxHoundTag = tag;
-            _configService.Save(_config);
-            _foxNote = null;
-        }
-        catch (Exception ex)
-        {
-            _foxNote = "Install failed: " + ex.Message;
-        }
-        finally
-        {
-            try { File.Delete(part); } catch { /* temp file */ }
-            _foxBusy = false;
-            UpdateFoxHoundState();
-        }
-    }
-
-    private async void FoxHoundCheck_Click(object sender, RoutedEventArgs e)
-    {
-        if (_foxBusy) return;
-        _foxBusy = true;
-        _foxNote = null;
-        FoxHoundStatusText.Text = "Checking for updates...";
-        UpdateFoxHoundState();
-        try
-        {
-            var (tag, _) = await GetLatestFoxHoundAsync();
-            _foxNote = tag.Length == 0 ? "Could not read the latest release."
-                : string.Equals(tag, _config.FoxHoundTag, StringComparison.OrdinalIgnoreCase) ? $"Up to date (release {tag})."
-                : string.IsNullOrEmpty(_config.FoxHoundTag) ? $"Latest release: {tag}. Click Install to download it."
-                : $"A new release is available ({_config.FoxHoundTag} -> {tag}). Click Install to update.";
-        }
-        catch
-        {
-            _foxNote = "Could not check for updates (offline?).";
-        }
-        finally
-        {
-            _foxBusy = false;
-            UpdateFoxHoundState();
-        }
-    }
+    private async void FoxHoundCheck_Click(object sender, RoutedEventArgs e) =>
+        await ShowRunnerReleasesAsync(RunnerDistribution.Foxhound);
 
     private void FoxHoundOpen_Click(object sender, RoutedEventArgs e)
     {

@@ -997,11 +997,11 @@
                                     Style="{StaticResource PatriotBlueButton}"
                                     Content="Install / Update"
                                     Click="Install_Click"/>
-                            <Button x:Name="LeilaInstallLastButton" Style="{StaticResource PatriotBlueButton}" Content="Install last"
-                                    Visibility="Collapsed" ToolTip="Downloads the newest leila.exe into the folder you choose."
+                            <Button x:Name="LeilaInstallLastButton" Style="{StaticResource PatriotBlueButton}" Content="Versions / Install"
+                                    Visibility="Collapsed" ToolTip="Choose a release channel, select a version, or pin it."
                                     Click="LeilaInstallLast_Click"/>
-                            <Button x:Name="LeilaInstallOldButton" Style="{StaticResource SecondaryButton}" Content="Install old"
-                                    Margin="10,0,0,0" Visibility="Collapsed" ToolTip="Pick an earlier release of leila.exe."
+                            <Button x:Name="LeilaInstallOldButton" Style="{StaticResource SecondaryButton}" Content="Rollback"
+                                    Margin="10,0,0,0" Visibility="Collapsed" ToolTip="Manage versions and restore previous runner binaries."
                                     Click="LeilaInstallOld_Click"/>
                             <Button x:Name="LaunchButton"
                                     Style="{StaticResource PatriotRedButton}"
@@ -1252,10 +1252,10 @@
                                            StaysOpen="False" AllowsTransparency="True">
                                         <Border Background="#1A2030" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,4,0,0">
                                             <StackPanel MinWidth="170">
-                                                <Button x:Name="NvidiaInstallLastButton" Style="{StaticResource SecondaryButton}" Content="Install last" Margin="0,0,0,6"
-                                                        ToolTip="Downloads the newest darner.exe." Click="NvidiaInstallLast_Click"/>
-                                                <Button x:Name="NvidiaInstallOldButton" Style="{StaticResource SecondaryButton}" Content="Install old"
-                                                        ToolTip="Pick an earlier release of darner.exe, for when the newest one is broken." Click="NvidiaInstallOld_Click"/>
+                                                <Button x:Name="NvidiaInstallLastButton" Style="{StaticResource SecondaryButton}" Content="Versions / Install" Margin="0,0,0,6"
+                                                        ToolTip="Select a listed version or pin it." Click="NvidiaInstallLast_Click"/>
+                                                <Button x:Name="NvidiaInstallOldButton" Style="{StaticResource SecondaryButton}" Content="Rollback"
+                                                        ToolTip="Manage versions and restore previous runner binaries." Click="NvidiaInstallOld_Click"/>
                                             </StackPanel>
                                         </Border>
                                     </Popup>
@@ -1671,8 +1671,8 @@
                                 <TextBlock Text="1. Get FoxHound" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                                 <TextBlock x:Name="FoxHoundStatusText" Text="" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,8"/>
                                 <WrapPanel>
-                                    <Button x:Name="FoxHoundInstallButton" Style="{StaticResource PatriotBlueButton}" Content="Install"
-                                            Margin="0,0,10,0" ToolTip="Downloads foxhound-windows-x64.zip from the latest release and unpacks it." Click="FoxHoundInstall_Click"/>
+                                    <Button x:Name="FoxHoundInstallButton" Style="{StaticResource PatriotBlueButton}" Content="Versions / Rollback"
+                                            Margin="0,0,10,0" ToolTip="Choose a release channel, install or pin a version, or roll back." Click="FoxHoundInstall_Click"/>
                                     <Button x:Name="FoxHoundCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for updates"
                                             Margin="0,0,10,0" Click="FoxHoundCheck_Click"/>
                                     <Button Style="{StaticResource SecondaryButton}" Content="Releases page"

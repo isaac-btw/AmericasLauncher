@@ -23,6 +23,7 @@
 - [Supported Runners](#supported-runners)
 - [Port Status](#port-status)
 - [Settings](#settings)
+- [Runner versions, channels and rollback](docs/RUNNER-RELEASES.md)
 - [Requirements](#requirements)
 - [Building the Launcher](#building-the-launcher)
 - [Usage](#usage)
@@ -47,10 +48,11 @@ A modern Windows launcher that automatically sets up, updates, builds, and launc
   - Automatically checks and installs missing dependencies via `winget` (Git, Visual Studio C++ Build Tools, Rust).
   - Clones and updates each source-based runner with `git`, then compiles it locally. Leila and Darner download a prebuilt exe from their releases instead.
   - Displays the installed commit hash and checks upstream for updates.
+- **Binary runner version management:** Foxhound and Leila have independent Stable / Experimental channels. Both runners and Darner support explicit version selection, persistent pins and rollback. Stable excludes upstream pre-releases. Downloads are prepared and validated before replacing binaries; rollback leaves saves, profiles, settings and caches unchanged. Updated assets under the same tag require an explicit reinstall. See [the version-management guide](docs/RUNNER-RELEASES.md) for compatibility limits and recovery details.
 - **Integrated Console Output:** Runner build and update output streams directly inside the launcher's log box — no separate CMD window pops up.
 - **Stop Game at any time:** The Launch button turns into **Stop Game** as soon as you click it. It closes the game and any leftover runner process (such as `victory.exe`) still running in the background.
 - **Xbox Series X / S selector:** A button in Runner Settings chooses the console per runner (VIctory forks: `--console series-x|series-s`; XCL: `XCL_DEVICE_TYPE`). Shows "N/A" for runners without the option. Every runner starts with it OFF: choose X or S yourself if the runner needs it. Some runners do not work with one of the two: if you get a black screen or a crash, try the other one.
-- **Darner page:** **Darner (Old Nvidia-VIctory)** has its own page under **Launch** in the sidebar instead of a runner card. **Install** has two options: **Install last** downloads the newest `darner.exe` from the runner's [releases](https://codefloe.com/TrustNo1/Darner/releases), and **Install old** lists the earlier releases so you can pick one (for example when the newest is broken); both ask for the folder with your game files and exe first; **Check for updates** tells you if there is a newer one; **Play with Framegen** starts it and its output (and an input box) appear in the page's own log. Once you are in the game, press **F1** to open the game's own settings menu.
+- **Darner page:** **Darner (Old Nvidia-VIctory)** has its own page under **Launch**. **Install → Versions / Install** opens its [curated version list](link-for-darner/link.txt) in the version manager; **Rollback** and **Check for updates** open the same manager. Choose the folder with your game files for the first installation. **Play with Framegen** starts the installed executable and shows its output on the page. Press **F1** in the game for its own settings.
 - **Language:** English and Russian (Русский). Pick it with the box under the version number in the sidebar. Logs and release notes stay in English.
 - **Home:** the launcher opens on Home. **Quick Play** is on the left and the **Release Notes** (open by default, collapsible) are on the right, with a **Planned / Future Updates** list under Quick Play.
 - **Log input:** the Launch log and the Nvidia log always have an input box at the bottom to type to the running game.
@@ -98,17 +100,17 @@ Click **Launch Game**. A short notice appears first. Click **Stop Game** (the sa
 Most runners follow the steps above. These four work differently:
 
 - **Darner (Old Nvidia-VIctory):** Darner has its own page under **Launch** instead of a normal card.
-  - **Install last** downloads the newest `darner.exe` from its [Codefloe releases](https://codefloe.com/TrustNo1/Darner/releases). **Install old** lets you pick an earlier release, for example if the newest one has a problem.
-  - Both ask for the folder with your game files first.
-  - **Check for updates** tells you if there is a newer version.
+  - **Versions / Install** lists its [curated version list](link-for-darner/link.txt), newest entry first. Pick a version and install explicitly, or pin it.
+  - The first installation asks for the folder with your game files. Older releases using `victory.exe` remain supported.
+  - **Check for updates** and **Rollback** open the version manager; rollback restores binaries without reverting user data.
   - **Play with Framegen** starts the game. Its output and an input box appear on the page.
   - Once in the game, press **F1** to open the game's own settings menu.
 - **FoxHound:** FoxHound runs on its own, as a separate program. It is a sub-page of **Launch**, not a runner card.
-  - **Install** downloads the FoxHound zip from its latest release and unpacks it for you.
+  - **Versions / Rollback** lets you choose a channel and release, pin a version, install it, or restore previous binaries. Stable is the default; pre-releases require Experimental and a warning acknowledgement.
   - **Open FoxHound** starts `Foxhound.exe`. It has its own settings window.
   - In the game, press **F1** for FoxHound's settings.
 - **Leila:** Leila is downloaded as a ready-made `leila.exe`, so nothing is built.
-  - Use **Install last** (the newest release) or **Install old** (pick an earlier one) on the Launch tab. You choose the folder where `leila.exe` should go.
+  - Use **Versions / Install** or **Rollback** on the Launch tab. Choose a folder for the first installation, then manage channels, versions and pins independently of other runners.
   - **Launch** starts `leila.exe` with no extra options. Leila sets up its own game folder and settings.
   - Leila's GPU and Console buttons are turned off and cannot be changed, because Leila does not use them.
 - **XCL:** XCL runs the game straight from your unpacked game folder. The game files are never changed. The first start prepares the game's shaders in its own window, so it takes longer; later starts are faster.
