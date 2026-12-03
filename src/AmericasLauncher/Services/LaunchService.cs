@@ -98,6 +98,18 @@ public sealed class LaunchService
         psi.Environment["AL_EXE"] = exe;
         psi.Environment["AL_ARGS"] = args;
         psi.Environment["AL_LOG"] = GameLogPath;
+        if (OperatingSystem.IsLinux())
+        {
+            // umu-run (Proton) runs the exe; sh does the redirect that cmd does on Windows.
+            if (!await Proton.EnsureUmuAsync(log, ct)) throw new InvalidOperationException("umu-run is needed to run the runner.");
+            psi.FileName = exe;
+            psi.Arguments = args;
+            Proton.Wrap(psi);
+            psi.ArgumentList.Insert(0, psi.FileName);
+            psi.ArgumentList.Insert(0, "exec \"$0\" \"$@\" >>\"$AL_LOG\" 2>&1");
+            psi.ArgumentList.Insert(0, "-c");
+            psi.FileName = "/bin/sh";
+        }
         if (envConsole != null) psi.Environment["XCL_DEVICE_TYPE"] = envConsole;
 
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
@@ -149,6 +161,6 @@ public sealed class LaunchService
 
     private static string FormatArgs(string template, string gameFolder, string gameExe) =>
         template
-            .Replace("{gameFolder}", gameFolder.TrimEnd('\\', '/'))
-            .Replace("{gameExe}", gameExe);
+            .Replace("{gameFolder}", Proton.WinPath(gameFolder.TrimEnd('\\', '/')))
+            .Replace("{gameExe}", Proton.WinPath(gameExe));
 }

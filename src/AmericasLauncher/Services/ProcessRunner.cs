@@ -131,7 +131,7 @@ public static class ProcessRunner
         NoGitPrompts(psi.Environment);
         if (environment != null) LaunchOptionsService.Apply(psi.Environment, environment);
 
-        using var process = new Process { StartInfo = psi };
+        using var process = new Process { StartInfo = Proton.Wrap(psi) };
         process.Start();
 
         var pumps = new[]
