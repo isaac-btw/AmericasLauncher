@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace AmericasLauncher.Services;
 
@@ -189,7 +190,8 @@ public static class Proton
         {
             env.TryAdd("PROTON_ENABLE_NVAPI", "1");
             env.TryAdd("VKD3D_DISABLE_EXTENSIONS", "VK_NV_raw_access_chains");
-            env.TryAdd("VKD3D_CONFIG", "no_descriptor_heap");
+            // Stops a GPU hang on an RTX 4090; on RTX 50 cards it brings Xid 13/109 within minutes (Darner's docs/linux-proton.md).
+            if (!NvidiaRtx50) env.TryAdd("VKD3D_CONFIG", "no_descriptor_heap");
             // Steam sets NVIDIA's shader disk cache for its own games, umu does not: without it every start
             // compiles every pipeline again. A size of 4 GiB or more is read as 0.
             env.TryAdd("__GL_SHADER_DISK_CACHE", "1");
@@ -202,7 +204,13 @@ public static class Proton
         env.TryAdd("PROTON_DISABLE_HIDRAW", "0x054C/0x05C4,0x054C/0x09CC,0x054C/0x0BA0,0x054C/0x0CE6,0x054C/0x0DF2");
     }
 
-    private static bool HasNvidia => Directory.Exists("/proc/driver/nvidia");
+    public static bool HasNvidia => Directory.Exists("/proc/driver/nvidia");
+
+    private static bool NvidiaRtx50 => Directory.Exists("/proc/driver/nvidia/gpus") && Directory.EnumerateDirectories("/proc/driver/nvidia/gpus").Any(d =>
+    {
+        try { return Regex.IsMatch(File.ReadAllText(Path.Combine(d, "information")), @"^Model:.*(RTX 50\d0|Blackwell)", RegexOptions.Multiline); }
+        catch (IOException) { return false; }
+    });
 
     /// <summary>Linux: running Windows processes started from <paramref name="exePath"/>. The caller disposes them.</summary>
     public static List<Process> FindExeProcesses(string exePath)
