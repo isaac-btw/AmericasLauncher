@@ -9,7 +9,8 @@
     <LangVersion>14</LangVersion>
     <AssemblyName>AmericasLauncher</AssemblyName>
     <RootNamespace>AmericasLauncher</RootNamespace>
-    <Version>2.1.5</Version>
+    <!-- The Windows app's version, kept in one place. -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../AmericasLauncher/AmericasLauncher.csproj')), '&lt;Version&gt;([^&lt;]+)').Groups[1].Value)</Version>
     <DefineConstants>$(DefineConstants);AVALONIA</DefineConstants>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationIcon>..\AmericasLauncher\assets\americas-logo.ico</ApplicationIcon>
