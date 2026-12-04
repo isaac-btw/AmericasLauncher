@@ -24,6 +24,7 @@
 - [Port Status](#port-status)
 - [Settings](#settings)
 - [Requirements](#requirements)
+- [Linux](#linux)
 - [Building the Launcher](#building-the-launcher)
 - [Usage](#usage)
 - [Adding a Runner](#adding-a-runner)
@@ -173,6 +174,18 @@ The **Port Status** tab fetches live data directly from **[Portwatch VI](https:/
 - A D3D12 GPU with Shader Model 6.6 and mesh shaders (XCL also needs the Windows SDK's DXC and the system XGameRuntime)
 - Several GB of free disk space and an internet connection for the first setup (Visual Studio Build Tools and Rust are large)
 - [.NET 8 SDK](https://dotnet.microsoft.com/download) to build the launcher from source, or use a release build
+
+## Linux
+
+Download `AmericasLauncher-vX.Y.Z-linux-x64.AppImage` (or the `.tar.gz`) from the [Releases](https://github.com/isaac-btw/AmericasLauncher/releases), make it executable and run it. Both update themselves like the Windows build.
+
+- Runners are built for Windows with [cargo-xwin](https://github.com/rust-cross/cargo-xwin) and run with GE-Proton through [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher), in the launcher's own prefix (`~/.local/share/AmericasLauncher/prefix`).
+- Install sets up what is missing: Rust and cargo-xwin in your home folder; git, clang, lld and llvm through your package manager (pacman, apt, dnf or zypper; a password prompt appears). On immutable systems (SteamOS, Fedora Atomic) install those yourself, for example in a Distrobox.
+- umu-launcher is used if installed, otherwise downloaded (needs `python3`). The first game start downloads [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom) (about 600 MB).
+- Needs a Vulkan driver with D3D12 support (vkd3d-proton). On NVIDIA the known vkd3d-proton fixes are set automatically.
+- Game data (saves, mods, caches) is in the prefix: `~/.local/share/AmericasLauncher/prefix/drive_c/users/steamuser/AppData/Local`.
+
+To build: `dotnet run --project src/AmericasLauncher.Linux` (.NET 10 SDK), or `packaging/linux/build.sh <version>` for the AppImage and tar.gz.
 
 ## Building the Launcher
 

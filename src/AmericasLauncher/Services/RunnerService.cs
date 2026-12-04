@@ -19,14 +19,12 @@ public sealed class RunnerService
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;
 
     public static string SourceDir(RunnerProfile p) => Path.Combine(EffectiveRunnersRoot, "sources", p.Id);
-    public static string ExePath(RunnerProfile p) => Path.Combine(SourceDir(p), p.Exe);
+    public static string ExePath(RunnerProfile p) =>
+        Path.Combine(SourceDir(p), OperatingSystem.IsLinux() ? Tools.ExePath(p.Exe) : p.Exe);
     public static string PipelineCacheDir =>
         !string.IsNullOrWhiteSpace(CustomCacheRoot)
             ? CustomCacheRoot
-            : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "victory",
-                "cache");
+            : Path.Combine(Paths.GameLocalAppData, "victory", "cache");
 
     public static long GetDirectorySize(string path)
     {
@@ -117,6 +115,7 @@ public sealed class RunnerService
     private static List<Process> FindRunnerProcesses(RunnerProfile p)
     {
         var exePath = Path.GetFullPath(ExePath(p));
+        if (OperatingSystem.IsLinux()) return Proton.FindExeProcesses(exePath);
         var found = new List<Process>();
 
         foreach (var proc in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exePath)))
@@ -341,7 +340,7 @@ public sealed class RunnerService
             if (!await _dependencies.EnsureAsync(dependency, log, ct)) return false;
         }
         // Rust needs the MSVC linker AND the Windows SDK libraries; Build Tools installed by hand often lack the SDK.
-        if (p.Dependencies.Any(d => d.Check == "vsbuildtools") && !await DependencyService.EnsureWindowsSdkAsync(log, ct))
+        if (OperatingSystem.IsWindows() && p.Dependencies.Any(d => d.Check == "vsbuildtools") && !await DependencyService.EnsureWindowsSdkAsync(log, ct))
             return false;
 
         var dir = SourceDir(p);
@@ -363,6 +362,13 @@ public sealed class RunnerService
 
         // 2) Build
         log($"=== Building {after} from the local source (this can take several minutes) ===");
+        if (OperatingSystem.IsLinux())
+        {
+            if (!await BuildLinuxAsync(p, dir, log, ct)) return false;
+            config.InstalledVersions[p.Id] = after;
+            log($"[ok] {p.Name} is ready ({after}).");
+            return true;
+        }
         var buildEnv = await AgilityService.BuildEnvironmentAsync(log, dir, ct);
         var vcvars = await DependencyService.FindVcvars64Async(ct) ?? FindVcvars64();
         // No vcvars64.bat (a Visual Studio layout that lacks it): LIB and INCLUDE are set from the MSVC and Windows SDK folders.
@@ -443,6 +449,24 @@ public sealed class RunnerService
         config.InstalledVersions[p.Id] = after;
         log($"[ok] {p.Name} is ready ({after}).");
         return true;
+    }
+
+    /// <summary>Linux: the build commands, as cargo-xwin commands, in bash.</summary>
+    private static async Task<bool> BuildLinuxAsync(RunnerProfile p, string dir, Action<string> log, CancellationToken ct)
+    {
+        foreach (var command in p.BuildCommands.Select(Tools.BuildCommand))
+        {
+            log($"> {command}");
+            var code = await ProcessRunner.RunAsync("bash", $"-c \"{command.Replace("\"", "\\\"")}\"", dir, log, ct, Tools.BuildEnv());
+            if (code != 0)
+            {
+                log($"[!!] Command failed with exit code {code}.");
+                return false;
+            }
+        }
+        if (File.Exists(ExePath(p))) return true;
+        log($"[!!] Build finished, but '{Tools.ExePath(p.Exe)}' was not found.");
+        return false;
     }
 
     private static async Task<string> GetHeadAsync(string dir, CancellationToken ct, bool full = false)

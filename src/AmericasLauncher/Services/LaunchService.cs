@@ -15,7 +15,8 @@ public sealed class LaunchService
     public async Task<Process> Launch(
         RunnerProfile p, string gameFolder, string gameExe, Action<string> log,
         Action? onExited = null, CancellationToken ct = default,
-        RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true)
+        RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true,
+        IReadOnlyDictionary<string, string>? extraEnv = null)
     {
         var exe = RunnerService.ExePath(p);
         if (!File.Exists(exe)) throw new FileNotFoundException($"{p.Name} is not installed yet.", exe);
@@ -95,16 +96,37 @@ public sealed class LaunchService
             RedirectStandardInput = true   // the Launch log's input box writes to the game
         };
         LaunchOptionsService.Apply(psi.Environment, env);
+        foreach (var (k, v) in extraEnv ?? new Dictionary<string, string>()) psi.Environment[k] = v;
+        if (File.Exists(DarnerRestartFile)) File.Delete(DarnerRestartFile);   // a stale request
         psi.Environment["AL_EXE"] = exe;
         psi.Environment["AL_ARGS"] = args;
         psi.Environment["AL_LOG"] = GameLogPath;
+        if (OperatingSystem.IsLinux())
+        {
+            // umu-run (Proton) runs the exe; sh does the redirect that cmd does on Windows.
+            if (!await Proton.EnsureAsync(log, ct)) throw new InvalidOperationException("umu-run is needed to run the runner.");
+            if (string.Equals(p.Id, "nvidia", StringComparison.OrdinalIgnoreCase)) await DarnerSdks.EnsureAsync(log, ct);
+            psi.FileName = exe;
+            psi.Arguments = args;
+            Proton.Wrap(psi);
+            psi.ArgumentList.Insert(0, psi.FileName);
+            psi.ArgumentList.Insert(0, "exec \"$0\" \"$@\" >>\"$AL_LOG\" 2>&1");
+            psi.ArgumentList.Insert(0, "-c");
+            psi.FileName = "/bin/sh";
+        }
         if (envConsole != null) psi.Environment["XCL_DEVICE_TYPE"] = envConsole;
 
+#if AVALONIA
+        var awake = await IdleInhibit.HoldAsync("A game is running", log);
+#else
+        IDisposable? awake = null;
+#endif
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
         var tailDone = new CancellationTokenSource();
         Task? tail = null;
         process.Exited += (_, _) =>
         {
+            awake?.Dispose();
             try
             {
                 tailDone.Cancel();
@@ -119,12 +141,28 @@ public sealed class LaunchService
 
         if (!process.Start())
         {
+            awake?.Dispose();
             process.Dispose();
             throw new InvalidOperationException("Failed to start the process.");
         }
 
         tail = Task.Run(() => TailAsync(GameLogPath, log, tailDone.Token));
         return process;
+    }
+
+    private static string DarnerRestartFile => Path.Combine(Paths.GameLocalAppData, "darner", "darner-restart.txt");
+
+    /// <summary>
+    /// Linux: the variables of the restart Darner's F1 menu asked for (it cannot start itself again under Proton),
+    /// or null if it asked for none.
+    /// </summary>
+    public static Dictionary<string, string>? TakeDarnerRestart()
+    {
+        if (!OperatingSystem.IsLinux() || !File.Exists(DarnerRestartFile)) return null;
+        var vars = File.ReadAllLines(DarnerRestartFile).Select(l => l.Split('=', 2)).Where(kv => kv.Length == 2)
+            .ToDictionary(kv => kv[0].Trim(), kv => kv[1].Trim());
+        File.Delete(DarnerRestartFile);
+        return vars;
     }
 
     public static string GameLogPath => Path.Combine(Paths.Root, "logs", "game.log");
@@ -149,6 +187,6 @@ public sealed class LaunchService
 
     private static string FormatArgs(string template, string gameFolder, string gameExe) =>
         template
-            .Replace("{gameFolder}", gameFolder.TrimEnd('\\', '/'))
-            .Replace("{gameExe}", gameExe);
+            .Replace("{gameFolder}", Proton.WinPath(gameFolder.TrimEnd('\\', '/')))
+            .Replace("{gameExe}", Proton.WinPath(gameExe));
 }

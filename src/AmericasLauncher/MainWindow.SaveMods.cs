@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Diagnostics;
 using System.IO;
+#if !AVALONIA
 using System.Windows;
+#endif
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -16,12 +18,12 @@ public partial class MainWindow
     {
         var overrideHome = Environment.GetEnvironmentVariable("VICTORY_HOME");
         if (!string.IsNullOrWhiteSpace(overrideHome)) return overrideHome;
-        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "darner");
+        return Path.Combine(Paths.GameLocalAppData, "darner");
     }
 
     /// <summary>The Victory based runners' home: %LOCALAPPDATA%\victory (their saves and mods live here).</summary>
     private static string VictoryBasedHome() =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "victory");
+        Path.Combine(Paths.GameLocalAppData, "victory");
 
     /// <summary>
     /// The saves folder: data\&lt;TITLE_ID&gt;\saves inside the given data folder. The title ID differs per computer and there is
@@ -69,7 +71,9 @@ public partial class MainWindow
 
     private static void OpenFolder(string path)
     {
-        try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true }); }
+        try { Process.Start(OperatingSystem.IsWindows()
+            ? new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true }
+            : new ProcessStartInfo(path) { UseShellExecute = true }); }
         catch (Exception ex) { LocBox.Show("Could not open the folder: " + ex.Message, "Open folder", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
