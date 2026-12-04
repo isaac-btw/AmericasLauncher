@@ -676,6 +676,8 @@
                                     <StackPanel MinWidth="200">
                                         <Button Theme="{StaticResource SecondaryButton}" Content="Delete darner.exe in folder"
                                                 ToolTip.Tip="Deletes the darner.exe in the folder you chose." Click="NvidiaDeleteExe_Click"/>
+                                        <Button Theme="{StaticResource SecondaryButton}" Content="Delete everything about darner" Margin="0,6,0,0"
+                                                ToolTip.Tip="Deletes darner.exe and the darner folder in %LOCALAPPDATA% (settings, cache, NVIDIA files, saves)." Click="NvidiaDeleteAll_Click"/>
                                     </StackPanel>
                                 </Border>
                             </Popup>
@@ -837,6 +839,14 @@
                                             <ComboBoxItem Tag="30" Content="30 (the game)"/>
                                         </ComboBox>
                                     </StackPanel>
+                                        <StackPanel Margin="0,0,24,12" Width="270">
+                                            <TextBlock Text="NVIDIA REFLEX" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                            <ComboBox x:Name="NvReflexBox" Theme="{StaticResource ModernComboBox}" Width="260" HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="NvSetting_Changed">
+                                                <ComboBoxItem Tag="" Content="Off"/>
+                                                <ComboBoxItem Tag="on" Content="On"/>
+                                                <ComboBoxItem Tag="boost" Content="On + Boost"/>
+                                            </ComboBox>
+                                        </StackPanel>
 </WrapPanel>
 <WrapPanel Margin="0,2,0,0">
 <CheckBox x:Name="NvMfgCheck" Content="MFG Unlocker (mod, RTX 20/30)" Foreground="#E2E8F0" FontSize="13" Margin="0,0,24,10" Width="270"
