@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.IO;
 using System.IO.Compression;
+#if !AVALONIA
 using System.Windows;
 using System.Windows.Controls;
+#endif
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
