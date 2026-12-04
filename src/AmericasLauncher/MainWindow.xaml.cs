@@ -633,6 +633,43 @@ public partial class MainWindow : Window
         UpdateNvidiaState();
     }
 
+    /// <summary>Gear > Delete everything about darner: darner.exe, and the darner folder in %LOCALAPPDATA%.</summary>
+    private void NvidiaDeleteAll_Click(object sender, RoutedEventArgs e)
+    {
+        NvidiaGearMenu.IsOpen = false;
+        if (_nvidiaBusy || _nvidiaRunning)
+        {
+            LocBox.Show("Stop the game before deleting darner.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var localDarner = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "darner");
+        var exe = NvidiaExe;
+        if (exe == "" && !Directory.Exists(localDarner))
+        {
+            LocBox.Show("There is nothing to delete yet. Install the runner first.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (LocBox.Show("This deletes darner.exe and the whole folder " + localDarner + ", including its settings, cache, NVIDIA files and any Darner saves. Continue?",
+                "Darner", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+        try
+        {
+            if (exe != "" && File.Exists(exe)) File.Delete(exe);
+            if (exe != "" && File.Exists(exe + ".part")) File.Delete(exe + ".part");
+            RunnerService.DeleteDirectorySafe(localDarner);
+            _config.NvidiaTag = "";
+            _config.AutoSaveInstalled.Remove(AutoSaveDarner);   // its saves are gone, so Auto Save stops saying "Installed: Darner"
+            _configService.Save(_config);
+            RebuildAutoSaveList();
+        }
+        catch (Exception ex)
+        {
+            LocBox.Show("Could not delete everything about darner: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        UpdateNvidiaState();
+        LoadNvidiaSettings();
+    }
+
     private async void NvidiaInstallLast_Click(object sender, RoutedEventArgs e)
     {
         NvidiaInstallMenu.IsOpen = false;
@@ -926,6 +963,7 @@ public partial class MainWindow : Window
             NvSelectTag(NvFramegenBox, fg == "1" ? "2" : fg, "0");   // "1" is from an older file: 2x
             NvSelectTag(NvFgTypeBox, Get("DARNER_MENU_FG_TYPE", "auto"), "auto");
             NvSelectTag(NvFpsBox, Get("DARNER_MENU_FPS", "1000"), "1000");
+            NvSelectTag(NvReflexBox, Get("DARNER_REFLEX", ""), "");
             NvSelectTag(NvConsoleBox, Get("DARNER_MENU_CONSOLE", "series-x"), "series-x");
             NvSelectTag(NvXResBox, Get("DARNER_MENU_RES", "1440"), "1440");
             NvSelectTag(NvSResBox, dlss, "quality");   // Series S input is the DLSS mode too
@@ -1169,6 +1207,7 @@ public partial class MainWindow : Window
                 ("DARNER_MENU_FG_TYPE", NvSelectedTag(NvFgTypeBox), "auto"),
                 ("DARNER_MFG_UNLOCKER", NvMfgCheck.IsChecked == true ? "1" : "", ""),
                 ("DARNER_MENU_FPS", NvSelectedTag(NvFpsBox), "1000"),
+                ("DARNER_REFLEX", NvSelectedTag(NvReflexBox), ""),
                 ("DARNER_FPS_LINE", NvFpsLineCheck.IsChecked == true ? "1" : "0", "1"),
                 ("DARNER_PANEL", NvPanelCheck.IsChecked == true ? "1" : "0", "0"),
                 ("DARNER_FULLSCREEN", NvFullscreenCheck.IsChecked == true ? "1" : "", ""),
