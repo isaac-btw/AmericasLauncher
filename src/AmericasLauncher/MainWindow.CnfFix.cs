@@ -293,6 +293,7 @@ public partial class MainWindow
     /// <summary>
     /// The wrapper folder of an update zip (for example "Larp/" when every entry sits under Larp\), or "" when there is none.
     /// A zip whose top folder is a CNF folder (bin, data, mods, cache) has no wrapper.
+    /// Loose files at the top (for example INSTALL-UPDATE.txt next to Larp\) do not count: they are skipped.
     /// </summary>
     private static string CnfZipWrapper(ZipArchive zip)
     {
@@ -302,7 +303,7 @@ public partial class MainWindow
             var name = CnfEntryName(entry);
             if (name.Length == 0) continue;
             var slash = name.IndexOf('/');
-            if (slash < 0) return "";
+            if (slash < 0) continue;
             var first = name[..slash];
             if (top == null) top = first;
             else if (!string.Equals(top, first, StringComparison.OrdinalIgnoreCase)) return "";
@@ -312,7 +313,8 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Extracts an update zip into the CNF folder. A wrapper folder is removed, so Larp\bin\larp.exe lands in bin\larp.exe.
+    /// Extracts an update zip into the CNF folder. A wrapper folder is removed, so Larp\bin\larp.exe lands in bin\larp.exe
+    /// (loose files beside the wrapper are not extracted).
     /// The zip must contain bin\larp.exe; it is checked before anything is written and compared again after extraction.
     /// </summary>
     private static int CnfExtractUpdate(string zipPath, string folder)
