@@ -615,5 +615,59 @@ Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| De
 Delete victory.exe in folder ||| Excluir victory.exe na pasta
 Delete everything about ReVIctory ||| Excluir tudo sobre o ReVIctory
 ASPECT RATIO (Series X 1440p picture) ||| PROPORÇÃO (imagem 1440p Series X)
+# ---- ReVIctory: Quick settings and Developer mode
+Developer mode: OFF ||| Modo desenvolvedor: NÃO
+Developer mode: ON ||| Modo desenvolvedor: SIM
+Show the Developer card: clone the repository (or a fork) and build victory.exe from it, to work on the code yourself. ||| Mostra o cartão Desenvolvedor: clona o repositório (ou um fork) e compila o victory.exe a partir dele, para você mesmo trabalhar no código.
+Developer: build from source ||| Desenvolvedor: compilar a partir do código
+Clones the repository (or your fork) so you can change the code, then builds victory.exe from it. Your local changes are never overwritten: updating only fast-forwards a clean clone. A successful build is what Launch ReVIctory starts; Install brings back a release. ||| Clona o repositório (ou o seu fork) para você poder alterar o código e depois compila o victory.exe a partir dele. Suas alterações locais nunca são sobrescritas: a atualização só faz fast-forward de um clone limpo. Iniciar ReVIctory executa a última compilação bem-sucedida; Instalar traz de volta uma versão publicada.
+REPOSITORY (GIT URL) ||| REPOSITÓRIO (URL DO GIT)
+BRANCH (EMPTY = DEFAULT) ||| BRANCH (VAZIO = PADRÃO)
+Get / update source ||| Obter / atualizar código
+First time: git clone. Later: git fetch, then fast-forward only if you have no local changes. ||| Na primeira vez: git clone. Depois: git fetch e, em seguida, fast-forward somente se você não tiver alterações locais.
+cargo build --release -p victory on the clone as it is, your edits included. Installs Rust and the C++ build tools if needed. ||| cargo build --release -p victory no clone como está, com suas edições incluídas. Instala o Rust e as ferramentas de compilação C++ se necessário.
+2. Quick settings ||| 2. Configurações rápidas
+Saved for ReVIctory's own settings window, which opens with them when you launch. Everything else is set there. ||| Salvas para a janela de configurações do próprio ReVIctory, que abre com elas quando você inicia. Todo o resto é ajustado lá.
+The console the game believes it runs on. Series S draws at a lower resolution and is usually faster. ||| O console em que o jogo acredita estar rodando. O Series S renderiza em resolução menor e costuma ser mais rápido.
+Xbox Series S (faster) ||| Xbox Series S (mais rápido)
+The game's ray-traced light, shadows and reflections. Off: a light estimate stands in (faster). ||| A luz, as sombras e os reflexos com ray tracing do jogo. Desativado: uma estimativa de luz os substitui (mais rápido).
+Off (faster) ||| Desativado (mais rápido)
+FRAME CAP ||| LIMITE DE FPS
+Uncapped ||| Sem limite
+UPSCALER (FSR) ||| UPSCALER (FSR)
+Game's own upscaler ||| Upscaler do próprio jogo
+Native AA ||| AA nativo
+CPU THREADS ||| THREADS DA CPU
+Worker threads for the game's GPU work, scaled to your CPU. Lower can be faster on 6-8 core CPUs. ||| Threads de trabalho para a carga de GPU do jogo, ajustadas à sua CPU. Menos pode ser mais rápido em CPUs de 6 a 8 núcleos.
+Max ||| Máx.
+Fast settings (recommended) ||| Configurações de desempenho (recomendado)
+ReVIctory's performance set. Off is slower and only for finding problems. ||| O conjunto de desempenho do ReVIctory. Desativado é mais lento e serve só para encontrar problemas.
+Larger streaming limits ||| Limites de streaming maiores
+The game's streaming limits raised from the console's. Recommended. ||| Os limites de streaming do jogo, elevados acima dos do console. Recomendado.
+Skip intro movie ||| Pular vídeo de introdução
+Borderless window ||| Janela sem bordas
+3. Play ||| 3. Jogar
+{0} (developer build {1}) ||| {0} (compilação de desenvolvimento {1})
+{0} + local changes ||| {0} + alterações locais
+ReVIctory's defaults (no settings saved yet). ||| Padrões do ReVIctory (nenhuma configuração salva ainda).
+Could not read ReVIctory's settings: {0} ||| Não foi possível ler as configurações do ReVIctory: {0}
+Close the game first: ReVIctory saves its own settings when it closes. ||| Feche o jogo primeiro: o ReVIctory salva as próprias configurações ao fechar.
+Saved. ||| Salvo.
+Source folder: {0} (not cloned yet) ||| Pasta do código: {0} (ainda não clonado)
+Source folder: {0} ||| Pasta do código: {0}
+Getting the source... ||| Obtendo o código...
+Git is needed. ||| O Git é necessário.
+{0} exists but is not a git clone. Move it away, then try again. ||| {0} existe, mas não é um clone git. Mova-o para outro lugar e tente novamente.
+git clone failed (see the log). Check the repository URL and branch. ||| git clone falhou (veja o log). Verifique a URL do repositório e o branch.
+Source cloned. Change what you like in the folder, then click Build. ||| Código clonado. Altere o que quiser na pasta e depois clique em Compilar.
+git fetch failed (see the log). ||| git fetch falhou (veja o log).
+You have uncommitted changes on '{0}': commit or stash them before switching to '{1}'. ||| Você tem alterações sem commit em '{0}': faça commit ou stash antes de mudar para '{1}'.
+Could not check out '{0}' (see the log). ||| Não foi possível mudar para '{0}' (veja o log).
+Fetched. Not merged because of your local changes; commit or stash them to update. ||| Fetch concluído. Sem merge por causa das suas alterações locais; faça commit ou stash para atualizar.
+Could not fast-forward (your branch has its own commits, or no upstream). Merge or rebase it yourself. ||| Não foi possível fazer fast-forward (seu branch tem commits próprios ou não tem upstream). Faça o merge ou o rebase você mesmo.
+Source is up to date ({0}). ||| O código está atualizado ({0}).
+Source updated {0} -> {1}. Click Build. ||| Código atualizado {0} -> {1}. Clique em Compilar.
+Building (the first build takes several minutes)... ||| Compilando (a primeira compilação leva vários minutos)...
+Build failed (see the log). ||| A compilação falhou (veja o log).
 """;
 }

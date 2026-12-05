@@ -1726,6 +1726,8 @@
                                     <StackPanel MinWidth="200">
                                         <Button Style="{StaticResource SecondaryButton}" Content="Check manually added exe"
                                                 ToolTip="Pick a victory.exe you put in place yourself. It counts as downloaded; its version is shown as unknown if no release matches." Click="ReVIctoryCheckManual_Click"/>
+                                        <Button x:Name="ReVIctoryDevModeButton" Style="{StaticResource SecondaryButton}" Content="Developer mode: OFF" Margin="0,6,0,0"
+                                                ToolTip="Show the Developer card: clone the repository (or a fork) and build victory.exe from it, to work on the code yourself." Click="ReVIctoryDevMode_Click"/>
                                         <Button Style="{StaticResource SecondaryButton}" Content="Delete victory.exe in folder"
                                                 ToolTip="Deletes the victory.exe in the game folder." Click="ReVIctoryDeleteExe_Click"/>
                                         <Button Style="{StaticResource SecondaryButton}" Content="Delete everything about ReVIctory" Margin="0,6,0,0"
@@ -1759,9 +1761,105 @@
                             </Grid>
                         </Border>
 
+                        <!-- Developer mode (gear menu): clone the repository and build victory.exe from it -->
+                        <Border x:Name="ReVIctoryDevCard" Visibility="Collapsed" Background="#E0212838" BorderBrush="#7C3AED" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="Developer: build from source" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                <TextBlock Text="Clones the repository (or your fork) so you can change the code, then builds victory.exe from it. Your local changes are never overwritten: updating only fast-forwards a clean clone. A successful build is what Launch ReVIctory starts; Install brings back a release."
+                                           FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                                <WrapPanel>
+                                    <StackPanel Margin="0,0,16,10" Width="420">
+                                        <TextBlock Text="REPOSITORY (GIT URL)" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="ReviDevRepoBox" Background="#141822" Foreground="#F8FAFC" CaretBrush="#F8FAFC" BorderBrush="#2E3A52"
+                                                 BorderThickness="1" FontFamily="Consolas" FontSize="12.5" Padding="8,5"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,16,10" Width="200">
+                                        <TextBlock Text="BRANCH (EMPTY = DEFAULT)" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="ReviDevBranchBox" Background="#141822" Foreground="#F8FAFC" CaretBrush="#F8FAFC" BorderBrush="#2E3A52"
+                                                 BorderThickness="1" FontFamily="Consolas" FontSize="12.5" Padding="8,5"/>
+                                    </StackPanel>
+                                </WrapPanel>
+                                <TextBlock x:Name="ReviDevFolderText" Text="" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                <WrapPanel>
+                                    <Button x:Name="ReviDevSourceButton" Style="{StaticResource PatriotBlueButton}" Content="Get / update source" Margin="0,0,10,0"
+                                            ToolTip="First time: git clone. Later: git fetch, then fast-forward only if you have no local changes." Click="ReviDevSource_Click"/>
+                                    <Button x:Name="ReviDevBuildButton" Style="{StaticResource PatriotBlueButton}" Content="Build" Margin="0,0,10,0"
+                                            ToolTip="cargo build --release -p victory on the clone as it is, your edits included. Installs Rust and the C++ build tools if needed." Click="ReviDevBuild_Click"/>
+                                    <Button x:Name="ReviDevOpenButton" Style="{StaticResource SecondaryButton}" Content="Open folder" Margin="0,0,10,0" Click="ReviDevOpen_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Quick settings: the same files ReVIctory's own window keeps (%LOCALAPPDATA%\revictory\launcher.txt, overlay.txt) -->
                         <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
                             <StackPanel>
-                                <TextBlock Text="2. Play" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                <TextBlock Text="2. Quick settings" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                <TextBlock Text="Saved for ReVIctory's own settings window, which opens with them when you launch. Everything else is set there."
+                                           FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                                <WrapPanel x:Name="ReVIctoryQuickPanel">
+                                    <StackPanel Margin="0,0,24,12" Width="220">
+                                        <TextBlock Text="CONSOLE" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                        <ComboBox x:Name="ReviConsoleBox" Style="{StaticResource ModernComboBox}" Width="210" HorizontalAlignment="Left" SelectionChanged="ReviQuick_Changed"
+                                                  ToolTip="The console the game believes it runs on. Series S draws at a lower resolution and is usually faster.">
+                                            <ComboBoxItem Tag="0" Content="Xbox Series X"/>
+                                            <ComboBoxItem Tag="1" Content="Xbox Series S (faster)"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,24,12" Width="220">
+                                        <TextBlock Text="RAY TRACING" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                        <ComboBox x:Name="ReviRtBox" Style="{StaticResource ModernComboBox}" Width="210" HorizontalAlignment="Left" SelectionChanged="ReviQuick_Changed"
+                                                  ToolTip="The game's ray-traced light, shadows and reflections. Off: a light estimate stands in (faster).">
+                                            <ComboBoxItem Tag="0" Content="Off (faster)"/>
+                                            <ComboBoxItem Tag="1" Content="On"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,24,12" Width="220">
+                                        <TextBlock Text="FRAME CAP" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                        <ComboBox x:Name="ReviCapBox" Style="{StaticResource ModernComboBox}" Width="210" HorizontalAlignment="Left" SelectionChanged="ReviQuick_Changed">
+                                            <ComboBoxItem Tag="33.333" Content="30 fps"/>
+                                            <ComboBoxItem Tag="25.000" Content="40 fps"/>
+                                            <ComboBoxItem Tag="16.667" Content="60 fps"/>
+                                            <ComboBoxItem Tag="0.000" Content="Uncapped"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,24,12" Width="220">
+                                        <TextBlock Text="UPSCALER (FSR)" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                        <ComboBox x:Name="ReviFsrBox" Style="{StaticResource ModernComboBox}" Width="210" HorizontalAlignment="Left" SelectionChanged="ReviQuick_Changed">
+                                            <ComboBoxItem Tag="off" Content="Game's own upscaler"/>
+                                            <ComboBoxItem Tag="quality" Content="Quality"/>
+                                            <ComboBoxItem Tag="balanced" Content="Balanced"/>
+                                            <ComboBoxItem Tag="performance" Content="Performance"/>
+                                            <ComboBoxItem Tag="ultra-performance" Content="Ultra Performance"/>
+                                            <ComboBoxItem Tag="native" Content="Native AA"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,24,12" Width="220">
+                                        <TextBlock Text="CPU THREADS" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                        <ComboBox x:Name="ReviThreadsBox" Style="{StaticResource ModernComboBox}" Width="210" HorizontalAlignment="Left" SelectionChanged="ReviQuick_Changed"
+                                                  ToolTip="Worker threads for the game's GPU work, scaled to your CPU. Lower can be faster on 6-8 core CPUs.">
+                                            <ComboBoxItem Tag="auto" Content="Auto"/>
+                                            <ComboBoxItem Tag="low" Content="Low"/>
+                                            <ComboBoxItem Tag="medium" Content="Medium"/>
+                                            <ComboBoxItem Tag="high" Content="High"/>
+                                            <ComboBoxItem Tag="max" Content="Max"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </WrapPanel>
+                                <WrapPanel x:Name="ReVIctoryQuickChecks">
+                                    <CheckBox x:Name="ReviFastCheck" Content="Fast settings (recommended)" Foreground="#E2E8F0" Margin="0,0,24,6" Checked="ReviQuick_Changed" Unchecked="ReviQuick_Changed"
+                                              ToolTip="ReVIctory's performance set. Off is slower and only for finding problems."/>
+                                    <CheckBox x:Name="ReviStreamCheck" Content="Larger streaming limits" Foreground="#E2E8F0" Margin="0,0,24,6" Checked="ReviQuick_Changed" Unchecked="ReviQuick_Changed"
+                                              ToolTip="The game's streaming limits raised from the console's. Recommended."/>
+                                    <CheckBox x:Name="ReviSkipIntroCheck" Content="Skip intro movie" Foreground="#E2E8F0" Margin="0,0,24,6" Checked="ReviQuick_Changed" Unchecked="ReviQuick_Changed"/>
+                                    <CheckBox x:Name="ReviBorderlessCheck" Content="Borderless window" Foreground="#E2E8F0" Margin="0,0,24,6" Checked="ReviQuick_Changed" Unchecked="ReviQuick_Changed"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="ReviQuickNote" Text="" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="3. Play" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                                 <WrapPanel Margin="0,8,0,0">
                                     <Button x:Name="ReVIctoryPlayButton" Style="{StaticResource PatriotRedButton}" Content="Launch ReVIctory"
                                             Margin="0,0,10,0" Click="ReVIctoryPlay_Click"/>
