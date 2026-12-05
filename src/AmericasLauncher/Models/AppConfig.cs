@@ -12,6 +12,13 @@ public sealed class AppConfig
     public string CnfTag { get; set; } = "";
     public string ReVIctoryFolder { get; set; } = "";
 
+    /// <summary>ReVIctory page > gear > Developer mode: build victory.exe from a git clone instead of downloading it.</summary>
+    public bool ReVIctoryDevMode { get; set; }
+    /// <summary>Developer mode: the repository to clone (a fork works too).</summary>
+    public string ReVIctoryDevRepo { get; set; } = "https://github.com/ReTerryDavis/ReVIctory.git";
+    /// <summary>Developer mode: the branch to check out ("" = the repository's default branch).</summary>
+    public string ReVIctoryDevBranch { get; set; } = "";
+
     /// <summary>Darner page: the release tag of the darner.exe that was downloaded.</summary>
     public string NvidiaTag { get; set; } = "";
 

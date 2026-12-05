@@ -617,5 +617,59 @@ Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Pr
 Delete victory.exe in folder ||| Borrar victory.exe de la carpeta
 Delete everything about ReVIctory ||| Borrar todo sobre ReVIctory
 ASPECT RATIO (Series X 1440p picture) ||| RELACIÓN DE ASPECTO (imagen 1440p de Series X)
+# ---- ReVIctory: Quick settings and Developer mode
+Developer mode: OFF ||| Modo desarrollador: NO
+Developer mode: ON ||| Modo desarrollador: SÍ
+Show the Developer card: clone the repository (or a fork) and build victory.exe from it, to work on the code yourself. ||| Muestra la tarjeta Desarrollador: clona el repositorio (o un fork) y compila victory.exe a partir de él, para trabajar tú mismo en el código.
+Developer: build from source ||| Desarrollador: compilar desde el código
+Clones the repository (or your fork) so you can change the code, then builds victory.exe from it. Your local changes are never overwritten: updating only fast-forwards a clean clone. A successful build is what Launch ReVIctory starts; Install brings back a release. ||| Clona el repositorio (o tu fork) para que puedas cambiar el código y luego compila victory.exe a partir de él. Tus cambios locales nunca se sobrescriben: al actualizar solo se avanza (fast-forward) un clon limpio. Iniciar ReVIctory ejecuta la última compilación correcta; Instalar recupera una versión publicada.
+REPOSITORY (GIT URL) ||| REPOSITORIO (URL DE GIT)
+BRANCH (EMPTY = DEFAULT) ||| RAMA (VACÍA = PREDETERMINADA)
+Get / update source ||| Obtener / actualizar código
+First time: git clone. Later: git fetch, then fast-forward only if you have no local changes. ||| La primera vez: git clone. Después: git fetch y luego avance rápido (fast-forward) solo si no tienes cambios locales.
+cargo build --release -p victory on the clone as it is, your edits included. Installs Rust and the C++ build tools if needed. ||| cargo build --release -p victory sobre el clon tal como está, con tus cambios incluidos. Instala Rust y las herramientas de compilación de C++ si hace falta.
+2. Quick settings ||| 2. Ajustes rápidos
+Saved for ReVIctory's own settings window, which opens with them when you launch. Everything else is set there. ||| Se guardan para la ventana de ajustes propia de ReVIctory, que se abre con ellos al iniciar. Todo lo demás se ajusta allí.
+The console the game believes it runs on. Series S draws at a lower resolution and is usually faster. ||| La consola en la que el juego cree que se ejecuta. Series S dibuja a menor resolución y suele ser más rápida.
+Xbox Series S (faster) ||| Xbox Series S (más rápido)
+The game's ray-traced light, shadows and reflections. Off: a light estimate stands in (faster). ||| La luz, las sombras y los reflejos con trazado de rayos del juego. Desactivado: una estimación de la luz los sustituye (más rápido).
+Off (faster) ||| Desactivado (más rápido)
+FRAME CAP ||| LÍMITE DE FPS
+Uncapped ||| Sin límite
+UPSCALER (FSR) ||| ESCALADO (FSR)
+Game's own upscaler ||| Escalado propio del juego
+Native AA ||| AA nativo
+CPU THREADS ||| HILOS DE CPU
+Worker threads for the game's GPU work, scaled to your CPU. Lower can be faster on 6-8 core CPUs. ||| Hilos de trabajo para la carga de GPU del juego, ajustados a tu CPU. Menos puede ser más rápido en CPU de 6 a 8 núcleos.
+Max ||| Máx.
+Fast settings (recommended) ||| Ajustes de rendimiento (recomendado)
+ReVIctory's performance set. Off is slower and only for finding problems. ||| El conjunto de rendimiento de ReVIctory. Desactivado es más lento y solo sirve para buscar problemas.
+Larger streaming limits ||| Límites de streaming mayores
+The game's streaming limits raised from the console's. Recommended. ||| Los límites de streaming del juego, elevados por encima de los de la consola. Recomendado.
+Skip intro movie ||| Omitir vídeo de introducción
+Borderless window ||| Ventana sin bordes
+3. Play ||| 3. Jugar
+{0} (developer build {1}) ||| {0} (compilación de desarrollo {1})
+{0} + local changes ||| {0} + cambios locales
+ReVIctory's defaults (no settings saved yet). ||| Valores predeterminados de ReVIctory (aún no hay ajustes guardados).
+Could not read ReVIctory's settings: {0} ||| No se pudieron leer los ajustes de ReVIctory: {0}
+Close the game first: ReVIctory saves its own settings when it closes. ||| Cierra primero el juego: ReVIctory guarda sus propios ajustes al cerrarse.
+Saved. ||| Guardado.
+Source folder: {0} (not cloned yet) ||| Carpeta del código: {0} (aún sin clonar)
+Source folder: {0} ||| Carpeta del código: {0}
+Getting the source... ||| Obteniendo el código...
+Git is needed. ||| Se necesita Git.
+{0} exists but is not a git clone. Move it away, then try again. ||| {0} existe pero no es un clon de git. Muévelo a otro sitio y vuelve a intentarlo.
+git clone failed (see the log). Check the repository URL and branch. ||| git clone falló (mira el registro). Comprueba la URL del repositorio y la rama.
+Source cloned. Change what you like in the folder, then click Build. ||| Código clonado. Cambia lo que quieras en la carpeta y luego haz clic en Compilar.
+git fetch failed (see the log). ||| git fetch falló (mira el registro).
+You have uncommitted changes on '{0}': commit or stash them before switching to '{1}'. ||| Tienes cambios sin confirmar en «{0}»: haz commit o stash antes de cambiar a «{1}».
+Could not check out '{0}' (see the log). ||| No se pudo cambiar a «{0}» (mira el registro).
+Fetched. Not merged because of your local changes; commit or stash them to update. ||| Descargado (fetch). No se ha fusionado por tus cambios locales; haz commit o stash para actualizar.
+Could not fast-forward (your branch has its own commits, or no upstream). Merge or rebase it yourself. ||| No se pudo hacer fast-forward (tu rama tiene commits propios o no tiene upstream). Haz tú mismo el merge o el rebase.
+Source is up to date ({0}). ||| El código está actualizado ({0}).
+Source updated {0} -> {1}. Click Build. ||| Código actualizado {0} -> {1}. Haz clic en Compilar.
+Building (the first build takes several minutes)... ||| Compilando (la primera compilación tarda varios minutos)...
+Build failed (see the log). ||| La compilación falló (mira el registro).
 """;
 }

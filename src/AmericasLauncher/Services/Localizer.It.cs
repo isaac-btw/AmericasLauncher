@@ -617,5 +617,59 @@ Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Im
 Delete victory.exe in folder ||| Elimina victory.exe nella cartella
 Delete everything about ReVIctory ||| Elimina tutto su ReVIctory
 ASPECT RATIO (Series X 1440p picture) ||| PROPORZIONI (immagine 1440p Series X)
+# ---- ReVIctory: Quick settings and Developer mode
+Developer mode: OFF ||| Modalità sviluppatore: OFF
+Developer mode: ON ||| Modalità sviluppatore: ON
+Show the Developer card: clone the repository (or a fork) and build victory.exe from it, to work on the code yourself. ||| Mostra la scheda Sviluppatore: clona il repository (o un fork) e compila victory.exe da lì, per lavorare tu stesso sul codice.
+Developer: build from source ||| Sviluppatore: compila dai sorgenti
+Clones the repository (or your fork) so you can change the code, then builds victory.exe from it. Your local changes are never overwritten: updating only fast-forwards a clean clone. A successful build is what Launch ReVIctory starts; Install brings back a release. ||| Clona il repository (o il tuo fork) per poter modificare il codice, poi compila victory.exe da lì. Le tue modifiche locali non vengono mai sovrascritte: l'aggiornamento fa solo un fast-forward di un clone pulito. Avvia ReVIctory esegue l'ultima compilazione riuscita; Installa riporta una release.
+REPOSITORY (GIT URL) ||| REPOSITORY (URL GIT)
+BRANCH (EMPTY = DEFAULT) ||| BRANCH (VUOTO = PREDEFINITO)
+Get / update source ||| Scarica / aggiorna sorgenti
+First time: git clone. Later: git fetch, then fast-forward only if you have no local changes. ||| La prima volta: git clone. In seguito: git fetch, poi fast-forward solo se non hai modifiche locali.
+cargo build --release -p victory on the clone as it is, your edits included. Installs Rust and the C++ build tools if needed. ||| cargo build --release -p victory sul clone così com'è, incluse le tue modifiche. Installa Rust e gli strumenti di compilazione C++ se servono.
+2. Quick settings ||| 2. Impostazioni rapide
+Saved for ReVIctory's own settings window, which opens with them when you launch. Everything else is set there. ||| Salvate per la finestra delle impostazioni di ReVIctory, che si apre con queste scelte all'avvio. Tutto il resto si imposta lì.
+The console the game believes it runs on. Series S draws at a lower resolution and is usually faster. ||| La console su cui il gioco crede di girare. Series S disegna a una risoluzione più bassa e di solito è più veloce.
+Xbox Series S (faster) ||| Xbox Series S (più veloce)
+The game's ray-traced light, shadows and reflections. Off: a light estimate stands in (faster). ||| Luce, ombre e riflessi in ray tracing del gioco. Disattivato: li sostituisce una stima della luce (più veloce).
+Off (faster) ||| Disattivato (più veloce)
+FRAME CAP ||| LIMITE FPS
+Uncapped ||| Senza limite
+UPSCALER (FSR) ||| UPSCALER (FSR)
+Game's own upscaler ||| Upscaler del gioco
+Native AA ||| AA nativo
+CPU THREADS ||| THREAD CPU
+Worker threads for the game's GPU work, scaled to your CPU. Lower can be faster on 6-8 core CPUs. ||| Thread di lavoro per il carico GPU del gioco, adattati alla tua CPU. Meno thread possono essere più veloci su CPU da 6-8 core.
+Max ||| Max
+Fast settings (recommended) ||| Impostazioni prestazionali (consigliate)
+ReVIctory's performance set. Off is slower and only for finding problems. ||| Il set di prestazioni di ReVIctory. Disattivato è più lento e serve solo per trovare problemi.
+Larger streaming limits ||| Limiti di streaming più alti
+The game's streaming limits raised from the console's. Recommended. ||| I limiti di streaming del gioco, alzati rispetto a quelli della console. Consigliato.
+Skip intro movie ||| Salta il video introduttivo
+Borderless window ||| Finestra senza bordi
+3. Play ||| 3. Gioca
+{0} (developer build {1}) ||| {0} (compilazione di sviluppo {1})
+{0} + local changes ||| {0} + modifiche locali
+ReVIctory's defaults (no settings saved yet). ||| Valori predefiniti di ReVIctory (nessuna impostazione ancora salvata).
+Could not read ReVIctory's settings: {0} ||| Impossibile leggere le impostazioni di ReVIctory: {0}
+Close the game first: ReVIctory saves its own settings when it closes. ||| Chiudi prima il gioco: ReVIctory salva le proprie impostazioni quando si chiude.
+Saved. ||| Salvato.
+Source folder: {0} (not cloned yet) ||| Cartella sorgenti: {0} (non ancora clonata)
+Source folder: {0} ||| Cartella sorgenti: {0}
+Getting the source... ||| Download dei sorgenti...
+Git is needed. ||| Serve Git.
+{0} exists but is not a git clone. Move it away, then try again. ||| {0} esiste ma non è un clone git. Spostalo altrove, poi riprova.
+git clone failed (see the log). Check the repository URL and branch. ||| git clone non riuscito (vedi il registro). Controlla l'URL del repository e il branch.
+Source cloned. Change what you like in the folder, then click Build. ||| Sorgenti clonati. Modifica ciò che vuoi nella cartella, poi fai clic su Compila.
+git fetch failed (see the log). ||| git fetch non riuscito (vedi il registro).
+You have uncommitted changes on '{0}': commit or stash them before switching to '{1}'. ||| Hai modifiche non committate su '{0}': fai commit o stash prima di passare a '{1}'.
+Could not check out '{0}' (see the log). ||| Impossibile passare a '{0}' (vedi il registro).
+Fetched. Not merged because of your local changes; commit or stash them to update. ||| Fetch eseguito. Nessun merge a causa delle tue modifiche locali; fai commit o stash per aggiornare.
+Could not fast-forward (your branch has its own commits, or no upstream). Merge or rebase it yourself. ||| Impossibile fare il fast-forward (il tuo branch ha commit propri o non ha upstream). Fai tu il merge o il rebase.
+Source is up to date ({0}). ||| I sorgenti sono aggiornati ({0}).
+Source updated {0} -> {1}. Click Build. ||| Sorgenti aggiornati {0} -> {1}. Fai clic su Compila.
+Building (the first build takes several minutes)... ||| Compilazione in corso (la prima compilazione richiede diversi minuti)...
+Build failed (see the log). ||| Compilazione non riuscita (vedi il registro).
 """;
 }

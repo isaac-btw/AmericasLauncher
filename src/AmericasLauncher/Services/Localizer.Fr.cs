@@ -617,5 +617,59 @@ Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| D�
 Delete victory.exe in folder ||| Supprimer victory.exe du dossier
 Delete everything about ReVIctory ||| Supprimer tout ce qui concerne ReVIctory
 ASPECT RATIO (Series X 1440p picture) ||| FORMAT D'IMAGE (image 1440p Series X)
+# ---- ReVIctory: Quick settings and Developer mode
+Developer mode: OFF ||| Mode développeur : NON
+Developer mode: ON ||| Mode développeur : OUI
+Show the Developer card: clone the repository (or a fork) and build victory.exe from it, to work on the code yourself. ||| Affiche la carte Développeur : clone le dépôt (ou un fork) et compile victory.exe à partir de celui-ci, pour travailler vous-même sur le code.
+Developer: build from source ||| Développeur : compiler depuis le code source
+Clones the repository (or your fork) so you can change the code, then builds victory.exe from it. Your local changes are never overwritten: updating only fast-forwards a clean clone. A successful build is what Launch ReVIctory starts; Install brings back a release. ||| Clone le dépôt (ou votre fork) pour que vous puissiez modifier le code, puis compile victory.exe à partir de celui-ci. Vos modifications locales ne sont jamais écrasées : la mise à jour se limite à une avance rapide (fast-forward) d'un clone propre. Lancer ReVIctory démarre la dernière compilation réussie ; Installer rétablit une version publiée.
+REPOSITORY (GIT URL) ||| DÉPÔT (URL GIT)
+BRANCH (EMPTY = DEFAULT) ||| BRANCHE (VIDE = PAR DÉFAUT)
+Get / update source ||| Obtenir / mettre à jour le code
+First time: git clone. Later: git fetch, then fast-forward only if you have no local changes. ||| La première fois : git clone. Ensuite : git fetch, puis avance rapide (fast-forward) seulement si vous n'avez aucune modification locale.
+cargo build --release -p victory on the clone as it is, your edits included. Installs Rust and the C++ build tools if needed. ||| cargo build --release -p victory sur le clone tel quel, vos modifications comprises. Installe Rust et les outils de compilation C++ si nécessaire.
+2. Quick settings ||| 2. Réglages rapides
+Saved for ReVIctory's own settings window, which opens with them when you launch. Everything else is set there. ||| Enregistrés pour la fenêtre de réglages de ReVIctory, qui s'ouvre avec ces choix au lancement. Tout le reste se règle dans cette fenêtre.
+The console the game believes it runs on. Series S draws at a lower resolution and is usually faster. ||| La console sur laquelle le jeu croit tourner. La Series S affiche en plus basse résolution et est généralement plus rapide.
+Xbox Series S (faster) ||| Xbox Series S (plus rapide)
+The game's ray-traced light, shadows and reflections. Off: a light estimate stands in (faster). ||| L'éclairage, les ombres et les reflets en ray tracing du jeu. Désactivé : une estimation de l'éclairage les remplace (plus rapide).
+Off (faster) ||| Désactivé (plus rapide)
+FRAME CAP ||| LIMITE DE FPS
+Uncapped ||| Sans limite
+UPSCALER (FSR) ||| MISE À L'ÉCHELLE (FSR)
+Game's own upscaler ||| Mise à l'échelle du jeu
+Native AA ||| AA natif
+CPU THREADS ||| THREADS CPU
+Worker threads for the game's GPU work, scaled to your CPU. Lower can be faster on 6-8 core CPUs. ||| Threads de travail pour la charge GPU du jeu, adaptés à votre processeur. Moins peut être plus rapide sur les processeurs de 6 à 8 cœurs.
+Max ||| Max
+Fast settings (recommended) ||| Réglages de performance (recommandé)
+ReVIctory's performance set. Off is slower and only for finding problems. ||| L'ensemble de réglages de performance de ReVIctory. Désactivé, c'est plus lent : à n'utiliser que pour chercher des problèmes.
+Larger streaming limits ||| Limites de streaming plus élevées
+The game's streaming limits raised from the console's. Recommended. ||| Les limites de streaming du jeu, relevées au-delà de celles de la console. Recommandé.
+Skip intro movie ||| Passer la vidéo d'introduction
+Borderless window ||| Fenêtre sans bordure
+3. Play ||| 3. Jouer
+{0} (developer build {1}) ||| {0} (compilation de développement {1})
+{0} + local changes ||| {0} + modifications locales
+ReVIctory's defaults (no settings saved yet). ||| Valeurs par défaut de ReVIctory (aucun réglage enregistré pour l'instant).
+Could not read ReVIctory's settings: {0} ||| Impossible de lire les réglages de ReVIctory : {0}
+Close the game first: ReVIctory saves its own settings when it closes. ||| Fermez d'abord le jeu : ReVIctory enregistre ses propres réglages à sa fermeture.
+Saved. ||| Enregistré.
+Source folder: {0} (not cloned yet) ||| Dossier du code : {0} (pas encore cloné)
+Source folder: {0} ||| Dossier du code : {0}
+Getting the source... ||| Récupération du code...
+Git is needed. ||| Git est nécessaire.
+{0} exists but is not a git clone. Move it away, then try again. ||| {0} existe mais n'est pas un clone git. Déplacez-le ailleurs, puis réessayez.
+git clone failed (see the log). Check the repository URL and branch. ||| Échec de git clone (voir le journal). Vérifiez l'URL du dépôt et la branche.
+Source cloned. Change what you like in the folder, then click Build. ||| Code cloné. Modifiez ce que vous voulez dans le dossier, puis cliquez sur Compiler.
+git fetch failed (see the log). ||| Échec de git fetch (voir le journal).
+You have uncommitted changes on '{0}': commit or stash them before switching to '{1}'. ||| Vous avez des modifications non validées sur « {0} » : faites un commit ou un stash avant de passer à « {1} ».
+Could not check out '{0}' (see the log). ||| Impossible de basculer sur « {0} » (voir le journal).
+Fetched. Not merged because of your local changes; commit or stash them to update. ||| Récupéré (fetch). Pas de fusion à cause de vos modifications locales ; faites un commit ou un stash pour mettre à jour.
+Could not fast-forward (your branch has its own commits, or no upstream). Merge or rebase it yourself. ||| Avance rapide impossible (votre branche a ses propres commits, ou pas de branche amont). Faites vous-même le merge ou le rebase.
+Source is up to date ({0}). ||| Le code est à jour ({0}).
+Source updated {0} -> {1}. Click Build. ||| Code mis à jour {0} -> {1}. Cliquez sur Compiler.
+Building (the first build takes several minutes)... ||| Compilation en cours (la première prend plusieurs minutes)...
+Build failed (see the log). ||| Échec de la compilation (voir le journal).
 """;
 }

@@ -615,5 +615,59 @@ Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Na
 Delete victory.exe in folder ||| Usuń victory.exe w folderze
 Delete everything about ReVIctory ||| Usuń wszystko o ReVIctory
 ASPECT RATIO (Series X 1440p picture) ||| PROPORCJE OBRAZU (obraz 1440p Series X)
+# ---- ReVIctory: Quick settings and Developer mode
+Developer mode: OFF ||| Tryb dewelopera: WYŁ
+Developer mode: ON ||| Tryb dewelopera: WŁ
+Show the Developer card: clone the repository (or a fork) and build victory.exe from it, to work on the code yourself. ||| Pokazuje kartę Deweloper: klonowanie repozytorium (lub forka) i budowanie z niego victory.exe, aby samodzielnie pracować nad kodem.
+Developer: build from source ||| Deweloper: budowanie ze źródeł
+Clones the repository (or your fork) so you can change the code, then builds victory.exe from it. Your local changes are never overwritten: updating only fast-forwards a clean clone. A successful build is what Launch ReVIctory starts; Install brings back a release. ||| Klonuje repozytorium (lub Twój fork), aby można było zmieniać kod, a następnie buduje z niego victory.exe. Twoje lokalne zmiany nigdy nie są nadpisywane: aktualizacja wykonuje tylko fast-forward czystego klonu. Uruchom ReVIctory startuje ostatnią udaną kompilację; Zainstaluj przywraca wydanie.
+REPOSITORY (GIT URL) ||| REPOZYTORIUM (URL GIT)
+BRANCH (EMPTY = DEFAULT) ||| GAŁĄŹ (PUSTE = DOMYŚLNA)
+Get / update source ||| Pobierz / aktualizuj źródła
+First time: git clone. Later: git fetch, then fast-forward only if you have no local changes. ||| Za pierwszym razem: git clone. Później: git fetch, a potem fast-forward tylko wtedy, gdy nie masz lokalnych zmian.
+cargo build --release -p victory on the clone as it is, your edits included. Installs Rust and the C++ build tools if needed. ||| cargo build --release -p victory na klonie w obecnym stanie, razem z Twoimi zmianami. W razie potrzeby instaluje Rust i narzędzia do kompilacji C++.
+2. Quick settings ||| 2. Szybkie ustawienia
+Saved for ReVIctory's own settings window, which opens with them when you launch. Everything else is set there. ||| Zapisywane dla własnego okna ustawień ReVIctory, które otwiera się z nimi przy uruchomieniu. Wszystko inne ustawia się tam.
+The console the game believes it runs on. Series S draws at a lower resolution and is usually faster. ||| Konsola, na której według gry ona działa. Series S rysuje w niższej rozdzielczości i zwykle jest szybsza.
+Xbox Series S (faster) ||| Xbox Series S (szybciej)
+The game's ray-traced light, shadows and reflections. Off: a light estimate stands in (faster). ||| Oświetlenie, cienie i odbicia gry ze śledzeniem promieni. Wył.: zastępuje je przybliżone oświetlenie (szybciej).
+Off (faster) ||| Wył. (szybciej)
+FRAME CAP ||| LIMIT KLATEK
+Uncapped ||| Bez limitu
+UPSCALER (FSR) ||| SKALOWANIE (FSR)
+Game's own upscaler ||| Skalowanie gry
+Native AA ||| Natywny AA
+CPU THREADS ||| WĄTKI CPU
+Worker threads for the game's GPU work, scaled to your CPU. Lower can be faster on 6-8 core CPUs. ||| Wątki robocze do pracy GPU gry, dopasowane do Twojego procesora. Mniej może być szybsze na procesorach 6-8-rdzeniowych.
+Max ||| Maks.
+Fast settings (recommended) ||| Ustawienia wydajności (zalecane)
+ReVIctory's performance set. Off is slower and only for finding problems. ||| Zestaw ustawień wydajności ReVIctory. Wyłączony działa wolniej i służy tylko do szukania problemów.
+Larger streaming limits ||| Większe limity streamingu
+The game's streaming limits raised from the console's. Recommended. ||| Limity streamingu gry podniesione ponad limity konsoli. Zalecane.
+Skip intro movie ||| Pomiń film wstępny
+Borderless window ||| Okno bez ramki
+3. Play ||| 3. Graj
+{0} (developer build {1}) ||| {0} (kompilacja deweloperska {1})
+{0} + local changes ||| {0} + lokalne zmiany
+ReVIctory's defaults (no settings saved yet). ||| Domyślne ustawienia ReVIctory (nic jeszcze nie zapisano).
+Could not read ReVIctory's settings: {0} ||| Nie udało się odczytać ustawień ReVIctory: {0}
+Close the game first: ReVIctory saves its own settings when it closes. ||| Najpierw zamknij grę: ReVIctory zapisuje własne ustawienia przy zamykaniu.
+Saved. ||| Zapisano.
+Source folder: {0} (not cloned yet) ||| Folder źródeł: {0} (jeszcze nie sklonowano)
+Source folder: {0} ||| Folder źródeł: {0}
+Getting the source... ||| Pobieranie źródeł...
+Git is needed. ||| Potrzebny jest Git.
+{0} exists but is not a git clone. Move it away, then try again. ||| {0} istnieje, ale nie jest klonem git. Przenieś go w inne miejsce i spróbuj ponownie.
+git clone failed (see the log). Check the repository URL and branch. ||| git clone nie powiódł się (zobacz dziennik). Sprawdź URL repozytorium i gałąź.
+Source cloned. Change what you like in the folder, then click Build. ||| Źródła sklonowane. Zmień w folderze, co chcesz, a potem kliknij Zbuduj.
+git fetch failed (see the log). ||| git fetch nie powiódł się (zobacz dziennik).
+You have uncommitted changes on '{0}': commit or stash them before switching to '{1}'. ||| Masz niezatwierdzone zmiany na „{0}”: zrób commit lub stash przed przełączeniem na „{1}”.
+Could not check out '{0}' (see the log). ||| Nie udało się przełączyć na „{0}” (zobacz dziennik).
+Fetched. Not merged because of your local changes; commit or stash them to update. ||| Pobrano (fetch). Nie scalono z powodu Twoich lokalnych zmian; zrób commit lub stash, aby zaktualizować.
+Could not fast-forward (your branch has its own commits, or no upstream). Merge or rebase it yourself. ||| Nie można wykonać fast-forward (Twoja gałąź ma własne commity lub nie ma upstream). Wykonaj merge lub rebase samodzielnie.
+Source is up to date ({0}). ||| Źródła są aktualne ({0}).
+Source updated {0} -> {1}. Click Build. ||| Zaktualizowano źródła {0} -> {1}. Kliknij Zbuduj.
+Building (the first build takes several minutes)... ||| Budowanie (pierwsza kompilacja trwa kilka minut)...
+Build failed (see the log). ||| Budowanie nie powiodło się (zobacz dziennik).
 """;
 }

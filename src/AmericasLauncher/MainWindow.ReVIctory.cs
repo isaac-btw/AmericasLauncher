@@ -41,12 +41,16 @@ public partial class MainWindow
         else if (_reviBusy) ReVIctoryStatusText.Text = "Working...";
         else if (_reviRunning) ReVIctoryStatusText.Text = "Running...";
         else ReVIctoryStatusText.Text = installed
-            ? $"Installed: {ReVIctoryExe}" + (string.IsNullOrEmpty(_config.ReVIctoryTag) ? "" : $" (release {_config.ReVIctoryTag})")
+            ? $"Installed: {ReVIctoryExe}" + (string.IsNullOrEmpty(_config.ReVIctoryTag) ? ""
+                : _config.ReVIctoryTag.StartsWith("dev ", StringComparison.Ordinal) ? $" (developer build {_config.ReVIctoryTag[4..]})"
+                : $" (release {_config.ReVIctoryTag})")
             : "Not installed yet. Click Install.";
         ReVIctoryInstallButton.IsEnabled = !_reviBusy && !_reviRunning;
         ReVIctoryCheckButton.IsEnabled = !_reviBusy && installed;
         ReVIctoryPlayButton.IsEnabled = !_reviBusy && !_reviRunning && installed;
         ReVIctoryStopButton.IsEnabled = _reviRunning;
+        UpdateReVIctoryDevState();
+        if (ReVIctoryQuickPanel != null) ReVIctoryQuickPanel.IsEnabled = ReVIctoryQuickChecks.IsEnabled = !_reviRunning;
     }
 
     private static async Task<System.Text.Json.JsonElement> GetReVIctoryApiAsync(string path)
@@ -270,6 +274,7 @@ public partial class MainWindow
             cts.Dispose();
             _reviRunning = false;
             UpdateReVIctoryState();
+            LoadReVIctoryQuick();   // ReVIctory saves its window's choices when it closes
         }
     }
 
