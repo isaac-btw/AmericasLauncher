@@ -832,5 +832,58 @@ Preparing the move... ||| 正在准备移动...
 Moving CNF-Larp: {0}% ({1} of {2}) ||| 正在移动 CNF-Larp：{0}%（{1} / {2}）
 Found automatically in the CNF-Larp folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找于 CNF-Larp 文件夹中：data\<TITLE_ID>\saves。每台电脑的标题 ID 不同，因此启动器会自动为你查找。此处无法更改该文件夹。
 The mods folder inside the CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| CNF-Larp 文件夹内的模组文件夹。如果缺失，启动器会创建它。此处无法更改该文件夹。
+# ---- ReVIctory: Quick settings and Developer mode
+Developer mode: OFF ||| 开发者模式：关闭
+Developer mode: ON ||| 开发者模式：开启
+Show the Developer card: clone the repository (or a fork) and build victory.exe from it, to work on the code yourself. ||| 显示“开发者”卡片：克隆仓库（或分叉）并从中构建 victory.exe，以便自己修改代码。
+Developer: build from source ||| 开发者：从源码构建
+Clones the repository (or your fork) so you can change the code, then builds victory.exe from it. Your local changes are never overwritten: updating only fast-forwards a clean clone. A successful build is what Launch ReVIctory starts; Install brings back a release. ||| 克隆仓库（或你的分叉）以便修改代码，然后从中构建 victory.exe。你的本地更改永远不会被覆盖：更新只会对干净的克隆执行快进（fast-forward）。启动 ReVIctory 会运行最近一次成功的构建；安装会恢复为发布版本。
+REPOSITORY (GIT URL) ||| 仓库（GIT 地址）
+BRANCH (EMPTY = DEFAULT) ||| 分支（留空 = 默认）
+Get / update source ||| 获取 / 更新源码
+First time: git clone. Later: git fetch, then fast-forward only if you have no local changes. ||| 首次：git clone。之后：git fetch，仅在没有本地更改时快进（fast-forward）。
+cargo build --release -p victory on the clone as it is, your edits included. Installs Rust and the C++ build tools if needed. ||| 在克隆的当前状态上运行 cargo build --release -p victory，包含你的修改。如有需要，会安装 Rust 和 C++ 构建工具。
+2. Quick settings ||| 2. 快速设置
+Saved for ReVIctory's own settings window, which opens with them when you launch. Everything else is set there. ||| 保存到 ReVIctory 自己的设置窗口，启动时该窗口会以这些设置打开。其他所有设置都在那里调整。
+The console the game believes it runs on. Series S draws at a lower resolution and is usually faster. ||| 游戏认为自己运行的主机。Series S 以较低分辨率渲染，通常更快。
+Xbox Series S (faster) ||| Xbox Series S（更快）
+The game's ray-traced light, shadows and reflections. Off: a light estimate stands in (faster). ||| 游戏的光线追踪光照、阴影和反射。关闭：改用光照估算代替（更快）。
+Off (faster) ||| 关闭（更快）
+FRAME CAP ||| 帧率上限
+Uncapped ||| 不限制
+UPSCALER (FSR) ||| 超分辨率（FSR）
+Game's own upscaler ||| 游戏自带的超分辨率
+Native AA ||| 原生 AA
+CPU THREADS ||| CPU 线程
+Worker threads for the game's GPU work, scaled to your CPU. Lower can be faster on 6-8 core CPUs. ||| 用于游戏 GPU 工作的工作线程数，按你的 CPU 调整。在 6-8 核 CPU 上，较低的值可能更快。
+Max ||| 最大
+Fast settings (recommended) ||| 性能设置（推荐）
+ReVIctory's performance set. Off is slower and only for finding problems. ||| ReVIctory 的性能设置组合。关闭会更慢，仅用于排查问题。
+Larger streaming limits ||| 更大的流式加载上限
+The game's streaming limits raised from the console's. Recommended. ||| 将游戏的流式加载上限提高到主机限制之上。推荐开启。
+Skip intro movie ||| 跳过开场动画
+3. Play ||| 3. 开始游戏
+{0} (developer build {1}) ||| {0}（开发者构建 {1}）
+{0} + local changes ||| {0} + 本地更改
+ReVIctory's defaults (no settings saved yet). ||| ReVIctory 默认设置（尚未保存任何设置）。
+Could not read ReVIctory's settings: {0} ||| 无法读取 ReVIctory 的设置：{0}
+Close the game first: ReVIctory saves its own settings when it closes. ||| 请先关闭游戏：ReVIctory 会在关闭时保存自己的设置。
+Saved. ||| 已保存。
+Source folder: {0} (not cloned yet) ||| 源码文件夹：{0}（尚未克隆）
+Source folder: {0} ||| 源码文件夹：{0}
+Getting the source... ||| 正在获取源码...
+Git is needed. ||| 需要 Git。
+{0} exists but is not a git clone. Move it away, then try again. ||| {0} 已存在，但不是 git 克隆。请将其移走，然后重试。
+git clone failed (see the log). Check the repository URL and branch. ||| git clone 失败（见日志）。请检查仓库地址和分支。
+Source cloned. Change what you like in the folder, then click Build. ||| 源码已克隆。在文件夹中随意修改，然后点击构建。
+git fetch failed (see the log). ||| git fetch 失败（见日志）。
+You have uncommitted changes on '{0}': commit or stash them before switching to '{1}'. ||| 你在“{0}”上有未提交的更改：切换到“{1}”之前请先 commit 或 stash。
+Could not check out '{0}' (see the log). ||| 无法切换到“{0}”（见日志）。
+Fetched. Not merged because of your local changes; commit or stash them to update. ||| 已 fetch。由于存在本地更改，未合并；请先 commit 或 stash 再更新。
+Could not fast-forward (your branch has its own commits, or no upstream). Merge or rebase it yourself. ||| 无法快进（你的分支有自己的提交，或没有上游分支）。请自行 merge 或 rebase。
+Source is up to date ({0}). ||| 源码已是最新（{0}）。
+Source updated {0} -> {1}. Click Build. ||| 源码已更新 {0} -> {1}。请点击构建。
+Building (the first build takes several minutes)... ||| 正在构建（首次构建需要几分钟）...
+Build failed (see the log). ||| 构建失败（见日志）。
 """;
 }

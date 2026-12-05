@@ -781,5 +781,59 @@ Preparing the move... ||| Taşıma hazırlanıyor...
 Moving CNF-Larp: {0}% ({1} of {2}) ||| CNF-Larp taşınıyor: %{0} ({1} / {2})
 Found automatically in the CNF-Larp folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| CNF-Larp klasörü içinde otomatik bulunur: data\<TITLE_ID>\saves. Başlık kimliği her bilgisayarda farklıdır, bu yüzden launcher onu sizin için bulur. Klasör burada değiştirilemez.
 The mods folder inside the CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| CNF-Larp klasörü içindeki mod klasörü. Eksikse launcher oluşturur. Klasör burada değiştirilemez.
+# ---- ReVIctory: Quick settings and Developer mode
+Developer mode: OFF ||| Geliştirici modu: KAPALI
+Developer mode: ON ||| Geliştirici modu: AÇIK
+Show the Developer card: clone the repository (or a fork) and build victory.exe from it, to work on the code yourself. ||| Geliştirici kartını gösterir: kod üzerinde kendiniz çalışmak için depoyu (veya bir fork'u) klonlayıp victory.exe'yi ondan derleyin.
+Developer: build from source ||| Geliştirici: kaynaktan derle
+Clones the repository (or your fork) so you can change the code, then builds victory.exe from it. Your local changes are never overwritten: updating only fast-forwards a clean clone. A successful build is what Launch ReVIctory starts; Install brings back a release. ||| Kodu değiştirebilmeniz için depoyu (veya fork'unuzu) klonlar, ardından victory.exe'yi ondan derler. Yerel değişiklikleriniz asla üzerine yazılmaz: güncelleme yalnızca temiz bir klonu ileri sarar (fast-forward). ReVIctory'yi başlat son başarılı derlemeyi çalıştırır; Kur bir sürümü geri getirir.
+REPOSITORY (GIT URL) ||| DEPO (GIT URL)
+BRANCH (EMPTY = DEFAULT) ||| DAL (BOŞ = VARSAYILAN)
+Get / update source ||| Kaynağı al / güncelle
+First time: git clone. Later: git fetch, then fast-forward only if you have no local changes. ||| İlk sefer: git clone. Sonra: git fetch, ardından yalnızca yerel değişikliğiniz yoksa fast-forward.
+cargo build --release -p victory on the clone as it is, your edits included. Installs Rust and the C++ build tools if needed. ||| Klonun mevcut hâli üzerinde, düzenlemeleriniz dahil cargo build --release -p victory. Gerekirse Rust'ı ve C++ derleme araçlarını kurar.
+2. Quick settings ||| 2. Hızlı ayarlar
+Saved for ReVIctory's own settings window, which opens with them when you launch. Everything else is set there. ||| ReVIctory'nin kendi ayarlar penceresi için kaydedilir; bu pencere başlattığınızda bu seçimlerle açılır. Diğer her şey orada ayarlanır.
+The console the game believes it runs on. Series S draws at a lower resolution and is usually faster. ||| Oyunun üzerinde çalıştığını sandığı konsol. Series S daha düşük çözünürlükte çizer ve genellikle daha hızlıdır.
+Xbox Series S (faster) ||| Xbox Series S (daha hızlı)
+The game's ray-traced light, shadows and reflections. Off: a light estimate stands in (faster). ||| Oyunun ışın izlemeli ışığı, gölgeleri ve yansımaları. Kapalı: yerine yaklaşık bir ışık tahmini kullanılır (daha hızlı).
+Off (faster) ||| Kapalı (daha hızlı)
+FRAME CAP ||| KARE HIZI SINIRI
+Uncapped ||| Sınırsız
+UPSCALER (FSR) ||| ÖLÇEKLEYİCİ (FSR)
+Game's own upscaler ||| Oyunun kendi ölçekleyicisi
+Native AA ||| Yerel AA
+CPU THREADS ||| CPU İŞ PARÇACIKLARI
+Worker threads for the game's GPU work, scaled to your CPU. Lower can be faster on 6-8 core CPUs. ||| Oyunun GPU işleri için işçi iş parçacıkları, işlemcinize göre ölçeklenir. 6-8 çekirdekli işlemcilerde daha düşük değer daha hızlı olabilir.
+Max ||| Maks.
+Fast settings (recommended) ||| Performans ayarları (önerilen)
+ReVIctory's performance set. Off is slower and only for finding problems. ||| ReVIctory'nin performans ayar seti. Kapalıyken daha yavaştır ve yalnızca sorun bulmak içindir.
+Larger streaming limits ||| Daha yüksek akış sınırları
+The game's streaming limits raised from the console's. Recommended. ||| Oyunun akış sınırları konsoldakilerin üzerine çıkarılır. Önerilir.
+Skip intro movie ||| Giriş videosunu atla
+Borderless window ||| Kenarlıksız pencere
+3. Play ||| 3. Oyna
+{0} (developer build {1}) ||| {0} (geliştirici derlemesi {1})
+{0} + local changes ||| {0} + yerel değişiklikler
+ReVIctory's defaults (no settings saved yet). ||| ReVIctory varsayılanları (henüz kaydedilmiş ayar yok).
+Could not read ReVIctory's settings: {0} ||| ReVIctory ayarları okunamadı: {0}
+Close the game first: ReVIctory saves its own settings when it closes. ||| Önce oyunu kapatın: ReVIctory kendi ayarlarını kapanırken kaydeder.
+Saved. ||| Kaydedildi.
+Source folder: {0} (not cloned yet) ||| Kaynak klasörü: {0} (henüz klonlanmadı)
+Source folder: {0} ||| Kaynak klasörü: {0}
+Getting the source... ||| Kaynak alınıyor...
+Git is needed. ||| Git gerekli.
+{0} exists but is not a git clone. Move it away, then try again. ||| {0} var ama bir git klonu değil. Başka bir yere taşıyın, sonra tekrar deneyin.
+git clone failed (see the log). Check the repository URL and branch. ||| git clone başarısız oldu (günlüğe bakın). Depo URL'sini ve dalı kontrol edin.
+Source cloned. Change what you like in the folder, then click Build. ||| Kaynak klonlandı. Klasörde istediğinizi değiştirin, sonra Derle'ye tıklayın.
+git fetch failed (see the log). ||| git fetch başarısız oldu (günlüğe bakın).
+You have uncommitted changes on '{0}': commit or stash them before switching to '{1}'. ||| '{0}' dalında commit edilmemiş değişiklikleriniz var: '{1}' dalına geçmeden önce commit veya stash yapın.
+Could not check out '{0}' (see the log). ||| '{0}' dalına geçilemedi (günlüğe bakın).
+Fetched. Not merged because of your local changes; commit or stash them to update. ||| Fetch yapıldı. Yerel değişiklikleriniz nedeniyle birleştirilmedi; güncellemek için commit veya stash yapın.
+Could not fast-forward (your branch has its own commits, or no upstream). Merge or rebase it yourself. ||| Fast-forward yapılamadı (dalınızın kendi commit'leri var ya da upstream yok). Merge veya rebase işlemini kendiniz yapın.
+Source is up to date ({0}). ||| Kaynak güncel ({0}).
+Source updated {0} -> {1}. Click Build. ||| Kaynak güncellendi {0} -> {1}. Derle'ye tıklayın.
+Building (the first build takes several minutes)... ||| Derleniyor (ilk derleme birkaç dakika sürer)...
+Build failed (see the log). ||| Derleme başarısız oldu (günlüğe bakın).
 """;
 }

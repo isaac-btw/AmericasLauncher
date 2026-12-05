@@ -791,5 +791,59 @@ Preparing the move... ||| Подготовка перемещения...
 Moving CNF-Larp: {0}% ({1} of {2}) ||| Перемещение CNF-Larp: {0}% ({1} из {2})
 Found automatically in the CNF-Larp folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Находится автоматически в папке CNF-Larp: data\<TITLE_ID>\saves. ID игры у каждого компьютера свой, поэтому лаунчер находит папку сам. Папку здесь изменить нельзя.
 The mods folder inside the CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| Папка модов внутри папки CNF-Larp. Лаунчер создаст её, если её нет. Папку здесь изменить нельзя.
+# ---- ReVIctory: Quick settings and Developer mode
+Developer mode: OFF ||| Режим разработчика: ВЫКЛ
+Developer mode: ON ||| Режим разработчика: ВКЛ
+Show the Developer card: clone the repository (or a fork) and build victory.exe from it, to work on the code yourself. ||| Показать карточку «Разработчик»: клонировать репозиторий (или форк) и собрать из него victory.exe, чтобы самому работать над кодом.
+Developer: build from source ||| Разработчик: сборка из исходников
+Clones the repository (or your fork) so you can change the code, then builds victory.exe from it. Your local changes are never overwritten: updating only fast-forwards a clean clone. A successful build is what Launch ReVIctory starts; Install brings back a release. ||| Клонирует репозиторий (или ваш форк), чтобы вы могли менять код, затем собирает из него victory.exe. Ваши локальные изменения никогда не перезаписываются: обновление только перематывает вперёд (fast-forward) чистый клон. «Запустить ReVIctory» запускает последнюю успешную сборку; «Установить» возвращает релиз.
+REPOSITORY (GIT URL) ||| РЕПОЗИТОРИЙ (URL GIT)
+BRANCH (EMPTY = DEFAULT) ||| ВЕТКА (ПУСТО = ПО УМОЛЧАНИЮ)
+Get / update source ||| Получить / обновить исходники
+First time: git clone. Later: git fetch, then fast-forward only if you have no local changes. ||| В первый раз: git clone. Потом: git fetch, затем fast-forward, только если у вас нет локальных изменений.
+cargo build --release -p victory on the clone as it is, your edits included. Installs Rust and the C++ build tools if needed. ||| cargo build --release -p victory на клоне как есть, вместе с вашими правками. При необходимости устанавливает Rust и инструменты сборки C++.
+2. Quick settings ||| 2. Быстрые настройки
+Saved for ReVIctory's own settings window, which opens with them when you launch. Everything else is set there. ||| Сохраняются для собственного окна настроек ReVIctory, которое открывается с ними при запуске. Всё остальное настраивается там.
+The console the game believes it runs on. Series S draws at a lower resolution and is usually faster. ||| Консоль, на которой, по мнению игры, она запущена. Series S рисует в меньшем разрешении и обычно работает быстрее.
+Xbox Series S (faster) ||| Xbox Series S (быстрее)
+The game's ray-traced light, shadows and reflections. Off: a light estimate stands in (faster). ||| Свет, тени и отражения игры с трассировкой лучей. Выкл.: их заменяет приблизительная оценка освещения (быстрее).
+Off (faster) ||| Выкл. (быстрее)
+FRAME CAP ||| ОГРАНИЧЕНИЕ FPS
+Uncapped ||| Без ограничения
+UPSCALER (FSR) ||| АПСКЕЙЛЕР (FSR)
+Game's own upscaler ||| Апскейлер самой игры
+Native AA ||| Нативный AA
+CPU THREADS ||| ПОТОКИ ЦП
+Worker threads for the game's GPU work, scaled to your CPU. Lower can be faster on 6-8 core CPUs. ||| Рабочие потоки для GPU-работы игры, подобранные под ваш процессор. Меньшее значение может быть быстрее на 6-8-ядерных процессорах.
+Max ||| Макс.
+Fast settings (recommended) ||| Настройки производительности (рекомендуется)
+ReVIctory's performance set. Off is slower and only for finding problems. ||| Набор настроек производительности ReVIctory. Без него медленнее; отключать только для поиска проблем.
+Larger streaming limits ||| Увеличенные лимиты стриминга
+The game's streaming limits raised from the console's. Recommended. ||| Лимиты стриминга игры увеличены по сравнению с консольными. Рекомендуется.
+Skip intro movie ||| Пропустить вступительный ролик
+Borderless window ||| Окно без рамки
+3. Play ||| 3. Игра
+{0} (developer build {1}) ||| {0} (сборка разработчика {1})
+{0} + local changes ||| {0} + локальные изменения
+ReVIctory's defaults (no settings saved yet). ||| Значения ReVIctory по умолчанию (настройки ещё не сохранялись).
+Could not read ReVIctory's settings: {0} ||| Не удалось прочитать настройки ReVIctory: {0}
+Close the game first: ReVIctory saves its own settings when it closes. ||| Сначала закройте игру: ReVIctory сохраняет свои настройки при закрытии.
+Saved. ||| Сохранено.
+Source folder: {0} (not cloned yet) ||| Папка исходников: {0} (ещё не клонировано)
+Source folder: {0} ||| Папка исходников: {0}
+Getting the source... ||| Получение исходников...
+Git is needed. ||| Нужен Git.
+{0} exists but is not a git clone. Move it away, then try again. ||| {0} существует, но это не git-клон. Переместите его в другое место и повторите попытку.
+git clone failed (see the log). Check the repository URL and branch. ||| git clone не удался (см. журнал). Проверьте URL репозитория и ветку.
+Source cloned. Change what you like in the folder, then click Build. ||| Исходники клонированы. Измените в папке что угодно, затем нажмите «Собрать».
+git fetch failed (see the log). ||| git fetch не удался (см. журнал).
+You have uncommitted changes on '{0}': commit or stash them before switching to '{1}'. ||| В ветке «{0}» есть незакоммиченные изменения: сделайте commit или stash перед переключением на «{1}».
+Could not check out '{0}' (see the log). ||| Не удалось переключиться на «{0}» (см. журнал).
+Fetched. Not merged because of your local changes; commit or stash them to update. ||| Получено (fetch). Не слито из-за ваших локальных изменений; сделайте commit или stash, чтобы обновиться.
+Could not fast-forward (your branch has its own commits, or no upstream). Merge or rebase it yourself. ||| Не удалось выполнить fast-forward (в вашей ветке есть свои коммиты или нет upstream). Выполните merge или rebase сами.
+Source is up to date ({0}). ||| Исходники актуальны ({0}).
+Source updated {0} -> {1}. Click Build. ||| Исходники обновлены {0} -> {1}. Нажмите «Собрать».
+Building (the first build takes several minutes)... ||| Сборка (первая сборка занимает несколько минут)...
+Build failed (see the log). ||| Сборка не удалась (см. журнал).
 """;
 }

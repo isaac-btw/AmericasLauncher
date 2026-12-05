@@ -1478,7 +1478,7 @@ public partial class MainWindow : Window
         ReVIctoryView.Visibility = ReVIctoryNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         CnfView.Visibility = CnfNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (CnfNavButton.IsChecked == true) { UpdateCnfState(); LoadCnfSettings(); }
-        if (ReVIctoryNavButton.IsChecked == true) UpdateReVIctoryState();
+        if (ReVIctoryNavButton.IsChecked == true) { UpdateReVIctoryState(); LoadReVIctoryQuick(); }
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = SettingsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (Localizer.Translating) Localizer.ApplyAll();
