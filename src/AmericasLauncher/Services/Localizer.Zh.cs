@@ -803,5 +803,14 @@ Preparing the move... ||| 正在准备移动...
 Moving CNF-Larp: {0}% ({1} of {2}) ||| 正在移动 CNF-Larp：{0}%（{1} / {2}）
 Found automatically in the CNF-Larp folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找于 CNF-Larp 文件夹中：data\<TITLE_ID>\saves。每台电脑的标题 ID 不同，因此启动器会自动为你查找。此处无法更改该文件夹。
 The mods folder inside the CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| CNF-Larp 文件夹内的模组文件夹。如果缺失，启动器会创建它。此处无法更改该文件夹。
+NVIDIA Shader Heap (Auto) ||| NVIDIA 着色器堆（自动）
+Automatically runs larp.exe nv-profile as Administrator (2048 MB for 16 GB+ VRAM, 1024 MB otherwise). ||| 自动以管理员身份运行 larp.exe nv-profile（16 GB 及以上显存使用 2048 MB，否则使用 1024 MB）。
+larp.exe was not found in the CNF folder. Install CNF first. ||| 在 CNF 文件夹中未找到 larp.exe。请先安装 CNF。
+No NVIDIA GPU was detected. This setting only applies to NVIDIA graphics cards. ||| 未检测到 NVIDIA 显卡。此设置仅适用于 NVIDIA 显卡。
+Applying NVIDIA shader heap ({0} MB)... ||| 正在应用 NVIDIA 着色器堆（{0} MB）...
+NVIDIA shader heap failed: your installed larp.exe may not support nv-profile. ||| NVIDIA 着色器堆设置失败：当前安装的 larp.exe 可能不支持 nv-profile。
+NVIDIA shader heap set to {0} MB. ||| NVIDIA 着色器堆已设置为 {0} MB。
+Failed to set NVIDIA shader heap (exit code {0}). ||| 设置 NVIDIA 着色器堆失败（退出代码 {0}）。
+NVIDIA shader heap update canceled. ||| 已取消 NVIDIA 着色器堆更新。
 """;
 }

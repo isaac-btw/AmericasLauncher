@@ -94,6 +94,7 @@ public partial class MainWindow
         CnfPlayXButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         CnfStopButton.IsEnabled = _cnfRunning;
         UpdateCnfFixState();
+        UpdateCnfNvProfileState();
     }
 
     private static async Task<System.Text.Json.JsonElement> GetCnfApiAsync(string path)

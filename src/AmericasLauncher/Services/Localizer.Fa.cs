@@ -1071,5 +1071,14 @@ Preparing the move... ||| در حال آماده‌سازی انتقال...
 Moving CNF-Larp: {0}% ({1} of {2}) ||| در حال انتقال CNF-Larp: {0}% ({1} از {2})
 Found automatically in the CNF-Larp folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| به‌طور خودکار در پوشهٔ CNF-Larp پیدا می‌شود: data\<TITLE_ID>\saves. شناسهٔ بازی روی هر رایانه فرق دارد، پس لانچر آن را برای شما پیدا می‌کند. پوشه را اینجا نمی‌توان تغییر داد.
 The mods folder inside the CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| پوشهٔ مادها داخل پوشهٔ CNF-Larp. اگر نباشد لانچر آن را می‌سازد. پوشه را اینجا نمی‌توان تغییر داد.
+NVIDIA Shader Heap (Auto) ||| حافظهٔ شیدر NVIDIA (خودکار)
+Automatically runs larp.exe nv-profile as Administrator (2048 MB for 16 GB+ VRAM, 1024 MB otherwise). ||| دستور larp.exe nv-profile را به‌صورت خودکار با دسترسی مدیر اجرا می‌کند (2048 مگابایت برای VRAM برابر با 16 گیگابایت و بیشتر، و در غیر این صورت 1024 مگابایت).
+larp.exe was not found in the CNF folder. Install CNF first. ||| فایل larp.exe در پوشهٔ CNF پیدا نشد. ابتدا CNF را نصب کنید.
+No NVIDIA GPU was detected. This setting only applies to NVIDIA graphics cards. ||| هیچ کارت گرافیک NVIDIA شناسایی نشد. این تنظیم فقط برای کارت‌های گرافیک NVIDIA کاربرد دارد.
+Applying NVIDIA shader heap ({0} MB)... ||| در حال اعمال حافظهٔ شیدر NVIDIA ({0} مگابایت)...
+NVIDIA shader heap failed: your installed larp.exe may not support nv-profile. ||| اعمال حافظهٔ شیدر NVIDIA ناموفق بود: ممکن است فایل larp.exe نصب‌شده از nv-profile پشتیبانی نکند.
+NVIDIA shader heap set to {0} MB. ||| حافظهٔ شیدر NVIDIA روی {0} مگابایت تنظیم شد.
+Failed to set NVIDIA shader heap (exit code {0}). ||| تنظیم حافظهٔ شیدر NVIDIA ناموفق بود (کد خروج {0}).
+NVIDIA shader heap update canceled. ||| به‌روزرسانی حافظهٔ شیدر NVIDIA لغو شد.
 """;
 }

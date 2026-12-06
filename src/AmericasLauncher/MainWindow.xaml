@@ -1891,9 +1891,12 @@
                         <StackPanel>
                           <TextBlock Text="2. Play" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                           <WrapPanel Margin="0,8,0,0">
-                            <Button x:Name="CnfPlaySButton" Style="{StaticResource PatriotBlueButton}" Content="Play Series S" Margin="0,0,10,0" Click="CnfPlayS_Click"/>
-                            <Button x:Name="CnfPlayXButton" Style="{StaticResource PatriotBlueButton}" Content="Play Series X" Margin="0,0,10,0" Click="CnfPlayX_Click"/>
-                            <Button x:Name="CnfStopButton" Style="{StaticResource SecondaryButton}" Content="Stop" Margin="0,0,0,0" IsEnabled="False" Click="CnfStop_Click"/>
+                            <Button x:Name="CnfPlaySButton" Style="{StaticResource PatriotBlueButton}" Content="Play Series S" Margin="0,0,10,6" Click="CnfPlayS_Click"/>
+                            <Button x:Name="CnfPlayXButton" Style="{StaticResource PatriotBlueButton}" Content="Play Series X" Margin="0,0,10,6" Click="CnfPlayX_Click"/>
+                            <Button x:Name="CnfStopButton" Style="{StaticResource SecondaryButton}" Content="Stop" Margin="0,0,10,6" IsEnabled="False" Click="CnfStop_Click"/>
+                            <Button x:Name="CnfNvProfileButton" Style="{StaticResource SecondaryButton}" Content="NVIDIA Shader Heap (Auto)" Margin="0,0,0,6" IsEnabled="False"
+                                    ToolTip="Automatically runs larp.exe nv-profile as Administrator (2048 MB for 16 GB+ VRAM, 1024 MB otherwise)."
+                                    Click="CnfNvProfile_Click"/>
                           </WrapPanel>
                           <TextBlock Foreground="#4ADE80" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0"
                                      Text="F9 shows the performance panel (frame rate and time, memory); F10 the settings menu: the upscaler (DLSS or FSR) with its mode and sharpening, frame generation (by DLSS or FSR) and Reflex, kept for the next launch."/>

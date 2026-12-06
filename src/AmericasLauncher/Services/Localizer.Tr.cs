@@ -752,5 +752,14 @@ Preparing the move... ||| Taşıma hazırlanıyor...
 Moving CNF-Larp: {0}% ({1} of {2}) ||| CNF-Larp taşınıyor: %{0} ({1} / {2})
 Found automatically in the CNF-Larp folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| CNF-Larp klasörü içinde otomatik bulunur: data\<TITLE_ID>\saves. Başlık kimliği her bilgisayarda farklıdır, bu yüzden launcher onu sizin için bulur. Klasör burada değiştirilemez.
 The mods folder inside the CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| CNF-Larp klasörü içindeki mod klasörü. Eksikse launcher oluşturur. Klasör burada değiştirilemez.
+NVIDIA Shader Heap (Auto) ||| NVIDIA Shader Heap (Otomatik)
+Automatically runs larp.exe nv-profile as Administrator (2048 MB for 16 GB+ VRAM, 1024 MB otherwise). ||| larp.exe nv-profile komutunu Yönetici olarak otomatik çalıştırır (16 GB ve üzeri VRAM için 2048 MB, aksi halde 1024 MB).
+larp.exe was not found in the CNF folder. Install CNF first. ||| CNF klasöründe larp.exe bulunamadı. Önce CNF'yi kurun.
+No NVIDIA GPU was detected. This setting only applies to NVIDIA graphics cards. ||| NVIDIA GPU algılanmadı. Bu ayar yalnızca NVIDIA ekran kartları için geçerlidir.
+Applying NVIDIA shader heap ({0} MB)... ||| NVIDIA shader heap uygulanıyor ({0} MB)...
+NVIDIA shader heap failed: your installed larp.exe may not support nv-profile. ||| NVIDIA shader heap başarısız oldu: yüklü larp.exe nv-profile desteklemiyor olabilir.
+NVIDIA shader heap set to {0} MB. ||| NVIDIA shader heap {0} MB olarak ayarlandı.
+Failed to set NVIDIA shader heap (exit code {0}). ||| NVIDIA shader heap ayarlanamadı (çıkış kodu {0}).
+NVIDIA shader heap update canceled. ||| NVIDIA shader heap güncellemesi iptal edildi.
 """;
 }

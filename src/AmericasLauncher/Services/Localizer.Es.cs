@@ -762,5 +762,14 @@ Preparing the move... ||| Preparando el traslado...
 Moving CNF-Larp: {0}% ({1} of {2}) ||| Moviendo CNF-Larp: {0}% ({1} de {2})
 Found automatically in the CNF-Larp folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Se encuentra automáticamente en la carpeta CNF-Larp: data\<TITLE_ID>\saves. El ID del título es distinto en cada ordenador, así que el launcher lo busca por ti. La carpeta no se puede cambiar aquí.
 The mods folder inside the CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| La carpeta de mods dentro de la carpeta CNF-Larp. El launcher la crea si falta. La carpeta no se puede cambiar aquí.
+NVIDIA Shader Heap (Auto) ||| NVIDIA Shader Heap (Auto)
+Automatically runs larp.exe nv-profile as Administrator (2048 MB for 16 GB+ VRAM, 1024 MB otherwise). ||| Ejecuta automáticamente larp.exe nv-profile como Administrador (2048 MB para 16 GB+ de VRAM, 1024 MB en caso contrario).
+larp.exe was not found in the CNF folder. Install CNF first. ||| No se encontró larp.exe en la carpeta CNF. Instala CNF primero.
+No NVIDIA GPU was detected. This setting only applies to NVIDIA graphics cards. ||| No se detectó ninguna GPU NVIDIA. Este ajuste solo se aplica a tarjetas gráficas NVIDIA.
+Applying NVIDIA shader heap ({0} MB)... ||| Aplicando NVIDIA shader heap ({0} MB)...
+NVIDIA shader heap failed: your installed larp.exe may not support nv-profile. ||| Error en NVIDIA shader heap: es posible que el larp.exe instalado no admita nv-profile.
+NVIDIA shader heap set to {0} MB. ||| NVIDIA shader heap configurado en {0} MB.
+Failed to set NVIDIA shader heap (exit code {0}). ||| No se pudo configurar NVIDIA shader heap (código de salida {0}).
+NVIDIA shader heap update canceled. ||| Se canceló la actualización de NVIDIA shader heap.
 """;
 }
