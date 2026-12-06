@@ -957,7 +957,7 @@ public partial class MainWindow : Window
             cts.Dispose();
             _nvidiaRunning = false;
             UpdateNvidiaState();
-            LoadNvidiaSettings();   // the first run creates the settings file
+            LoadNvidiaSettings();   // the F1 menu may have saved the settings file
         }
     }
 
@@ -1003,6 +1003,17 @@ public partial class MainWindow : Window
         return Path.Combine(home, "darner-settings.txt");
     }
 
+    /// <summary>The first line of a settings file that holds no setting yet, as the F1 menu writes it.</summary>
+    private const string NvSettingsHeader =
+        "# Saved by the F1 menu; applied over the play settings at every start (an empty value: unset).";
+
+    /// <summary>
+    /// Whether the settings can be changed here. darner.exe writes the file only when something is saved in
+    /// its F1 menu (playing alone never creates it), and it reads the file at every start: so saving here
+    /// before the first run works, and the settings are open as soon as the runner is installed.
+    /// </summary>
+    private bool NvSettingsOpen() => File.Exists(NvSettingsPath()) || File.Exists(NvidiaExe);
+
     private string _nvFileStamp = "";
     private DispatcherTimer? _nvWatchTimer;
 
@@ -1021,7 +1032,8 @@ public partial class MainWindow : Window
         _nvWatchTimer.Tick += (_, _) =>
         {
             if (NvidiaNavButton.IsChecked != true || _nvLoading || _nvDirty) return;
-            if (NvSettingsStamp() != _nvFileStamp) LoadNvidiaSettings();
+            // Also when the lock is out of date: darner.exe was installed or removed with no file yet.
+            if (NvSettingsStamp() != _nvFileStamp || NvSettingsBody.IsEnabled != NvSettingsOpen()) LoadNvidiaSettings();
         };
         _nvWatchTimer.Start();
     }
@@ -1069,11 +1081,11 @@ public partial class MainWindow : Window
         if (NvDlssBox == null) return;
         NvWatchSettingsFile();
         _nvFileStamp = NvSettingsStamp();
-        // The file is created by the game's first run: without it the settings stay locked.
         var exists = File.Exists(NvSettingsPath());
-        NvSettingsBody.IsEnabled = exists;
-        NvSettingsLockText.Visibility = exists ? Visibility.Collapsed : Visibility.Visible;
-        if (!exists) { NvSettingsStatus.Text = ""; return; }
+        var open = NvSettingsOpen();
+        NvSettingsBody.IsEnabled = open;
+        NvSettingsLockText.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
+        if (!open) { NvSettingsStatus.Text = ""; return; }
         if (_nvDirty) return;
         var d = NvReadSettings();
         string Get(string key, string def) => d.TryGetValue(key, out var v) ? v : def;
@@ -1108,7 +1120,8 @@ public partial class MainWindow : Window
             UpdateUpscaleInfo();
         }
         finally { _nvLoading = false; }
-        NvSettingsStatus.Text = "Loaded from " + NvSettingsPath();
+        // Without the file these are the game's defaults: nothing was loaded.
+        NvSettingsStatus.Text = exists ? "Loaded from " + NvSettingsPath() : "";
     }
 
     private void NvSettingsExpander_Expanded(object sender, RoutedEventArgs e) => LoadNvidiaSettings();
@@ -1370,7 +1383,7 @@ public partial class MainWindow : Window
                 if (!found && value != def) lines.Add(key + "=" + value);
             }
             if (lines.Count == 0 || !lines.Any(l => l.Trim().Length > 0))
-                lines.Insert(0, "# Saved by the F1 menu; applied over the play settings at every start (an empty value: unset).");
+                lines.Insert(0, NvSettingsHeader);
 
             File.WriteAllText(path, string.Join("\r\n", lines) + "\r\n", new System.Text.UTF8Encoding(false));
             _nvDirty = false;
