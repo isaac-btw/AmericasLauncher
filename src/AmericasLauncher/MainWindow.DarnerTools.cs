@@ -39,13 +39,15 @@ public partial class MainWindow
     private void NvOpenSettingsTxt_Click(object sender, RoutedEventArgs e)
     {
         var path = NvSettingsPath();
-        if (!File.Exists(path))
-        {
-            LocBox.Show("darner-settings.txt does not exist yet. Start Darner once: the game creates it.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
         try
         {
+            // The game creates the file only when its F1 menu saves, so it is made here: the same line
+            // Save settings writes when nothing differs from the defaults.
+            if (!File.Exists(path))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path, NvSettingsHeader + "\r\n", new System.Text.UTF8Encoding(false));
+            }
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
         }
         catch (Exception ex)
