@@ -18,6 +18,31 @@ public sealed class RunnerService
     public static string EffectiveRunnersRoot =>
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;
 
+    /// <summary>
+    /// Picks the folder of a built-in runner (CNF variants, FoxHound): an explicit per-runner folder wins;
+    /// otherwise, when a Custom Runners Folder is configured in Settings, new installs go under it while an
+    /// existing AppData install is preserved until moved or reinstalled there.
+    /// </summary>
+    internal static string ResolveBuiltInRunnerFolder(
+        string folderName,
+        string appDataDefault,
+        string? perRunnerOverride,
+        Func<string, bool> isInstalledIn)
+    {
+        if (!string.IsNullOrWhiteSpace(perRunnerOverride))
+            return perRunnerOverride;
+
+        if (!string.IsNullOrWhiteSpace(CustomRunnersRoot))
+        {
+            var custom = Path.Combine(CustomRunnersRoot, folderName);
+            if (isInstalledIn(custom)) return custom;
+            if (isInstalledIn(appDataDefault)) return appDataDefault;
+            return custom;
+        }
+
+        return appDataDefault;
+    }
+
     public static string SourceDir(RunnerProfile p) => Path.Combine(EffectiveRunnersRoot, "sources", p.Id);
     public static string ExePath(RunnerProfile p) => Path.Combine(SourceDir(p), p.Exe);
     public static string PipelineCacheDir =>

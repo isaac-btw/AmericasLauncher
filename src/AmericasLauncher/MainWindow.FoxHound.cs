@@ -20,7 +20,10 @@ public partial class MainWindow
     private bool _foxBusy;
     private string? _foxNote;   // the last result or problem, shown instead of the default status line
 
-    private static string FoxHoundRoot => Path.Combine(Paths.Root, "foxhound");
+    private static string FoxHoundAppDataDefault => Path.Combine(Paths.Root, "foxhound");
+    private static bool FoxHoundHasFilesIn(string dir) => File.Exists(Path.Combine(dir, "Foxhound.exe"));
+    private static string FoxHoundRoot => RunnerService.ResolveBuiltInRunnerFolder(
+        "foxhound", FoxHoundAppDataDefault, null, FoxHoundHasFilesIn);
     private static string FoxHoundExe => Path.Combine(FoxHoundRoot, "Foxhound.exe");
     private static bool FoxHoundInstalled => File.Exists(FoxHoundExe);
 
@@ -37,6 +40,7 @@ public partial class MainWindow
         FoxHoundInstallButton.IsEnabled = !_foxBusy;
         FoxHoundCheckButton.IsEnabled = !_foxBusy && FoxHoundInstalled;
         FoxHoundOpenButton.IsEnabled = !_foxBusy && FoxHoundInstalled;
+        if (FoxHoundOpenFolderButton != null) FoxHoundOpenFolderButton.IsEnabled = Directory.Exists(FoxHoundRoot);
     }
 
     /// <summary>The newest release's tag and the download address of the Windows zip (empty when the release has none).</summary>
@@ -168,18 +172,19 @@ public partial class MainWindow
             }
 
             // The old copy is replaced. Its settings are not in this folder (they are in %LOCALAPPDATA%\foxhound).
+            var root = FoxHoundRoot;
             FoxHoundStatusText.Text = "Unpacking...";
-            if (Directory.Exists(FoxHoundRoot)) Directory.Delete(FoxHoundRoot, recursive: true);
-            Directory.CreateDirectory(FoxHoundRoot);
-            ZipFile.ExtractToDirectory(part, FoxHoundRoot, overwriteFiles: true);
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+            Directory.CreateDirectory(root);
+            ZipFile.ExtractToDirectory(part, root, overwriteFiles: true);
 
             // A zip that wraps everything in one folder is unpacked one level down instead.
-            if (!File.Exists(FoxHoundExe))
+            if (!File.Exists(Path.Combine(root, "Foxhound.exe")))
             {
-                var inner = Directory.GetDirectories(FoxHoundRoot).FirstOrDefault(d => File.Exists(Path.Combine(d, "Foxhound.exe")));
+                var inner = Directory.GetDirectories(root).FirstOrDefault(d => File.Exists(Path.Combine(d, "Foxhound.exe")));
                 if (inner == null) throw new InvalidOperationException("Foxhound.exe was not found in the zip.");
                 foreach (var entry in Directory.GetFileSystemEntries(inner))
-                    Directory.Move(entry, Path.Combine(FoxHoundRoot, Path.GetFileName(entry)));
+                    Directory.Move(entry, Path.Combine(root, Path.GetFileName(entry)));
                 Directory.Delete(inner);
             }
 
@@ -241,6 +246,11 @@ public partial class MainWindow
 
     private void FoxHoundReleases_Click(object sender, RoutedEventArgs e) =>
         Process.Start(new ProcessStartInfo(FoxHoundPage) { UseShellExecute = true });
+
+    private void FoxHoundOpenFolder_Click(object sender, RoutedEventArgs e)
+    {
+        if (Directory.Exists(FoxHoundRoot)) OpenFolder(FoxHoundRoot);
+    }
 }
 
 // ---- FoxHound settings: %LOCALAPPDATA%\foxhound\launcher.ini (the file its own window writes) ----
