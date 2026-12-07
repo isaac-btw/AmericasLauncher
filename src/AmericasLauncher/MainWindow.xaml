@@ -720,7 +720,7 @@
                      sections are taller than the sidebar, which squeezed the * row to nothing and clipped
                      Port Status / Settings out of view (#241). The MinHeight below keeps the pinned-to-bottom
                      layout on tall windows, while a short sidebar can be scrolled instead. -->
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly" HorizontalScrollBarVisibility="Disabled">
                     <Grid MinHeight="{Binding RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}, Path=ViewportHeight}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -1195,7 +1195,7 @@
                 </Grid>
 
                 <!-- VIEW: HOME -->
-                <ScrollViewer x:Name="HomeView" Visibility="Visible" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="HomeView" Visibility="Visible" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
                     <Grid>
                     <StackPanel>
 
@@ -1310,7 +1310,7 @@
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
                     <StackPanel>
                         <TextBlock VerticalAlignment="Center">
                             <Run Text="Darner" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
@@ -1675,7 +1675,7 @@
                         </Grid>
                     </Border>
 
-                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
                         <ItemsControl x:Name="PortRaceList">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -1767,7 +1767,7 @@
                 </Grid>
 
                 <!-- VIEW: REVICTORY (a sub-page of Launch; Get ReVIctory and Play only, no settings yet) -->
-                <ScrollViewer x:Name="ReVIctoryView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="ReVIctoryView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
                     <StackPanel>
                         <TextBlock VerticalAlignment="Center">
                             <Run Text="ReVIctory" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
@@ -1959,7 +1959,7 @@
 
                 <!-- VIEW: CNF (a sub-page of Launch: Get the runner, Play, and a log at the bottom) -->
                 <Grid x:Name="CnfView" Visibility="Collapsed">
-                  <ScrollViewer VerticalScrollBarVisibility="Auto">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
                     <StackPanel>
                       <TextBlock VerticalAlignment="Center">
                         <Run Text="CNF" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
@@ -2096,7 +2096,7 @@
                 </Grid>
 
                 <!-- VIEW: FOXHOUND (a sub-page of Launch; a standalone program with its own settings window) -->
-                <ScrollViewer x:Name="FoxHoundView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="FoxHoundView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
                     <StackPanel>
                         <TextBlock VerticalAlignment="Center">
                             <Run Text="FoxHound" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC"/>
@@ -2232,7 +2232,7 @@
                 </ScrollViewer>
 
                 <!-- VIEW: SAVE (Darner & Victory Based Runners in one page) -->
-                <ScrollViewer x:Name="SaveView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="SaveView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
                     <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="820"/>
@@ -2355,7 +2355,7 @@
                 </ScrollViewer>
 
                 <!-- VIEW: MODS (Darner & Victory Based Runners in one page) -->
-                <ScrollViewer x:Name="ModsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="ModsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
                     <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="820"/>
@@ -2502,7 +2502,7 @@
                 </ScrollViewer>
 
                 <!-- VIEW 3: SETTINGS -->
-                <ScrollViewer x:Name="SettingsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="SettingsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
                     <StackPanel MaxWidth="820" HorizontalAlignment="Left" Width="820" Margin="0,0,0,16">
                         <TextBlock Text="Settings"
                                    FontSize="22"
