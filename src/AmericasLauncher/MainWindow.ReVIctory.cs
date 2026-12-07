@@ -47,6 +47,8 @@ public partial class MainWindow
         ReVIctoryCheckButton.IsEnabled = !_reviBusy && installed;
         ReVIctoryPlayButton.IsEnabled = !_reviBusy && !_reviRunning && installed;
         ReVIctoryStopButton.IsEnabled = _reviRunning;
+        if (ReVIctoryOpenFolderButton != null)
+            ReVIctoryOpenFolderButton.IsEnabled = !string.IsNullOrWhiteSpace(_config.ReVIctoryFolder) && Directory.Exists(_config.ReVIctoryFolder);
     }
 
     private static async Task<System.Text.Json.JsonElement> GetReVIctoryApiAsync(string path)
@@ -231,6 +233,12 @@ public partial class MainWindow
 
     private void ReVIctoryReleases_Click(object sender, RoutedEventArgs e) =>
         Process.Start(new ProcessStartInfo($"https://github.com/{ReVIctoryRepo}/releases") { UseShellExecute = true });
+
+    private void ReVIctoryOpenFolder_Click(object sender, RoutedEventArgs e)
+    {
+        if (!string.IsNullOrWhiteSpace(_config.ReVIctoryFolder) && Directory.Exists(_config.ReVIctoryFolder))
+            OpenFolder(_config.ReVIctoryFolder);
+    }
 
     /// <summary>Play: starts victory.exe in the game folder it was downloaded to.</summary>
     private async void ReVIctoryPlay_Click(object sender, RoutedEventArgs e)

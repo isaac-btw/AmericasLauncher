@@ -19,7 +19,7 @@ public partial class MainWindow
     {
         CnfRunner.Community => CnfCommunityFolder,
         CnfRunner.Amd => CnfAmdFolder,
-        _ => string.IsNullOrWhiteSpace(CnfFolderOverride) ? CnfDefaultFolder : CnfFolderOverride,
+        _ => CnfOriginalFolder,
     };
 
     private string CnfTagFor(CnfRunner runner) => runner switch

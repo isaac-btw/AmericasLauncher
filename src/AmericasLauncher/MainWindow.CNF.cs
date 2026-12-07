@@ -51,8 +51,7 @@ public partial class MainWindow
     private static string CnfDefaultFolder =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CNF-Larp");
 
-    private static string CnfFolderPath => CnfIsCommunity ? CnfRunnerFolder
-        : string.IsNullOrWhiteSpace(CnfFolderOverride) ? CnfDefaultFolder : CnfFolderOverride;
+    private static string CnfFolderPath => CnfIsCommunity ? CnfRunnerFolder : CnfOriginalFolder;
 
     /// <summary>Which runner the CNF page shows: the original CNF, the Community CNF-Larp or the Larp-AMD.</summary>
     internal enum CnfRunner { Original, Community, Amd }
@@ -72,11 +71,11 @@ public partial class MainWindow
     private static string CnfAmdDefaultFolder =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CNF-Larp-AMD");
 
-    private static string CnfCommunityFolder =>
-        string.IsNullOrWhiteSpace(CnfCommunityFolderOverride) ? CnfCommunityDefaultFolder : CnfCommunityFolderOverride;
+    private static string CnfCommunityFolder => RunnerService.ResolveBuiltInRunnerFolder(
+        "CNF-Larp-Community", CnfCommunityDefaultFolder, CnfCommunityFolderOverride, CnfFilesPresentIn);
 
-    private static string CnfAmdFolder =>
-        string.IsNullOrWhiteSpace(CnfAmdFolderOverride) ? CnfAmdDefaultFolder : CnfAmdFolderOverride;
+    private static string CnfAmdFolder => RunnerService.ResolveBuiltInRunnerFolder(
+        "CNF-Larp-AMD", CnfAmdDefaultFolder, CnfAmdFolderOverride, CnfFilesPresentIn);
 
     /// <summary>The default folder of the runner that is shown.</summary>
     private static string CnfActiveDefaultFolder => CnfActive switch
@@ -120,9 +119,7 @@ public partial class MainWindow
 
     /// <summary>CNF files are present. The launcher's own Install also records a tag in the
     /// config, but a manual zip extract (see the manual-install hint) may not have one.</summary>
-    private bool CnfFilesPresent => Directory.Exists(CnfFolderPath)
-        && File.Exists(Path.Combine(CnfFolderPath, "bin", "larp.exe"))
-        && (File.Exists(Path.Combine(CnfFolderPath, "series-s.cmd")) || File.Exists(Path.Combine(CnfFolderPath, "series-x.cmd")));
+    private bool CnfFilesPresent => CnfFilesPresentIn(CnfFolderPath);
 
     // Installed means the game files are there. A saved tag or an existing (mods) folder alone does not count: both stay
     // behind after the files are deleted.
@@ -171,6 +168,7 @@ public partial class MainWindow
         CnfPlaySButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         CnfPlayXButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         CnfStopButton.IsEnabled = _cnfRunning;
+        if (CnfOpenFolderButton != null) CnfOpenFolderButton.IsEnabled = Directory.Exists(CnfFolderPath);
     }
 
     private static async Task<System.Text.Json.JsonElement> GetCnfApiAsync(string path)
@@ -311,7 +309,10 @@ public partial class MainWindow
     /// <summary>Remembers the folder of the runner that is shown (its default folder is stored as empty) and refreshes everything that uses it.</summary>
     private void CnfSetFolder(string folder)
     {
-        var value = string.Equals(folder.TrimEnd('\\'), CnfActiveDefaultFolder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) ? "" : folder;
+        var value = string.IsNullOrWhiteSpace(folder)
+            || string.Equals(folder.TrimEnd('\\'), CnfActiveDefaultFolder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
+            ? ""
+            : folder;
         switch (CnfActive)
         {
             case CnfRunner.Community:
@@ -569,7 +570,7 @@ public partial class MainWindow
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        CnfSetFolder(CnfActiveDefaultFolder);
+        CnfSetFolder("");
     }
 
     private void CnfGitHub_Click(object sender, RoutedEventArgs e) =>
@@ -941,6 +942,11 @@ public partial class MainWindow
 
     private void CnfStop_Click(object sender, RoutedEventArgs e) => _cnfCts?.Cancel();
 
+    private void CnfOpenFolder_Click(object sender, RoutedEventArgs e)
+    {
+        if (Directory.Exists(CnfFolderPath)) OpenFolder(CnfFolderPath);
+    }
+
     private static string CnfModsPath => Path.Combine(CnfOriginalFolder, "mods");
 
     /// <summary>Shows the CNF saves and mods folders on the Save and Mods pages. The mods folder is created when missing.</summary>
@@ -951,9 +957,9 @@ public partial class MainWindow
         RefreshCnfModsBoxes();
     }
 
-    /// <summary>The Original CNF folder: the custom folder when one is set, else the default CNF-Larp folder.</summary>
-    private static string CnfOriginalFolder =>
-        string.IsNullOrWhiteSpace(CnfFolderOverride) ? CnfDefaultFolder : CnfFolderOverride;
+    /// <summary>The Original CNF folder: explicit override, Custom Runners Folder (when set), or AppData default.</summary>
+    private static string CnfOriginalFolder => RunnerService.ResolveBuiltInRunnerFolder(
+        "CNF-Larp", CnfDefaultFolder, CnfFolderOverride, CnfFilesPresentIn);
 
     /// <summary>Shows the saves folder of each CNF runner on the Save page. Each box shows its own runner's folder.</summary>
     private void RefreshCnfSavePaths()

@@ -54,6 +54,8 @@ public partial class MainWindow : Window
         LauncherUpdateStatusText.Text = $"Current version: v{version}";
 
         _config = _configService.Load();
+        RunnerService.CustomRunnersRoot = _config.CustomRunnersDir;
+        RunnerService.CustomCacheRoot = _config.CustomCacheDir;
         CnfFolderOverride = _config.CnfFolder;
         CnfCommunityFolderOverride = _config.CnfCommunityFolder;
         CnfAmdFolderOverride = _config.CnfAmdFolder;
@@ -74,8 +76,6 @@ public partial class MainWindow : Window
         ApplyCustomRunnerNames();
         _launchProfiles = _profiles.Where(p => !IsNvidiaProfile(p)).ToList();
         RunnerBox.ItemsSource = _launchProfiles;
-        RunnerService.CustomRunnersRoot = _config.CustomRunnersDir;
-        RunnerService.CustomCacheRoot = _config.CustomCacheDir;
 
         RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == _config.SelectedRunnerId) ?? _launchProfiles.FirstOrDefault();
         GameFolderBox.Text = _config.GameFolder;
@@ -346,6 +346,19 @@ public partial class MainWindow : Window
             CustomCacheDirBox.Text = string.IsNullOrWhiteSpace(_config.CustomCacheDir) ? RunnerService.PipelineCacheDir : _config.CustomCacheDir;
     }
 
+    private void ApplyCustomRunnersDirChanged()
+    {
+        UpdateCustomDirBoxes();
+        RefreshCnfPaths();
+        UpdateCnfState();
+        LoadCnfSettings();
+        UpdateFoxHoundState();
+        UpdateLaunchOpenFolderButton(Selected);
+        RefreshStorage_Click(this, new RoutedEventArgs());
+        _ = CheckAllRunnersHealthAsync();
+        _ = RefreshVersionAsync();
+    }
+
     private void BrowseCustomRunnersDir_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFolderDialog { Title = Localizer.T("Select Custom Runners Directory") };
@@ -354,10 +367,7 @@ public partial class MainWindow : Window
             _config.CustomRunnersDir = dlg.FolderName;
             RunnerService.CustomRunnersRoot = dlg.FolderName;
             _configService.Save(_config);
-            UpdateCustomDirBoxes();
-            RefreshStorage_Click(this, new RoutedEventArgs());
-            _ = CheckAllRunnersHealthAsync();
-            _ = RefreshVersionAsync();
+            ApplyCustomRunnersDirChanged();
         }
     }
 
@@ -366,10 +376,7 @@ public partial class MainWindow : Window
         _config.CustomRunnersDir = "";
         RunnerService.CustomRunnersRoot = "";
         _configService.Save(_config);
-        UpdateCustomDirBoxes();
-        RefreshStorage_Click(this, new RoutedEventArgs());
-        _ = CheckAllRunnersHealthAsync();
-        _ = RefreshVersionAsync();
+        ApplyCustomRunnersDirChanged();
     }
 
     private void BrowseCustomCacheDir_Click(object sender, RoutedEventArgs e)
@@ -417,7 +424,12 @@ public partial class MainWindow : Window
                 Path.Combine(localAppData, "revictory"),
                 CnfDefaultFolder,      // CNF (original), incl. the folder after a move
                 CnfCommunityDefaultFolder, // Community CNF-Larp (Larpcity)
-                CnfAmdDefaultFolder        // Larp-AMD
+                CnfAmdDefaultFolder,       // Larp-AMD
+                CnfOriginalFolder,
+                CnfCommunityFolder,
+                CnfAmdFolder,
+                FoxHoundAppDataDefault,
+                FoxHoundRoot
             ];
             if (!string.IsNullOrWhiteSpace(CnfFolderOverride)) dirsToDelete = dirsToDelete.Append(CnfFolderOverride).ToArray();
             if (!string.IsNullOrWhiteSpace(CnfCommunityFolderOverride)) dirsToDelete = dirsToDelete.Append(CnfCommunityFolderOverride).ToArray();
@@ -559,6 +571,8 @@ public partial class MainWindow : Window
         NvidiaFramegenButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning && installed;
         NvidiaStopButton.IsEnabled = _nvidiaRunning;
         NvidiaPreloadButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning && installed;
+        if (NvidiaOpenFolderButton != null)
+            NvidiaOpenFolderButton.IsEnabled = !string.IsNullOrWhiteSpace(_config.NvidiaFolder) && Directory.Exists(_config.NvidiaFolder);
     }
 
     private void NvidiaLog(string msg) => _nvidiaLogQueue.Enqueue(msg);
@@ -992,6 +1006,12 @@ public partial class MainWindow : Window
     }
 
     private void NvidiaStop_Click(object sender, RoutedEventArgs e) => _nvidiaCts?.Cancel();
+
+    private void NvidiaOpenFolder_Click(object sender, RoutedEventArgs e)
+    {
+        if (!string.IsNullOrWhiteSpace(_config.NvidiaFolder) && Directory.Exists(_config.NvidiaFolder))
+            OpenFolder(_config.NvidiaFolder);
+    }
 
     private void NvidiaInputBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
@@ -2329,10 +2349,12 @@ public partial class MainWindow : Window
 
         if (Selected is not { } profile)
         {
+            UpdateLaunchOpenFolderButton(null);
             VersionText.Text = "Emulator version: -";
             SetStatus("", Brushes.Gray);
             return;
         }
+        UpdateLaunchOpenFolderButton(profile);
 
         try
         {
@@ -2534,6 +2556,23 @@ public partial class MainWindow : Window
         UpdateSourceButton.IsEnabled = enabled;
         InstallButton.IsEnabled = enabled;
         LaunchButton.IsEnabled = !Progress.IsIndeterminate && !missingCustom;
+        UpdateLaunchOpenFolderButton(profile);
+    }
+
+    private string SelectedRunnerFolder(RunnerProfile? profile) =>
+        profile == null ? "" : IsLeila(profile) ? _config.LeilaFolder : RunnerService.SourceDir(profile);
+
+    private void UpdateLaunchOpenFolderButton(RunnerProfile? profile)
+    {
+        if (LaunchOpenFolderButton == null) return;
+        var dir = SelectedRunnerFolder(profile);
+        LaunchOpenFolderButton.IsEnabled = !string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir);
+    }
+
+    private void LaunchOpenFolder_Click(object sender, RoutedEventArgs e)
+    {
+        var dir = SelectedRunnerFolder(Selected);
+        if (!string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir)) OpenFolder(dir);
     }
 
     private void BrowseFolder_Click(object sender, RoutedEventArgs e)

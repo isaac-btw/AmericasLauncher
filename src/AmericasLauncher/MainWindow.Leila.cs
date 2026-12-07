@@ -49,6 +49,7 @@ public partial class MainWindow
         var idle = !_leilaBusy && _launchCts == null;
         LeilaInstallLastButton.IsEnabled = idle;
         LeilaInstallOldButton.IsEnabled = idle;
+        UpdateLaunchOpenFolderButton(Selected);
     }
 
     /// <summary>Releases of Leila that have a leila.exe, newest first. Install last takes the first one.</summary>
