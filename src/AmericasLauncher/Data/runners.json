@@ -164,5 +164,13 @@
     "exe": "target\\release\\victory.exe",
     "launchArgs": "play \"{gameExe}\"",
     "notes": "Built from source. Launch runs victory.exe play with your game exe. Console and GPU options are not used."
+  },
+  {
+    "id": "larpcity",
+    "name": "Larpcity (Community)",
+    "gitUrl": "https://github.com/larpcity/larp.git",
+    "exe": "",
+    "launchArgs": "",
+    "notes": "Prebuilt: Install and Launch run on Launch > CNF. Nothing is built."
   }
 ]

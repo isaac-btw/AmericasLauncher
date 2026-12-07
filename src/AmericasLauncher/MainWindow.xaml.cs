@@ -201,7 +201,7 @@ public partial class MainWindow : Window
     {
         if (GpuButton == null) return;
         // XCL and Leila have no AMD / Nvidia setting of their own: the button shows N/A and cannot be clicked.
-        var noGpu = Selected != null && (IsLeila(Selected) || IsXcl(Selected));
+        var noGpu = Selected != null && (IsLeila(Selected) || IsXcl(Selected) || IsLarpcity(Selected));
         GpuButton.IsEnabled = Selected != null && !noGpu;
         GpuButton.Content = noGpu ? "GPU: N/A" : SelectedGpu switch
         {
@@ -478,6 +478,14 @@ public partial class MainWindow : Window
     private void UpdateConsoleState()
     {
         if (ConsoleButton == null) return;
+        if (Selected is { } larpcity && IsLarpcity(larpcity))
+        {
+            // Larpcity starts through series-s.cmd or series-x.cmd: one of the two, there is no OFF.
+            ConsoleButton.IsEnabled = true;
+            ConsoleButton.Content = LarpcityConsole == "s" ? "Xbox Series S" : "Xbox Series X";
+            ConsoleButton.ToolTip = "Click to switch between Xbox Series X and Xbox Series S for this runner.";
+            return;
+        }
         var supported = Selected is { SupportsConsole: true };
         ConsoleButton.IsEnabled = supported && !IsLeila(Selected!);
         ConsoleButton.Content = !supported ? "Console: N/A" : SelectedConsoleMode switch
@@ -493,6 +501,13 @@ public partial class MainWindow : Window
 
     private void Console_Click(object sender, RoutedEventArgs e)
     {
+        if (Selected is { } larpcity && IsLarpcity(larpcity))
+        {
+            _config.ConsoleMode[LarpcityId] = LarpcityConsole == "s" ? "x" : "s";
+            _configService.Save(_config);
+            UpdateConsoleState();
+            return;
+        }
         if (Selected is not { SupportsConsole: true } profile) return;
         _config.ConsoleMode[profile.Id] = SelectedConsoleMode switch
         {
@@ -1487,6 +1502,12 @@ public partial class MainWindow : Window
         if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
         if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
         LaunchView.Visibility = LaunchNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        // Larpcity is installed on the CNF page: its card here follows what is on disk now.
+        if (LaunchNavButton.IsChecked == true && _launchProfiles.FirstOrDefault(IsLarpcity) is { } larpcityCard)
+        {
+            SyncCardInstallState(larpcityCard, LarpcityInstalled);
+            if (Selected?.Id == larpcityCard.Id) _ = RefreshVersionAsync();
+        }
         NvidiaView.Visibility = NvidiaNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NvidiaNavButton.IsChecked == true) { UpdateNvidiaState(); LoadNvidiaSettings(); }
         FoxHoundView.Visibility = FoxHoundNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -1529,11 +1550,12 @@ public partial class MainWindow : Window
         FlushLaunchOptionsSave();
         LaunchEnvRows.ItemsSource = _envRows;
 
-        var installed = _launchProfiles.Where(p => RunnerInstalled(p)).ToList();
+        // Larpcity is started by its own series-s.cmd / series-x.cmd: the launch options here do not reach it.
+        var installed = _launchProfiles.Where(p => RunnerInstalled(p) && !IsLarpcity(p)).ToList();
         var requested = _launchOptionsTarget;
         _launchOptionsTarget = null;
         // Quick Play sets a runner up before it is installed: it is listed anyway.
-        if (requested != null && installed.All(p => p.Id != requested.Id) && _launchProfiles.Any(p => p.Id == requested.Id))
+        if (requested != null && !IsLarpcity(requested) && installed.All(p => p.Id != requested.Id) && _launchProfiles.Any(p => p.Id == requested.Id))
             installed.Add(requested);
         var target = installed.FirstOrDefault(p => p.Id == requested?.Id)
                      ?? installed.FirstOrDefault(p => p.Id == _launchOptionsRunner?.Id)
@@ -1589,6 +1611,12 @@ public partial class MainWindow : Window
     {
         if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
         e.Handled = true;
+
+        if (IsLarpcity(profile))
+        {
+            ShowLarpcityOnCnfPage();   // its settings are on the CNF page
+            return;
+        }
 
         if (IsCustomId(profile.Id))
         {
@@ -2272,6 +2300,17 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (IsLarpcity(profile))
+        {
+            // No git and no request here: Check for updates is on the CNF page, and Quick Play has Check Update.
+            var installed = LarpcityInstalled;
+            VersionText.Text = !installed ? "Emulator version: not installed"
+                : "Emulator version: " + (string.IsNullOrEmpty(_config.CnfCommunityTag) ? "unknown" : _config.CnfCommunityTag);
+            SetStatus(installed ? "Installed" : "Not installed", installed ? Brushes.LimeGreen : Brushes.LightSlateGray);
+            SyncCardInstallState(profile, installed);
+            return;
+        }
+
         try
         {
             var gitAvailable = await CanCheckRunnerUpdatesAsync();
@@ -2427,6 +2466,17 @@ public partial class MainWindow : Window
 
         var tasks = _launchProfiles.Select(async p =>
         {
+            if (IsLarpcity(p))
+            {
+                // Not a git clone: the card shows whether its files are there.
+                var larpcityState = LarpcityInstalled ? RunnerHealthState.UpToDate : RunnerHealthState.NotInstalled;
+                Dispatcher.Invoke(() =>
+                {
+                    p.HealthState = larpcityState;
+                    if (Selected?.Id == p.Id) UpdateRunnerLegendAndButtons(p);
+                });
+                return;
+            }
             var state = await _runners.CheckHealthAsync(p);
             // Source already updated but not built yet: show it like an update (yellow).
             if (state == RunnerHealthState.UpToDate && BuiltVersion(p) is { } built)
@@ -2510,6 +2560,7 @@ public partial class MainWindow : Window
     private async void UpdateSource_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } profile) return;
+        if (IsLarpcity(profile)) { Log("Larpcity is prebuilt: there is no source to update. Use Install / Update."); return; }
         SetBusy(true);
         try
         {
@@ -2536,6 +2587,7 @@ public partial class MainWindow : Window
     {
         if (Selected is not { } profile) return;
         if (IsLeila(profile)) { await LeilaInstallAsync(null, null); return; }   // prebuilt: nothing is built
+        if (IsLarpcity(profile)) { LarpcityInstall(); return; }                  // prebuilt: Install last on the CNF page
         SetBusy(true);
         try
         {
@@ -2630,6 +2682,12 @@ public partial class MainWindow : Window
 
         if (Selected is not { } profile) return;
         FlushLaunchOptionsSave();
+
+        if (IsLarpcity(profile))
+        {
+            LarpcityPlay();   // Play Series S / Play Series X on the CNF page, where its log and Stop are
+            return;
+        }
 
         if (IsLeila(profile))
         {

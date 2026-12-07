@@ -66,7 +66,7 @@ Each tab has its own **Install** / **Check for updates** and **Play** buttons. R
 
 ### 4. Quick Play (optional)
 
-On **Home**, **Quick Play** lets you set one runner up once, then use **Check Update / Update**, **Build** and **Play** from the front page. The gear has **Change Settings**, **New Setup** and **Delete Setup**.
+On **Home**, **Quick Play** lets you set one runner up once, then use **Check Update / Update**, **Build** and **Play** from the front page. **Larpcity (Community)** can be chosen there too: its buttons open **Launch > CNF** and run that page's **Install last** and **Play Series S / X**, so it works the same as on the CNF page. The gear has **Change Settings**, **New Setup** and **Delete Setup**.
 
 ## The Launch tabs
 

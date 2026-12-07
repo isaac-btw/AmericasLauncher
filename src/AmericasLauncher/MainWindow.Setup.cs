@@ -100,14 +100,16 @@ public partial class MainWindow
         var p = OneClickProfile;
         var has = p != null;
         var nvidia = p != null && IsNvidiaProfile(p);
+        var larpcity = p != null && IsLarpcity(p);
         OneClickInfoText.Text = has
             ? $"Runner: {p!.Name}. Check Update, Build, then Play."
             : "Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play.";
         OneClickSetupButton.Visibility = has ? Visibility.Collapsed : Visibility.Visible;
         OneClickCheckButton.Visibility = OneClickBuildButton.Visibility = OneClickPlayButton.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
         OneClickCheckButton.Content = _oneClickUpdateReady ? "Update" : "Check Update";
-        OneClickBuildButton.IsEnabled = has && !nvidia;
-        OneClickBuildButton.ToolTip = nvidia ? "Darner has nothing to build: Update downloads darner.exe." : null;
+        OneClickBuildButton.IsEnabled = has && !nvidia && !larpcity;
+        OneClickBuildButton.ToolTip = nvidia ? "Darner has nothing to build: Update downloads darner.exe."
+            : larpcity ? "Larpcity has nothing to build: Update downloads it." : null;
         OneClickChangeButton.IsEnabled = has;
         OneClickDeleteButton.IsEnabled = has;
         if (!has) OneClickStatusText.Text = "";
@@ -164,6 +166,12 @@ public partial class MainWindow
     /// </summary>
     private void ShowRunnerSettingsPopup(RunnerProfile profile, bool finishSetup)
     {
+        if (IsLarpcity(profile))
+        {
+            if (AskLarpcityConsole(finishSetup) && finishSetup) FinishOneClickSetup(profile);
+            return;
+        }
+
         Expander host;
         string title;
         if (IsNvidiaProfile(profile))
@@ -223,15 +231,18 @@ public partial class MainWindow
         };
         win.ShowDialog();
 
-        if (saved && finishSetup)
-        {
-            _config.OneClickRunnerId = profile.Id;
-            _configService.Save(_config);
-            _oneClickUpdateReady = false;
-            if (!IsNvidiaProfile(profile)) RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id);
-            UpdateOneClickState();
-            OneClickStatusText.Text = "Setup saved. Press Check Update.";
-        }
+        if (saved && finishSetup) FinishOneClickSetup(profile);
+    }
+
+    /// <summary>The runner becomes the Quick Play runner.</summary>
+    private void FinishOneClickSetup(RunnerProfile profile)
+    {
+        _config.OneClickRunnerId = profile.Id;
+        _configService.Save(_config);
+        _oneClickUpdateReady = false;
+        if (!IsNvidiaProfile(profile)) RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id);
+        UpdateOneClickState();
+        OneClickStatusText.Text = "Setup saved. Press Check Update.";
     }
 
     /// <summary>Saves what the pop-up shows; false (pop-up stays open) when something is missing.</summary>
@@ -273,6 +284,10 @@ public partial class MainWindow
                 NvidiaNavButton.IsChecked = true;
                 NvidiaInstall_Click(this, new RoutedEventArgs());
             }
+            else if (IsLarpcity(p))
+            {
+                LarpcityInstall();   // Install last on the CNF page: the log and configure.cmd are there
+            }
             else
             {
                 RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
@@ -295,6 +310,18 @@ public partial class MainWindow
                     var latest = (await GetLatestNvidiaAsync()).Tag;
                     if (latest.Length == 0) OneClickStatusText.Text = "Could not read the latest release.";
                     else if (!string.Equals(latest, _config.NvidiaTag, StringComparison.OrdinalIgnoreCase))
+                    { _oneClickUpdateReady = true; OneClickStatusText.Text = $"A new release is available ({latest}). Press Update."; }
+                    else OneClickStatusText.Text = $"Up to date (release {latest}).";
+                }
+            }
+            else if (IsLarpcity(p))
+            {
+                if (!LarpcityInstalled) { _oneClickUpdateReady = true; OneClickStatusText.Text = "Larpcity is not installed yet. Press Update."; }
+                else
+                {
+                    var latest = await LarpcityLatestTagAsync();
+                    if (latest.Length == 0) OneClickStatusText.Text = "Could not read the latest release.";
+                    else if (!string.Equals(latest, _config.CnfCommunityTag, StringComparison.OrdinalIgnoreCase))
                     { _oneClickUpdateReady = true; OneClickStatusText.Text = $"A new release is available ({latest}). Press Update."; }
                     else OneClickStatusText.Text = $"Up to date (release {latest}).";
                 }
@@ -328,7 +355,7 @@ public partial class MainWindow
 
     private void OneClickBuild_Click(object sender, RoutedEventArgs e)
     {
-        if (OneClickProfile is not { } p || IsNvidiaProfile(p)) return;
+        if (OneClickProfile is not { } p || IsNvidiaProfile(p) || IsLarpcity(p)) return;
         RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
         LaunchNavButton.IsChecked = true;
         Install_Click(this, new RoutedEventArgs());   // Build with Review Before Build on, else download and build
@@ -341,6 +368,11 @@ public partial class MainWindow
         {
             NvidiaNavButton.IsChecked = true;
             NvidiaFramegen_Click(this, new RoutedEventArgs());
+            return;
+        }
+        if (IsLarpcity(p))
+        {
+            LarpcityPlay();   // Play Series S / Play Series X on the CNF page
             return;
         }
         RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);

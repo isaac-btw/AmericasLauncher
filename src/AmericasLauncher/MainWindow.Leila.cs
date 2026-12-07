@@ -36,7 +36,8 @@ public partial class MainWindow
     private bool LeilaInstalled => LeilaExe != "" && File.Exists(LeilaExe);
 
     /// <summary>Installed: Leila by its leila.exe in the chosen folder; every other runner by its own check.</summary>
-    private bool RunnerInstalled(RunnerProfile p) => IsLeila(p) ? LeilaInstalled : _runners.IsInstalled(p);
+    private bool RunnerInstalled(RunnerProfile p) =>
+        IsLeila(p) ? LeilaInstalled : IsLarpcity(p) ? LarpcityInstalled : _runners.IsInstalled(p);
 
     /// <summary>Leila shows Install last / Install old in place of Install / Update.</summary>
     private void UpdateLeilaButtons()
