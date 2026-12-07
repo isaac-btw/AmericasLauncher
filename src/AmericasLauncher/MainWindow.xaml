@@ -1086,6 +1086,12 @@
                                     Content="▶  Launch Game"
                                     Margin="10,0,0,0"
                                     Click="Launch_Click"/>
+                            <Button x:Name="LaunchOpenFolderButton"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Content="Open folder"
+                                    Margin="10,0,0,0"
+                                    ToolTip="Opens the runner's install folder in File Explorer."
+                                    Click="LaunchOpenFolder_Click"/>
                         </StackPanel>
 
                         <TextBlock x:Name="VersionText"
@@ -1612,8 +1618,10 @@
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                                 <Button x:Name="NvidiaPreloadButton" Style="{StaticResource SecondaryButton}" Content="Preload shaders"
                                         Margin="0,0,12,0" Padding="12,6" ToolTip="Preloads the shaders once, for this start only, then launches the game." Click="NvidiaPreload_Click"/>
-                                                                <Button x:Name="NvidiaStopButton" Style="{StaticResource SecondaryButton}" Content="Stop"
+                                <Button x:Name="NvidiaStopButton" Style="{StaticResource SecondaryButton}" Content="Stop"
                                         Margin="0,0,12,0" IsEnabled="False" Click="NvidiaStop_Click"/>
+                                <Button x:Name="NvidiaOpenFolderButton" Style="{StaticResource SecondaryButton}" Content="Open folder"
+                                        Margin="0,0,12,0" Padding="12,6" ToolTip="Opens the runner's install folder in File Explorer." Click="NvidiaOpenFolder_Click"/>
                                 <Button x:Name="NvidiaFramegenButton" Style="{StaticResource PatriotRedButton}" Content="Launch Game"
                                         FontSize="15" FontWeight="Bold" Padding="34,13" ToolTip="Starts the downloaded darner.exe." Click="NvidiaFramegen_Click"/>
                             </StackPanel>
@@ -1829,6 +1837,8 @@
                                             Margin="0,0,10,0" Click="ReVIctoryPlay_Click"/>
                                     <Button x:Name="ReVIctoryStopButton" Style="{StaticResource SecondaryButton}" Content="Stop"
                                             Margin="0,0,10,0" IsEnabled="False" Click="ReVIctoryStop_Click"/>
+                                    <Button x:Name="ReVIctoryOpenFolderButton" Style="{StaticResource SecondaryButton}" Content="Open folder"
+                                            Margin="0,0,10,0" ToolTip="Opens the runner's install folder in File Explorer." Click="ReVIctoryOpenFolder_Click"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
@@ -1944,6 +1954,7 @@
                             <Button x:Name="CnfPlaySButton" Style="{StaticResource PatriotBlueButton}" Content="Play Series S" Margin="0,0,10,0" Click="CnfPlayS_Click"/>
                             <Button x:Name="CnfPlayXButton" Style="{StaticResource PatriotBlueButton}" Content="Play Series X" Margin="0,0,10,0" Click="CnfPlayX_Click"/>
                             <Button x:Name="CnfStopButton" Style="{StaticResource SecondaryButton}" Content="Stop" Margin="0,0,0,0" IsEnabled="False" Click="CnfStop_Click"/>
+                            <Button x:Name="CnfOpenFolderButton" Style="{StaticResource SecondaryButton}" Content="Open folder" Margin="10,0,0,0" ToolTip="Opens the runner's install folder in File Explorer." Click="CnfOpenFolder_Click"/>
                           </WrapPanel>
                           <TextBlock Foreground="#4ADE80" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0"
                                      Text="F9 shows the performance panel (frame rate and time, memory); F10 the settings menu: the upscaler (DLSS or FSR) with its mode and sharpening, frame generation (by DLSS or FSR) and Reflex, kept for the next launch."/>
@@ -2039,6 +2050,8 @@
                                 <WrapPanel Margin="0,8,0,0">
                                     <Button x:Name="FoxHoundOpenButton" Style="{StaticResource PatriotRedButton}" Content="Open FoxHound"
                                             Margin="0,0,10,0" ToolTip="Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window." Click="FoxHoundOpen_Click"/>
+                                    <Button x:Name="FoxHoundOpenFolderButton" Style="{StaticResource SecondaryButton}" Content="Open folder"
+                                            Margin="0,0,10,0" ToolTip="Opens the runner's install folder in File Explorer." Click="FoxHoundOpenFolder_Click"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
