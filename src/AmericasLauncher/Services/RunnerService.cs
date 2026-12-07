@@ -59,11 +59,26 @@ public sealed class RunnerService
     public static void DeleteDirectorySafe(string path)
     {
         if (!Directory.Exists(path)) return;
-        foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+        var info = new DirectoryInfo(path);
+        if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
         {
-            File.SetAttributes(file, FileAttributes.Normal);
+            // Remove the junction or symbolic link itself without descending into its target.
+            Directory.Delete(path, recursive: false);
+            return;
         }
-        Directory.Delete(path, recursive: true);
+        foreach (var file in Directory.EnumerateFiles(path))
+        {
+            var attrs = File.GetAttributes(file);
+            if ((attrs & FileAttributes.ReparsePoint) == 0 && (attrs & FileAttributes.ReadOnly) != 0)
+                File.SetAttributes(file, attrs & ~FileAttributes.ReadOnly);
+            File.Delete(file);
+        }
+        foreach (var dir in Directory.EnumerateDirectories(path))
+            DeleteDirectorySafe(dir);
+
+        if ((info.Attributes & FileAttributes.ReadOnly) != 0)
+            info.Attributes &= ~FileAttributes.ReadOnly;
+        Directory.Delete(path, recursive: false);
     }
 
     public bool IsInstalled(RunnerProfile p) => File.Exists(ExePath(p));
@@ -186,6 +201,9 @@ public sealed class RunnerService
 
     public async Task<RunnerHealthState> CheckHealthAsync(RunnerProfile p, CancellationToken ct = default)
     {
+        if (!SecurityChecks.IsSafeGitUrl(p.GitUrl))
+            return RunnerHealthState.Broken;
+
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -193,7 +211,7 @@ public sealed class RunnerService
 
             var lines = new List<string>();
             var code = await ProcessRunner.RunAsync(
-                "git", $"ls-remote \"{p.GitUrl}\" HEAD", null,
+                "git", new[] { "ls-remote", "--", p.GitUrl, "HEAD" }, null,
                 s => { lock (lines) lines.Add(s); }, cts.Token);
 
             if (code != 0)
@@ -265,7 +283,7 @@ public sealed class RunnerService
             // Determine the upstream tracking branch (e.g. origin/main or origin/master)
             var trackResult = await ProcessRunner.RunAndCaptureAsync("git", "rev-parse --abbrev-ref --symbolic-full-name @{u}", dir, ct);
             var upstream = string.IsNullOrWhiteSpace(trackResult) ? "origin/HEAD" : trackResult.Trim();
-            if (await ProcessRunner.RunAsync("git", $"reset --hard {upstream}", dir, log, ct) != 0)
+            if (await ProcessRunner.RunAsync("git", new[] { "reset", "--hard", upstream, "--" }, dir, log, ct) != 0)
             {
                 log("[!!] git reset failed.");
                 return false;
@@ -273,10 +291,15 @@ public sealed class RunnerService
         }
         else
         {
+            if (!SecurityChecks.IsSafeGitUrl(p.GitUrl))
+            {
+                log("[!!] Invalid or unsafe repository URL. Only HTTPS Git URLs are allowed.");
+                return false;
+            }
             log(reviewStep ? "=== Downloading source (nothing is built) ===" : "=== Downloading source ===");
-            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);   // leftover from a failed clone
+            if (Directory.Exists(dir)) DeleteDirectorySafe(dir);   // leftover from a failed clone
             Directory.CreateDirectory(Path.GetDirectoryName(dir)!);
-            if (await ProcessRunner.RunAsync("git", $"clone --depth 1 \"{p.GitUrl}\" \"{dir}\"", null, log, ct) != 0)
+            if (await ProcessRunner.RunAsync("git", new[] { "clone", "--depth", "1", "--", p.GitUrl, dir }, null, log, ct) != 0)
             {
                 log("[!!] git clone failed.");
                 log("If it says the repository was not found, the runner may have been deleted or the URL is wrong " +
@@ -371,58 +394,66 @@ public sealed class RunnerService
             log("[!!] vcvars64.bat was not found and the MSVC / Windows SDK folders could not be used: the build may fail to find link.exe or msvcrt.lib.");
         else if (manualEnv != null)
             log("[..] vcvars64.bat was not found: using the MSVC and Windows SDK folders directly.");
-        var buildScript = Path.Combine(Path.GetTempPath(), "AmericasLauncher-build.cmd");
-        foreach (var command in p.BuildCommands)
+        var buildScript = Path.Combine(Path.GetTempPath(), $"AmericasLauncher-build-{Guid.NewGuid():N}.cmd");
+        try
         {
-            log($"> {command}");
-            // Run through a script file instead of one long "cmd /c" line: no quoting surprises with "(x86)" paths,
-            // vcvars' own noise ("The system cannot find the file specified.") is hidden, and a missing LIB is reported.
-            var lines = new List<string> { "@echo off", "chcp 65001 >NUL" };
-            if (vcvars != null)
+            foreach (var command in p.BuildCommands)
             {
-                lines.Add("set \"VSCMD_SKIP_SENDTELEMETRY=1\"");
-                lines.Add($"call \"{vcvars}\" >NUL 2>&1");
-                lines.Add("if not defined LIB echo [!!] vcvars did not set LIB: the Windows SDK or C++ tools are not installed correctly.");
-            }
-            if (manualEnv is { } env)
-            {
-                lines.Add($"set \"LIB={env.Lib};%LIB%\"");
-                lines.Add($"set \"INCLUDE={env.Include};%INCLUDE%\"");
-            }
-            // The build commands use "rustup" and "cargo +toolchain", which only rustup's proxies understand. Put
-            // rustup's bin folder first so another cargo on PATH (Chocolatey, MSYS2, a standalone Rust) is not used.
-            lines.Add("set \"AL_CARGO_BIN=%USERPROFILE%\\.cargo\\bin\"");
-            lines.Add("if defined CARGO_HOME set \"AL_CARGO_BIN=%CARGO_HOME%\\bin\"");
-            lines.Add("if exist \"%AL_CARGO_BIN%\\rustup.exe\" set \"PATH=%AL_CARGO_BIN%;%PATH%\"");
-            lines.Add(command);
-            lines.Add("exit /b %ERRORLEVEL%");
-            await File.WriteAllLinesAsync(buildScript, lines, new System.Text.UTF8Encoding(false), ct);
+                log($"> {command}");
+                // Run through a script file instead of one long "cmd /c" line: no quoting surprises with "(x86)" paths,
+                // vcvars' own noise ("The system cannot find the file specified.") is hidden, and a missing LIB is reported.
+                var lines = new List<string> { "@echo off", "chcp 65001 >NUL" };
+                if (vcvars != null)
+                {
+                    lines.Add("set \"VSCMD_SKIP_SENDTELEMETRY=1\"");
+                    lines.Add($"call \"{vcvars}\" >NUL 2>&1");
+                    lines.Add("if not defined LIB echo [!!] vcvars did not set LIB: the Windows SDK or C++ tools are not installed correctly.");
+                }
+                if (manualEnv is { } env)
+                {
+                    lines.Add($"set \"LIB={env.Lib};%LIB%\"");
+                    lines.Add($"set \"INCLUDE={env.Include};%INCLUDE%\"");
+                }
+                // The build commands use "rustup" and "cargo +toolchain", which only rustup's proxies understand. Put
+                // rustup's bin folder first so another cargo on PATH (Chocolatey, MSYS2, a standalone Rust) is not used.
+                lines.Add("set \"AL_CARGO_BIN=%USERPROFILE%\\.cargo\\bin\"");
+                lines.Add("if defined CARGO_HOME set \"AL_CARGO_BIN=%CARGO_HOME%\\bin\"");
+                lines.Add("if exist \"%AL_CARGO_BIN%\\rustup.exe\" set \"PATH=%AL_CARGO_BIN%;%PATH%\"");
+                lines.Add(command);
+                lines.Add("exit /b %ERRORLEVEL%");
+                await File.WriteAllLinesAsync(buildScript, lines, new System.Text.UTF8Encoding(false), ct);
 
-            var duplicateSymbols = false;
-            void BuildLog(string line)
-            {
-                if (line.Contains("LNK2005", StringComparison.Ordinal) || line.Contains("LNK1169", StringComparison.Ordinal))
-                    duplicateSymbols = true;
-                log(line);
-            }
+                var duplicateSymbols = false;
+                void BuildLog(string line)
+                {
+                    if (line.Contains("LNK2005", StringComparison.Ordinal) || line.Contains("LNK1169", StringComparison.Ordinal))
+                        duplicateSymbols = true;
+                    log(line);
+                }
 
-            var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, BuildLog, ct, buildEnv);
-            if (code != 0 && duplicateSymbols && buildEnv != null)
-            {
-                // The runner already defines the Agility SDK symbols (its source was not recognised): link without
-                // the launcher's exports object and use the runner's own runtime version.
-                log("[!!] Duplicate D3D12SDKVersion / D3D12SDKPath symbols: the runner exports them itself. Building again without the launcher's exports.");
-                buildEnv = null;
-                code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, log, ct, null);
+                var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, BuildLog, ct, buildEnv);
+                if (code != 0 && duplicateSymbols && buildEnv != null)
+                {
+                    // The runner already defines the Agility SDK symbols (its source was not recognised): link without
+                    // the launcher's exports object and use the runner's own runtime version.
+                    log("[!!] Duplicate D3D12SDKVersion / D3D12SDKPath symbols: the runner exports them itself. Building again without the launcher's exports.");
+                    buildEnv = null;
+                    code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, log, ct, null);
+                }
+                if (code != 0)
+                {
+                    log($"[!!] Command failed with exit code {code}.");
+                    if (code == 1181 || !DependencyService.HasWindowsSdk())
+                        log("[!!] LNK1181 means the linker cannot find a system library. Install \"Windows 11 SDK\" (or Windows 10 SDK) " +
+                            "with the Visual Studio Installer (Modify on Build Tools), then run Install / Update (or Build) again.");
+                    return false;
+                }
             }
-            if (code != 0)
-            {
-                log($"[!!] Command failed with exit code {code}.");
-                if (code == 1181 || !DependencyService.HasWindowsSdk())
-                    log("[!!] LNK1181 means the linker cannot find a system library. Install \"Windows 11 SDK\" (or Windows 10 SDK) " +
-                        "with the Visual Studio Installer (Modify on Build Tools), then run Install / Update (or Build) again.");
-                return false;
-            }
+        }
+        finally
+        {
+            try { if (File.Exists(buildScript)) File.Delete(buildScript); }
+            catch (IOException) { }
         }
 
         if (!IsInstalled(p))

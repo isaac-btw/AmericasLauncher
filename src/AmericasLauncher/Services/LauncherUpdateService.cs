@@ -269,65 +269,75 @@ public sealed class LauncherUpdateService
     {
         if (string.IsNullOrWhiteSpace(release.DownloadUrl))
             throw new InvalidOperationException("This release has no download yet.");
+        if (!SecurityChecks.IsTrustedGitHubDownloadUrl(release.DownloadUrl))
+            throw new InvalidOperationException("The update download URL is not a trusted GitHub HTTPS URL.");
 
-        var work = Path.Combine(Path.GetTempPath(), "AmericasLauncherUpdate");
-        if (Directory.Exists(work)) Directory.Delete(work, recursive: true);
+        var work = Path.Combine(Path.GetTempPath(), $"AmericasLauncherUpdate-{Guid.NewGuid():N}");
         Directory.CreateDirectory(work);
         var zip = Path.Combine(work, "update.zip");
 
-        onStatus("Downloading update...");
-        using (var resp = await Http.GetAsync(release.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct))
+        try
         {
-            resp.EnsureSuccessStatusCode();
-            var total = resp.Content.Headers.ContentLength ?? release.AssetSize;
-            await using var source = await resp.Content.ReadAsStreamAsync(ct);
-            await using var file = File.Create(zip);
-            var buffer = new byte[81920];
-            long done = 0;
-            var lastPercent = -1;
-            int read;
-            while ((read = await source.ReadAsync(buffer, ct)) > 0)
+            onStatus("Downloading update...");
+            using (var resp = await Http.GetAsync(release.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct))
             {
-                await file.WriteAsync(buffer.AsMemory(0, read), ct);
-                done += read;
-                var percent = total > 0 ? (int)(done * 100 / total) : -1;
-                if (percent >= 0 && percent != lastPercent)
+                resp.EnsureSuccessStatusCode();
+                if (resp.RequestMessage?.RequestUri is { } finalUri
+                    && !string.Equals(finalUri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("The update download redirected to a non-HTTPS URL.");
+
+                var total = resp.Content.Headers.ContentLength ?? release.AssetSize;
+                await using var source = await resp.Content.ReadAsStreamAsync(ct);
+                await using var file = File.Create(zip);
+                var buffer = new byte[81920];
+                long done = 0;
+                var lastPercent = -1;
+                int read;
+                while ((read = await source.ReadAsync(buffer, ct)) > 0)
                 {
-                    lastPercent = percent;
-                    onStatus($"Downloading update... {percent}%");
+                    await file.WriteAsync(buffer.AsMemory(0, read), ct);
+                    done += read;
+                    var percent = total > 0 ? (int)(done * 100 / total) : -1;
+                    if (percent >= 0 && percent != lastPercent)
+                    {
+                        lastPercent = percent;
+                        onStatus($"Downloading update... {percent}%");
+                    }
                 }
             }
+
+            onStatus("Checking the download...");
+            if (release.AssetSize > 0 && new FileInfo(zip).Length != release.AssetSize)
+                throw new InvalidDataException("The download is incomplete.");
+            if (release.Sha256 != null)
+            {
+                await using var file = File.OpenRead(zip);
+                var hash = Convert.ToHexString(await SHA256.HashDataAsync(file, ct)).ToLowerInvariant();
+                if (hash != release.Sha256) throw new InvalidDataException("The download does not match the release checksum.");
+            }
+
+            onStatus("Extracting update...");
+            var staging = Path.Combine(work, "files");
+            await Task.Run(() => SecurityChecks.SafeExtractZip(zip, staging, overwrite: true), ct);
+            var newRoot = FindAppRoot(staging) ?? throw new InvalidDataException(
+                $"{ExeName} was not found in the downloaded zip. The wrong platform zip may have been downloaded. Please update manually.");
+
+            onStatus("Installing update...");
+            var installDir = InstallDir;
+            await Task.Run(() => Apply(newRoot, installDir), ct);
+
+            onStatus("Restarting launcher...");
+            Process.Start(new ProcessStartInfo(Path.Combine(installDir, ExeName), $"{WaitPidArg} {Environment.ProcessId}")
+            {
+                UseShellExecute = false,
+                WorkingDirectory = installDir,
+            });
         }
-
-        onStatus("Checking the download...");
-        if (release.AssetSize > 0 && new FileInfo(zip).Length != release.AssetSize)
-            throw new InvalidDataException("The download is incomplete.");
-        if (release.Sha256 != null)
+        finally
         {
-            await using var file = File.OpenRead(zip);
-            var hash = Convert.ToHexString(await SHA256.HashDataAsync(file, ct)).ToLowerInvariant();
-            if (hash != release.Sha256) throw new InvalidDataException("The download does not match the release checksum.");
+            try { if (Directory.Exists(work)) Directory.Delete(work, recursive: true); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* %TEMP%, harmless */ }
         }
-
-        onStatus("Extracting update...");
-        var staging = Path.Combine(work, "files");
-        await Task.Run(() => ZipFile.ExtractToDirectory(zip, staging), ct);
-        var newRoot = FindAppRoot(staging) ?? throw new InvalidDataException(
-            $"{ExeName} was not found in the downloaded zip. The wrong platform zip may have been downloaded. Please update manually.");
-
-        onStatus("Installing update...");
-        var installDir = InstallDir;
-        await Task.Run(() => Apply(newRoot, installDir), ct);
-
-        onStatus("Restarting launcher...");
-        Process.Start(new ProcessStartInfo(Path.Combine(installDir, ExeName), $"{WaitPidArg} {Environment.ProcessId}")
-        {
-            UseShellExecute = false,
-            WorkingDirectory = installDir,
-        });
-
-        try { Directory.Delete(work, recursive: true); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* %TEMP%, harmless */ }
     }
 
     /// <summary>The zip has the files at its root; tolerate one wrapping folder.</summary>

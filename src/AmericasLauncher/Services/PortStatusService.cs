@@ -135,7 +135,7 @@ public sealed class PortStatusService
         var gpuText = gpus.Count == 0 ? "-" : string.Join(" / ", gpus);
 
         var repo = r.Repo;
-        var hasRepo = repo.Contains('/');
+        var hasRepo = SecurityChecks.IsValidGitHubRepoSlug(repo);
         var testers = Int(b, "testers");
         return new RaceEntry(
             rank, r.Name, hasRepo, hasRepo ? "https://github.com/" + repo : "",

@@ -161,6 +161,11 @@ public static partial class LaunchOptionsService
                     fileProblem ??= $"file not found: {path}";
                     return "";
                 }
+                if (info.LinkTarget != null || HasReparsePointInSubtree(path, root))
+                {
+                    fileProblem ??= $"{{file:{relative}}} points through a symbolic link and cannot be read.";
+                    return "";
+                }
                 if (info.Length > MaxFileBytes)
                 {
                     fileProblem ??= $"{{file:{relative}}} is too big ({info.Length:N0} bytes).";
@@ -177,6 +182,22 @@ public static partial class LaunchOptionsService
 
         problem = fileProblem;
         return value;
+    }
+
+    private static bool HasReparsePointInSubtree(string fullPath, string rootDir)
+    {
+        if ((File.GetAttributes(fullPath) & FileAttributes.ReparsePoint) != 0) return true;
+
+        var normalizedRoot = rootDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var current = Path.GetDirectoryName(fullPath);
+        while (!string.IsNullOrEmpty(current) &&
+               current.Length > normalizedRoot.Length &&
+               current.StartsWith(normalizedRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0) return true;
+            current = Path.GetDirectoryName(current);
+        }
+        return false;
     }
 
     /// <summary>Applies resolved variables to a process's environment.</summary>

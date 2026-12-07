@@ -714,8 +714,7 @@ public partial class MainWindow
             return false;
         }
         var installed = false;
-        var zipPath = Path.Combine(Path.GetTempPath(),
-            CnfIsCommunity ? CommunityFileName(url) : "AmericasLauncher-larp.zip");
+        var zipPath = Path.Combine(Path.GetTempPath(), $"AmericasLauncher-cnf-{Guid.NewGuid():N}.zip");
         var dir = CnfFolderPath;
         _cnfBusy = true;
         _cnfNote = "Downloading larp.zip...";
@@ -810,17 +809,8 @@ public partial class MainWindow
         // Read-Host writes its question straight to the console, not to the redirected output, so the question would
         // never reach the log. This wrapper replaces Read-Host with one that writes the question to the output and reads
         // the answer from the input the log box sends to. The CNF scripts themselves are not changed.
-        var wrapper = Path.Combine(Path.GetTempPath(), "AmericasLauncher-configure.ps1");
-        var quotedPs1 = ps1.Replace("'", "''");
-        File.WriteAllText(wrapper,
-            "param([string]$GameDir)\r\n" +
-            "function Read-Host {\r\n" +
-            "    param([Parameter(Position = 0)][string]$Prompt, [switch]$AsSecureString)\r\n" +
-            "    Write-Host -NoNewline \"$Prompt \"\r\n" +
-            "    return [Console]::In.ReadLine()\r\n" +
-            "}\r\n" +
-            $"& '{quotedPs1}' -GameDir $GameDir\r\n");
-        var args = $"-NoProfile -ExecutionPolicy Bypass -File \"{wrapper}\" -GameDir \"{gameDir}\"";
+        var wrapper = Path.Combine(Path.GetTempPath(), $"AmericasLauncher-configure-{Guid.NewGuid():N}.ps1");
+        var psArgs = new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", wrapper, "-ScriptPath", ps1, "-GameDir", gameDir };
         var cts = new CancellationTokenSource();
         _cnfCts = cts;
         _cnfRunning = true;
@@ -831,6 +821,14 @@ public partial class MainWindow
         string? lastShown = null;
         try
         {
+            File.WriteAllText(wrapper,
+                "param([string]$ScriptPath, [string]$GameDir)\r\n" +
+                "function Read-Host {\r\n" +
+                "    param([Parameter(Position = 0)][string]$Prompt, [switch]$AsSecureString)\r\n" +
+                "    Write-Host -NoNewline \"$Prompt \"\r\n" +
+                "    return [Console]::In.ReadLine()\r\n" +
+                "}\r\n" +
+                "& $ScriptPath -GameDir $GameDir\r\n");
             // A finished line goes to the log once. The unfinished line (a question waiting for an answer) is shown in
             // the yellow line above the input box, so it is never logged twice.
             void Line(string line)
@@ -845,7 +843,7 @@ public partial class MainWindow
                 lastShown = plain;
                 SetCnfPrompt(plain);
             }
-            var code = await ProcessRunner.RunInteractiveAsync("powershell.exe", args, CnfFolderPath, Line,
+            var code = await ProcessRunner.RunInteractiveAsync("powershell.exe", psArgs, CnfFolderPath, Line,
                 send => { _cnfSend = send; }, cts.Token, partial: Partial);
             CnfLog($"configure finished with code {code}.");
         }
@@ -859,6 +857,7 @@ public partial class MainWindow
         }
         finally
         {
+            try { if (File.Exists(wrapper)) File.Delete(wrapper); } catch (IOException) { }
             _cnfSend = null;
             _cnfCts = null;
             cts.Dispose();
