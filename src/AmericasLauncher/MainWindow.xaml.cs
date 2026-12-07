@@ -1996,7 +1996,7 @@ public partial class MainWindow : Window
 
     private void Hyperlink_RequestNavigate(object sender, RequestNavigateEventArgs e)
     {
-        Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+        OpenSite(e.Uri.AbsoluteUri);
         e.Handled = true;
     }
 
@@ -2036,7 +2036,12 @@ public partial class MainWindow : Window
 
     private static void OpenSite(string url)
     {
-        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+        if (!SecurityChecks.IsSafeBrowserUrl(url))
+        {
+            LocBox.Show("Could not open browser: only http:// and https:// links are allowed.", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        try { Process.Start(new ProcessStartInfo(url.Trim()) { UseShellExecute = true }); }
         catch (Exception ex) { LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
@@ -2100,7 +2105,7 @@ public partial class MainWindow : Window
         }
 
         if (!string.IsNullOrWhiteSpace(_latestReleaseUrl))
-            Process.Start(new ProcessStartInfo(_latestReleaseUrl) { UseShellExecute = true });
+            OpenSite(_latestReleaseUrl);
     }
 
     /// <summary>"Update Now" installs in place; a release without its zip yet, or a development build, opens the page.</summary>
@@ -2281,14 +2286,7 @@ public partial class MainWindow : Window
         }
         if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
             url = url[..^4];
-        try
-        {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-        }
-        catch (Exception ex)
-        {
-            LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
+        OpenSite(url);
     }
 
     /// <summary>

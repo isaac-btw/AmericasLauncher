@@ -152,7 +152,7 @@ public partial class MainWindow
         _foxNote = null;
         FoxHoundStatusText.Text = "Downloading FoxHound...";
         UpdateFoxHoundState();
-        var part = Path.Combine(Path.GetTempPath(), "AmericasLauncher-foxhound.zip");
+        var part = Path.Combine(Path.GetTempPath(), $"AmericasLauncher-foxhound-{Guid.NewGuid():N}.zip");
         try
         {
             var (tag, url) = pickedTag == null || pickedUrl == null ? await GetLatestFoxHoundAsync() : (pickedTag, pickedUrl);
@@ -171,7 +171,7 @@ public partial class MainWindow
             FoxHoundStatusText.Text = "Unpacking...";
             if (Directory.Exists(FoxHoundRoot)) Directory.Delete(FoxHoundRoot, recursive: true);
             Directory.CreateDirectory(FoxHoundRoot);
-            ZipFile.ExtractToDirectory(part, FoxHoundRoot, overwriteFiles: true);
+            SecurityChecks.SafeExtractZip(part, FoxHoundRoot, overwrite: true);
 
             // A zip that wraps everything in one folder is unpacked one level down instead.
             if (!File.Exists(FoxHoundExe))
