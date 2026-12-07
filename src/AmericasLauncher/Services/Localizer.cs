@@ -349,6 +349,9 @@ public static partial class Localizer
         }
         var core = text.Trim();
         if (core.Length == 0 || !_toEnglish.TryGetValue(core, out var original)) return text;
+        // The lookup ignores case, so an English label in capitals ("RAY TRACING") matches a translation that
+        // kept the English words ("Ray tracing"); it is already English, so it keeps its own case.
+        if (string.Equals(core, original, StringComparison.OrdinalIgnoreCase)) return text;
         var lead = text.Length - text.TrimStart().Length;
         var trail = text.Length - text.TrimEnd().Length;
         return text[..lead] + original + text[(text.Length - trail)..];
