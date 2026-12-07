@@ -1949,6 +1949,10 @@
                                      Text="F9 shows the performance panel (frame rate and time, memory); F10 the settings menu: the upscaler (DLSS or FSR) with its mode and sharpening, frame generation (by DLSS or FSR) and Reflex, kept for the next launch."/>
                           <TextBlock Foreground="#FACC15" FontSize="12.5" TextWrapping="Wrap" Margin="0,8,0,0"
                                      Text="First launch only: CNF compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once."/>
+                          <WrapPanel Margin="0,10,0,0">
+                            <Button x:Name="CnfConfigureButton" Style="{StaticResource SecondaryButton}" Content="Configure"
+                                    ToolTip="Runs bin\configure.ps1 again: it writes game-dir.txt and asks its questions in the log below." Click="CnfConfigure_Click"/>
+                          </WrapPanel>
                         </StackPanel>
                       </Border>
                       <Border Background="#212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12"

@@ -331,6 +331,8 @@ Failed to delete {0}: {1} ||| ลบ {0} ไม่สำเร็จ: {1}
 No GitHub URL is set for this runner yet. ||| ยังไม่ได้กำหนด URL GitHub สำหรับ Runner นี้
 Could not open browser: {0} ||| เปิดเบราว์เซอร์ไม่ได้: {0}
 Before you launch ||| ก่อนเปิดเกม
+Configure ||| ตั้งค่า
+Runs bin\configure.ps1 again: it writes game-dir.txt and asks its questions in the log below. ||| รัน bin\configure.ps1 อีกครั้ง: เขียน game-dir.txt และถามคำถามในบันทึกด้านล่าง
 Before the game starts: ||| ก่อนเริ่มเกม:
 • The Pipeline option no longer exists. The game already collects its cache while you play. By the second or third time you play, the pipelines are built. ||| • ไม่มีตัวเลือก Pipeline แล้ว เกมจะสะสมแคชระหว่างเล่น เมื่อเล่นครั้งที่สองหรือสาม Pipeline จะถูกสร้างขึ้นแล้ว
 • The Xbox Series S / X option does not work with some runners. If you get a black screen or a crash, try the other Xbox Series version. ||| • ตัวเลือก Xbox Series S / X ใช้ไม่ได้กับ Runner บางตัว หากจอดำหรือเกมค้าง ให้ลองสลับรุ่น Xbox Series

@@ -132,6 +132,7 @@ public partial class MainWindow
 
         CnfInstallButton.IsEnabled = !_cnfBusy && !_cnfRunning;
         CnfCheckButton.IsEnabled = !_cnfBusy && !_cnfRunning;
+        if (CnfConfigureButton != null) CnfConfigureButton.IsEnabled = !_cnfBusy && !_cnfRunning;
         if (CnfSetDefaultFolderButton != null)
             CnfSetDefaultFolderButton.Visibility = string.IsNullOrWhiteSpace(CnfFolderOverride) ? Visibility.Collapsed : Visibility.Visible;
         if (CnfGearButton != null) CnfGearButton.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
@@ -688,6 +689,17 @@ public partial class MainWindow
 
     private void CnfPlayX_Click(object sender, RoutedEventArgs e) => _ = CnfRunAsync("series-x.cmd");
 
+    /// <summary>Runs the CNF setup again, for example after the Game Folder changed or a question was skipped.</summary>
+    private async void CnfConfigure_Click(object sender, RoutedEventArgs e)
+    {
+        if (_cnfBusy || _cnfRunning)
+        {
+            LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        await CnfConfigureAsync();
+    }
+
     /// <summary>
     /// Runs the CNF setup (bin\configure.ps1, the script configure.cmd starts) in the log below, with the Game Folder
     /// passed as -GameDir, so its first question is never asked. Its other questions are answered in the box under the log.
@@ -779,6 +791,43 @@ public partial class MainWindow
         CnfPromptText.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     });
 
+    /// <summary>
+    /// The file the CNF launch scripts read the game folder from (UTF-8 without BOM, the path and a line break).
+    /// </summary>
+    private static string CnfGameDirFile => Path.Combine(CnfFolderPath, "game-dir.txt");
+
+    /// <summary>
+    /// Keeps game-dir.txt in step with the Game Folder in Settings, so Play works without the runner's own
+    /// "select game folder" step. A file set up by hand is kept when Settings has no Game Folder.
+    /// Returns false when there is nothing to play yet.
+    /// </summary>
+    private bool EnsureCnfGameDir()
+    {
+        var gameDir = _config.GameFolder.TrimEnd('\\');
+        if (gameDir.Length > 0 && Directory.Exists(gameDir))
+        {
+            var current = File.Exists(CnfGameDirFile) ? File.ReadAllText(CnfGameDirFile).Trim() : null;
+            if (!string.Equals(current, gameDir, StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    File.WriteAllText(CnfGameDirFile, gameDir + "\r\n", new System.Text.UTF8Encoding(false));
+                    CnfLog($"game-dir.txt written with the Game Folder: {gameDir}");
+                }
+                catch (Exception ex)
+                {
+                    LocBox.Show("Could not write game-dir.txt: " + ex.Message, "CNF", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return false;
+                }
+            }
+            return true;
+        }
+        if (File.Exists(CnfGameDirFile)) return true;   // the runner was set up by hand
+        LocBox.Show("Set the Game Folder in Settings first. game-dir.txt is written with it.",
+            "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+        return false;
+    }
+
     /// <summary>Runs one of the .cmd files in the CNF folder; its output goes to the log below.</summary>
     private async Task CnfRunAsync(string script)
     {
@@ -789,6 +838,7 @@ public partial class MainWindow
             LocBox.Show($"{script} is not in the CNF folder. Install CNF again.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
+        if (!EnsureCnfGameDir()) return;
         var cts = new CancellationTokenSource();
         var watch = new CancellationTokenSource();
         _cnfCts = cts;

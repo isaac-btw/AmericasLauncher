@@ -343,6 +343,8 @@ Failed to delete {0}: {1} ||| Impossible de supprimer {0} : {1}
 No GitHub URL is set for this runner yet. ||| Aucune URL GitHub n'est encore définie pour ce runner.
 Could not open browser: {0} ||| Impossible d'ouvrir le navigateur : {0}
 Before you launch ||| Avant de lancer
+Configure ||| Configurer
+Runs bin\configure.ps1 again: it writes game-dir.txt and asks its questions in the log below. ||| Relance bin\configure.ps1 : il écrit game-dir.txt et pose ses questions dans le journal ci-dessous.
 Before the game starts: ||| Avant le lancement du jeu :
 • The Pipeline option no longer exists. The game already collects its cache while you play. By the second or third time you play, the pipelines are built. ||| • L'option Pipeline n'existe plus. Le jeu collecte déjà son cache pendant que vous jouez. À la deuxième ou troisième partie, les pipelines sont construits.
 • The Xbox Series S / X option does not work with some runners. If you get a black screen or a crash, try the other Xbox Series version. ||| • L'option Xbox Series S / X ne fonctionne pas avec certains runners. Si vous avez un écran noir ou un plantage, essayez l'autre version de Xbox Series.
