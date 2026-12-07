@@ -24,28 +24,56 @@ public static class ProcessRunner
         env["GIT_CONFIG_VALUE_0"] = "";
     }
 
-    /// <summary>
-    /// Runs a console process hidden and forwards every output line to <paramref name="log"/>.
-    /// <paramref name="log"/> may be called from background threads.
-    /// </summary>
-    public static async Task<int> RunAsync(
-        string fileName, string arguments, string? workingDirectory,
-        Action<string> log, CancellationToken ct = default,
-        IReadOnlyDictionary<string, string?>? environment = null)
+    private static ProcessStartInfo CreateStartInfo(
+        string fileName,
+        string? arguments,
+        IReadOnlyList<string>? argumentList,
+        string? workingDirectory,
+        bool redirectInput,
+        IReadOnlyDictionary<string, string?>? environment)
     {
         var psi = new ProcessStartInfo
         {
             FileName = fileName,
-            Arguments = arguments,
+            RedirectStandardInput = redirectInput,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true
         };
+        if (argumentList != null)
+        {
+            foreach (var arg in argumentList) psi.ArgumentList.Add(arg);
+        }
+        else if (arguments != null)
+        {
+            psi.Arguments = arguments;
+        }
         if (!string.IsNullOrEmpty(workingDirectory)) psi.WorkingDirectory = workingDirectory;
         NoGitPrompts(psi.Environment);
         if (environment != null) LaunchOptionsService.Apply(psi.Environment, environment);
+        return psi;
+    }
 
+    /// <summary>
+    /// Runs a console process hidden and forwards every output line to <paramref name="log"/>.
+    /// <paramref name="log"/> may be called from background threads.
+    /// </summary>
+    public static Task<int> RunAsync(
+        string fileName, string arguments, string? workingDirectory,
+        Action<string> log, CancellationToken ct = default,
+        IReadOnlyDictionary<string, string?>? environment = null) =>
+        RunCoreAsync(CreateStartInfo(fileName, arguments, null, workingDirectory, false, environment), log, ct);
+
+    /// <summary>Runs a console process hidden with explicit <see cref="ProcessStartInfo.ArgumentList"/> entries.</summary>
+    public static Task<int> RunAsync(
+        string fileName, IReadOnlyList<string> arguments, string? workingDirectory,
+        Action<string> log, CancellationToken ct = default,
+        IReadOnlyDictionary<string, string?>? environment = null) =>
+        RunCoreAsync(CreateStartInfo(fileName, null, arguments, workingDirectory, false, environment), log, ct);
+
+    private static async Task<int> RunCoreAsync(ProcessStartInfo psi, Action<string> log, CancellationToken ct)
+    {
         using var process = new Process { StartInfo = psi };
         process.OutputDataReceived += (_, e) => { if (e.Data != null) log(e.Data); };
         process.ErrorDataReceived += (_, e) => { if (e.Data != null) log(e.Data); };
@@ -73,17 +101,7 @@ public static class ProcessRunner
         string fileName, string arguments, string? workingDirectory,
         CancellationToken ct = default)
     {
-        var psi = new ProcessStartInfo
-        {
-            FileName = fileName,
-            Arguments = arguments,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        };
-        if (!string.IsNullOrEmpty(workingDirectory)) psi.WorkingDirectory = workingDirectory;
-        NoGitPrompts(psi.Environment);
+        var psi = CreateStartInfo(fileName, arguments, null, workingDirectory, false, null);
 
         try
         {
@@ -110,28 +128,36 @@ public static class ProcessRunner
     /// With <paramref name="closeInput"/> the process's input is closed right away: a <c>pause</c> or a prompt
     /// then returns at once instead of waiting for a key nobody can press.
     /// </summary>
-    public static async Task<int> RunInteractiveAsync(
+    public static Task<int> RunInteractiveAsync(
         string fileName, string arguments, string? workingDirectory,
         Action<string> log, Action<Action<string>?> setInputSender,
         CancellationToken ct = default,
         IReadOnlyDictionary<string, string?>? environment = null,
         bool closeInput = false,
-        Action<string>? partial = null)
-    {
-        var psi = new ProcessStartInfo
-        {
-            FileName = fileName,
-            Arguments = arguments,
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        };
-        if (!string.IsNullOrEmpty(workingDirectory)) psi.WorkingDirectory = workingDirectory;
-        NoGitPrompts(psi.Environment);
-        if (environment != null) LaunchOptionsService.Apply(psi.Environment, environment);
+        Action<string>? partial = null) =>
+        RunInteractiveCoreAsync(
+            CreateStartInfo(fileName, arguments, null, workingDirectory, true, environment),
+            log, setInputSender, ct, closeInput, partial);
 
+    /// <summary>Runs an interactive console process hidden with explicit <see cref="ProcessStartInfo.ArgumentList"/> entries.</summary>
+    public static Task<int> RunInteractiveAsync(
+        string fileName, IReadOnlyList<string> arguments, string? workingDirectory,
+        Action<string> log, Action<Action<string>?> setInputSender,
+        CancellationToken ct = default,
+        IReadOnlyDictionary<string, string?>? environment = null,
+        bool closeInput = false,
+        Action<string>? partial = null) =>
+        RunInteractiveCoreAsync(
+            CreateStartInfo(fileName, null, arguments, workingDirectory, true, environment),
+            log, setInputSender, ct, closeInput, partial);
+
+    private static async Task<int> RunInteractiveCoreAsync(
+        ProcessStartInfo psi,
+        Action<string> log, Action<Action<string>?> setInputSender,
+        CancellationToken ct,
+        bool closeInput,
+        Action<string>? partial)
+    {
         using var process = new Process { StartInfo = psi };
         process.Start();
 

@@ -308,7 +308,7 @@ public partial class MainWindow
     {
         var chosen = WorldSmithAskRunners(WorldSmithInstalledRunners());
         if (chosen == null || chosen.Count == 0) return;
-        var tempPath = Path.Combine(Path.GetTempPath(), "AmericasLauncher-" + WorldSmithFile);
+        var tempPath = Path.Combine(Path.GetTempPath(), $"AmericasLauncher-{Guid.NewGuid():N}-{WorldSmithFile}");
 
         _wsBusy = true;
         RefreshWorldSmithPanel();

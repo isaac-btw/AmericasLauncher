@@ -320,6 +320,15 @@ public partial class MainWindow : Window
         var url = (box?.Text ?? "").Trim().TrimEnd('/');
         if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
             url = url[..^4];
+        if (!string.IsNullOrWhiteSpace(url) && !SecurityChecks.IsSafeGitUrl(url))
+        {
+            if (status != null)
+            {
+                status.Text = "Invalid URL: enter an https:// Git repository URL.";
+                status.Foreground = Brushes.Orange;
+            }
+            return;
+        }
 
         SetCustomUrl(id, url);
         _configService.Save(_config);
@@ -409,7 +418,7 @@ public partial class MainWindow : Window
             string[] dirsToDelete =
             [
                 Paths.Root,
-                RunnerService.EffectiveRunnersRoot,
+                Path.Combine(RunnerService.EffectiveRunnersRoot, "sources"),
                 RunnerService.PipelineCacheDir,
                 Path.Combine(localAppData, "darner"),
                 Path.Combine(localAppData, "victory"),   // the folder before the rename, if still there

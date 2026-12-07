@@ -211,7 +211,7 @@ public partial class MainWindow
         // 3) Download the zip and put its saves folder in place of the current one.
         _autoSaveBusy = true;
         UpdateAutoSaveButtons();
-        var zipPath = Path.Combine(Path.GetTempPath(), "AmericasLauncher-save.zip");
+        var zipPath = Path.Combine(Path.GetTempPath(), $"AmericasLauncher-save-{Guid.NewGuid():N}.zip");
         var done = new List<string>();
         try
         {

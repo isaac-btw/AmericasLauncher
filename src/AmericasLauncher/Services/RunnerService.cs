@@ -59,11 +59,26 @@ public sealed class RunnerService
     public static void DeleteDirectorySafe(string path)
     {
         if (!Directory.Exists(path)) return;
-        foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+        var info = new DirectoryInfo(path);
+        if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
         {
-            File.SetAttributes(file, FileAttributes.Normal);
+            // Remove the junction or symbolic link itself without descending into its target.
+            Directory.Delete(path, recursive: false);
+            return;
         }
-        Directory.Delete(path, recursive: true);
+        foreach (var file in Directory.EnumerateFiles(path))
+        {
+            var attrs = File.GetAttributes(file);
+            if ((attrs & FileAttributes.ReparsePoint) == 0 && (attrs & FileAttributes.ReadOnly) != 0)
+                File.SetAttributes(file, attrs & ~FileAttributes.ReadOnly);
+            File.Delete(file);
+        }
+        foreach (var dir in Directory.EnumerateDirectories(path))
+            DeleteDirectorySafe(dir);
+
+        if ((info.Attributes & FileAttributes.ReadOnly) != 0)
+            info.Attributes &= ~FileAttributes.ReadOnly;
+        Directory.Delete(path, recursive: false);
     }
 
     public bool IsInstalled(RunnerProfile p) => File.Exists(ExePath(p));
@@ -186,6 +201,9 @@ public sealed class RunnerService
 
     public async Task<RunnerHealthState> CheckHealthAsync(RunnerProfile p, CancellationToken ct = default)
     {
+        if (!SecurityChecks.IsSafeGitUrl(p.GitUrl))
+            return RunnerHealthState.Broken;
+
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -193,7 +211,7 @@ public sealed class RunnerService
 
             var lines = new List<string>();
             var code = await ProcessRunner.RunAsync(
-                "git", $"ls-remote \"{p.GitUrl}\" HEAD", null,
+                "git", new[] { "ls-remote", "--", p.GitUrl, "HEAD" }, null,
                 s => { lock (lines) lines.Add(s); }, cts.Token);
 
             if (code != 0)
@@ -265,7 +283,7 @@ public sealed class RunnerService
             // Determine the upstream tracking branch (e.g. origin/main or origin/master)
             var trackResult = await ProcessRunner.RunAndCaptureAsync("git", "rev-parse --abbrev-ref --symbolic-full-name @{u}", dir, ct);
             var upstream = string.IsNullOrWhiteSpace(trackResult) ? "origin/HEAD" : trackResult.Trim();
-            if (await ProcessRunner.RunAsync("git", $"reset --hard {upstream}", dir, log, ct) != 0)
+            if (await ProcessRunner.RunAsync("git", new[] { "reset", "--hard", upstream, "--" }, dir, log, ct) != 0)
             {
                 log("[!!] git reset failed.");
                 return false;
@@ -273,10 +291,15 @@ public sealed class RunnerService
         }
         else
         {
+            if (!SecurityChecks.IsSafeGitUrl(p.GitUrl))
+            {
+                log("[!!] Invalid or unsafe repository URL. Only HTTPS Git URLs are allowed.");
+                return false;
+            }
             log(reviewStep ? "=== Downloading source (nothing is built) ===" : "=== Downloading source ===");
-            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);   // leftover from a failed clone
+            if (Directory.Exists(dir)) DeleteDirectorySafe(dir);   // leftover from a failed clone
             Directory.CreateDirectory(Path.GetDirectoryName(dir)!);
-            if (await ProcessRunner.RunAsync("git", $"clone --depth 1 \"{p.GitUrl}\" \"{dir}\"", null, log, ct) != 0)
+            if (await ProcessRunner.RunAsync("git", new[] { "clone", "--depth", "1", "--", p.GitUrl, dir }, null, log, ct) != 0)
             {
                 log("[!!] git clone failed.");
                 log("If it says the repository was not found, the runner may have been deleted or the URL is wrong " +

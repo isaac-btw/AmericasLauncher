@@ -196,9 +196,9 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>The name of the file behind a download link, kept as it is for the downloaded copy.</summary>
+    /// <summary>The name of the file behind a download link, decoded before extracting the file name.</summary>
     private static string CommunityFileName(string url) =>
-        Uri.UnescapeDataString(Path.GetFileName(new Uri(url).LocalPath));
+        Path.GetFileName(Uri.UnescapeDataString(new Uri(url).LocalPath).Replace('\\', '/'));
 
     private static string CnfEntryName(ZipArchiveEntry entry) => entry.FullName.Replace('\\', '/').TrimStart('/');
 
