@@ -106,6 +106,7 @@ public partial class MainWindow : Window
 
 
         Loaded += (_, _) => { LoadReleaseNotes(); UpdateOneClickState(); Localizer.ApplyAll(); };   // the launcher opens on Home
+        Loaded += async (_, _) => { _portLoadedOnce = true; await LoadPortStatusAsync(); };
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
         Loaded += async (_, _) => { await CheckAllRunnersHealthAsync(); _ = CheckCnfUpdatesAsync(); };
