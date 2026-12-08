@@ -132,7 +132,7 @@ public partial class MainWindow
 
         CnfInstallButton.IsEnabled = !_cnfBusy && !_cnfRunning;
         CnfCheckButton.IsEnabled = !_cnfBusy && !_cnfRunning;
-        if (CnfConfigureButton != null) CnfConfigureButton.IsEnabled = !_cnfBusy && !_cnfRunning;
+        if (CnfConfigureButton != null) CnfConfigureButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         if (CnfSetDefaultFolderButton != null)
             CnfSetDefaultFolderButton.Visibility = string.IsNullOrWhiteSpace(CnfFolderOverride) ? Visibility.Collapsed : Visibility.Visible;
         if (CnfGearButton != null) CnfGearButton.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
@@ -803,26 +803,41 @@ public partial class MainWindow
     /// </summary>
     private bool EnsureCnfGameDir()
     {
-        var gameDir = _config.GameFolder.TrimEnd('\\');
+        var gameDir = string.IsNullOrWhiteSpace(_config.GameFolder) ? "" : _config.GameFolder.TrimEnd('\\', '/');
+        // A drive root ("C:\") must not be trimmed down to "C:", which is a different, relative path.
+        if (gameDir.Length == 2 && gameDir[1] == ':') gameDir += "\\";
         if (gameDir.Length > 0 && Directory.Exists(gameDir))
         {
-            var current = File.Exists(CnfGameDirFile) ? File.ReadAllText(CnfGameDirFile).Trim() : null;
-            if (!string.Equals(current, gameDir, StringComparison.OrdinalIgnoreCase))
+            try
             {
-                try
+                var current = File.Exists(CnfGameDirFile) ? File.ReadAllText(CnfGameDirFile).Trim() : null;
+                if (!string.Equals(current, gameDir, StringComparison.OrdinalIgnoreCase))
                 {
                     File.WriteAllText(CnfGameDirFile, gameDir + "\r\n", new System.Text.UTF8Encoding(false));
                     CnfLog($"game-dir.txt written with the Game Folder: {gameDir}");
                 }
-                catch (Exception ex)
-                {
-                    LocBox.Show("Could not write game-dir.txt: " + ex.Message, "CNF", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return false;
-                }
+            }
+            catch (Exception ex)
+            {
+                LocBox.Show("Could not write game-dir.txt: " + ex.Message, "CNF", MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
             }
             return true;
         }
-        if (File.Exists(CnfGameDirFile)) return true;   // the runner was set up by hand
+        try
+        {
+            // The runner was set up by hand: keep its file, but only when it still points at a real folder.
+            if (File.Exists(CnfGameDirFile))
+            {
+                var handDir = File.ReadAllText(CnfGameDirFile).Trim();
+                if (handDir.Length > 0 && Directory.Exists(handDir)) return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            LocBox.Show("Could not write game-dir.txt: " + ex.Message, "CNF", MessageBoxButton.OK, MessageBoxImage.Error);
+            return false;
+        }
         LocBox.Show("Set the Game Folder in Settings first. game-dir.txt is written with it.",
             "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
         return false;
