@@ -1100,14 +1100,19 @@
                                     Click="Launch_Click"/>
                         </StackPanel>
 
-                        <TextBlock x:Name="VersionText"
-                                   Grid.Column="1"
-                                   Margin="18,0,12,0"
-                                   VerticalAlignment="Center"
-                                   FontSize="13"
-                                   Foreground="#CBD5E1"
-                                   Text="Emulator version: -"
-                                   TextTrimming="CharacterEllipsis"/>
+                        <StackPanel Grid.Column="1" Margin="18,0,12,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="VersionText"
+                                       FontSize="13"
+                                       Foreground="#CBD5E1"
+                                       Text="Emulator version: -"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="PlayStatsText"
+                                       FontSize="12"
+                                       Foreground="#94A3B8"
+                                       Text=""
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
 
                         <Border Grid.Column="2"
                                 Background="#212838"
@@ -1248,6 +1253,7 @@
                                                     <Button x:Name="OneClickPlayButton" Style="{StaticResource PatriotRedButton}" Content="Play" Margin="0,0,10,8" Click="OneClickPlay_Click"/>
                                                 </WrapPanel>
                                                 <TextBlock x:Name="OneClickStatusText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                                                <TextBlock x:Name="OneClickPlayStatsText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,6,0,0"/>
                                             </StackPanel>
                                             <Button x:Name="OneClickGearButton" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}"
                                                     Padding="10,4" ToolTip="Quick Play settings" Click="OneClickGear_Click">
@@ -1366,6 +1372,7 @@
                             <StackPanel>
                                 <TextBlock Text="1. Get the runner" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                                 <TextBlock x:Name="NvidiaStatusText" Text="" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                                <TextBlock x:Name="DarnerPlayStatsText" Text="" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="NvidiaInstallButton" Style="{StaticResource PatriotBlueButton}" Content="Install ▾"
                                             Margin="0,0,10,0" ToolTip="Install last downloads the newest darner.exe. Install old lets you pick an earlier release. Both ask where to save it." Click="NvidiaInstall_Click"/>
@@ -1831,6 +1838,7 @@
                             <StackPanel>
                                 <TextBlock Text="1. Get ReVIctory" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC"/>
                                 <TextBlock x:Name="ReVIctoryStatusText" Text="" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                                <TextBlock x:Name="ReVIctoryPlayStatsText" Text="" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="ReVIctoryInstallButton" Style="{StaticResource PatriotBlueButton}" Content="Install ▾"
                                             Margin="0,0,10,0" ToolTip="Install last downloads the newest victory.exe. Install old lets you pick any release." Click="ReVIctoryInstall_Click"/>
@@ -1954,6 +1962,7 @@
                           </StackPanel>
                           <TextBlock x:Name="CnfStatusText"
  Text="" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                          <TextBlock x:Name="CnfPlayStatsText" Text="" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,8"/>
                           <TextBlock x:Name="CnfManualHintText" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
                           <TextBlock x:Name="CnfConfigureHintText" FontSize="13" FontWeight="Bold" Foreground="#FACC15" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
                           <WrapPanel>

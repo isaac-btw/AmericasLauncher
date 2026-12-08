@@ -896,6 +896,7 @@ public partial class MainWindow
         _cnfNote = null;
         UpdateCnfState();
         DiscordRpcService.SetBuild("CNF");
+        NotePlayStarted("cnf");
         CnfLog($"> {script}");
         if (CnfIsCommunity) WatchCnfGameExit(CnfFolderPath, watch.Token);
         try
@@ -935,6 +936,7 @@ public partial class MainWindow
             _cnfRunning = false;
             UpdateCnfState();
             DiscordRpcService.ClearBuild();
+            NotePlayEnded("cnf");
             LoadCnfSettings();   // the game may have changed settings.ini: show what it holds now
         }
     }

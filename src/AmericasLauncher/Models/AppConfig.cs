@@ -82,4 +82,10 @@ public sealed class AppConfig
 
     /// <summary>World Smith Trainer VI: runner key ("Darner" or "VIctory") -> installed release tag.</summary>
     public Dictionary<string, string> WorldSmithInstalled { get; set; } = new();
+
+    /// <summary>Runner key -> total play time in seconds.</summary>
+    public Dictionary<string, long> PlayTimeSeconds { get; set; } = new();
+
+    /// <summary>Runner key -> last played UTC timestamp (ISO 8601).</summary>
+    public Dictionary<string, string> LastPlayedUtc { get; set; } = new();
 }

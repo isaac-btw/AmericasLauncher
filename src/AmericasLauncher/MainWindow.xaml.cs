@@ -35,6 +35,7 @@ public partial class MainWindow : Window
     // Non-null from the moment Launch is clicked  until the game has exited or was stopped.
     private CancellationTokenSource? _launchCts;
     private RunnerProfile? _launchProfile;
+    private readonly Dictionary<string, DateTimeOffset> _playStartedUtc = new(StringComparer.OrdinalIgnoreCase);
 
     public MainWindow()
     {
@@ -105,7 +106,7 @@ public partial class MainWindow : Window
         EnsureLogTimer();
 
 
-        Loaded += (_, _) => { LoadReleaseNotes(); UpdateOneClickState(); Localizer.ApplyAll(); };   // the launcher opens on Home
+        Loaded += (_, _) => { LoadReleaseNotes(); UpdateOneClickState(); RefreshPlayStatsUi(); Localizer.ApplyAll(); };   // the launcher opens on Home
         Loaded += async (_, _) => { _portLoadedOnce = true; await LoadPortStatusAsync(); };
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
@@ -955,6 +956,7 @@ public partial class MainWindow : Window
         _nvidiaRunning = true;
         UpdateNvidiaState();
         DiscordRpcService.SetBuild("Darner");
+        NotePlayStarted("nvidia");
         NvidiaLog($"> {exe}");
         // "Preload shaders" is for this start only.
         var preload = _preloadOnce;
@@ -988,6 +990,7 @@ public partial class MainWindow : Window
             _nvidiaRunning = false;
             UpdateNvidiaState();
             DiscordRpcService.ClearBuild();
+            NotePlayEnded("nvidia");
             LoadNvidiaSettings();   // the first run creates the settings file
         }
     }
@@ -2441,6 +2444,7 @@ public partial class MainWindow : Window
     private void EndLaunch(CancellationTokenSource cts)
     {
         if (!ReferenceEquals(_launchCts, cts)) return;   // already ended
+        var endedProfile = _launchProfile;
         _launchCts = null;
         _launchProfile = null;
         _runningProcess = null;
@@ -2448,6 +2452,68 @@ public partial class MainWindow : Window
         cts.Dispose();
         SetLaunchUi(false);
         DiscordRpcService.ClearBuild();
+        if (endedProfile != null) NotePlayEnded(endedProfile.Id);
+    }
+
+    private void NotePlayStarted(string key)
+    {
+        if (string.IsNullOrWhiteSpace(key)) return;
+        _playStartedUtc[key] = DateTimeOffset.UtcNow;
+        _config.LastPlayedUtc[key] = DateTimeOffset.UtcNow.ToString("o");
+        _configService.Save(_config);
+        RefreshPlayStatsUi();
+    }
+
+    private void NotePlayEnded(string key)
+    {
+        if (string.IsNullOrWhiteSpace(key)) return;
+        if (_playStartedUtc.Remove(key, out var started))
+        {
+            var seconds = Math.Max(0, (long)(DateTimeOffset.UtcNow - started).TotalSeconds);
+            _config.PlayTimeSeconds.TryGetValue(key, out var total);
+            _config.PlayTimeSeconds[key] = total + seconds;
+        }
+        _config.LastPlayedUtc[key] = DateTimeOffset.UtcNow.ToString("o");
+        _configService.Save(_config);
+        RefreshPlayStatsUi();
+    }
+
+    private void RefreshPlayStatsUi()
+    {
+        if (PlayStatsText != null)
+        {
+            var key = Selected?.Id;
+            PlayStatsText.Text = string.IsNullOrWhiteSpace(key) ? "" : FormatPlayStats(key);
+        }
+        if (OneClickPlayStatsText != null)
+        {
+            var key = _config.OneClickRunnerId;
+            OneClickPlayStatsText.Text = string.IsNullOrWhiteSpace(key) ? "" : FormatPlayStats(key);
+        }
+        if (DarnerPlayStatsText != null) DarnerPlayStatsText.Text = FormatPlayStats("nvidia");
+        if (CnfPlayStatsText != null) CnfPlayStatsText.Text = FormatPlayStats("cnf");
+        if (ReVIctoryPlayStatsText != null) ReVIctoryPlayStatsText.Text = FormatPlayStats("revictory");
+    }
+
+    private string FormatPlayStats(string key)
+    {
+        _config.PlayTimeSeconds.TryGetValue(key, out var totalSeconds);
+        _config.LastPlayedUtc.TryGetValue(key, out var lastIso);
+
+        string last = "Never";
+        if (!string.IsNullOrWhiteSpace(lastIso) && DateTimeOffset.TryParse(lastIso, out var dto))
+            last = dto.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+
+        return $"Last played: {last}  |  Play time: {FormatDuration(totalSeconds)}";
+    }
+
+    private static string FormatDuration(long totalSeconds)
+    {
+        if (totalSeconds <= 0) return "0m";
+        var ts = TimeSpan.FromSeconds(totalSeconds);
+        if (ts.TotalHours >= 1) return $"{(int)ts.TotalHours}h {ts.Minutes}m";
+        if (ts.TotalMinutes >= 1) return $"{ts.Minutes}m";
+        return $"{ts.Seconds}s";
     }
 
     private static string DiscordBuildName(RunnerProfile profile) => profile.Id switch
@@ -2535,6 +2601,7 @@ public partial class MainWindow : Window
         UpdateSourceButton.IsEnabled = enabled;
         InstallButton.IsEnabled = enabled;
         LaunchButton.IsEnabled = !Progress.IsIndeterminate && !missingCustom;
+        RefreshPlayStatsUi();
     }
 
     private void BrowseFolder_Click(object sender, RoutedEventArgs e)
@@ -2731,6 +2798,7 @@ public partial class MainWindow : Window
         _launchCts = cts;
         _launchProfile = profile;
         DiscordRpcService.SetBuild(DiscordBuildName(profile));
+        NotePlayStarted(profile.Id);
         SetLaunchUi(true);
 
         try

@@ -205,6 +205,7 @@ public partial class MainWindow
         if (!has) OneClickStatusText.Text = "";
         UpdateQuickPlayImage();
         UpdateGameSetupIndicators();
+        RefreshPlayStatsUi();
     }
 
     private void OneClickGear_Click(object sender, RoutedEventArgs e) => OneClickMenu.IsOpen = !OneClickMenu.IsOpen;

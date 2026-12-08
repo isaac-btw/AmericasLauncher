@@ -243,6 +243,7 @@ public partial class MainWindow
         _reviNote = null;
         UpdateReVIctoryState();
         DiscordRpcService.SetBuild("ReVIctory");
+        NotePlayStarted("revictory");
         try
         {
             const string args = "";
@@ -272,6 +273,7 @@ public partial class MainWindow
             _reviRunning = false;
             UpdateReVIctoryState();
             DiscordRpcService.ClearBuild();
+            NotePlayEnded("revictory");
         }
     }
 

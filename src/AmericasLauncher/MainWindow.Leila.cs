@@ -203,6 +203,7 @@ public partial class MainWindow
         _launchCts = cts;
         _launchProfile = profile;
         DiscordRpcService.SetBuild(DiscordBuildName(profile));
+        NotePlayStarted(profile.Id);
         SetLaunchUi(true);
         try
         {
