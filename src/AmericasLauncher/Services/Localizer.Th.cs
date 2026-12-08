@@ -229,6 +229,8 @@ Configure your game directory, executable path, storage, and launcher updates. |
 Check for Updates ||| ตรวจสอบอัปเดต
 Auto Update: OFF ||| อัปเดตอัตโนมัติ: ปิด
 Auto Update: ON ||| อัปเดตอัตโนมัติ: เปิด
+Discord RPC: OFF ||| Discord RPC: ปิด
+Discord RPC: ON ||| Discord RPC: เปิด
 Current version ||| เวอร์ชันปัจจุบัน
 Current version: v{0} ||| เวอร์ชันปัจจุบัน: v{0}
 Update Now ||| อัปเดตทันที
@@ -333,6 +335,10 @@ Could not open browser: {0} ||| เปิดเบราว์เซอร์ไ
 Before you launch ||| ก่อนเปิดเกม
 Configure ||| ตั้งค่า
 Runs bin\configure.ps1 again: it writes game-dir.txt and asks its questions in the log below. ||| รัน bin\configure.ps1 อีกครั้ง: เขียน game-dir.txt และถามคำถามในบันทึกด้านล่าง
+Show Pre-launch Tips: ON ||| แสดงคำแนะนำก่อนเริ่มเกม: เปิด
+Show Pre-launch Tips: OFF ||| แสดงคำแนะนำก่อนเริ่มเกม: ปิด
+Shows the tips before a game starts. Turn this off to skip that dialog; it can be turned back on here at any time. ||| แสดงคำแนะนำก่อนเริ่มเกม ปิดเพื่อข้ามกล่องข้อความนี้ แล้วกลับมาเปิดใหม่ได้ที่นี่ทุกเมื่อ
+Don't show this again ||| ไม่ต้องแสดงอีก
 Before the game starts: ||| ก่อนเริ่มเกม:
 • The Pipeline option no longer exists. The game already collects its cache while you play. By the second or third time you play, the pipelines are built. ||| • ไม่มีตัวเลือก Pipeline แล้ว เกมจะสะสมแคชระหว่างเล่น เมื่อเล่นครั้งที่สองหรือสาม Pipeline จะถูกสร้างขึ้นแล้ว
 • The Xbox Series S / X option does not work with some runners. If you get a black screen or a crash, try the other Xbox Series version. ||| • ตัวเลือก Xbox Series S / X ใช้ไม่ได้กับ Runner บางตัว หากจอดำหรือเกมค้าง ให้ลองสลับรุ่น Xbox Series
@@ -618,7 +624,17 @@ Choose a CNF release to download: ||| เลือกเวอร์ชัน CN
 Download the normal runner first: 1. Get the runner. ||| ดาวน์โหลด Runner ปกติก่อน: 1. ดาวน์โหลด Runner
 Not applied yet. Click Install V. ||| ยังไม่ได้ลงแพตช์ คลิกติดตั้ง V
 Puts back the normal larp.exe (larp-original.exe). Works only while the fix is applied. ||| คืนค่า larp.exe ปกติ (larp-original.exe) ใช้ได้เฉพาะเมื่อลงแพตช์อยู่
+  by ReTerryDavis ||| โดย ReTerryDavis
+  by readmet3xt-lab ||| โดย readmet3xt-lab
+  by recklessfish ||| โดย recklessfish
+  by TrustNo1-Coder ||| โดย TrustNo1-Coder
+First launch only: CNF compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| เฉพาะการเปิดครั้งแรก: CNF คอมไพล์เชเดอร์ อาจใช้เวลาหลายสิบนาที (รายงานราว 30–40 นาทีบนการ์ด 16 GB) การโหลดจะช้า อย่าปิดโปรแกรม หากหน้าจอค้างเป็นสีเทาหรือไม่ขยับหลังคอมไพล์ ให้กด Enter ในหน้าต่างเกมหนึ่งครั้ง
 Pipeline / shared cache for CNF ||| แคช Pipeline / แคชที่ใช้ร่วมกันของ CNF
+Pipeline / shared cache for Original CNF ||| แคช Pipeline / แคชที่ใช้ร่วมกันของ Original CNF
+Pipeline / shared cache for Larpcity ||| แคช Pipeline / แคชที่ใช้ร่วมกันของ Larpcity
+Pipeline / shared cache for Larp-AMD ||| แคช Pipeline / แคชที่ใช้ร่วมกันของ Larp-AMD
+Show your Americas Launcher status on Discord while the launcher is open. ||| แสดงสถานะ Americas Launcher บน Discord ขณะที่เปิดตัวเรียกใช้งานอยู่
+The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| ไฟล์ Original CNF ถูกสงสัยว่ามีไวรัสจากการตรวจจับผิดพลาด (false positive) จริง ๆ แล้วปลอดภัย กรุณาปลดการบล็อกใน Defender ด้วยตนเอง
 Mods for CNF may not work yet. This has not been tested. ||| ม็อดสำหรับ CNF อาจยังใช้ไม่ได้ เนื่องจากยังไม่ได้ทดสอบ
 %LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods หากไม่มี Launcher จะสร้างให้ ไม่สามารถเปลี่ยนโฟลเดอร์ได้ที่นี่
 Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| ค้นหาอัตโนมัติ: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves เนื่องจาก Title ID ของแต่ละเครื่องต่างกัน Launcher จะค้นหาให้ ไม่สามารถเปลี่ยนโฟลเดอร์ได้ที่นี่
