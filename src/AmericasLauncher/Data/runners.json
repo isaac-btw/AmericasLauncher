@@ -164,5 +164,43 @@
     "exe": "target\\release\\victory.exe",
     "launchArgs": "play \"{gameExe}\"",
     "notes": "Built from source. Launch runs victory.exe play with your game exe. Console and GPU options are not used."
+  },
+  {
+    "id": "cfps",
+    "name": "CFPS's runner",
+    "gitUrl": "https://github.com/cristian-fps/cfps-runner.git",
+    "dependencies": [
+      {
+        "name": "Git",
+        "wingetId": "Git.Git",
+        "check": "command:git"
+      },
+      {
+        "name": "Visual Studio Build Tools (C++)",
+        "wingetId": "Microsoft.VisualStudio.2022.BuildTools",
+        "check": "vsbuildtools",
+        "wingetOverride": "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+      },
+      {
+        "name": "Rust (rustup)",
+        "wingetId": "Rustlang.Rustup",
+        "check": "command:rustup"
+      }
+    ],
+    "buildCommands": [
+      "cargo build --release --locked -p larp"
+    ],
+    "exe": "target\\release\\larp.exe",
+    "launchArgs": "run \"{gameExe}\" --execute",
+    "recommended": {
+      "nvidia": {
+        "summary": "Measured on an RTX 3080 10 GB + Ryzen 9 5900X: no stutters after the menu wait, stable frame generation.",
+        "env": [
+          { "name": "LARP_KEEP_USED", "value": "all", "desc": "Makes and keeps every pipeline during the menu wait: no stutters over 250 ms in the world (uses ~16 GB of RAM and ~3.5 min in the menu)." },
+          { "name": "LARP_PRESENT_QUEUE", "value": "1", "desc": "Own present queue and a second set of images for frame generation: steadier picture with MVFG." }
+        ]
+      }
+    },
+    "notes": "Larp fork tuned for RTX 30 + Ryzen 5000 + DDR4. Best with Nvidia. Built from source. On the first start it writes the settings measured for your kind of card (RTX with 10 GB or more). DLSS and MVFG need Larp's runtime files (LARP_DLSS_PATH)."
   }
 ]

@@ -2244,7 +2244,7 @@ public partial class MainWindow : Window
     /// <summary>One line of the Runners card: the runner's name, its address and the page it opens.</summary>
     private sealed record RunnerLink(string Name, string Description, string Url);
 
-    /// <summary>Custom Runners first, then Darner, FoxHound, ReVIctory, CNF, Leila and VIctory - SandBar.</summary>
+    /// <summary>Custom Runners first, then Darner, FoxHound, ReVIctory, CNF, Leila, VIctory - SandBar and CFPS's runner.</summary>
     private List<RunnerLink> BuildRunnerLinks()
     {
         var links = new List<RunnerLink>();
@@ -2261,6 +2261,7 @@ public partial class MainWindow : Window
             ("CNF", CnfPage),
             ("Leila", "https://github.com/tshadofr/Leila"),
             ("VIctory - SandBar", "https://github.com/SandBar-developer/VIctory-SandBar"),
+            ("CFPS's runner", "https://github.com/cristian-fps/cfps-runner"),
         })
             links.Add(new RunnerLink(name, url, url));
         return links;
