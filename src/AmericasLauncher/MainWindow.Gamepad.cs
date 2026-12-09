@@ -35,17 +35,29 @@ public partial class MainWindow
 
     private void MoveControllerFocus(GamepadService.Nav nav)
     {
-        if (Keyboard.FocusedElement is not UIElement focused)
+        // Keep D-pad navigation deterministic while the focus is in the sidebar.
+        // WPF's generic MoveFocus traversal can leave a RadioButton group or skip
+        // controls when the sidebar contains separators and conditionally hidden items.
+        var navButtons = NavButtons().Where(b => b.IsEnabled && b.IsVisible).ToList();
+        var focusedNavIndex = navButtons.FindIndex(b => ReferenceEquals(b, Keyboard.FocusedElement));
+        if (focusedNavIndex >= 0 && navButtons.Count > 0)
         {
-            (NavButtons().FirstOrDefault(b => b.IsChecked == true) ?? HomeNavButton).Focus();
+            var step = nav is GamepadService.Nav.Up or GamepadService.Nav.Left ? -1 : 1;
+            var nextIndex = (focusedNavIndex + step + navButtons.Count) % navButtons.Count;
+            navButtons[nextIndex].Focus();
             return;
         }
 
-        // Up/Down and Left/Right follow the visual order of the focusable items.
+        // In page content, retain WPF's normal tab order. If focus was lost,
+        // recover to the selected sidebar item instead of silently ignoring input.
         var direction = nav is GamepadService.Nav.Up or GamepadService.Nav.Left
             ? FocusNavigationDirection.Previous
             : FocusNavigationDirection.Next;
-        focused.MoveFocus(new TraversalRequest(direction));
+        if (Keyboard.FocusedElement is UIElement focused &&
+            focused.MoveFocus(new TraversalRequest(direction)))
+            return;
+
+        (navButtons.FirstOrDefault(b => b.IsChecked == true) ?? HomeNavButton).Focus();
     }
 
     private void ControllerConfirm()
