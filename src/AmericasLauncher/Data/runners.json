@@ -182,6 +182,11 @@
         "name": "Rust (rustup)",
         "wingetId": "Rustlang.Rustup",
         "check": "command:cargo"
+      },
+      {
+        "name": "PowerShell 7",
+        "wingetId": "Microsoft.PowerShell",
+        "check": "command:pwsh"
       }
     ],
     "buildCommands": [
