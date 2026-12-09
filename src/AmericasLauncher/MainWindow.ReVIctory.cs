@@ -35,6 +35,7 @@ public partial class MainWindow
 
     private void UpdateReVIctoryState()
     {
+        QueueSpotRender();
         if (ReVIctoryStatusText == null) return;
         var installed = ReVIctoryInstalled;
         if (_reviNote != null) ReVIctoryStatusText.Text = _reviNote;
@@ -157,7 +158,7 @@ public partial class MainWindow
         }
         var scroll = new ScrollViewer { Content = list, Height = 410, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        win.Content = DialogLayout(new UIElement[] { Txt("Choose a ReVIctory release to download:", 14, "#F8FAFC"), scroll }, close);
+        win.Content = DialogLayout(new UIElement[] { Txt("Choose a ReVIctory release to download:", 14, "#EEF2F8"), scroll }, close);
         win.ShowDialog();
     }
 
@@ -240,6 +241,7 @@ public partial class MainWindow
     private async void ReVIctoryPlay_Click(object sender, RoutedEventArgs e)
     {
         if (!ReVIctoryInstalled || _reviRunning || _reviBusy) return;
+        if (!RequireGamePaths()) return;
         var exe = ReVIctoryExe;
         var cts = new CancellationTokenSource();
         _reviCts = cts;

@@ -93,9 +93,9 @@
             <Border Grid.Row="0">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="#B91C1C" Offset="0.0"/>
-                        <GradientStop Color="#F8FAFC" Offset="0.5"/>
-                        <GradientStop Color="#1D4ED8" Offset="1.0"/>
+                        <GradientStop Color="#D63B3B" Offset="0.0"/><GradientStop Color="#D63B3B" Offset="0.22"/>
+                        <GradientStop Color="#E8ECF3" Offset="0.5"/>
+                        <GradientStop Color="#2F6FED" Offset="0.78"/><GradientStop Color="#2F6FED" Offset="1.0"/>
                     </LinearGradientBrush>
                 </Border.Background>
             </Border>
@@ -125,7 +125,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{Binding Action}" FontSize="13" Foreground="#CBD5E1" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="0" Text="{Binding Action}" FontSize="13" Foreground="{DynamicResource Text.Body}" VerticalAlignment="Center"/>
                                     <ItemsControl Grid.Column="1" ItemsSource="{Binding Keys}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>

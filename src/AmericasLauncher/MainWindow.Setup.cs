@@ -39,8 +39,8 @@ public partial class MainWindow
     {
         var box = new TextBox
         {
-            Text = initial, Background = Hex("#131823"), Foreground = Hex("#F8FAFC"), CaretBrush = Hex("#F8FAFC"),
-            BorderBrush = Hex("#2E3A52"), Padding = new Thickness(10, 8, 10, 8), FontSize = 13, MaxLength = 40
+            Text = initial, Background = Hex("#0E1219"), Foreground = Hex("#EEF2F8"), CaretBrush = Hex("#EEF2F8"),
+            BorderBrush = Hex("#283143"), Padding = new Thickness(10, 8, 10, 8), FontSize = 13, MaxLength = 40
         };
         string? result = null;
         var win = NewDialog(title, 420, 190);
@@ -56,7 +56,7 @@ public partial class MainWindow
 
     private static Brush Hex(string hex) => (Brush)new BrushConverter().ConvertFromString(hex)!;
 
-    private static TextBlock Txt(string text, double size = 13, string color = "#CBD5E1") => new()
+    private static TextBlock Txt(string text, double size = 13, string color = "#C5CCD8") => new()
     {
         Text = text, FontSize = size, Foreground = Hex(color), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8)
     };
@@ -66,7 +66,7 @@ public partial class MainWindow
         var win = new Window
         {
             Title = title, Owner = this, Width = width, Height = height, WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = Hex("#191E29"), Foreground = Hex("#F8FAFC"), ShowInTaskbar = false, ResizeMode = ResizeMode.CanResize
+            Background = Hex("#121722"), Foreground = Hex("#EEF2F8"), ShowInTaskbar = false, ResizeMode = ResizeMode.CanResize
         };
         win.Loaded += (_, _) => Localizer.Apply(win);   // the launcher language
         return win;
@@ -119,13 +119,13 @@ public partial class MainWindow
         if (GameSetupDone)
         {
             SettingsNavLabel.ClearValue(TextBlock.ForegroundProperty);
-            GameSetupCard.BorderBrush = Hex("#2E3A52");
+            GameSetupCard.SetResourceReference(Border.BorderBrushProperty, "Border.Subtle");
             GameSetupCard.BorderThickness = new Thickness(1);
         }
         else
         {
-            SettingsNavLabel.Foreground = Hex("#EF4444");
-            GameSetupCard.BorderBrush = Hex("#EF4444");
+            SettingsNavLabel.Foreground = Hex("#F07272");
+            GameSetupCard.BorderBrush = Hex("#F07272");
             GameSetupCard.BorderThickness = new Thickness(2);
         }
     }
@@ -237,8 +237,8 @@ public partial class MainWindow
         items.AddRange(_profiles.Where(p => !p.IsCustom));   // Custom Runners are not offered in Quick Play
         var list = new ListBox
         {
-            ItemsSource = items, DisplayMemberPath = "Name", Background = Hex("#131823"), Foreground = Hex("#F8FAFC"),
-            BorderBrush = Hex("#2E3A52"), FontSize = 13, Height = 260, SelectedIndex = 0
+            ItemsSource = items, DisplayMemberPath = "Name", Background = Hex("#0E1219"), Foreground = Hex("#EEF2F8"),
+            BorderBrush = Hex("#283143"), FontSize = 13, Height = 260, SelectedIndex = 0
         };
         object? picked = null;
         var win = NewDialog("New Setup", 460, 440);
@@ -247,7 +247,7 @@ public partial class MainWindow
         next.Click += (_, _) => { picked = list.SelectedItem; if (picked != null) win.Close(); };
         cancel.Click += (_, _) => win.Close();
         list.MouseDoubleClick += (_, _) => { picked = list.SelectedItem; if (picked != null) win.Close(); };
-        win.Content = DialogLayout(new UIElement[] { Txt("1. Choose the runner for Quick Play:", 14, "#F8FAFC"), list }, next, cancel);
+        win.Content = DialogLayout(new UIElement[] { Txt("1. Choose the runner for Quick Play:", 14, "#EEF2F8"), list }, next, cancel);
         win.ShowDialog();
         if (picked is CnfListItem) { PickCnfQuickRunner(); return; }
         if (picked is RunnerProfile profile) ShowRunnerSettingsPopup(profile, finishSetup: true);
@@ -274,7 +274,7 @@ public partial class MainWindow
         cancel.Click += (_, _) => win.Close();
         win.Content = DialogLayout(new UIElement[]
         {
-            Txt("Which CNF version should Quick Play use?", 14, "#F8FAFC"),
+            Txt("Which CNF version should Quick Play use?", 14, "#EEF2F8"),
             Choice(CnfDisplayName(CnfRunner.Original), CnfRunner.Original),
             Choice(CnfDisplayName(CnfRunner.Community), CnfRunner.Community),
             Choice(CnfDisplayName(CnfRunner.Amd), CnfRunner.Amd),

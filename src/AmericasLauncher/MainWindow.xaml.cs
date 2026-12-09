@@ -88,6 +88,8 @@ public partial class MainWindow : Window
         LanguageBox.SelectedValue = Localizer.Language;
         _languageInit = false;
         Localizer.Apply(this);
+        InitSidebar();
+        InitSpotSettings();
         AutoUpdateToggle.Content = _config.AutoUpdate ? "Auto Update: ON" : "Auto Update: OFF";
         DiscordRpcToggle.Content = _config.DiscordRpcEnabled ? "Discord RPC: ON" : "Discord RPC: OFF";
         DiscordRpcService.SetEnabled(_config.DiscordRpcEnabled);
@@ -107,6 +109,7 @@ public partial class MainWindow : Window
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
+        Loaded += async (_, _) => await SpotStartupAsync();   // every start: Port Status ranking + your runner's update check, then notices
         UpdateRunnerLegendAndButtons(Selected);
 
         // Attached after the initial selection so it does not fire during setup.
@@ -186,17 +189,6 @@ public partial class MainWindow : Window
         MissingPathsBanner.Visibility = missing ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>
-    /// A runner install needs the game folder and exe. Without them nothing is installed:
-    /// the status line and the red banner ask for them in Settings.
-    /// </summary>
-    private bool RequireGamePaths()
-    {
-        if (GameSetupDone) return true;
-        UpdateMissingPathsBanner();
-        SetStatus("Select Game Folder and Game Exe in Settings before installing a runner.", Hex("#F87171"));
-        return false;
-    }
 
     private string SelectedGpu => "off";
 
@@ -425,6 +417,7 @@ public partial class MainWindow : Window
 
     private void UpdateNvidiaState()
     {
+        QueueSpotRender();
         if (NvidiaStatusText == null) return;
         var installed = NvidiaInstalled;
         if (!_nvidiaBusy)
@@ -829,6 +822,7 @@ public partial class MainWindow : Window
     private async void NvidiaFramegen_Click(object sender, RoutedEventArgs e)
     {
         if (!NvidiaInstalled || _nvidiaRunning) return;
+        if (!RequireGamePaths()) return;
         var exe = NvidiaExe;
         var cts = new CancellationTokenSource();
         _nvidiaCts = cts;
@@ -1037,7 +1031,7 @@ public partial class MainWindow : Window
     /// <summary>Builds the controls of every F1 menu setting that has no control of its own above.</summary>
     private void BuildNvOtherSettings()
     {
-        var gray = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
+        var gray = new SolidColorBrush(Color.FromRgb(0x8F, 0x99, 0xAB));
         foreach (var group in NvOtherSettings.All.GroupBy(d => d.Group))
         {
             NvOtherPanel.Children.Add(new System.Windows.Controls.TextBlock
@@ -1341,7 +1335,7 @@ public partial class MainWindow : Window
                     Text = note.Tag,
                     FontSize = 15,
                     FontWeight = FontWeights.Bold,
-                    Foreground = (Brush)new BrushConverter().ConvertFromString("#F8FAFC")!,
+                    Foreground = (Brush)new BrushConverter().ConvertFromString("#EEF2F8")!,
                     Margin = new Thickness(0, 10, 0, 4)
                 });
                 ReleaseNotesPanel.Children.Add(new System.Windows.Controls.TextBlock
@@ -1349,7 +1343,7 @@ public partial class MainWindow : Window
                     Text = body,
                     FontSize = 12.5,
                     TextWrapping = TextWrapping.Wrap,
-                    Foreground = (Brush)new BrushConverter().ConvertFromString("#CBD5E1")!
+                    Foreground = (Brush)new BrushConverter().ConvertFromString("#C5CCD8")!
                 });
             }
         }
@@ -1370,6 +1364,7 @@ public partial class MainWindow : Window
         if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
         if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
         LaunchView.Visibility = LaunchNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (LaunchNavButton.IsChecked == true) _ = RefreshSpotlightAsync(force: false);
         NvidiaView.Visibility = NvidiaNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NvidiaNavButton.IsChecked == true) { UpdateNvidiaState(); LoadNvidiaSettings(); }
         FoxHoundView.Visibility = FoxHoundNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -2306,6 +2301,7 @@ public partial class MainWindow : Window
     /// <summary>Switches the Launch button between "Launch Game" and "Stop Game" and locks the rest of the UI.</summary>
     private void SetLaunchUi(bool active)
     {
+        QueueSpotRender();
         var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
         var missingCustom = IsMissingCustomUrl(Selected);
         LaunchButton.Content = active ? "■  Stop Game" : "▶  Launch Game";
@@ -2409,6 +2405,7 @@ public partial class MainWindow : Window
 
     private void UpdateRunnerLegendAndButtons(RunnerProfile? profile)
     {
+        RenderSpotlight();   // an install or update may change which runner the Launch page leads with
         if (profile == null)
         {
             RunnerColorLegendText.Text = "Please select a runner";
@@ -2553,7 +2550,7 @@ public partial class MainWindow : Window
         var dontShowAgain = new CheckBox
         {
             Content = Localizer.T("Don't show this again"),
-            Foreground = Hex("#CBD5E1"),
+            Foreground = Hex("#C5CCD8"),
             Margin = new Thickness(0, 6, 0, 0)
         };
         var launch = new Button
@@ -2608,6 +2605,7 @@ public partial class MainWindow : Window
             Log(_config.ReviewBeforeBuild ? "Click 'Update Source', then 'Build' first." : "Click 'Install / Update' first.");
             return;
         }
+        if (!RequireGamePaths()) return;   // asks for them when they are missing (MainWindow.GamePath.cs)
         if (string.IsNullOrWhiteSpace(_config.GameFolder) || string.IsNullOrWhiteSpace(_config.GameExe))
         {
             UpdateMissingPathsBanner();

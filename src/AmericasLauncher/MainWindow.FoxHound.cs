@@ -26,6 +26,7 @@ public partial class MainWindow
 
     private void UpdateFoxHoundState()
     {
+        QueueSpotRender();
         if (FoxHoundStatusText == null) return;
         if (!_foxBusy)
         {
@@ -144,7 +145,7 @@ public partial class MainWindow
         }
         var scroll = new ScrollViewer { Content = list, Height = 410, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        win.Content = DialogLayout(new UIElement[] { Txt("Choose a FoxHound release to download:", 14, "#F8FAFC"), scroll }, close);
+        win.Content = DialogLayout(new UIElement[] { Txt("Choose a FoxHound release to download:", 14, "#EEF2F8"), scroll }, close);
         win.ShowDialog();
     }
 
@@ -232,6 +233,7 @@ public partial class MainWindow
     private void FoxHoundOpen_Click(object sender, RoutedEventArgs e)
     {
         if (!FoxHoundInstalled) return;
+        if (!RequireGamePaths()) return;
         try
         {
             Process.Start(new ProcessStartInfo(FoxHoundExe) { WorkingDirectory = FoxHoundRoot, UseShellExecute = true });

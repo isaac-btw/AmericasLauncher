@@ -179,7 +179,7 @@ public partial class MainWindow
         };
         win.Content = DialogLayout(new UIElement[]
         {
-            Txt("Install MFG Unlocker into:", 14, "#F8FAFC"),
+            Txt("Install MFG Unlocker into:", 14, "#EEF2F8"),
             darnerBox,
             victoryBox,
             communityBox
@@ -276,7 +276,7 @@ public partial class MainWindow
         var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         win.Content = DialogLayout(new UIElement[]
         {
-            Txt("Choose an MFG Unlocker version to download:", 14, "#F8FAFC"),
+            Txt("Choose an MFG Unlocker version to download:", 14, "#EEF2F8"),
             new ScrollViewer { Content = stack, Height = 410, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }
         }, close);
         win.ShowDialog();

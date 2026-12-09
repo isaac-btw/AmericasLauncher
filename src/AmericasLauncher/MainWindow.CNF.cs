@@ -37,6 +37,8 @@ public partial class MainWindow
     private bool _cnfBusy;
     private bool _cnfRunning;
     private bool _cnfConfiguring;
+    /// <summary>The .cmd that is running the game (series-s.cmd or series-x.cmd); null when none is.</summary>
+    private string? _cnfPlayScript;
     private string? _cnfNote;
     private string? _cnfLatestTag;
     private string? _cnfLatestUrl;
@@ -142,6 +144,7 @@ public partial class MainWindow
 
     private void UpdateCnfState()
     {
+        QueueSpotRender();
         if (CnfStatusText == null) return;
         if (CnfConfigureHintText != null)
         {
@@ -156,9 +159,9 @@ public partial class MainWindow
             if (unreachable && CnfManualHintText.Inlines.Count == 0)
             {
                 CnfManualHintText.Inlines.Add(new System.Windows.Documents.Run(Localizer.T("Download it manually and set it up by choosing the CNF folder with the gear icon at the top right."))
-                    { Foreground = Hex("#FACC15") });
+                    { Foreground = Hex("#F5B83D") });
                 CnfManualHintText.Inlines.Add(new System.Windows.Documents.Run(" " + Localizer.T("(please extract the file from the zip)"))
-                    { Foreground = Hex("#94A3B8") });
+                    { Foreground = Hex("#8F99AB") });
             }
         }
         var installed = CnfInstalled;
@@ -293,15 +296,16 @@ public partial class MainWindow
     /// <summary>The card of the open runner is blue; the others, and every card when all are closed, keep the normal color.</summary>
     private void UpdateCnfCards()
     {
-        var normal = Hex("#E0212838");
-        var selected = Hex("#2563EB");
+        var normal = Hex("#EB161C28");
+        var selected = Hex("#2F6FED");
         CnfCardOriginal.Background = _cnfExpanded && CnfActive == CnfRunner.Original ? selected : normal;
         CnfCardCommunity.Background = _cnfExpanded && CnfActive == CnfRunner.Community ? selected : normal;
         CnfCardAmd.Background = _cnfExpanded && CnfActive == CnfRunner.Amd ? selected : normal;
     }
 
     /// <summary>Opens the given CNF section on the CNF page (as clicking its card does), so Quick Play works in that section.</summary>
-    private void OpenCnfSection(CnfRunner runner)
+    /// <summary>Makes <paramref name="runner"/> the CNF runner shown on the CNF page; switches to that page unless <paramref name="navigate"/> is false.</summary>
+    private void OpenCnfSection(CnfRunner runner, bool navigate = true)
     {
         CnfActive = runner;
         _cnfExpanded = true;
@@ -319,7 +323,7 @@ public partial class MainWindow
         RefreshCnfPaths();
         LoadCnfSettings();
         UpdateCnfState();
-        CnfNavButton.IsChecked = true;
+        if (navigate) CnfNavButton.IsChecked = true;
     }
 
     private void CnfSelectRunner(CnfRunner runner)
@@ -471,7 +475,7 @@ public partial class MainWindow
         }
 
         // Progress window: a percentage line and a bar that fills while the folder moves.
-        var label = Txt(Localizer.T("Preparing the move..."), 13, "#F8FAFC");
+        var label = Txt(Localizer.T("Preparing the move..."), 13, "#EEF2F8");
         var bar = new ProgressBar { Minimum = 0, Maximum = 100, Height = 18, Margin = new Thickness(0, 4, 0, 0) };
         var win = NewDialog(Localizer.T("Move CNF folder"), 460, 150);
         win.ResizeMode = ResizeMode.NoResize;
@@ -693,7 +697,7 @@ public partial class MainWindow
 
         var win = NewDialog("Install an older version", 520, 560);
         var stack = new StackPanel();
-        stack.Children.Add(Txt("Only Install \"Update\" if you have a full build!", 13, "#FACC15"));
+        stack.Children.Add(Txt("Only Install \"Update\" if you have a full build!", 13, "#F5B83D"));
         foreach (var (tag, url, pre, baseLabel) in list)
         {
             // The installed mark goes on the Windows FULL build of the installed tag only.
@@ -716,7 +720,7 @@ public partial class MainWindow
             stack.Children.Add(button);
         }
         var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        win.Content = DialogLayout(new UIElement[] { Txt("Choose a CNF release to download:", 14, "#F8FAFC"), new ScrollViewer { Content = stack, Height = 410, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } }, close);
+        win.Content = DialogLayout(new UIElement[] { Txt("Choose a CNF release to download:", 14, "#EEF2F8"), new ScrollViewer { Content = stack, Height = 410, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } }, close);
         win.ShowDialog();
     }
 
@@ -729,7 +733,7 @@ public partial class MainWindow
             Text = Localizer.T(text),
             FontSize = 22,
             FontWeight = FontWeights.Bold,
-            Foreground = Hex("#FCA5A5"),
+            Foreground = Hex("#F5A3A3"),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 10)
         };
@@ -923,11 +927,17 @@ public partial class MainWindow
         CnfPromptText.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     });
 
-    /// <summary>Runs one of the .cmd files in the CNF folder; its output goes to the log below.</summary>
+    /// <summary>
+    /// Runs one of the .cmd files in the CNF folder; its output goes to the log below. When the game does not open (the
+    /// script fails, or the game closes at once with an error), the script is stopped and a window says what went wrong.
+    /// </summary>
     private async Task CnfRunAsync(string script)
     {
         if (!CnfInstalled || _cnfRunning || _cnfBusy) return;
-        var path = Path.Combine(CnfFolderPath, script);
+        if (!RequireGamePaths()) return;
+        var folder = CnfFolderPath;
+        var runner = CnfActive;
+        var path = Path.Combine(folder, script);
         if (!File.Exists(path))
         {
             LocBox.Show($"{script} is not in the CNF folder. Install CNF again.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -935,49 +945,73 @@ public partial class MainWindow
         }
         var cts = new CancellationTokenSource();
         var watch = new CancellationTokenSource();
+        var play = new CnfPlayWatch();
         _cnfCts = cts;
         _cnfRunning = true;
+        _cnfPlayScript = script;
         var autoStopped = false;
+        var userStopped = false;
+        int? scriptCode = null;
         _cnfNote = null;
         UpdateCnfState();
-        DiscordRpcService.SetBuild(DiscordBuildName(CnfActive));
+        DiscordRpcService.SetBuild(DiscordBuildName(runner));
         CnfLog($"> {script}");
         try
         {
-            if (CnfActive == CnfRunner.Community && CnfTitleFolder() is { } title)
+            if (runner == CnfRunner.Community && CnfTitleFolder() is { } title)
                 LarpCitySettings.SelectLaunchConsole(Path.Combine(title, "menu_style.ini"), script == "series-s.cmd");
-            // The script prints "exit N" when the game has closed and then waits at a pause. The pause prompt has no line
-            // break, so ProcessRunner does not emit it as a line: the "exit N" line is what stops the cmd window.
+
+            // The script ends at a pause ("Press any key to continue . . ."), after "exit N" when the game has closed, or
+            // straight after an error when it could not start the game. Either way that is where the cmd window is stopped.
+            void Finished()
+            {
+                if (autoStopped) return;
+                autoStopped = true;
+                cts.Cancel();
+            }
             void Line(string line)
             {
                 CnfLog(line);
                 var plain = TerminalText.StripControlSequences(line).Trim();
-                var exited = System.Text.RegularExpressions.Regex.IsMatch(plain, @"^exit\s+-?\d+$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
-                             || plain.Contains("Press any key", StringComparison.OrdinalIgnoreCase);
-                if (!autoStopped && exited)
-                {
-                    autoStopped = true;
-                    cts.Cancel();
-                }
+                play.AddOutput(plain);
+                var exit = System.Text.RegularExpressions.Regex.Match(plain, @"^exit\s+(-?\d+)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                if (exit.Success && int.TryParse(exit.Groups[1].Value, out var gameCode)) play.GameExitCode = gameCode;
+                if (exit.Success || plain.Contains("Press any key", StringComparison.OrdinalIgnoreCase)) Finished();
             }
-            var hdr = CnfActive == CnfRunner.Community ? _config.CommunityHdr : null;
+            void ErrorLine(string line)
+            {
+                CnfLog(line);
+                play.AddError(TerminalText.StripControlSequences(line).Trim());
+            }
+            // The pause prompt has no line break, so it only ever arrives as unfinished text.
+            void Partial(string text)
+            {
+                if (text.Contains("Press any key", StringComparison.OrdinalIgnoreCase)) Finished();
+            }
+
+            var hdr = runner == CnfRunner.Community ? _config.CommunityHdr : null;
             var displays = hdr == null ? [] : LarpCityDisplay.Connected();
             var display = LarpCityDisplay.Select(displays, hdr?.MonitorId);
             if (CnfIsCommunity)
-                WatchCnfGameExit(CnfFolderPath, watch.Token, hdr?.MonitorId == display?.Id ? display : null);
+                WatchCnfGameExit(folder, watch.Token, hdr?.MonitorId == display?.Id ? display : null);
+            WatchCnfGameStart(folder, play, watch.Token);
             var hdrActive = displays.Exists(d => d.DefaultOutput && !d.Active) ? false : display?.Active;
-            var code = await ProcessRunner.RunInteractiveAsync("cmd.exe", $@"/d /c .\{script}", CnfFolderPath, Line,
+            var code = await ProcessRunner.RunInteractiveAsync("cmd.exe", $@"/d /c .\{script}", folder, Line,
                 send => { _cnfSend = send; }, cts.Token,
-                environment: hdr?.Environment(hdrActive, display?.WhiteNits, display?.PeakNits));
+                environment: hdr?.Environment(hdrActive, display?.WhiteNits, display?.PeakNits),
+                partial: Partial, errorLog: ErrorLine);
+            scriptCode = code;
             CnfLog(autoStopped ? $"{script} closed: the game has exited, so the window was stopped." : $"{script} finished with code {code}.");
         }
         catch (OperationCanceledException)
         {
+            userStopped = !autoStopped;
             CnfLog(autoStopped ? $"{script} closed: the game has exited, so the window was stopped." : $"{script} stopped.");
         }
         catch (Exception ex)
         {
             CnfLog("ERROR: " + ex.Message);
+            play.AddError(ex.Message);
         }
         finally
         {
@@ -986,10 +1020,24 @@ public partial class MainWindow
             watch.Cancel();
             cts.Dispose();
             _cnfRunning = false;
+            _cnfPlayScript = null;
             UpdateCnfState();
             DiscordRpcService.ClearBuild();
             LoadCnfSettings();   // the game may have changed settings.ini: show what it holds now
         }
+
+        // Stop pressed: nothing to report.
+        if (userStopped) return;
+        CnfPlayFailure? failure = null;
+        try { failure = DiagnoseCnfPlay(play, runner, script, folder, scriptCode); }
+        catch (Exception ex) { CnfLog("Could not check how the game ended: " + ex.Message); }
+        if (failure != null)
+        {
+            CnfLog("Play failed: " + failure.What);
+            ShowCnfPlayFailure(failure);
+        }
+        else if (play.GameExitCode is int gameCode && gameCode != 0)
+            CnfLog($"The game closed with code {CnfCodeText(gameCode)}. logs\\play.log in the runner folder shows why.");
     }
 
     private void CnfStop_Click(object sender, RoutedEventArgs e) => _cnfCts?.Cancel();

@@ -53,6 +53,9 @@ public sealed class AppConfig
     /// <summary>Xbox (XInput) controller moves focus and clicks in the launcher. Paused while a game runs.</summary>
     public bool EnableControllerNavigation { get; set; } = true;
 
+    /// <summary>The glass sidebar is folded into its icon rail.</summary>
+    public bool SidebarCollapsed { get; set; } = false;
+
     /// <summary>Launcher language code, including "fa" for Persian.</summary>
     public string Language { get; set; } = "en";
 

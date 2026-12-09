@@ -340,7 +340,7 @@ public partial class MainWindow
     {
         var row = new StackPanel { Width = 270, Margin = new Thickness(0, 0, 24, 12), ToolTip = hint };
         var caption = new TextBlock { Text = label.ToUpperInvariant(), FontSize = 11.5, FontWeight = FontWeights.SemiBold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) };
+            Foreground = new SolidColorBrush(Color.FromRgb(0x8F, 0x99, 0xAB)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) };
         row.Children.Add(caption);
         parent.Children.Add(row);
         return (row, caption);

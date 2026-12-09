@@ -25,6 +25,13 @@ public static class ProcessRunner
     }
 
     /// <summary>
+    /// Starts <paramref name="process"/> on a pool thread. Creating a process can block for seconds (antivirus
+    /// scans, tools that hook process creation); on the UI thread that froze the window, for example at start-up,
+    /// where the git and runner checks start several processes.
+    /// </summary>
+    private static Task StartAsync(Process process) => Task.Run(() => { process.Start(); });
+
+    /// <summary>
     /// Runs a console process hidden and forwards every output line to <paramref name="log"/>.
     /// <paramref name="log"/> may be called from background threads.
     /// </summary>
@@ -50,7 +57,7 @@ public static class ProcessRunner
         process.OutputDataReceived += (_, e) => { if (e.Data != null) log(e.Data); };
         process.ErrorDataReceived += (_, e) => { if (e.Data != null) log(e.Data); };
 
-        process.Start();
+        await StartAsync(process);
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
         try
@@ -90,7 +97,7 @@ public static class ProcessRunner
             using var process = new Process { StartInfo = psi };
             var sb = new StringBuilder();
             process.OutputDataReceived += (_, e) => { if (e.Data != null) sb.AppendLine(e.Data); };
-            process.Start();
+            await StartAsync(process);
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
             await process.WaitForExitAsync(ct);
@@ -116,7 +123,8 @@ public static class ProcessRunner
         CancellationToken ct = default,
         IReadOnlyDictionary<string, string?>? environment = null,
         bool closeInput = false,
-        Action<string>? partial = null)
+        Action<string>? partial = null,
+        Action<string>? errorLog = null)
     {
         var psi = new ProcessStartInfo
         {
@@ -133,12 +141,12 @@ public static class ProcessRunner
         if (environment != null) LaunchOptionsService.Apply(psi.Environment, environment);
 
         using var process = new Process { StartInfo = psi };
-        process.Start();
+        await StartAsync(process);
 
         var pumps = new[]
         {
             Task.Run(() => PumpAsync(process.StandardOutput, log, partial)),
-            Task.Run(() => PumpAsync(process.StandardError, log))
+            Task.Run(() => PumpAsync(process.StandardError, errorLog ?? log))   // errorLog: tells error output apart
         };
 
         if (closeInput)
@@ -169,6 +177,8 @@ public static class ProcessRunner
         catch (OperationCanceledException)
         {
             try { process.Kill(entireProcessTree: true); } catch { /* already exited */ }
+            // What it wrote just before it was stopped (an error message, say) is still read, briefly.
+            await Task.WhenAny(Task.WhenAll(pumps), Task.Delay(1000, CancellationToken.None));
             throw;
         }
         finally
