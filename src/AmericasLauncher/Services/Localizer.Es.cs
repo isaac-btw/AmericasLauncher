@@ -1167,5 +1167,13 @@ Preparing the move... ||| Preparando el traslado...
 Moving CNF-Larp: {0}% ({1} of {2}) ||| Moviendo CNF-Larp: {0}% ({1} de {2})
 Found automatically in the CNF-Larp folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Se encuentra automáticamente en la carpeta CNF-Larp: data\<TITLE_ID>\saves. El ID del título es distinto en cada ordenador, así que el launcher lo busca por ti. La carpeta no se puede cambiar aquí.
 The mods folder inside the CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| La carpeta de mods dentro de la carpeta CNF-Larp. El launcher la crea si falta. La carpeta no se puede cambiar aquí.
+New ||| Nuevo
+Open this runner's GitHub page in your browser. ||| Abrir la página de GitHub de este runner en el navegador.
+The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of Quick Play. ||| La versión de consola que selecciones aquí se guardará y los siguientes inicios usarán directamente esa consola. Puedes cambiar esta opción más adelante en los ajustes de la esquina superior derecha de Quick Play.
+Change Console ||| Cambiar consola
+•  Larpcity in CNF ||| •  Larpcity en CNF
+•  Original CNF in CNF ||| •  CNF original
+•  Larp-AMD in CNF ||| •  Larp-AMD en CNF
+Your own extra arguments and environment variables for each runner. ||| Tus propios argumentos adicionales y variables de entorno para cada runner.
 """;
 }

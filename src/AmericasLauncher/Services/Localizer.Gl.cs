@@ -1148,5 +1148,13 @@ Wait until the CNF runner has finished, then delete it. ||| Agarda a que o execu
 A folder named CNF-Larp already exists in {0}. Rename or move it first. ||| Xa hai un cartafol chamado CNF-Larp en {0}. Primeiro cámbialle o nome ou móveo.
 CNF-Larp was copied to {0}, and CNF now uses that folder. {1} ||| Copiouse CNF-Larp en {0}. CNF agora usa ese cartafol. {1}
 Delete {0}? Its whole folder is removed, including everything saved in it. ||| Queres eliminar {0}? Eliminarase todo o cartafol co seu contido.
+New ||| Novo
+Open this runner's GitHub page in your browser. ||| Abre a páxina de GitHub deste runner no navegador.
+The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of Quick Play. ||| A versión de consola que selecciones aquí gardarase e os seguintes inicios usarán directamente esa consola. Podes cambiar esta opción máis adiante na configuración da esquina superior dereita de Quick Play.
+Change Console ||| Cambiar consola
+•  Larpcity in CNF ||| •  Larpcity para CNF
+•  Original CNF in CNF ||| •  CNF orixinal
+•  Larp-AMD in CNF ||| •  Larp-AMD para CNF
+Your own extra arguments and environment variables for each runner. ||| Os teus propios argumentos adicionais e variables de contorno para cada runner.
 """;
 }

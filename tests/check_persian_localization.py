@@ -58,12 +58,13 @@ for filename, fields in (("CnfSettings.cs", (1, 2)), ("NvOtherSettings.cs", (0, 
 unchanged = {
     "%LocalAppData%\\darner\\cache", "AMERICAS LAUNCHER", "Americas Launcher", "CNF", "DLSS", "Darner",
     "Català", "Galego", "English", "Español", "FoxHound", "Français", "Italiano", "Polski", "Português (BR)", "ReVIctory",
-    "Series X", "Xbox Series X",
+    "Series S", "Series X", "Xbox Series X", "Windows-Nvidia", "Windows-AMD", "Linux",
 }
 for filename in ("MainWindow.xaml", "KeybindsWindow.xaml"):
     for element in ET.parse(ROOT / filename).iter():
         for attribute in ("Text", "Content", "Header", "ToolTip", "Title"):
             source = element.get(attribute, "")
+
             if (not source or source.startswith(("{", "http://", "https://")) or source in unchanged
                     or ".xyz" in source or not re.search(r"[A-Za-z]{3}", source)):
                 continue

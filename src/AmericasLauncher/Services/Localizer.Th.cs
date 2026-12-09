@@ -1158,5 +1158,13 @@ Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title
 •  Larpcity (Community) ||| •  Larpcity (Community)
 •  Original CNF ||| •  Original CNF
 •  Larp-AMD ||| •  Larp-AMD
+New ||| ใหม่
+Open this runner's GitHub page in your browser. ||| เปิดหน้า GitHub ของ runner นี้ในเบราว์เซอร์
+The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of Quick Play. ||| เวอร์ชันคอนโซลที่คุณเลือกที่นี่จะถูกบันทึกไว้ และการเปิดครั้งต่อไปจะใช้คอนโซลที่เลือกโดยตรง คุณสามารถเปลี่ยนตัวเลือกนี้ภายหลังได้จากการตั้งค่าที่มุมขวาบนของ Quick Play
+Change Console ||| เปลี่ยนคอนโซล
+•  Larpcity in CNF ||| •  Larpcity สำหรับ CNF
+•  Original CNF in CNF ||| •  CNF ต้นฉบับ
+•  Larp-AMD in CNF ||| •  Larp-AMD สำหรับ CNF
+Your own extra arguments and environment variables for each runner. ||| อาร์กิวเมนต์เพิ่มเติมและตัวแปรสภาพแวดล้อมที่กำหนดเองสำหรับ runner แต่ละรายการ
 """;
 }
