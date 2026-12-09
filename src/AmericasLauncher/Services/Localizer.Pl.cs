@@ -1167,5 +1167,13 @@ Could not rename the folder to CNF-Larp: {0} ||| Nie udało się zmienić nazwy 
 A folder named CNF-Larp already exists in {0}. Rename or move it first. ||| W {0} istnieje już folder o nazwie CNF-Larp. Najpierw zmień jego nazwę lub go przenieś.
 A folder named {0} already exists in {1}. Pick another place. ||| W {1} istnieje już folder o nazwie {0}. Wybierz inne miejsce.
 CNF-Larp was copied to {0}, and CNF now uses that folder. {1} ||| Skopiowano CNF-Larp do {0} i CNF korzysta teraz z tego folderu. {1}
+New ||| Nowe
+Open this runner's GitHub page in your browser. ||| Otwórz stronę GitHub tego runnera w przeglądarce.
+The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of Quick Play. ||| Wybrana tutaj wersja konsoli zostanie zapisana, a kolejne uruchomienia będą bezpośrednio korzystać z wybranej konsoli. Możesz później zmienić tę opcję w ustawieniach w prawym górnym rogu Quick Play.
+Change Console ||| Zmień konsolę
+•  Larpcity in CNF ||| •  Larpcity dla CNF
+•  Original CNF in CNF ||| •  Oryginalny CNF
+•  Larp-AMD in CNF ||| •  Larp-AMD dla CNF
+Your own extra arguments and environment variables for each runner. ||| Własne dodatkowe argumenty i zmienne środowiskowe dla każdego runnera.
 """;
 }

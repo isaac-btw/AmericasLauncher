@@ -1148,5 +1148,13 @@ Wait until the CNF runner has finished, then delete it. ||| 請等 CNF 執行器
 A folder named CNF-Larp already exists in {0}. Rename or move it first. ||| {0} 中已有名為 CNF-Larp 的資料夾。請先將它重新命名或移至其他位置。
 CNF-Larp was copied to {0}, and CNF now uses that folder. {1} ||| 已將 CNF-Larp 複製到 {0}。CNF 現在使用這個資料夾。{1}
 Delete {0}? Its whole folder is removed, including everything saved in it. ||| 要刪除 {0} 嗎？這會移除整個資料夾及其所有內容。
+New ||| 新
+Open this runner's GitHub page in your browser. ||| 在瀏覽器中開啟此執行器的 GitHub 頁面。
+The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of Quick Play. ||| 此處選擇的主機版本將會儲存，之後啟動時會直接使用所選版本。你也可以稍後在「快速啟動」右上角的設定中變更此選項。
+Change Console ||| 變更主機版本
+•  Larpcity in CNF ||| •  CNF 中的 Larpcity
+•  Original CNF in CNF ||| •  CNF 原版
+•  Larp-AMD in CNF ||| •  CNF 中的 Larp-AMD
+Your own extra arguments and environment variables for each runner. ||| 為每個執行器設定自己的額外參數與環境變數。
 """;
 }

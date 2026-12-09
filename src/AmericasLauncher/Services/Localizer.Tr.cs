@@ -1157,5 +1157,13 @@ Preparing the move... ||| Taşıma hazırlanıyor...
 Moving CNF-Larp: {0}% ({1} of {2}) ||| CNF-Larp taşınıyor: %{0} ({1} / {2})
 Found automatically in the CNF-Larp folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| CNF-Larp klasörü içinde otomatik bulunur: data\<TITLE_ID>\saves. Başlık kimliği her bilgisayarda farklıdır, bu yüzden launcher onu sizin için bulur. Klasör burada değiştirilemez.
 The mods folder inside the CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| CNF-Larp klasörü içindeki mod klasörü. Eksikse launcher oluşturur. Klasör burada değiştirilemez.
+New ||| Yeni
+Open this runner's GitHub page in your browser. ||| Bu runner'ın GitHub sayfasını tarayıcıda aç.
+The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of Quick Play. ||| Burada seçtiğiniz konsol sürümü kaydedilir ve sonraki başlatmalarda doğrudan bu sürüm kullanılır. Bu seçeneği daha sonra Quick Play'in sağ üst köşesindeki ayarlardan değiştirebilirsiniz.
+Change Console ||| Konsolu değiştir
+•  Larpcity in CNF ||| •  CNF için Larpcity
+•  Original CNF in CNF ||| •  Orijinal CNF
+•  Larp-AMD in CNF ||| •  CNF için Larp-AMD
+Your own extra arguments and environment variables for each runner. ||| Her runner için kendi ek bağımsız değişkenleriniz ve ortam değişkenleriniz.
 """;
 }
