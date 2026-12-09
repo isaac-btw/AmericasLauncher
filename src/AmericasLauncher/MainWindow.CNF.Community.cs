@@ -16,8 +16,8 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    private const string CommunityApi = "https://api.github.com/repos/larpcity/larp";
-    private const string CommunityPage = "https://github.com/larpcity/larp";
+    private const string CommunityApi = "https://git.gtahub.st/api/v1/repos/gamingwithhomie69/larpcity";
+    private const string CommunityPage = "https://git.gtahub.st/gamingwithhomie69/larpcity";
     private const string AmdApi = "https://api.github.com/repos/iceboerg00/larp-amd";
     private const string AmdPage = "https://github.com/iceboerg00/larp-amd";
 
@@ -26,6 +26,8 @@ public partial class MainWindow
     private static async Task<JsonElement> GetCommunityApiAsync(CnfRunner runner, string path)
     {
         var api = runner == CnfRunner.Amd ? AmdApi : CommunityApi;
+        if (runner != CnfRunner.Amd)
+            path = path.Replace("per_page=", "limit=");
         using var resp = await NvidiaHttp.GetAsync($"{api}/{path}");
         resp.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
