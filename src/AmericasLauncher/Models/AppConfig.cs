@@ -86,7 +86,7 @@ public sealed class AppConfig
     /// <summary>Runner id -> installed source revision (short git hash).</summary>
     public Dictionary<string, string> InstalledVersions { get; set; } = new();
 
-    /// <summary>Auto Save: runner label ("Darner" or "VIctory") -> the name of the save installed there.</summary>
+    /// <summary>Auto Save: runner label -> the name of that runner's active save profile.</summary>
     public Dictionary<string, string> AutoSaveInstalled { get; set; } = new();
 
     /// <summary>World Smith Trainer VI: runner key ("Darner" or "VIctory") -> installed release tag.</summary>
