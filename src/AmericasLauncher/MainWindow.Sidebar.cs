@@ -28,7 +28,10 @@ public partial class MainWindow
 
     /// <summary>Top-level pages, in the order they are listed.</summary>
     private RadioButton[] SidebarRows =>
-        [HomeNavButton, LaunchNavButton, SaveNavButton, ModsNavButton, ReleaseNotesNavButton, PortStatusNavButton, SettingsNavButton];
+        [HomeNavButton, LaunchNavButton, SaveNavButton, ModsNavButton, FoldersNavButton, ReleaseNotesNavButton, PortStatusNavButton, SettingsNavButton];
+
+    /// <summary>Sidebar actions that are not pages (Buy me a coffee, Quit): same look, no selection.</summary>
+    private Button[] SidebarActions => [SidebarCoffeeButton, QuitButton];
 
     /// <summary>Launch's runner pages, listed under it on the guide line.</summary>
     private RadioButton[] LaunchPages => [CnfNavButton, NvidiaNavButton, FoxHoundNavButton, ReVIctoryNavButton];
@@ -55,6 +58,17 @@ public partial class MainWindow
                 if (_sidebarExpanded) { e.Handled = true; return; }
                 row.ToolTip = NavLabel(row)?.Text;
             };
+        }
+        foreach (var action in SidebarActions)
+        {
+            ToolTipService.SetPlacement(action, PlacementMode.Right);
+            ToolTipService.SetInitialShowDelay(action, 250);
+            action.ToolTipOpening += (_, e) =>
+            {
+                if (_sidebarExpanded) { e.Handled = true; return; }
+                action.ToolTip = NavLabel(action)?.Text;
+            };
+            action.ToolTip = NavLabel(action)?.Text;
         }
         SidebarItemsHost.SizeChanged += (_, _) => MoveSidebarSelection(animate: false);
         SidebarSurface.SizeChanged += (_, _) => UpdateSidebarMaterial();
@@ -106,8 +120,10 @@ public partial class MainWindow
         SidebarLanguageButton.Visibility = wide ? Visibility.Collapsed : Visibility.Visible;
         SidebarHelpCopy.Visibility = SidebarHelpChevron.Visibility = shown;
 
-        foreach (var row in SidebarRows)
-            if (NavLabel(row) is { } label) label.Visibility = shown;
+        foreach (var row in SidebarRows.Cast<ContentControl>().Concat(SidebarActions))
+            if (row.Content is Panel panel)
+                foreach (var text in panel.Children.OfType<TextBlock>().Where(t => Equals(t.Tag, "NavLabel") || Equals(t.Tag, "NavBadge")))
+                    text.Visibility = shown;
         // Folded, the update dot sits on the Settings icon like a badge.
         SettingsUpdateDot.Margin = wide ? new Thickness(8, 1, 0, 0) : new Thickness(-5, -15, 0, 0);
 
@@ -179,14 +195,14 @@ public partial class MainWindow
 
     private string SidebarQuery => _sidebarExpanded ? SidebarSearchBox.Text.Trim() : "";
 
-    private static TextBlock? NavLabel(RadioButton row) => row.Content switch
+    private static TextBlock? NavLabel(ContentControl row) => row.Content switch
     {
         TextBlock t when Equals(t.Tag, "NavLabel") => t,
         Panel p => p.Children.OfType<TextBlock>().FirstOrDefault(t => Equals(t.Tag, "NavLabel")),
         _ => null
     };
 
-    private bool NavMatches(RadioButton row, string query) =>
+    private bool NavMatches(ContentControl row, string query) =>
         query.Length == 0 || (NavLabel(row)?.Text ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase);
 
     /// <summary>The element that holds a top-level row (Launch shares a line with its sub-page toggle).</summary>
@@ -213,7 +229,7 @@ public partial class MainWindow
             anyPageMatches |= show && !launchMatches;
         }
 
-        var playRows = new[] { HomeNavButton, LaunchNavButton, SaveNavButton, ModsNavButton };
+        var playRows = new[] { HomeNavButton, LaunchNavButton, SaveNavButton, ModsNavButton, FoldersNavButton };
         var launcherRows = new[] { ReleaseNotesNavButton, PortStatusNavButton, SettingsNavButton };
         bool ShowRow(RadioButton row)
         {
@@ -223,6 +239,12 @@ public partial class MainWindow
         }
         var play = playRows.Select(ShowRow).ToArray().Any(v => v);
         var launcher = launcherRows.Select(ShowRow).ToArray().Any(v => v);
+        foreach (var action in SidebarActions)
+        {
+            var show = NavMatches(action, query);
+            action.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            launcher |= show;
+        }
         SidebarGroupPlay.Visibility = play ? Visibility.Visible : Visibility.Collapsed;
         SidebarGroupLauncher.Visibility = launcher ? Visibility.Visible : Visibility.Collapsed;
         SidebarGroupLine.Visibility = play ? Visibility.Visible : Visibility.Collapsed;
@@ -244,7 +266,7 @@ public partial class MainWindow
             var query = SidebarQuery;
             if (query.Length == 0) return;
             var ordered = new[] { HomeNavButton, LaunchNavButton }.Concat(LaunchPages)
-                .Concat([SaveNavButton, ModsNavButton, ReleaseNotesNavButton, PortStatusNavButton, SettingsNavButton]);
+                .Concat([SaveNavButton, ModsNavButton, FoldersNavButton, ReleaseNotesNavButton, PortStatusNavButton, SettingsNavButton]);
             if (ordered.FirstOrDefault(r => NavMatches(r, query)) is { } first)
             {
                 first.IsChecked = true;

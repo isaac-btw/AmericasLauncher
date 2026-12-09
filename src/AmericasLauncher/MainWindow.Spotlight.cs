@@ -193,12 +193,7 @@ public partial class MainWindow
         return new SpotTarget(SpotKind.External);
     }
 
-    private static string CnfFolderOf(CnfRunner r) => r switch
-    {
-        CnfRunner.Community => CnfCommunityFolder,
-        CnfRunner.Amd => CnfAmdFolder,
-        _ => string.IsNullOrWhiteSpace(CnfFolderOverride) ? CnfDefaultFolder : CnfFolderOverride,
-    };
+    // CnfFolderOf: MainWindow.Folders.cs
 
     /// <summary>The same test as CnfFilesPresent, for any CNF runner (not only the one the CNF page shows).</summary>
     private static bool CnfRunnerInstalled(CnfRunner r)

@@ -179,6 +179,37 @@
             </Setter>
         </Style>
 
+        <!-- An action in the sidebar (Buy me a coffee, Quit): a nav row's look, without a selected state -->
+        <Style x:Key="GlassActionRow" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Glass.Ink}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="13,0,20,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource ModernFocusVisual}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root" Background="Transparent" CornerRadius="14" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Glass.Hover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" Value="rail">
+                                <Setter TargetName="Root" Property="Padding" Value="0"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Launch's sub-pages: shorter rows on the guide line -->
         <Style x:Key="GlassNavChild" TargetType="RadioButton" BasedOn="{StaticResource GlassNavRow}">
             <Setter Property="Height" Value="34"/>
@@ -829,10 +860,12 @@
         <Border Grid.Row="0" Background="{DynamicResource Surface.Sidebar}">
             <Grid>
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="240"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                <!-- Title, the open page, and the update notice in one line -->
+                <StackPanel Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                     <Image Source="/assets/logo.png" FlowDirection="LeftToRight" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"
                            RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock x:Name="TitleBarText"
@@ -840,6 +873,11 @@
                                FontSize="12"
                                FontWeight="Normal"
                                Foreground="{DynamicResource Text.Secondary}"
+                               VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TitleSectionText"
+                               Text=""
+                               FontSize="12"
+                               Foreground="{DynamicResource Text.Tertiary}"
                                VerticalAlignment="Center"/>
                     <TextBlock x:Name="TitleUpdateText"
                                Text="- New Update available"
@@ -850,7 +888,7 @@
                                Foreground="{DynamicResource Status.Warning}"
                                VerticalAlignment="Center"/>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
                     <Button Style="{StaticResource CaptionButtonStyle}" Click="Minimize_Click" ToolTip="Minimize">
                         <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                               StrokeThickness="1.3"
@@ -1081,6 +1119,14 @@
                                             <TextBlock Tag="NavLabel" Text="Mods" Margin="11,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                     </RadioButton>
+                                    <RadioButton x:Name="FoldersNavButton" GroupName="Nav" Style="{StaticResource GlassNavRow}" Checked="Nav_Checked">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE8B7;" FontFamily="{DynamicResource Font.Icons}" FontSize="15" Width="18" TextAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock Tag="NavLabel" Text="Folders" Margin="11,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Tag="NavBadge" Text="New" Margin="8,1,0,0" FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource Status.Warning}" Opacity="0.7"/>
+                                        </StackPanel>
+                                    </RadioButton>
                                 </StackPanel>
 
                                 <!-- Group: Launcher -->
@@ -1101,6 +1147,13 @@
                                             <TextBlock Tag="NavLabel" Text="Port Status" Margin="11,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                     </RadioButton>
+                                    <Button x:Name="SidebarCoffeeButton" Style="{StaticResource GlassActionRow}" Click="Coffee_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="☕" FontFamily="Segoe UI Emoji" FontSize="14" Width="18" TextAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock Tag="NavLabel" Text="Buy me a coffee" Margin="11,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource Status.Warning}"/>
+                                        </StackPanel>
+                                    </Button>
                                     <RadioButton x:Name="SettingsNavButton" GroupName="Nav" Style="{StaticResource GlassNavRow}" Checked="Nav_Checked">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE713;" FontFamily="{DynamicResource Font.Icons}" FontSize="15" Width="18" TextAlignment="Center" VerticalAlignment="Center"/>
@@ -1110,6 +1163,12 @@
                                                      ToolTip="A new launcher update is available"/>
                                         </StackPanel>
                                     </RadioButton>
+                                    <Button x:Name="QuitButton" Style="{StaticResource GlassActionRow}" Click="Quit_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE7E8;" FontFamily="{DynamicResource Font.Icons}" FontSize="15" Width="18" TextAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock Tag="NavLabel" Text="Quit" Margin="11,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Button>
                                 </StackPanel>
 
                                 <TextBlock x:Name="SidebarNoMatch" Text="No matching pages. Try another name." FontSize="12.5" Margin="10,6,4,0"
@@ -1871,13 +1930,13 @@
                                         <StackPanel>
                                             <TextBlock Text="Recommended Runners for now" FontFamily="{DynamicResource Font.Display}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}"/>
                                             <TextBlock Text="NVIDIA" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" Margin="0,10,0,4"/>
-                                            <TextBlock FontSize="12.5" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="•  Larpcity (Community)"/>
-                                            <TextBlock FontSize="12.5" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="•  Original CNF"/>
+                                            <TextBlock FontSize="12.5" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="•  Larpcity in CNF"/>
+                                            <TextBlock FontSize="12.5" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="•  Original CNF in CNF"/>
                                             <TextBlock FontSize="12.5" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="•  Darner"/>
                                             <TextBlock Text="AMD" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" Margin="0,10,0,4"/>
-                                            <TextBlock FontSize="12.5" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="•  Larp-AMD"/>
+                                            <TextBlock FontSize="12.5" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="•  Larp-AMD in CNF"/>
                                             <TextBlock FontSize="12.5" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="•  ReVIctory"/>
-                                            <TextBlock FontSize="12.5" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="•  Larpcity (Community)"/>
+                                            <TextBlock FontSize="12.5" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="•  Larpcity in CNF"/>
                                         </StackPanel>
                                     </Border>
                                     <Border Background="{DynamicResource Surface.CardGlass}" BorderBrush="{DynamicResource Border.Subtle}" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">
@@ -1895,25 +1954,6 @@
                                 </StackPanel>
                             </Grid>
                     </StackPanel>
-                        <!-- Buy me a coffee: top right of Home, opens the link from the README -->
-                        <Button x:Name="CoffeeButton" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,4,0" Cursor="Hand"
-                                ToolTip="https://buymeacoffee.com/americaslauncher" Click="Coffee_Click" Panel.ZIndex="5">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border x:Name="Bd" Background="Transparent" BorderBrush="#66F5B83D" BorderThickness="1" CornerRadius="17" Height="34" Padding="14,0">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="☕" FontFamily="Segoe UI Emoji" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                            <TextBlock Text="Buy me a coffee" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Status.Warning}" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#1FF5B83D"/>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Button.Template>
-                        </Button>
                     </Grid>
                 </ScrollViewer>
 
@@ -1942,10 +1982,6 @@
                                    HorizontalOffset="-6" StaysOpen="False" AllowsTransparency="True">
                                 <Border Background="{DynamicResource Surface.Popup}" BorderBrush="{DynamicResource Border.Subtle}" BorderThickness="1" CornerRadius="10" Padding="8">
                                     <StackPanel MinWidth="200">
-                                        <Button Style="{StaticResource SecondaryButton}" Content="Change folder" Margin="0,0,0,6"
-                                                ToolTip="Pick the folder where darner.exe is (the folder with the game's exe). Nothing is downloaded." Click="NvidiaChangeFolder_Click"/>
-                                        <Button Style="{StaticResource SecondaryButton}" Content="Check manually added exe"
-                                                ToolTip="Pick a darner.exe you put in place yourself. It counts as downloaded; its version is shown as unknown." Click="NvidiaCheckManual_Click"/>
                                         <Button Style="{StaticResource SecondaryButton}" Content="Delete darner.exe in folder"
                                                 ToolTip="Deletes the darner.exe in the folder you chose." Click="NvidiaDeleteExe_Click"/>
                                         <Button Style="{StaticResource SecondaryButton}" Content="Delete everything about darner" Margin="0,6,0,0"
@@ -2409,8 +2445,6 @@
                                    HorizontalOffset="-6" StaysOpen="False" AllowsTransparency="True">
                                 <Border Background="{DynamicResource Surface.Popup}" BorderBrush="{DynamicResource Border.Subtle}" BorderThickness="1" CornerRadius="10" Padding="8">
                                     <StackPanel MinWidth="200">
-                                        <Button Style="{StaticResource SecondaryButton}" Content="Check manually added exe"
-                                                ToolTip="Pick a victory.exe you put in place yourself. It counts as downloaded; its version is shown as unknown if no release matches." Click="ReVIctoryCheckManual_Click"/>
                                         <Button Style="{StaticResource SecondaryButton}" Content="Delete victory.exe in folder"
                                                 ToolTip="Deletes the victory.exe in the game folder." Click="ReVIctoryDeleteExe_Click"/>
                                         <Button Style="{StaticResource SecondaryButton}" Content="Delete everything about ReVIctory" Margin="0,6,0,0"
@@ -2519,18 +2553,10 @@
                       <StackPanel x:Name="CnfDetailPanel" Visibility="Collapsed">
                       <Border Background="{DynamicResource Surface.CardGlass}" BorderBrush="{DynamicResource Border.Subtle}" BorderThickness="1" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
                         <Grid>
-                          <Button x:Name="CnfGearButton" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource SecondaryButton}"
-                                  Padding="10,4" ToolTip="More options" Click="CnfGear_Click" Panel.ZIndex="5">
-                            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14"/>
-                          </Button>
                           <Popup x:Name="CnfGearMenu" PlacementTarget="{Binding ElementName=CnfGearButton}" Placement="Left"
                                  HorizontalOffset="-6" StaysOpen="False" AllowsTransparency="True">
                             <Border Background="{DynamicResource Surface.Popup}" BorderBrush="{DynamicResource Border.Subtle}" BorderThickness="1" CornerRadius="10" Padding="8">
                               <StackPanel MinWidth="200">
-                                <Button Style="{StaticResource SecondaryButton}" Content="Check manually added CNF" Margin="0,6,0,0"
-                                        ToolTip="Pick a CNF-Larp folder you put in place yourself. Updates, the shared cache and the saves then use that folder." Click="CnfCheckFolder_Click"/>
-                                <Button Style="{StaticResource SecondaryButton}" Content="Move CNF folder" Margin="0,6,0,0"
-                                        ToolTip="Move the whole CNF-Larp folder to another place. Updates, the shared cache and the saves then use the new place." Click="CnfMoveFolder_Click"/>
                                 <Button x:Name="CnfSetDefaultFolderButton" Style="{StaticResource SecondaryButton}" Content="Set default folder" Margin="0,6,0,0" Visibility="Collapsed"
                                         ToolTip="Use the standard CNF-Larp folder in your AppData again. Files are not moved." Click="CnfSetDefaultFolder_Click"/>
                               </StackPanel>
@@ -2557,7 +2583,7 @@
                               </Border>
                             </Popup>
                             <Button x:Name="CnfCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,10,0" Click="CnfCheck_Click"/>
-                            <Button Style="{StaticResource SecondaryButton}" Content="GitHub" Margin="0,0,10,0" ToolTip="https://git.gtahub.st/recklessfish/CNF-Larp/" Click="CnfGitHub_Click"/>
+                            <Button x:Name="CnfGitHubButton" Style="{StaticResource SecondaryButton}" Content="GitHub" Margin="0,0,10,0" ToolTip="https://git.gtahub.st/recklessfish/CNF-Larp/" Click="CnfGitHub_Click"/>
                             <ComboBox x:Name="CnfPlatformBox" Style="{StaticResource ModernComboBox}" Width="155" Visibility="Collapsed"
                                       SelectionChanged="CnfPlatform_SelectionChanged">
                                 <ComboBoxItem Content="Windows-Nvidia"/>
@@ -2907,6 +2933,15 @@
                 </ScrollViewer>
 
 <!-- VIEW: MODS (Darner & Victory Based Runners in one page) -->
+                <ScrollViewer x:Name="FoldersView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16,12,16,0">
+                        <Button x:Name="FoldersRefreshButton" HorizontalAlignment="Left" Style="{StaticResource SecondaryButton}"
+                                Padding="10,4" ToolTip="Refresh" Click="FoldersRefresh_Click">
+                            <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="14"/>
+                        </Button>
+                        <UniformGrid x:Name="FoldersPanel" Columns="3" Margin="0,12,0,0" MaxWidth="960" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                </ScrollViewer>
                 <ScrollViewer x:Name="ModsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                     <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
@@ -3078,7 +3113,13 @@
 
                 <!-- VIEW 3: SETTINGS -->
                 <ScrollViewer x:Name="SettingsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                    <StackPanel MaxWidth="820" HorizontalAlignment="Left" Width="820" Margin="0,0,0,16">
+                    <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" MaxWidth="820" HorizontalAlignment="Left" Width="820" Margin="0,0,0,16">
                         <TextBlock Text="Settings"
                                    FontFamily="{DynamicResource Font.Display}" FontSize="28"
                                    FontWeight="SemiBold"
@@ -3756,123 +3797,59 @@
                         </Border>
 
 
-                        <!-- Runner Builds: optional review step between downloading and building a runner -->
-                        <Border Background="{DynamicResource Surface.Card}"
-                                BorderBrush="{DynamicResource Border.Subtle}"
-                                BorderThickness="1"
-                                CornerRadius="12"
-                                Padding="20"
-                                Margin="0,0,0,16">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
+                    </StackPanel>
+                    <Border Grid.Column="1" Width="1" Background="{DynamicResource Border.Subtle}" Margin="4,0,4,16" VerticalAlignment="Stretch"/>
+                    <StackPanel Grid.Column="2" Width="300" Margin="0,72,0,16" HorizontalAlignment="Left" VerticalAlignment="Top">
+                        <!-- Options: one card, each setting in its own section -->
+                        <Border Background="{DynamicResource Surface.Card}" BorderBrush="{DynamicResource Border.Subtle}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">
+                            <StackPanel>
                                 <ToggleButton x:Name="ReviewBeforeBuildToggle"
-                                              Grid.Column="0"
                                               Style="{StaticResource SwitchToggleStyle}"
                                               Content="Review Before Build: OFF"
                                               IsChecked="False"
+                                              ToolTip="Splits Install / Update into Update Source (downloads the runner with git, builds and runs nothing) and Build (builds the downloaded source without updating it), so a runner's new code can be checked before it is built."
+                                              Margin="0"
                                               Checked="ReviewBeforeBuild_Changed"
                                               Unchecked="ReviewBeforeBuild_Changed"/>
-                                <TextBlock Grid.Column="1"
-                                           Margin="16,0,0,0"
-                                           VerticalAlignment="Center"
-                                           FontSize="12.5"
-                                           Foreground="{DynamicResource Text.Secondary}"
-                                           TextWrapping="Wrap"
-                                           Text="Splits Install / Update into Update Source (downloads the runner with git, builds and runs nothing) and Build (builds the downloaded source without updating it), so a runner's new code can be checked before it is built."/>
-                            </Grid>
-                        </Border>
-
-                        <!-- Pre-launch tips: the "Before you launch" dialog, turned off from the dialog itself -->
-                        <Border Background="{DynamicResource Surface.Card}"
-                                BorderBrush="{DynamicResource Border.Subtle}"
-                                BorderThickness="1"
-                                CornerRadius="12"
-                                Padding="20"
-                                Margin="0,0,0,16">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
+                                <Border Height="1" Background="{DynamicResource Border.Subtle}" Margin="0,14"/>
                                 <ToggleButton x:Name="ShowPreLaunchTipsToggle"
-                                              Grid.Column="0"
                                               Style="{StaticResource SwitchToggleStyle}"
                                               Content="Show Pre-launch Tips: ON"
                                               IsChecked="True"
+                                              ToolTip="Shows the tips before a game starts. Turn this off to skip that dialog; it can be turned back on here at any time."
+                                              Margin="0"
                                               Checked="ShowPreLaunchTips_Changed"
                                               Unchecked="ShowPreLaunchTips_Changed"/>
-                                <TextBlock Grid.Column="1"
-                                           Margin="16,0,0,0"
-                                           VerticalAlignment="Center"
-                                           FontSize="12.5"
-                                           Foreground="{DynamicResource Text.Secondary}"
-                                           TextWrapping="Wrap"
-                                           Text="Shows the tips before a game starts. Turn this off to skip that dialog; it can be turned back on here at any time."/>
-                            </Grid>
-                        </Border>
-
-
-                        <!-- Controller navigation: Xbox (XInput) pad moves focus and clicks -->
-                        <Border Background="{DynamicResource Surface.Card}"
-                                BorderBrush="{DynamicResource Border.Subtle}"
-                                BorderThickness="1"
-                                CornerRadius="12"
-                                Padding="20"
-                                Margin="0,0,0,16">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
+                                <Border Height="1" Background="{DynamicResource Border.Subtle}" Margin="0,14"/>
                                 <ToggleButton x:Name="ControllerNavToggle"
-                                              Grid.Column="0"
                                               Style="{StaticResource SwitchToggleStyle}"
                                               Content="Controller Navigation: ON"
                                               IsChecked="True"
+                                              ToolTip="Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows."
+                                              Margin="0"
                                               Checked="ControllerNav_Changed"
                                               Unchecked="ControllerNav_Changed"/>
-                                <TextBlock Grid.Column="1"
-                                           Margin="16,0,0,0"
-                                           VerticalAlignment="Center"
-                                           FontSize="12.5"
-                                           Foreground="{DynamicResource Text.Secondary}"
-                                           TextWrapping="Wrap"
-                                           Text="Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows."/>
-                            </Grid>
-                        </Border>
-
-                        <!-- Discord RPC: last on the Settings page, on by default -->
-                        <Border Background="{DynamicResource Surface.Card}"
-                                BorderBrush="{DynamicResource Border.Subtle}"
-                                BorderThickness="1"
-                                CornerRadius="12"
-                                Padding="20"
-                                Margin="0,0,0,16">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="210"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
+                                <Border Height="1" Background="{DynamicResource Border.Subtle}" Margin="0,14"/>
                                 <ToggleButton x:Name="DiscordRpcToggle"
-                                              Grid.Column="0"
                                               Style="{StaticResource SwitchToggleStyle}"
                                               Content="Discord RPC: ON"
                                               IsChecked="True"
+                                              ToolTip="Show your Americas Launcher status on Discord while the launcher is open."
+                                              Margin="0"
                                               Checked="DiscordRpc_Changed"
                                               Unchecked="DiscordRpc_Changed"/>
-                                <TextBlock Grid.Column="1"
-                                           Margin="16,0,0,0"
-                                           VerticalAlignment="Center"
-                                           FontSize="13"
-                                           Foreground="{DynamicResource Text.Body}"
-                                           Text="Show your Americas Launcher status on Discord while the launcher is open."
-                                           TextWrapping="Wrap"/>
-                            </Grid>
+                                <ToggleButton x:Name="DiscordRpcShowBuildToggle"
+                                              Style="{StaticResource SwitchToggleStyle}"
+                                              Content="Show Runners Name: ON"
+                                              IsChecked="True"
+                                              ToolTip="Show the runner's name on Discord while a game is running. Turn this off to only show GTA VI."
+                                              Margin="24,12,0,0" IsEnabled="{Binding IsChecked, ElementName=DiscordRpcToggle}"
+                                              Checked="DiscordRpcShowBuild_Changed"
+                                              Unchecked="DiscordRpcShowBuild_Changed"/>
+                            </StackPanel>
                         </Border>
                     </StackPanel>
+                    </Grid>
                 </ScrollViewer>
 
             </Grid>
