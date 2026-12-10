@@ -90,6 +90,22 @@
     "notes": "Custom GitHub Repository"
   },
   {
+    "id": "vodka",
+    "name": "VODKA",
+    "gitUrl": "https://github.com/skuza-oss/vodka.git",
+    "dependencies": [
+      {
+        "name": "Git",
+        "wingetId": "Git.Git",
+        "check": "command:git"
+      }
+    ],
+    "buildCommands": [],
+    "exe": "",
+    "launchArgs": "run \"{gameExe}\" --execute",
+    "notes": "Prebuilt: Install last or Install old downloads the vodka-win64.zip of a release and unpacks it. Nothing is built. Mods load from the mods folder next to vodka.exe."
+  },
+  {
     "id": "nvidia",
     "name": "Darner (Old Nvidia-VIctory)",
     "gitUrl": "https://git.gtahub.st/TrustNo1/Darner.git",

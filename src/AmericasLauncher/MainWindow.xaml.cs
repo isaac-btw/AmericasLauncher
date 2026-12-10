@@ -124,6 +124,7 @@ public partial class MainWindow : Window
             }
                     UpdateRunnerLegendAndButtons(Selected);
             UpdateLeilaButtons();
+            UpdateVodkaButtons();
             await RefreshVersionAsync();
         };
         Loaded += async (_, _) => await RefreshVersionAsync();
@@ -2214,7 +2215,7 @@ public partial class MainWindow : Window
     /// <summary>One line of the Runners card: the runner's name, its address and the page it opens.</summary>
     private sealed record RunnerLink(string Name, string Description, string Url);
 
-    /// <summary>Custom Runners first, then Darner, FoxHound, ReVIctory, CNF, Leila and VIctory - SandBar.</summary>
+    /// <summary>Custom Runners first, then Darner, FoxHound, ReVIctory, CNF, Leila, VODKA and VIctory - SandBar.</summary>
     private List<RunnerLink> BuildRunnerLinks()
     {
         var links = new List<RunnerLink>();
@@ -2230,6 +2231,7 @@ public partial class MainWindow : Window
             ("ReVIctory", "https://github.com/ReTerryDavis/ReVIctory"),
             ("CNF", CnfPage),
             ("Leila", "https://github.com/tshadofr/Leila"),
+            ("VODKA", "https://github.com/skuza-oss/vodka"),
             ("VIctory - SandBar", "https://github.com/SandBar-developer/VIctory-SandBar"),
         })
             links.Add(new RunnerLink(name, url, url));
@@ -2391,6 +2393,7 @@ public partial class MainWindow : Window
         RunnerBox.IsEnabled = !busy;
         Progress.IsIndeterminate = busy;
         UpdateLeilaButtons();
+        UpdateVodkaButtons();
     }
 
     /// <summary>Switches the Launch button between "Launch Game" and "Stop Game" and locks the rest of the UI.</summary>
@@ -2405,6 +2408,7 @@ public partial class MainWindow : Window
         RunnerBox.IsEnabled = !active;
         Progress.IsIndeterminate = active;
         UpdateLeilaButtons();
+        UpdateVodkaButtons();
     }
 
     private void EndLaunch(CancellationTokenSource cts)
@@ -2591,6 +2595,7 @@ public partial class MainWindow : Window
         if (Selected is not { } profile) return;
         if (!RequireGamePaths()) return;
         if (IsLeila(profile)) { await LeilaInstallAsync(null, null); return; }   // prebuilt: nothing is built
+        if (IsVodka(profile)) { await VodkaInstallAsync(null, null, null); return; }   // prebuilt zip: nothing is built
         SetBusy(true);
         try
         {
@@ -2690,6 +2695,13 @@ public partial class MainWindow : Window
         {
             if (!LeilaInstalled) { Log("Click 'Install last' first."); return; }
             LaunchLeila(profile);
+            return;
+        }
+
+        if (IsVodka(profile))
+        {
+            if (!VodkaInstalled) { Log("Click 'Install last' first."); return; }
+            LaunchVodka(profile);
             return;
         }
 

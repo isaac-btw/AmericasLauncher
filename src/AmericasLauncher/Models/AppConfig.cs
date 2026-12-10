@@ -33,6 +33,12 @@ public sealed class AppConfig
     /// <summary>Leila: the release tag of the leila.exe that was downloaded.</summary>
     public string LeilaTag { get; set; } = "";
 
+    /// <summary>VODKA page-less runner: the folder the vodka-win64.zip was unpacked to.</summary>
+    public string VodkaFolder { get; set; } = "";
+
+    /// <summary>VODKA: the release tag of the vodka-win64.zip that was unpacked.</summary>
+    public string VodkaTag { get; set; } = "";
+
     /// <summary>Custom Runner id -> the name the user gave it (Launch page, pencil on the card).</summary>
     public Dictionary<string, string> CustomRunnerNames { get; set; } = new();
 
@@ -92,4 +98,7 @@ public sealed class AppConfig
     /// <summary>World Smith Trainer VI: runner key ("Darner" or "VIctory") -> installed release tag.</summary>
     public Dictionary<string, string> WorldSmithInstalled { get; set; } = new();
     public Dictionary<string, string> MfgUnlockerInstalled { get; set; } = new();
+
+    /// <summary>Menyoo DX12 Trainer: runner key -> installed release tag.</summary>
+    public Dictionary<string, string> MenyooInstalled { get; set; } = new();
 }

@@ -1068,6 +1068,25 @@ Delete MFGUnlocker.dll from: {0}? Other mods are not touched. ||| MFGUnlocker.dl
 Could not install MFG Unlocker: {0} ||| نصب MFG Unlocker ممکن نشد: {0}
 The zip has no MFGUnlocker.dll. ||| فایل zip شامل MFGUnlocker.dll نیست.
 (newest) ||| (جدیدترین)
+Downloads the newest vodka-win64.zip and unpacks it into the folder you choose. ||| جدیدترین vodka-win64.zip را دریافت و در پوشهٔ انتخابی شما استخراج می‌کند.
+Pick an earlier release of vodka-win64.zip. ||| نسخه‌ای قدیمی‌تر از vodka-win64.zip را انتخاب کنید.
+Choose the folder to unpack vodka-win64.zip into (keep it out of the game folder) ||| پوشه‌ای را برای استخراج vodka-win64.zip انتخاب کنید (بیرون از پوشهٔ بازی بماند)
+Menyoo DX12 Trainer ||| ترینر Menyoo DX12
+Installs the Menyoo DX12 trainer (github.com/joeplenty/menyoo-dx12) into the mods folder of the runners you choose: its dxgi.dll goes in as MenyooDX12.dll and its menyooStuff folder (config, plugins, cards) is unpacked next to it. The runner's own dxgi.dll is not touched. In game, open the menu with F7. ||| ترینر Menyoo DX12 را در پوشهٔ مودِ رانرهای انتخابی شما نصب می‌کند: فایل dxgi.dll آن با نام MenyooDX12.dll قرار می‌گیرد و پوشهٔ menyooStuff آن (تنظیمات، افزونه‌ها، کارت‌ها) کنار آن استخراج می‌شود. dxgi.dll خود رانر دست‌نخورده می‌ماند. در بازی، منو را با F7 باز کنید.
+Downloads the newest release. ||| جدیدترین انتشار را دریافت می‌کند.
+The newest release has no Windows x64 zip. ||| جدیدترین انتشار فایل zip ویندوز x64 ندارد.
+Could not read the Menyoo DX12 release page: {0} ||| خواندن صفحهٔ انتشار Menyoo DX12 ممکن نشد: {0}
+Delete Menyoo DX12 from: {0}? Other mods are not touched. ||| Menyoo DX12 از {0} حذف شود؟ سایر مودها تغییر نمی‌کنند.
+Also delete the menyooStuff folder? It holds the trainer's config and your saved content (captures, outfits, vehicles, maps). ||| پوشهٔ menyooStuff هم حذف شود؟ این پوشه تنظیمات ترینر و محتوای ذخیره‌شدهٔ شما (تصاویر، لباس‌ها، خودروها، نقشه‌ها) را در بر دارد.
+Install the Menyoo DX12 trainer (MenyooDX12.dll and menyooStuff) into the mods folder of: ||| نصب ترینر Menyoo DX12 (‏MenyooDX12.dll و menyooStuff) در پوشهٔ مودِ:
+VODKA is not installed yet. Install it on the Launch page first. ||| هنوز VODKA نصب نشده است. ابتدا آن را از صفحهٔ اجرا نصب کنید.
+Could not read the Menyoo DX12 releases: {0} ||| خواندن انتشارهای Menyoo DX12 ممکن نشد: {0}
+No Menyoo DX12 release with a Windows x64 zip was found. ||| هیچ انتشار Menyoo DX12 با فایل zip ویندوز x64 پیدا نشد.
+Choose a Menyoo DX12 version to download: ||| یک نسخهٔ Menyoo DX12 برای دانلود انتخاب کنید:
+Install an older Menyoo DX12 ||| نصب نسخهٔ قدیمی‌تر Menyoo DX12
+The zip has no dxgi.dll. ||| فایل zip شامل dxgi.dll نیست.
+The zip has no menyooStuff folder. ||| فایل zip شامل پوشهٔ menyooStuff نیست.
+Could not install Menyoo DX12: {0} ||| نصب Menyoo DX12 ممکن نشد: {0}
 Select Build(All) ||| انتخاب نسخه (همه)
 Stable Last ||| آخرین نسخهٔ پایدار
 Controller Navigation: ON ||| ناوبری با کنترلر: روشن

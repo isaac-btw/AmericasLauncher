@@ -120,13 +120,14 @@ The Home screen lists the runners recommended for each graphics card:
 | Community CNF-Larp | [github.com/larpcity/larp](https://github.com/larpcity/larp) |
 | Larp-AMD | [github.com/iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd) |
 | Leila | [github.com/tshadofr/Leila](https://github.com/tshadofr/Leila) |
+| VODKA | [github.com/skuza-oss/vodka](https://github.com/skuza-oss/vodka) |
 | VIctory - SandBar | [github.com/SandBar-developer/VIctory-SandBar](https://github.com/SandBar-developer/VIctory-SandBar) |
 | Custom Runner 1, 2, 3 | The GitHub address you enter in Settings > Custom Runners |
 
 ## Save and Mods
 
 - **Save** shows the save folder of each runner. Darner and VIctory-based runners have their own cards, and each CNF model has its own card. The cards are closed by default. The folder is found automatically; the **Open save folder** button opens it.
-- **Mods** shows the mods folder of the CNF runner and what is in it.
+- **Mods** shows the mods folder of each runner and what is in it. The **Auto Mod Installer** on the right installs ready-made mods into the mods folder of the runners you choose: World Smith Trainer VI, MFG Unlocker for Nvidia and the Menyoo DX12 trainer ([joeplenty/menyoo-dx12](https://github.com/joeplenty/menyoo-dx12), installed in its mods-folder mode as `MenyooDX12.dll` + `menyooStuff`; open the menu in game with F7).
 
 ## Port Status
 
