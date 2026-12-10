@@ -1433,7 +1433,13 @@ public partial class MainWindow : Window
         if (FoldersNavButton.IsChecked == true) RefreshFoldersPage();
         if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
         if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
-        LaunchView.Visibility = LaunchNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        LaunchView.Visibility = LaunchNavButton.IsChecked == true || VodkaNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (VodkaNavButton.IsChecked == true)
+        {
+            // VODKA has no page of its own: the sidebar entry opens Launch with VODKA selected.
+            var vodka = _launchProfiles.FirstOrDefault(IsVodka);
+            if (vodka != null && !ReferenceEquals(RunnerBox.SelectedItem, vodka)) RunnerBox.SelectedItem = vodka;
+        }
         NvidiaView.Visibility = NvidiaNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NvidiaNavButton.IsChecked == true) { UpdateNvidiaState(); LoadNvidiaSettings(); }
         FoxHoundView.Visibility = FoxHoundNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;

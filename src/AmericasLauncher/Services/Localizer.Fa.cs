@@ -571,6 +571,8 @@ AMD ||| AMD
 •  Darner ||| •  Darner
 •  Foxhound ||| •  Foxhound
 •  ReVIctory ||| •  ReVIctory
+•  VODKA ||| •  VODKA
+VODKA ||| VODKA
 Auto Mod Installer ||| نصب‌کنندهٔ خودکار ماد
 ViceX-Darner ||| ViceX-Darner
 GitHub ||| GitHub
@@ -1070,6 +1072,7 @@ The zip has no MFGUnlocker.dll. ||| فایل zip شامل MFGUnlocker.dll نیس
 (newest) ||| (جدیدترین)
 Downloads the newest vodka-win64.zip and unpacks it into the folder you choose. ||| جدیدترین vodka-win64.zip را دریافت و در پوشهٔ انتخابی شما استخراج می‌کند.
 Pick an earlier release of vodka-win64.zip. ||| نسخه‌ای قدیمی‌تر از vodka-win64.zip را انتخاب کنید.
+Opens the Launch page with VODKA selected. ||| صفحهٔ اجرا را با انتخاب VODKA باز می‌کند.
 Choose the folder to unpack vodka-win64.zip into (keep it out of the game folder) ||| پوشه‌ای را برای استخراج vodka-win64.zip انتخاب کنید (بیرون از پوشهٔ بازی بماند)
 Menyoo DX12 Trainer ||| ترینر Menyoo DX12
 Installs the Menyoo DX12 trainer (github.com/joeplenty/menyoo-dx12) into the mods folder of the runners you choose: its dxgi.dll goes in as MenyooDX12.dll and its menyooStuff folder (config, plugins, cards) is unpacked next to it. The runner's own dxgi.dll is not touched. In game, open the menu with F7. ||| ترینر Menyoo DX12 را در پوشهٔ مودِ رانرهای انتخابی شما نصب می‌کند: فایل dxgi.dll آن با نام MenyooDX12.dll قرار می‌گیرد و پوشهٔ menyooStuff آن (تنظیمات، افزونه‌ها، کارت‌ها) کنار آن استخراج می‌شود. dxgi.dll خود رانر دست‌نخورده می‌ماند. در بازی، منو را با F7 باز کنید.

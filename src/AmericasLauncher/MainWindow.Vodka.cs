@@ -191,6 +191,7 @@ public partial class MainWindow
             Directory.CreateDirectory(folder);
             Log($"Unpacking {VodkaZipName} into {folder} ...");
             ZipFile.ExtractToDirectory(part, folder, overwriteFiles: true);
+            await VodkaInstallRuntimesAsync(folder);
             _config.VodkaFolder = folder;
             _config.VodkaTag = tag;
             _configService.Save(_config);
@@ -207,6 +208,48 @@ public partial class MainWindow
             try { if (File.Exists(part)) File.Delete(part); } catch (IOException) { }
             UpdateVodkaButtons();
             RefreshVersionAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// vodka.exe needs the Microsoft Direct3D 12 Agility SDK beside it, or it exits right away, so the unpacked
+    /// scripts\get-runtimes.ps1 is run for D3D12 (the one required runtime; DLSS, Streamline and the rest are
+    /// optional extras the user can add later with the script or the vodka-launcher.exe GUI). Failure is not
+    /// fatal: it is logged with how to fix it.
+    /// </summary>
+    private async Task VodkaInstallRuntimesAsync(string folder)
+    {
+        var script = Path.Combine(folder, "scripts", "get-runtimes.ps1");
+        if (!File.Exists(script))
+        {
+            Log("NOTE: this vodka release has no scripts\\get-runtimes.ps1. If vodka.exe exits right away, install its runtimes with the vodka-launcher.exe GUI.");
+            return;
+        }
+        Log("Installing the Direct3D 12 runtime vodka.exe requires (scripts\\get-runtimes.ps1 -Components D3D12)...");
+        try
+        {
+            var psi = new ProcessStartInfo("powershell.exe")
+            {
+                Arguments = $"-NoProfile -ExecutionPolicy Bypass -File \"{script}\" -Components D3D12",
+                WorkingDirectory = folder,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            using var process = Process.Start(psi) ?? throw new InvalidOperationException("powershell.exe did not start");
+            var outTask = process.StandardOutput.ReadToEndAsync();
+            var errTask = process.StandardError.ReadToEndAsync();
+            await process.WaitForExitAsync();
+            foreach (var line in (await outTask).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).TakeLast(6))
+                Log("> " + line);
+            if (process.ExitCode != 0)
+                throw new InvalidOperationException((await errTask).Trim());
+            Log("The Direct3D 12 runtime is in place beside vodka.exe.");
+        }
+        catch (Exception ex)
+        {
+            Log($"WARNING: the D3D12 runtime step did not finish ({ex.Message}). vodka.exe needs it beside the exe; run scripts\\get-runtimes.ps1 -Components D3D12 in the vodka folder, or use the vodka-launcher.exe GUI.");
         }
     }
 
@@ -245,6 +288,9 @@ public partial class MainWindow
             return;
         }
         if (!ConfirmBeforeLaunch()) return;
+        // vodka.exe exits right away without its Direct3D 12 Agility SDK: warn before it flashes and closes.
+        if (!Directory.Exists(Path.Combine(_config.VodkaFolder, "D3D12")))
+            Log("NOTE: there is no D3D12 runtime folder beside vodka.exe. If the game exits right away, run scripts\\get-runtimes.ps1 -Components D3D12 in the vodka folder (Install last already tries this), or use the vodka-launcher.exe GUI.");
 
         var cts = new CancellationTokenSource();
         _launchCts = cts;

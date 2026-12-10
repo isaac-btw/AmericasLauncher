@@ -42,7 +42,7 @@ Americas Launcher is a Windows launcher for the game. It sets up and updates the
 ## Features
 
 - **Home:** The launcher opens on Home. **Quick Play** is on the left, with the **Planned / Future Updates** list under it. **Recommended Runners for now** lists the runners per graphics card, and **Release Notes** (open by default) are on the right.
-- **Launch:** Four tabs under **Launch** in the sidebar: **Darner**, **FoxHound**, **ReVIctory** and **CNF**. Each has its own page. See [The Launch tabs](#the-launch-tabs).
+- **Launch:** Four tabs under **Launch** in the sidebar: **Darner**, **FoxHound**, **ReVIctory** and **CNF**. Each has its own page. A fifth entry, **VODKA**, opens the Launch page with VODKA selected. See [The Launch tabs](#the-launch-tabs).
 - **Save and Mods:** Shows the save and mod folders of each runner. See [Save and Mods](#save-and-mods).
 - **Port Status:** Live progress from [Portwatch VI](https://portwatch-vi.xyz/).
 - **Settings:** Game folder, updates, runner links, Custom Runners, recommended settings, storage and cache. See [Settings](#settings).
@@ -59,7 +59,7 @@ Americas Launcher is a Windows launcher for the game. It sets up and updates the
 
 ### 2. Pick a runner
 
-Open **Launch** in the sidebar and choose the tab you want: **Darner**, **FoxHound**, **ReVIctory** or **CNF**.
+Open **Launch** in the sidebar and choose the tab you want: **Darner**, **FoxHound**, **ReVIctory** or **CNF**. To set up **VODKA** (a prebuilt runner without a page of its own), pick the **└── VODKA** entry in the sidebar or select its card on the Launch page.
 
 ### 3. Install and play
 

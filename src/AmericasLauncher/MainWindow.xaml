@@ -835,6 +835,18 @@
                                 <TextBlock Text="ReVIctory" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
+                        <RadioButton x:Name="VodkaNavButton" GroupName="Nav"
+                                     Style="{StaticResource NavRadioStyle}"
+                                     Margin="8,0,0,0"
+                                     Height="30"
+                                     FontSize="13"
+                                     Checked="Nav_Checked"
+                                     ToolTip="Opens the Launch page with VODKA selected.">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="└──" Margin="0,0,6,0" VerticalAlignment="Center" FontFamily="Consolas" Foreground="{DynamicResource Text.Tertiary}"/>
+                                <TextBlock Text="VODKA" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
                         <Border Height="1" Background="#3B4659" Margin="6,6"/>
                         <RadioButton x:Name="SaveNavButton" GroupName="Nav"
                                      Style="{StaticResource NavRadioStyle}"

@@ -379,14 +379,31 @@ public partial class MainWindow
             }
 
             using var zip = ZipFile.OpenRead(zipPath);
-            var dllEntry = zip.Entries.FirstOrDefault(en =>
-            {
-                var name = en.FullName.Replace('\\', '/');
-                return name.Equals(MenyooDllInZip, StringComparison.OrdinalIgnoreCase)
-                    || name.EndsWith("/" + MenyooDllInZip, StringComparison.OrdinalIgnoreCase);
-            }) ?? throw new InvalidDataException(Localizer.T("The zip has no dxgi.dll."));
+            // The release zip wraps everything in a version folder ("Menyoo-DX12-v3.5.0-Windows-x64/...") and
+            // ships dxgi.dll in three build variants under bins\ (trainer = clean solo trainer, online = co-op,
+            // both), plus one at the wrapper root. The Trainer card installs the trainer variant, then the
+            // wrapper-root dll, then bins\both. menyooStuff sits inside the wrapper folder too (the mod's
+            // "mods folder mode"), so its entries are matched at any depth and the prefix before it is stripped.
+            static string Norm(ZipArchiveEntry en) => en.FullName.Replace('\\', '/');
+            var dllEntry = zip.Entries.FirstOrDefault(en => Norm(en).EndsWith("/bins/trainer/" + MenyooDllInZip, StringComparison.OrdinalIgnoreCase))
+                ?? zip.Entries.FirstOrDefault(en => Norm(en).EndsWith("/bins/both/" + MenyooDllInZip, StringComparison.OrdinalIgnoreCase))
+                ?? zip.Entries.FirstOrDefault(en =>
+                {
+                    var name = Norm(en);
+                    return name.EndsWith("/" + MenyooDllInZip, StringComparison.OrdinalIgnoreCase)
+                        && !name.Contains("/bins/", StringComparison.OrdinalIgnoreCase)
+                        && !name.Contains("/" + MenyooStuffInZip + "/", StringComparison.OrdinalIgnoreCase);
+                })
+                ?? zip.Entries.FirstOrDefault(en =>
+                {
+                    var name = Norm(en);
+                    return name.Equals(MenyooDllInZip, StringComparison.OrdinalIgnoreCase)
+                        || name.EndsWith("/" + MenyooDllInZip, StringComparison.OrdinalIgnoreCase);
+                })
+                ?? throw new InvalidDataException(Localizer.T("The zip has no dxgi.dll."));
             var stuffEntries = zip.Entries
-                .Where(en => en.FullName.Replace('\\', '/').StartsWith(MenyooStuffInZip + "/", StringComparison.OrdinalIgnoreCase))
+                .Where(en => Norm(en).Contains("/" + MenyooStuffInZip + "/", StringComparison.OrdinalIgnoreCase)
+                             || Norm(en).StartsWith(MenyooStuffInZip + "/", StringComparison.OrdinalIgnoreCase))
                 .ToList();
             if (stuffEntries.Count == 0)
                 throw new InvalidDataException(Localizer.T("The zip has no menyooStuff folder."));
@@ -402,14 +419,25 @@ public partial class MainWindow
                     {
                         // Zip entry names may use '\' (zips made on Windows) or '/': work on the '/' form. The entry's
                         // own Name keeps the raw form, so the file's name and folder are taken from the normalized path.
-                        var normalized = entry.FullName.Replace('\\', '/');
+                        var normalized = Norm(entry);
                         if (normalized.EndsWith('/')) continue;   // a folder entry; the files create their folders
-                        var inside = normalized[(MenyooStuffInZip.Length + 1)..];       // e.g. "languages/en.json"
+                        var at = normalized.IndexOf("/" + MenyooStuffInZip + "/", StringComparison.OrdinalIgnoreCase);
+                        // after the "menyooStuff/" folder itself, wherever it sits (zip root or wrapper folder)
+                        var from = at >= 0 ? at + MenyooStuffInZip.Length + 2 : MenyooStuffInZip.Length + 1;
+                        if (from > normalized.Length) continue;
+                        var inside = normalized[from..];                                // e.g. "languages/en-US.json"
                         var split = inside.LastIndexOf('/');
                         var dir = split >= 0 ? inside[..split] : "";                    // e.g. "languages", or "" at the root
-                        var fileName = split >= 0 ? inside[(split + 1)..] : inside;     // e.g. "en.json"
+                        var fileName = split >= 0 ? inside[(split + 1)..] : inside;     // e.g. "en-US.json"
                         MenyooExtractEntry(entry, mods, Path.Combine(MenyooStuffName, dir.Replace('/', Path.DirectorySeparatorChar)), fileName);
                     }
+                    // The mod's own updater reads these two files from menyooStuff; write them when the release does
+                    // not ship them, so Update-Menyoo.cmd and the in-game update check know the version and mode.
+                    var stuffRoot = Path.Combine(mods, MenyooStuffName);
+                    var versionFile = Path.Combine(stuffRoot, "version.txt");
+                    if (!File.Exists(versionFile)) File.WriteAllText(versionFile, tag + Environment.NewLine);
+                    var modeFile = Path.Combine(stuffRoot, "install_mode.txt");
+                    if (!File.Exists(modeFile)) File.WriteAllText(modeFile, "trainer" + Environment.NewLine);
                     _config.MenyooInstalled[key] = tag;
                 }
                 catch (Exception ex) { errors.Add(MenyooRunnerName(key) + ": " + ex.Message); }
