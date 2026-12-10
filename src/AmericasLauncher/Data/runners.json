@@ -103,7 +103,7 @@
     "buildCommands": [],
     "exe": "",
     "launchArgs": "run \"{gameExe}\" --execute --console series-s",
-    "notes": "Prebuilt: Install last or Install old downloads the vodka-win64.zip of a release and unpacks it, then installs the D3D12 runtime the exe requires (scripts\\get-runtimes.ps1 -Components D3D12). Nothing is built. NVIDIA RTX only; on AMD use Larp-AMD. Mods load from the mods folder next to vodka.exe."
+    "notes": "Prebuilt: Install last or Install old downloads the vodka-win64.zip of a release and unpacks it, then installs the D3D12 runtime the exe requires (scripts\\get-runtimes.ps1 -Destination . -Components D3D12). Nothing is built. NVIDIA RTX only; on AMD use Larp-AMD. Mods load from the mods folder next to vodka.exe."
   },
   {
     "id": "nvidia",
