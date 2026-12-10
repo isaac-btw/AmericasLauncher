@@ -35,15 +35,17 @@ public partial class MainWindow
     private string LeilaExe => string.IsNullOrWhiteSpace(_config.LeilaFolder) ? "" : Path.Combine(_config.LeilaFolder, LeilaExeName);
     private bool LeilaInstalled => LeilaExe != "" && File.Exists(LeilaExe);
 
-    /// <summary>Installed: Leila by its leila.exe in the chosen folder; every other runner by its own check.</summary>
-    private bool RunnerInstalled(RunnerProfile p) => IsLeila(p) ? LeilaInstalled : _runners.IsInstalled(p);
+    /// <summary>Installed: Leila by its leila.exe, VODKA by its vodka.exe, every other runner by its own check.</summary>
+    private bool RunnerInstalled(RunnerProfile p) =>
+        IsLeila(p) ? LeilaInstalled : IsVodka(p) ? VodkaInstalled : _runners.IsInstalled(p);
 
     /// <summary>Leila shows Install last / Install old in place of Install / Update.</summary>
     private void UpdateLeilaButtons()
     {
         if (LeilaInstallLastButton == null) return;
         var leila = Selected is { } p && IsLeila(p);
-        InstallButton.Visibility = leila ? Visibility.Collapsed : Visibility.Visible;
+        var prebuilt = leila || (Selected is { } q && IsVodka(q));
+        InstallButton.Visibility = prebuilt ? Visibility.Collapsed : Visibility.Visible;
         LeilaInstallLastButton.Visibility = leila ? Visibility.Visible : Visibility.Collapsed;
         LeilaInstallOldButton.Visibility = leila ? Visibility.Visible : Visibility.Collapsed;
         var idle = !_leilaBusy && _launchCts == null;

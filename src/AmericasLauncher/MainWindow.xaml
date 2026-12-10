@@ -1084,6 +1084,12 @@
                             <Button x:Name="LeilaInstallOldButton" Style="{StaticResource SecondaryButton}" Content="Install old"
                                     Margin="10,0,0,0" Visibility="Collapsed" ToolTip="Pick an earlier release of leila.exe."
                                     Click="LeilaInstallOld_Click"/>
+                            <Button x:Name="VodkaInstallLastButton" Style="{StaticResource PatriotBlueButton}" Content="Install last"
+                                    Visibility="Collapsed" ToolTip="Downloads the newest vodka-win64.zip and unpacks it into the folder you choose."
+                                    Click="VodkaInstallLast_Click"/>
+                            <Button x:Name="VodkaInstallOldButton" Style="{StaticResource SecondaryButton}" Content="Install old"
+                                    Margin="10,0,0,0" Visibility="Collapsed" ToolTip="Pick an earlier release of vodka-win64.zip."
+                                    Click="VodkaInstallOld_Click"/>
                             <Button x:Name="LaunchButton"
                                     Style="{StaticResource PatriotRedButton}"
                                     Content="▶  Launch Game"
@@ -2466,6 +2472,29 @@
                                 </StackPanel>
                                 <TextBlock x:Name="MfgStatusText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,10,0,0"/>
                                 <TextBlock x:Name="MfgRunnersText" FontSize="12" Foreground="#E2E8F0" TextWrapping="Wrap" Margin="0,8,0,0" Text="Not installed for any runner."/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="20,16" Margin="0,16,0,0" VerticalAlignment="Stretch">
+                            <StackPanel>
+                                <TextBlock Text="Menyoo DX12 Trainer" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
+                                <TextBlock Text="Installs the Menyoo DX12 trainer (github.com/joeplenty/menyoo-dx12) into the mods folder of the runners you choose: its dxgi.dll goes in as MenyooDX12.dll and its menyooStuff folder (config, plugins, cards) is unpacked next to it. The runner's own dxgi.dll is not touched. In game, open the menu with F7."
+                                           FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button x:Name="MenyooInstallButton" Style="{StaticResource PatriotBlueButton}" Content="Install ▾" Margin="0,0,10,0" Click="MenyooInstallMenu_Click"/>
+                                    <Popup x:Name="MenyooInstallMenu" PlacementTarget="{Binding ElementName=MenyooInstallButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                                      <Border Background="#1A2030" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="10" Padding="8" Margin="0,4,0,0">
+                                        <StackPanel MinWidth="170">
+                                          <Button Style="{StaticResource SecondaryButton}" Content="Install" Margin="0,0,0,6" ToolTip="Downloads the newest release." Click="MenyooInstallLatest_Click"/>
+                                          <Button Style="{StaticResource SecondaryButton}" Content="Install old" ToolTip="Pick any release." Click="MenyooInstallOld_Click"/>
+                                        </StackPanel>
+                                      </Border>
+                                    </Popup>
+                                    <Button x:Name="MenyooCheckButton" Style="{StaticResource SecondaryButton}" Content="Check for updates" Margin="0,0,10,0" Click="MenyooCheck_Click"/>
+                                    <Button x:Name="MenyooGitHubButton" Style="{StaticResource SecondaryButton}" Content="GitHub" Margin="0,0,10,0" Click="MenyooGitHub_Click"/>
+                                    <Button x:Name="MenyooDeleteButton" Style="{StaticResource SecondaryButton}" Content="Delete" Click="MenyooDelete_Click"/>
+                                </StackPanel>
+                                <TextBlock x:Name="MenyooStatusText" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                                <TextBlock x:Name="MenyooRunnersText" FontSize="12" Foreground="#E2E8F0" TextWrapping="Wrap" Margin="0,8,0,0" Text="Not installed for any runner."/>
                             </StackPanel>
                         </Border>
                         <Border Background="#33EF4444" BorderBrush="#EF4444" BorderThickness="2" CornerRadius="12" Padding="20,16" Margin="0,16,0,0">

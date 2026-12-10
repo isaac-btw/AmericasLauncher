@@ -116,6 +116,7 @@ public partial class MainWindow
         if (ModsPathBox == null) return;
         RefreshWorldSmithPanel();
         RefreshMfgPanel();
+        RefreshMenyooPanel();
         _modsFolder = Path.Combine(VictoryHome(), "mods");
         try { Directory.CreateDirectory(_modsFolder); }
         catch (Exception)
