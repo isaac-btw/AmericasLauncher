@@ -209,6 +209,28 @@ public partial class MainWindow
     {
         try
         {
+            // GitHub's releases/latest endpoint identifies the stable latest release directly.
+            // It is more reliable than filtering releases?per_page when GitHub is inconsistent.
+            try
+            {
+                var latest = await GetCommunityApiAsync(CnfActive, "releases/latest");
+                var latestUrl = CommunityDownloadUrl(CnfActive, latest, SelectedCommunityPlatform);
+                if (latestUrl.Length > 0)
+                {
+                    _cnfLatestTag = JsonText(latest, "tag_name");
+                    _cnfLatestUrl = latestUrl;
+                    _cnfLatestUpdateUrl = CnfActive == CnfRunner.Community
+                        ? CommunityUpdateUrl(latest, latestUrl)
+                        : null;
+                    _cnfUnreachable = false;
+                    return true;
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+            {
+                // Fall through to the release list for prerelease/older stable compatibility.
+            }
+
             var releases = await GetCommunityApiAsync(CnfActive, "releases?per_page=30");
             if (releases.ValueKind == JsonValueKind.Array)
             {
