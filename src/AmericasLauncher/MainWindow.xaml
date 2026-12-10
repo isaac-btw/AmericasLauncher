@@ -1228,7 +1228,14 @@
                                     <!-- Game picture (xbs_logo_480.png from the Game Folder): a fixed slot above Quick Play -->
                                     <Border x:Name="QuickPlayImageCard" Grid.Row="0" Background="#E0212838" BorderBrush="#2E3A52" BorderThickness="1" CornerRadius="12" Padding="6">
                                         <Grid MinHeight="320">
-                                            <Image x:Name="QuickPlayImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            <Border Name="mask" Background="#E0212838" CornerRadius="7"/>
+
+                                            <StackPanel>
+                                                <StackPanel.OpacityMask>
+                                                    <VisualBrush Visual="{Binding ElementName=mask}"/>
+                                                </StackPanel.OpacityMask>
+                                                <Image x:Name="QuickPlayImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            </StackPanel>
                                             <TextBlock x:Name="QuickPlayImageHint" FontSize="12.5" Foreground="#94A3B8" TextWrapping="Wrap" TextAlignment="Center"
                                                        VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed"/>
                                         </Grid>
