@@ -21,6 +21,9 @@ jobs:
       - name: Build
         run: dotnet build src/AmericasLauncher/AmericasLauncher.csproj -c Release
 
+      - name: Test
+        run: dotnet test tests/AmericasLauncher.Tests/AmericasLauncher.Tests.csproj -c Release
+
       - name: Publish
         run: >
           dotnet publish src/AmericasLauncher/AmericasLauncher.csproj

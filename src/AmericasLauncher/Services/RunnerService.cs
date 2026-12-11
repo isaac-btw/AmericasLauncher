@@ -562,7 +562,6 @@ public sealed class RunnerService
             log("[!!] vcvars64.bat was not found and the MSVC / Windows SDK folders could not be used: the build may fail to find link.exe or msvcrt.lib.");
         else if (manualEnv != null)
             log("[..] vcvars64.bat was not found: using the MSVC and Windows SDK folders directly.");
-        var buildScript = Path.Combine(Path.GetTempPath(), "AmericasLauncher-build.cmd");
         // Vodka and VIctory-Bogdy both compile the same replacement HLSL shaders, which name a variable 'matrix'
         // (a reserved word in HLSL) and need a dxc that accepts -HV 2021.
         var isVodka = p.Id is "vodka" or "victory-bogdy";
@@ -576,63 +575,71 @@ public sealed class RunnerService
             // which may not accept -HV 2021.
             if (dxc != null) dxcLine = $"set \"DXC={dxc}\"";
         }
-        foreach (var command in p.BuildCommands)
+        var buildScript = ProcessLaunchHelper.CreateTempFilePath("AmericasLauncher-build", ".cmd");
+        try
         {
-            log($"> {command}");
-            // Run through a script file instead of one long "cmd /c" line: no quoting surprises with "(x86)" paths,
-            // vcvars' own noise ("The system cannot find the file specified.") is hidden, and a missing LIB is reported.
-            var lines = new List<string> { "@echo off", "chcp 65001 >NUL" };
-            if (dxcLine != null) lines.Add(dxcLine);
-            if (vcvars != null)
+            foreach (var command in p.BuildCommands)
             {
-                lines.Add("set \"VSCMD_SKIP_SENDTELEMETRY=1\"");
-                lines.Add($"call \"{vcvars}\" >NUL 2>&1");
-                lines.Add("if not defined LIB echo [!!] vcvars did not set LIB: the Windows SDK or C++ tools are not installed correctly.");
-            }
-            if (manualEnv is { } env)
-            {
-                lines.Add($"set \"LIB={env.Lib};%LIB%\"");
-                lines.Add($"set \"INCLUDE={env.Include};%INCLUDE%\"");
-            }
-            // The build commands use "rustup" and "cargo +toolchain", which only rustup's proxies understand. Put
-            // rustup's bin folder first so another cargo on PATH (Chocolatey, MSYS2, a standalone Rust) is not used.
-            lines.Add("set \"AL_CARGO_BIN=%USERPROFILE%\\.cargo\\bin\"");
-            lines.Add("if defined CARGO_HOME set \"AL_CARGO_BIN=%CARGO_HOME%\\bin\"");
-            lines.Add("if exist \"%AL_CARGO_BIN%\\rustup.exe\" set \"PATH=%AL_CARGO_BIN%;%PATH%\"");
-            // libmimalloc-sys writes a UTF-8 #include with an absolute Cargo registry path and no BOM.
-            if (isVodka) lines.Add("set \"CL=%CL% /source-charset:utf-8\"");
-            // vcvars64.bat can leave a non-zero ERRORLEVEL behind. A command such as "set" does not reset it, so the
-            // script would report that old error as a failed build. "ver" sets ERRORLEVEL back to 0 first.
-            lines.Add("ver >NUL");
-            lines.Add(command);
-            lines.Add("exit /b %ERRORLEVEL%");
-            await File.WriteAllLinesAsync(buildScript, lines, new System.Text.UTF8Encoding(false), ct);
+                log($"> {command}");
+                // Run through a script file instead of one long "cmd /c" line: no quoting surprises with "(x86)" paths,
+                // vcvars' own noise ("The system cannot find the file specified.") is hidden, and a missing LIB is reported.
+                var lines = new List<string> { "@echo off", "chcp 65001 >NUL" };
+                if (dxcLine != null) lines.Add(dxcLine);
+                if (vcvars != null)
+                {
+                    lines.Add("set \"VSCMD_SKIP_SENDTELEMETRY=1\"");
+                    lines.Add($"call \"{vcvars}\" >NUL 2>&1");
+                    lines.Add("if not defined LIB echo [!!] vcvars did not set LIB: the Windows SDK or C++ tools are not installed correctly.");
+                }
+                if (manualEnv is { } env)
+                {
+                    lines.Add($"set \"LIB={env.Lib};%LIB%\"");
+                    lines.Add($"set \"INCLUDE={env.Include};%INCLUDE%\"");
+                }
+                // The build commands use "rustup" and "cargo +toolchain", which only rustup's proxies understand. Put
+                // rustup's bin folder first so another cargo on PATH (Chocolatey, MSYS2, a standalone Rust) is not used.
+                lines.Add("set \"AL_CARGO_BIN=%USERPROFILE%\\.cargo\\bin\"");
+                lines.Add("if defined CARGO_HOME set \"AL_CARGO_BIN=%CARGO_HOME%\\bin\"");
+                lines.Add("if exist \"%AL_CARGO_BIN%\\rustup.exe\" set \"PATH=%AL_CARGO_BIN%;%PATH%\"");
+                // libmimalloc-sys writes a UTF-8 #include with an absolute Cargo registry path and no BOM.
+                if (isVodka) lines.Add("set \"CL=%CL% /source-charset:utf-8\"");
+                // vcvars64.bat can leave a non-zero ERRORLEVEL behind. A command such as "set" does not reset it, so the
+                // script would report that old error as a failed build. "ver" sets ERRORLEVEL back to 0 first.
+                lines.Add("ver >NUL");
+                lines.Add(command);
+                lines.Add("exit /b %ERRORLEVEL%");
+                await File.WriteAllLinesAsync(buildScript, lines, new System.Text.UTF8Encoding(false), ct);
 
-            var duplicateSymbols = false;
-            void BuildLog(string line)
-            {
-                if (line.Contains("LNK2005", StringComparison.Ordinal) || line.Contains("LNK1169", StringComparison.Ordinal))
-                    duplicateSymbols = true;
-                log(line);
-            }
+                var duplicateSymbols = false;
+                void BuildLog(string line)
+                {
+                    if (line.Contains("LNK2005", StringComparison.Ordinal) || line.Contains("LNK1169", StringComparison.Ordinal))
+                        duplicateSymbols = true;
+                    log(line);
+                }
 
-            var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, BuildLog, ct, buildEnv);
-            if (code != 0 && duplicateSymbols && buildEnv != null)
-            {
-                // The runner already defines the Agility SDK symbols (its source was not recognised): link without
-                // the launcher's exports object and use the runner's own runtime version.
-                log("[!!] Duplicate D3D12SDKVersion / D3D12SDKPath symbols: the runner exports them itself. Building again without the launcher's exports.");
-                buildEnv = null;
-                code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, log, ct, null);
+                var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, BuildLog, ct, buildEnv);
+                if (code != 0 && duplicateSymbols && buildEnv != null)
+                {
+                    // The runner already defines the Agility SDK symbols (its source was not recognised): link without
+                    // the launcher's exports object and use the runner's own runtime version.
+                    log("[!!] Duplicate D3D12SDKVersion / D3D12SDKPath symbols: the runner exports them itself. Building again without the launcher's exports.");
+                    buildEnv = null;
+                    code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, log, ct, null);
+                }
+                if (code != 0)
+                {
+                    log($"[!!] Command failed with exit code {code}.");
+                    if (code == 1181 || !DependencyService.HasWindowsSdk())
+                        log("[!!] LNK1181 means the linker cannot find a system library. Install \"Windows 11 SDK\" (or Windows 10 SDK) " +
+                            "with the Visual Studio Installer (Modify on Build Tools), then run Install / Update (or Build) again.");
+                    return false;
+                }
             }
-            if (code != 0)
-            {
-                log($"[!!] Command failed with exit code {code}.");
-                if (code == 1181 || !DependencyService.HasWindowsSdk())
-                    log("[!!] LNK1181 means the linker cannot find a system library. Install \"Windows 11 SDK\" (or Windows 10 SDK) " +
-                        "with the Visual Studio Installer (Modify on Build Tools), then run Install / Update (or Build) again.");
-                return false;
-            }
+        }
+        finally
+        {
+            try { if (File.Exists(buildScript)) File.Delete(buildScript); } catch { /* best effort */ }
         }
 
         if (!IsInstalled(p))

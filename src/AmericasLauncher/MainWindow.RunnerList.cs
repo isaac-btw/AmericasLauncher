@@ -98,6 +98,7 @@ public partial class MainWindow
             _config.SelectedRunnerId = profile.Id;
             _configService.Save(_config);
         }
+        UpdateLaunchProfileButtonState();
         UpdateRunnerLegendAndButtons(Selected);
         await RefreshVersionAsync();
     }

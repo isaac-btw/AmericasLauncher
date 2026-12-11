@@ -47,15 +47,23 @@ public sealed class ConfigService
     /// <summary>
     /// The runner list. It is read from Data\runners.json next to the exe; if that file is missing, unreadable or
     /// broken, the copy built into the exe is used and written back, so the launcher still starts (and repairs itself).
+    /// The user's own runners from custom-runners.json are added after it.
     /// </summary>
-    public static List<RunnerProfile> LoadProfiles()
+    public static List<RunnerProfile> LoadProfiles(bool includeUserRunners = true, Action<string>? reportError = null)
+    {
+        var profiles = LoadBuiltInProfiles();
+        if (includeUserRunners) RunnerRegistryService.AddUserRunners(profiles, RunnerRegistryService.UserRunnersFilePath, reportError);
+        return profiles;
+    }
+
+    private static List<RunnerProfile> LoadBuiltInProfiles()
     {
         var dataDir = Path.Combine(AppContext.BaseDirectory, "Data");
         var path = Path.Combine(dataDir, "runners.json");
         try
         {
-            var list = JsonSerializer.Deserialize<List<RunnerProfile>>(File.ReadAllText(path));
-            if (list is { Count: > 0 }) return list;
+            var list = RunnerRegistryService.ParseManifestJson(File.ReadAllText(path));
+            if (list.Count > 0) return list;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { }
 
@@ -68,7 +76,7 @@ public sealed class ConfigService
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         try
         {
-            return JsonSerializer.Deserialize<List<RunnerProfile>>(embedded) ?? new();
+            return RunnerRegistryService.ParseManifestJson(embedded);
         }
         catch (JsonException) { return new(); }
     }

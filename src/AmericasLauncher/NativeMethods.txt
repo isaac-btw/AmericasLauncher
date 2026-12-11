@@ -13,3 +13,5 @@ GetWindowRect
 MonitorFromWindow
 GetMonitorInfoW
 SetWindowPos
+GetStdHandle
+SetStdHandle

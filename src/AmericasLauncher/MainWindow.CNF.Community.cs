@@ -33,10 +33,7 @@ public partial class MainWindow
     private static async Task<JsonElement> GetCommunityApiAsync(CnfRunner runner, string path)
     {
         var api = runner switch { CnfRunner.Amd => AmdApi, CnfRunner.Gimzzy => GimzzyApi, _ => CommunityApi };
-        using var resp = await ApiHttp.GetAsync($"{api}/{path}");
-        resp.EnsureSuccessStatusCode();
-        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-        return doc.RootElement.Clone();
+        return await ReleaseApiService.Shared.GetJsonAsync($"{api}/{path}", runner == CnfRunner.Gimzzy ? ReleaseProvider.Gitea : ReleaseProvider.GitHub);
     }
 
     /// <summary>Prefer the explicit Windows NVIDIA name. Only a manual AMD selection may use a Radeon build.</summary>

@@ -54,6 +54,7 @@ public partial class MainWindow : Window
         LauncherUpdateStatusText.Text = $"Current version: v{version}";
 
         _config = _configService.Load();
+        ReleaseApiService.ConfigureToken(() => _config.GitHubToken);
         ApplySidebarState(animate: false);
         Loaded += (_, _) => StartSidebarGlow();
         _configService.SaveFailed += ConfigSaveFailed;
@@ -61,7 +62,8 @@ public partial class MainWindow : Window
         CnfCommunityFolderOverride = _config.CnfCommunityFolder;
         CnfAmdFolderOverride = _config.CnfAmdFolder;
         FoxHoundFolderOverride = _config.FoxHoundFolder;
-        _profiles = ConfigService.LoadProfiles();
+        _profiles = ConfigService.LoadProfiles(_config.EnableUserRunnerRegistry,
+            error => Loaded += (_, _) => ShowCustomRunnersError(error));
         foreach (var id in CustomIds)
         {
             var customProfile = _profiles.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
@@ -113,7 +115,9 @@ public partial class MainWindow : Window
         ApplyControllerNav();
         InitControllerNavigation();
         UpdateMissingPathsBanner();
+        UpdateLaunchProfileButtonState();
         UpdateCustomDirBoxes();
+        RefreshUserCustomRunnersUi();
         EnsureLogTimer();
 
 
@@ -1088,7 +1092,6 @@ public partial class MainWindow : Window
             var dlss = Get("DARNER_MENU_DLSS", "quality");
             NvSelectTag(NvDlssBox, dlss, "quality");
             NvSelectTag(NvXInputBox, dlss, "quality");
-            NvSelectTag(NvXInputBox, dlss, "quality");
             var fg = Get("DARNER_MENU_FRAMEGEN", "0");
             NvSelectTag(NvFramegenBox, fg == "1" ? "2" : fg, "0");   // "1" is from an older file: 2x
             NvSelectTag(NvFgTypeBox, Get("DARNER_MENU_FG_TYPE", "auto"), "auto");
@@ -1352,8 +1355,10 @@ public partial class MainWindow : Window
                 wanted.Add(("DARNER_MENU_S_OUT", NvSelectedTag(NvSOutBox), ""));
             }
             else
+            {
                 wanted.Add(("DARNER_MENU_RES", NvSelectedTag(NvXResBox), "1440"));
                 wanted.Add(("DARNER_ASPECT", NvSelectedTag(NvAspectBox), ""));
+            }
 
             wanted.AddRange(NvOtherWanted());
 
@@ -2484,6 +2489,7 @@ public partial class MainWindow : Window
         if (!ReferenceEquals(_launchCts, cts)) return;   // already ended
         _launchCts = null;
         _launchProfile = null;
+        _runningProcess?.Dispose();
         _runningProcess = null;
         SetLogInputSender(null);
         cts.Dispose();
@@ -2821,6 +2827,7 @@ public partial class MainWindow : Window
             }
 
             var options = _launchStore.Get(profile.Id);
+            var launchProfile = _config.RunnerProfiles.GetValueOrDefault(profile.Id);
             var process = await _launcher.Launch(
                 profile, _config.GameFolder, _config.GameExe, Log,
                 onExited: () =>
@@ -2833,7 +2840,9 @@ public partial class MainWindow : Window
                 consoleMode: ConsoleModeFor(profile),
                 resolution: ResolutionFor(profile),
                 gpu: SelectedGpu,
-                useRecommended: _config.UseRecommended);
+                useRecommended: _config.UseRecommended,
+                launchProfile: launchProfile,
+                syncProfileIni: _config.EnableLaunchProfileSync);
 
             // Stop was clicked just as the game process was being started: close it right away.
             if (!ReferenceEquals(_launchCts, cts))

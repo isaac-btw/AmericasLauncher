@@ -88,7 +88,7 @@ public sealed class RunnerProfile : INotifyPropertyChanged
         }
     }
 
-    /// <summary>The three Custom Runner slots: their names can be changed on the Launch page.</summary>
+    /// <summary>The three Custom Runner slots plus user-registered custom runners.</summary>
     [JsonIgnore]
     public bool IsCustom => Id.StartsWith("custom", StringComparison.OrdinalIgnoreCase);
     /// <summary>Starred on the Launch page (from AppConfig.FavoriteRunnerIds; set when the list is built).</summary>
@@ -119,9 +119,30 @@ public sealed class RunnerProfile : INotifyPropertyChanged
         || Id.Equals("foxhound", StringComparison.OrdinalIgnoreCase)
         || Id.Equals("revictory", StringComparison.OrdinalIgnoreCase);
 
+    [JsonIgnore]
+    public bool IsUserDefined { get; set; }
+
+    [JsonPropertyName("group")] public string Group { get; set; } = "launch";
+    [JsonPropertyName("delivery")] public RunnerDeliveryKind Delivery { get; set; } = RunnerDeliveryKind.GitBuild;
+
+    private string _gitUrl = "";
+    [JsonPropertyName("gitUrl")]
+    public string GitUrl
+    {
+        get => _gitUrl;
+        set => _gitUrl = value ?? "";
+    }
+
+    [JsonPropertyName("repoUrl")]
+    public string RepoUrl
+    {
+        get => string.IsNullOrWhiteSpace(_gitUrl) ? "" : _gitUrl;
+        set { if (!string.IsNullOrWhiteSpace(value)) _gitUrl = value; }
+    }
+
     /// <summary>Shows a "New" badge beside the name on the Launch page.</summary>
     [JsonPropertyName("isNew")] public bool IsNew { get; set; }
-    [JsonPropertyName("gitUrl")] public string GitUrl { get; set; } = "";
+
     [JsonPropertyName("branch")] public string? Branch { get; set; }
     [JsonPropertyName("dependencies")] public List<Dependency> Dependencies { get; set; } = new();
 
@@ -130,6 +151,12 @@ public sealed class RunnerProfile : INotifyPropertyChanged
 
     /// <summary>Path of the built executable, relative to the source folder.</summary>
     [JsonPropertyName("exe")] public string Exe { get; set; } = "";
+
+    [JsonPropertyName("release")] public ReleaseSourceSpec? Release { get; set; }
+    [JsonPropertyName("launch")] public RunnerLaunchSpec? Launch { get; set; }
+    [JsonPropertyName("config")] public RunnerConfigSpec? Config { get; set; }
+    [JsonPropertyName("healthChecks")] public RunnerHealthCheckSpec? HealthChecks { get; set; }
+    [JsonPropertyName("isolation")] public RunnerIsolationSpec? Isolation { get; set; }
 
     /// <summary>Recommended settings by graphics card: "amd", "nvidia", or "both" when the project names no difference.</summary>
     [JsonPropertyName("recommended")] public Dictionary<string, RecommendedPreset> Recommended { get; set; } = new();
@@ -141,17 +168,36 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     /// <summary>The card the runner is best with, from its "Best with ..." note; AMD when unknown.</summary>
     [JsonIgnore] public string DefaultGpu =>
         (Notes ?? "").Contains("Nvidia", StringComparison.OrdinalIgnoreCase) ? "nvidia" : "amd";
-   
+
     /// <summary>Arguments for the built executable. Supports {gameFolder} and {gameExe}.</summary>
     [JsonPropertyName("launchArgs")] public string LaunchArgs { get; set; } = "";
 
-    /// <summary>True when the runner can choose between Xbox Series S and Series X (all VIctory forks and XCL).</summary>
-    [JsonIgnore] public bool SupportsConsole => UsesConsoleEnv || LaunchArgs.Contains("--execute");
+    /// <summary>True when the runner can choose between Xbox Series S and Series X (manifest strategy or VIctory/XCL heuristic).</summary>
+    [JsonIgnore] public bool SupportsConsole =>
+        Launch is { ConsoleStrategy: not ConsoleStrategy.None } || UsesConsoleEnv || LaunchArgs.Contains("--execute");
 
     /// <summary>XCL picks the console from the XCL_DEVICE_TYPE environment variable; VIctory forks use --console.</summary>
-    [JsonIgnore] public bool UsesConsoleEnv => string.Equals(Id, "xcl", StringComparison.OrdinalIgnoreCase);
+    [JsonIgnore] public bool UsesConsoleEnv =>
+        Launch?.ConsoleStrategy == ConsoleStrategy.Env || string.Equals(Id, "xcl", StringComparison.OrdinalIgnoreCase);
 
     [JsonPropertyName("notes")] public string? Notes { get; set; }
+
+    /// <summary>Synchronizes legacy top-level properties with v2 nested spec objects.</summary>
+    public void Normalize()
+    {
+        if (Launch != null)
+        {
+            if (string.IsNullOrWhiteSpace(Exe) && !string.IsNullOrWhiteSpace(Launch.Exe))
+                Exe = Launch.Exe;
+            else if (string.IsNullOrWhiteSpace(Launch.Exe) && !string.IsNullOrWhiteSpace(Exe))
+                Launch.Exe = Exe;
+
+            if (string.IsNullOrWhiteSpace(LaunchArgs) && !string.IsNullOrWhiteSpace(Launch.Args))
+                LaunchArgs = Launch.Args;
+            else if (string.IsNullOrWhiteSpace(Launch.Args) && !string.IsNullOrWhiteSpace(LaunchArgs))
+                Launch.Args = LaunchArgs;
+        }
+    }
 
     public override string ToString() => Name;
 }

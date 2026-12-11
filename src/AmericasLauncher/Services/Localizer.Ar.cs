@@ -1524,5 +1524,9 @@ Install Stable ||| تثبيت الإصدار المستقر
 Install Experimental ||| تثبيت الإصدار التجريبي
 The commit of the latest GitHub release (recommended). ||| الالتزام الخاص بأحدث إصدار على GitHub (موصى به).
 The latest commit of the development branch. May be unstable. ||| أحدث التزام في فرع التطوير. قد يكون غير مستقر.
+Additional Custom Runners ||| مشغّلات مخصصة إضافية
+Add Custom Runner... ||| إضافة مشغّل مخصص...
+Launch Profile... ||| ملف التشغيل...
+Configure stream_budget, wave_lanes, Ray Tracing, and console target synced to options.ini / settings.ini. ||| ضبط stream_budget وwave_lanes وتتبّع الأشعة ونوع الكونسول، مع مزامنتها إلى options.ini / settings.ini.
 """;
 }

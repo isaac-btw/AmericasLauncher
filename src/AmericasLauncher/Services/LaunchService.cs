@@ -16,6 +16,7 @@ public sealed class LaunchService
         RunnerProfile p, string gameFolder, string gameExe, Action<string> log,
         Action? onExited = null, CancellationToken ct = default,
         RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true,
+        RunnerLaunchProfile? launchProfile = null, bool syncProfileIni = true,
         string resolution = "default")
     {
         var exe = RunnerService.ExePath(p);
@@ -24,6 +25,11 @@ public sealed class LaunchService
         if (!File.Exists(gameExe)) throw new FileNotFoundException("Game exe not found.", gameExe);
 
         var workDir = Path.GetDirectoryName(exe)!;
+
+        if (syncProfileIni && launchProfile != null)
+        {
+            RunnerProfileSyncService.ApplyBeforeLaunch(p, launchProfile, RunnerService.SourceDir(p), null, log);
+        }
 
         // Windows 10: the runner needs the D3D12 Agility SDK (AgilityService).
         if (AgilityService.Needed)
@@ -81,12 +87,12 @@ public sealed class LaunchService
             log($"Your launch options for {p.Name}: {userOptions.Env.Count} environment variable(s)" +
                 (string.IsNullOrWhiteSpace(userOptions.ExtraArgs) ? "" : $", extra arguments: {userOptions.ExtraArgs.Trim()}"));
 
-        // Start the game itself.
-        // The game's output goes straight into a log file (cmd redirects it), NOT through a pipe owned by the launcher.
+        // Start the game itself, without cmd.exe, so '&', '%' and parentheses in paths or arguments are never
+        // read as shell syntax. Its output goes straight into a log file, NOT through a pipe owned by the launcher.
         // With a pipe, a slow reader (the launcher's UI) fills the small pipe buffer and the game's logging threads
         // block inside victory.exe. A file never blocks the game, and the game also survives the launcher closing.
         ct.ThrowIfCancellationRequested();
-        var args = FormatArgs(LaunchOptionsService.ComposeArgs(p.LaunchArgs, options), gameFolder, gameExe);
+        var args = ProcessLaunchHelper.FormatLaunchArguments(p.LaunchArgs, gameFolder, gameExe, options.ExtraArgs);
         var envConsole = (p.UsesConsoleEnv && consoleMode != "off")
             ? (consoleMode == "s" ? "lockhart" : "anaconda")
             : null;
@@ -101,17 +107,14 @@ public sealed class LaunchService
 
         var psi = new ProcessStartInfo
         {
-            FileName = Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe",
-            Arguments = "/d /c \"\"%AL_EXE%\" %AL_ARGS% >>\"%AL_LOG%\" 2>&1\"",
+            FileName = exe,
+            Arguments = args,
             WorkingDirectory = workDir,
             UseShellExecute = false,
             CreateNoWindow = true,
             RedirectStandardInput = true   // the Launch log's input box writes to the game
         };
         LaunchOptionsService.Apply(psi.Environment, env);
-        psi.Environment["AL_EXE"] = exe;
-        psi.Environment["AL_ARGS"] = args;
-        psi.Environment["AL_LOG"] = GameLogPath;
         if (envConsole != null) psi.Environment["XCL_DEVICE_TYPE"] = envConsole;
 
         var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
@@ -131,7 +134,7 @@ public sealed class LaunchService
             catch { /* ignore if window already closed */ }
         };
 
-        if (!process.Start())
+        if (!ProcessLaunchHelper.StartWithOutputToFile(process, GameLogPath))
         {
             process.Dispose();
             throw new InvalidOperationException("Failed to start the process.");
@@ -160,9 +163,4 @@ public sealed class LaunchService
         }
         catch { /* the log is only a convenience; never affect the game */ }
     }
-
-    private static string FormatArgs(string template, string gameFolder, string gameExe) =>
-        template
-            .Replace("{gameFolder}", gameFolder.TrimEnd('\\', '/'))
-            .Replace("{gameExe}", gameExe);
 }

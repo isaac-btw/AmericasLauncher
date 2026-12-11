@@ -51,30 +51,37 @@ public partial class MainWindow
         SyncPageRunnerStates();   // its card and panel on the Launch page
     }
 
-    private static async Task<System.Text.Json.JsonElement> GetReVIctoryApiAsync(string path)
-    {
-        using var resp = await ApiHttp.GetAsync($"https://api.github.com/repos/{ReVIctoryRepo}/{path}");
-        resp.EnsureSuccessStatusCode();
-        using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-        return doc.RootElement.Clone();
-    }
+    private static async Task<System.Text.Json.JsonElement> GetReVIctoryApiAsync(string path) =>
+        await ReleaseApiService.Shared.GetJsonAsync($"https://api.github.com/repos/{ReVIctoryRepo}/{path}", ReleaseProvider.GitHub);
 
     /// <summary>The victory.exe asset of a release ("" when the release has none).</summary>
-    private static string ReVIctoryAssetUrl(System.Text.Json.JsonElement release)
+    private static (string Url, string? Sha256) ReVIctoryAssetInfo(System.Text.Json.JsonElement release)
     {
-        if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != System.Text.Json.JsonValueKind.Array) return "";
+        if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != System.Text.Json.JsonValueKind.Array) return ("", null);
         foreach (var asset in assets.EnumerateArray())
             if (string.Equals(JsonText(asset, "name"), ReVIctoryExeName, StringComparison.OrdinalIgnoreCase))
-                return JsonText(asset, "browser_download_url");
-        return "";
+            {
+                var digest = JsonText(asset, "digest");
+                var sha = digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) ? digest[7..].ToLowerInvariant() : null;
+                return (JsonText(asset, "browser_download_url"), sha);
+            }
+        return ("", null);
+    }
+
+    private static string ReVIctoryAssetUrl(System.Text.Json.JsonElement release) => ReVIctoryAssetInfo(release).Url;
+
+    private static async Task<(string Tag, string Url, string? Sha256)> GetLatestReVIctoryWithHashAsync()
+    {
+        var release = await GetReVIctoryApiAsync("releases/latest");
+        var tag = JsonText(release, "tag_name");
+        var (url, sha) = ReVIctoryAssetInfo(release);
+        if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException($"the latest release has no {ReVIctoryExeName}.");
+        return (tag, url, sha);
     }
 
     private static async Task<(string Tag, string Url)> GetLatestReVIctoryAsync()
     {
-        var release = await GetReVIctoryApiAsync("releases/latest");
-        var tag = JsonText(release, "tag_name");
-        var url = ReVIctoryAssetUrl(release);
-        if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException($"the latest release has no {ReVIctoryExeName}.");
+        var (tag, url, _) = await GetLatestReVIctoryWithHashAsync();
         return (tag, url);
     }
 
@@ -174,25 +181,17 @@ public partial class MainWindow
         }
 
         var target = Path.Combine(_config.GameFolder, ReVIctoryExeName);
-        var part = target + ".part";
         _reviBusy = true;
         _reviNote = "Downloading victory.exe...";
         UpdateReVIctoryState();
         try
         {
             string tag, url;
-            if (releaseTag == null || downloadUrl == null) (tag, url) = await GetLatestReVIctoryAsync();
+            string? sha256 = null;
+            if (releaseTag == null || downloadUrl == null) (tag, url, sha256) = await GetLatestReVIctoryWithHashAsync();
             else (tag, url) = (releaseTag, downloadUrl);
 
-            using (var resp = await NvidiaHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
-            {
-                resp.EnsureSuccessStatusCode();
-                await using var input = await resp.Content.ReadAsStreamAsync();
-                await using var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None);
-                await input.CopyToAsync(output);
-            }
-            if (File.Exists(target)) File.Delete(target);
-            File.Move(part, target);
+            await ReleaseApiService.Shared.DownloadFileAsync(url, target, sha256);
 
             _config.ReVIctoryFolder = _config.GameFolder;
             _config.ReVIctoryTag = tag;
@@ -205,7 +204,6 @@ public partial class MainWindow
         }
         finally
         {
-            try { if (File.Exists(part)) File.Delete(part); } catch (IOException) { }
             _reviBusy = false;
             UpdateReVIctoryState();
         }

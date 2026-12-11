@@ -1525,5 +1525,9 @@ Install Stable ||| Встановити стабільну
 Install Experimental ||| Встановити експериментальну
 The commit of the latest GitHub release (recommended). ||| Коміт останнього релізу на GitHub (рекомендовано).
 The latest commit of the development branch. May be unstable. ||| Останній коміт гілки розробки. Може бути нестабільним.
+Additional Custom Runners ||| Додаткові власні ранери
+Add Custom Runner... ||| Додати власний ранер...
+Launch Profile... ||| Профіль запуску...
+Configure stream_budget, wave_lanes, Ray Tracing, and console target synced to options.ini / settings.ini. ||| Налаштувати stream_budget, wave_lanes, трасування променів і цільову консоль із синхронізацією в options.ini / settings.ini.
 """;
 }

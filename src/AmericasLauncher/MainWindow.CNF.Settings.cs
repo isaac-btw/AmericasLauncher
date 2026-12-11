@@ -463,20 +463,16 @@ public partial class MainWindow
         var exe = Path.GetFullPath(Path.Combine(folder, "bin", "larp.exe"));
         foreach (var process in Process.GetProcessesByName("larp"))
         {
-            try
+            using (process)
             {
-                if (!string.Equals(process.MainModule?.FileName, exe, StringComparison.OrdinalIgnoreCase))
-                    continue;
-                onMatch?.Invoke(process);
-                return true;
-            }
-            catch (Exception)
-            {
-                return true;
-            }
-            finally
-            {
-                process.Dispose();
+                var running = ProcessLaunchHelper.IsRunningOrUnreadable(() =>
+                {
+                    if (process.HasExited || !string.Equals(process.MainModule?.FileName, exe, StringComparison.OrdinalIgnoreCase))
+                        return false;
+                    onMatch?.Invoke(process);
+                    return true;
+                });
+                if (running) return true;
             }
         }
         return false;

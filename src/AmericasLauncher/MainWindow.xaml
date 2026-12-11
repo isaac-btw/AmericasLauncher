@@ -1007,6 +1007,9 @@
                                                 <Button x:Name="RunnerGithubButton" Style="{StaticResource LinkAction}" Height="28" Padding="8,0" FontSize="{StaticResource Type.Small}" Content="GitHub"
                                                         ToolTip="Open this runner's GitHub page in your browser."
                                                         Click="RunnerGithub_Click"/>
+                                                <Button x:Name="LaunchProfileButton" Style="{StaticResource LinkAction}" Height="28" Padding="8,0" FontSize="{StaticResource Type.Small}" Tag="Internal" Content="Launch Profile..."
+                                                        ToolTip="Configure stream_budget, wave_lanes, Ray Tracing, and console target synced to options.ini / settings.ini."
+                                                        Click="EditLaunchProfile_Click"/>
                                                 <Button x:Name="PageRunnerReleasesButton" Style="{StaticResource LinkAction}" Height="28" Padding="8,0" FontSize="{StaticResource Type.Small}" Content="Releases page"
                                                         Visibility="Collapsed" Click="PageRunnerReleases_Click"/>
                                                 <!-- Its page keeps the settings and the install menu -->
@@ -3204,6 +3207,34 @@
                                                        Foreground="{DynamicResource Text.Muted}"
                                                        Margin="0,8,0,0"/>
                                         </StackPanel>
+                                        </StackPanel>
+                                    </Expander>
+                                </Border>
+
+                                <!-- Any number of further runners, kept in custom-runners.json -->
+                                <Border x:Name="UserCustomRunnersSection" Style="{StaticResource SettingsGroupRow}">
+                                    <Expander Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
+                                        <Expander.Header>
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Left" Style="{StaticResource SettingsIconTile}"><TextBlock Text="&#xE710;" Style="{StaticResource SettingsIconGlyph}"/></Border>
+                                                <TextBlock Text="Additional Custom Runners" Style="{StaticResource SettingsRowTitle}" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Expander.Header>
+                                        <StackPanel Margin="0,12,0,0">
+                                            <ItemsControl x:Name="UserCustomRunnersList">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <DockPanel Margin="0,0,0,8">
+                                                            <Button DockPanel.Dock="Right" Content="Remove" Tag="{Binding}" Style="{StaticResource SecondaryButton}" Padding="12,5" Margin="10,0,0,0" Click="RemoveUserCustomRunner_Click"/>
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Name}" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
+                                                                <TextBlock Text="{Binding GitUrl}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}"/>
+                                                            </StackPanel>
+                                                        </DockPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <Button x:Name="AddUserCustomRunnerButton" Content="Add Custom Runner..." HorizontalAlignment="Left" Style="{StaticResource PatriotBlueButton}" Padding="14,6" Click="AddUserCustomRunner_Click"/>
                                         </StackPanel>
                                     </Expander>
                                 </Border>

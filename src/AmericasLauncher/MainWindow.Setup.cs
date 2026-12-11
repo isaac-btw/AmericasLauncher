@@ -328,7 +328,7 @@ public partial class MainWindow
 
         // CNF is one more entry in the list; choosing it asks which CNF version (PickCnfQuickRunner).
         var items = new List<object> { new CnfListItem() };   // CNF first
-        items.AddRange(_profiles.Where(p => !p.IsCustom));   // Custom Runners are not offered in Quick Play
+        items.AddRange(_profiles.Where(p => !p.IsCustom && !p.IsUserDefined));   // Custom Runners are not offered in Quick Play
         var list = new ListBox
         {
             ItemsSource = items, DisplayMemberPath = "Name", Background = Themed("Surface.Field"), Foreground = Themed("Text.Heading"),

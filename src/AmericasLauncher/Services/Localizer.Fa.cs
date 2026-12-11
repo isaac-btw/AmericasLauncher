@@ -1279,5 +1279,10 @@ UI design by ||| طراحی رابط کاربری توسط
 Open its page: settings, updates and the log. ||| صفحهٔ آن را باز می‌کند: تنظیمات، به‌روزرسانی‌ها و گزارش.
 Game Settings ||| تنظیمات بازی
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| نسخه کنسولی که اینجا انتخاب می‌کنید ذخیره می‌شود و اجراهای بعدی مستقیماً همان کنسول را راه‌اندازی می‌کنند. بعداً می‌توانید این گزینه را از تنظیمات بالا سمت راست Quick Play تغییر دهید.
+Additional Custom Runners ||| اجراکننده‌های سفارشی بیشتر
+Add Custom Runner... ||| افزودن اجراکنندهٔ سفارشی...
+Remove ||| حذف
+Launch Profile... ||| پروفایل اجرا...
+Configure stream_budget, wave_lanes, Ray Tracing, and console target synced to options.ini / settings.ini. ||| تنظیم stream_budget، wave_lanes، رهگیری پرتو و کنسول هدف همگام‌سازی‌شده با options.ini / settings.ini.
 """;
 }
