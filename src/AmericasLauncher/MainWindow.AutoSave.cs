@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.IO;
-using System.IO.Compression;
 using System.Windows;
 using System.Windows.Controls;
 using AmericasLauncher.Services;
@@ -8,9 +7,9 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Auto Save: the save zips of the saves folder in the GitHub repository. Install puts a chosen save into the saves
-/// folder of Darner and/or the Victory based runners (data\TITLE_ID\saves). The first Install keeps the current saves
-/// folder as saves.old; Re-Save deletes the saves folder and renames saves.old back to saves.
+/// Auto Save: GitHub and local zip snapshots become independent profiles for each runner. Switching profiles keeps
+/// the outgoing live saves and restores that profile's last state. The first Install also keeps the original saves.old
+/// backup; Re-Save restores that initial backup.
 /// </summary>
 public partial class MainWindow
 {
@@ -47,6 +46,9 @@ public partial class MainWindow
 
     private static string AutoSaveBackupPath(string saves) =>
         Path.Combine(Path.GetDirectoryName(saves)!, AutoSaveBackupName);
+
+    private static string AutoSaveProfileRoot(string label) =>
+        Path.Combine(LocalSavesRoot, "profiles", label);
 
     /// <summary>True when a runner's saves.old backup exists, so Re-Save has something to bring back.</summary>
     private static bool AutoSaveHasBackup()
@@ -222,7 +224,7 @@ public partial class MainWindow
             if (targets.Count == 0) return;
         }
 
-        // 3) Download the zip and put its saves folder in place of the current one.
+        // 3) Download the seed zip and switch this runner to the selected persistent profile.
         _autoSaveBusy = true;
         UpdateAutoSaveButtons();
         var zipPath = Path.Combine(Path.GetTempPath(), "AmericasLauncher-save.zip");
@@ -244,7 +246,9 @@ public partial class MainWindow
             foreach (var label in targets)
             {
                 var saves = AutoSaveSavesFolder(label)!;
-                await Task.Run(() => ReplaceSavesFolder(zipPath, saves));
+                var currentProfile = _config.AutoSaveInstalled.TryGetValue(label, out var current) ? current : null;
+                await Task.Run(() => AutoSaveProfiles.Activate(
+                    saves, AutoSaveProfileRoot(label), currentProfile, save.Name, zipPath));
                 _config.AutoSaveInstalled[label] = save.Name;
                 done.Add(label);
             }
@@ -361,48 +365,4 @@ public partial class MainWindow
         Directory.Move(temp, backup);
     }
 
-    /// <summary>
-    /// Extracts the "saves" folder of the zip and puts it in place of the given saves folder. The zip is unpacked
-    /// beside it first, so a broken zip leaves the current saves folder as it was.
-    /// </summary>
-    private static void ReplaceSavesFolder(string zipPath, string saves)
-    {
-        var staging = saves + ".new";
-        if (Directory.Exists(staging)) Directory.Delete(staging, true);
-        Directory.CreateDirectory(staging);
-        try
-        {
-            var root = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
-            var files = 0;
-            using var zip = ZipFile.OpenRead(zipPath);
-            foreach (var entry in zip.Entries)
-            {
-                // Some zips were made on Windows and use backslashes.
-                var name = entry.FullName.Replace('\\', '/');
-                if (!name.StartsWith("saves/", StringComparison.OrdinalIgnoreCase)) continue;
-                var relative = name["saves/".Length..];
-                if (relative.Length == 0) continue;
-                var target = Path.GetFullPath(Path.Combine(staging, relative.Replace('/', Path.DirectorySeparatorChar)));
-                if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("Unsafe path in the save: " + entry.FullName);
-                if (name.EndsWith('/'))
-                {
-                    Directory.CreateDirectory(target);
-                    continue;
-                }
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                entry.ExtractToFile(target, overwrite: true);
-                files++;
-            }
-            // Never delete the current saves for an empty or wrongly packed zip.
-            if (files == 0) throw new InvalidDataException("The save zip has no saves folder.");
-        }
-        catch
-        {
-            if (Directory.Exists(staging)) Directory.Delete(staging, true);
-            throw;
-        }
-        if (Directory.Exists(saves)) Directory.Delete(saves, true);
-        Directory.Move(staging, saves);
-    }
 }

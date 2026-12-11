@@ -13,7 +13,7 @@ using Microsoft.Win32;
 namespace AmericasLauncher;
 
 // Export and Import of saves on this PC. A local save is a zip in %LOCALAPPDATA%\AmericasLauncher\saves named
-// saves.<name>.zip. It shows in the Auto Save list next to the GitHub saves, and Install takes it from there.
+// saves.<name>.zip. It shows in the Auto Save list next to the GitHub saves, and Install uses it to seed a profile.
 public partial class MainWindow
 {
     private const string LocalSavePrefix = "saves.";
@@ -119,6 +119,8 @@ public partial class MainWindow
         for (var n = 2; File.Exists(zipPath); n++)
             zipPath = Path.Combine(LocalSavesRoot, LocalSavePrefix + stem + "-" + n + ".zip");
 
+        var profileName = Path.GetFileNameWithoutExtension(zipPath)[LocalSavePrefix.Length..];
+        var currentProfile = _config.AutoSaveInstalled.TryGetValue(chosen, out var current) ? current : null;
         _autoSaveBusy = true;
         UpdateAutoSaveButtons();
         try
@@ -126,9 +128,12 @@ public partial class MainWindow
             await Task.Run(() =>
             {
                 Directory.CreateDirectory(LocalSavesRoot);
+                AutoSaveProfiles.Snapshot(saves, AutoSaveProfileRoot(chosen), currentProfile);
                 WriteSaveZip(saves, zipPath);
             });
-            AutoSaveInfoText.Text = string.Format(Localizer.T("Exported {0}."), Path.GetFileNameWithoutExtension(zipPath)[LocalSavePrefix.Length..]);
+            _config.AutoSaveInstalled[chosen] = profileName;
+            _configService.Save(_config);
+            AutoSaveInfoText.Text = string.Format(Localizer.T("Exported {0}."), profileName);
         }
         catch (Exception ex)
         {
