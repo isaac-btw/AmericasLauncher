@@ -561,6 +561,8 @@ public partial class MainWindow : Window
         NvidiaFramegenButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning && installed;
         NvidiaStopButton.IsEnabled = _nvidiaRunning;
         NvidiaPreloadButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning && installed;
+        NvidiaUninstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+        NvidiaUninstallButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning;
         SetPagePill(NvidiaPill, NvidiaPillDot, NvidiaLineDot, _nvidiaRunning, _nvidiaBusy, installed);
         SyncPageRunnerStates();   // its card and panel on the Launch page
     }
@@ -1960,6 +1962,106 @@ public partial class MainWindow : Window
         {
             LocBox.Show($"Failed to delete {profile.Name}: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private bool _uninstallInProgress;
+
+    private async Task ConfirmUninstallAsync(string name, string? dir, string[]? entryPoints, Action clearInstallRecord)
+    {
+        if (_uninstallInProgress || string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return;
+
+        var protectedGameFolder = _config.GameFolder;
+        var detail = entryPoints == null
+            ? "This removes the installation, keeping the data, saves, mods, and settings folders and known settings files."
+            : "This removes only the runner’s executable or launch scripts. Other files are kept.";
+        var answer = LocBox.Show(
+            $"Uninstall {name}?\n\n{detail}\n\nLocation:\n{dir}",
+            "Uninstall",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return;
+
+        _uninstallInProgress = true;
+        var wasEnabled = IsEnabled;
+        IsEnabled = false;
+        try
+        {
+            await Task.Run(() =>
+            {
+                if (entryPoints == null) RunnerUninstall.RemoveManagedInstall(dir, protectedGameFolder);
+                else RunnerUninstall.RemoveEntryPoints(dir, entryPoints);
+            });
+            clearInstallRecord();
+            IsEnabled = wasEnabled;
+            await RefreshStorageAsync();
+            await RefreshVersionAsync();
+            await CheckAllRunnersHealthAsync();
+            UpdatePageRunnerUi();
+        }
+        catch (Exception ex)
+        {
+            IsEnabled = wasEnabled;
+            LocBox.Show($"Could not finish uninstalling {name}: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsEnabled = wasEnabled;
+            _uninstallInProgress = false;
+        }
+    }
+
+    private Task UninstallDarnerAsync()
+    {
+        if (!NvidiaInstalled || _nvidiaBusy || _nvidiaRunning) return Task.CompletedTask;
+        // Darner shares the base game's directory; its installer adds only this executable.
+        return ConfirmUninstallAsync("Darner", Path.GetDirectoryName(NvidiaExe), [Path.GetFileName(NvidiaExe)], () =>
+        {
+            _config.NvidiaTag = "";
+            _configService.Save(_config);
+            UpdateNvidiaState();
+        });
+    }
+
+    private async void NvidiaUninstall_Click(object sender, RoutedEventArgs e) => await UninstallDarnerAsync();
+
+    private async void Uninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } profile || _launchCts != null || Progress.IsIndeterminate || IsMiniXs(profile)) return;
+        if (profile.IsPageRunner)
+        {
+            if (!PageRunnerInstalled(profile) || PageRunnerBusy(profile) || PageRunnerRunning(profile)) return;
+            if (IsNvidiaProfile(profile))
+            {
+                await UninstallDarnerAsync();
+                return;
+            }
+            var exe = PageRunnerFiles(profile).Exe;
+            var fox = IsFoxHound(profile);
+            if (!fox && !IsReVIctory(profile)) return;
+            // ReVIctory installs one executable into the base game folder. For a custom
+            // FoxHound folder we can't identify which other files belong to the archive.
+            string[]? entryPoints = fox && string.IsNullOrWhiteSpace(FoxHoundFolderOverride)
+                ? null : [Path.GetFileName(exe)];
+            await ConfirmUninstallAsync(profile.Name, Path.GetDirectoryName(exe), entryPoints, () =>
+            {
+                if (fox) _config.FoxHoundTag = "";
+                else _config.ReVIctoryTag = "";
+                _configService.Save(_config);
+                SyncPageRunnerStates();
+            });
+            return;
+        }
+
+        if (!_runners.IsInstalled(profile) || RunnerService.GetRunnerCpuTime(profile).Count > 0) return;
+        var folder = RunnerUninstall.ManagedChild(Path.Combine(RunnerService.EffectiveRunnersRoot, "sources"), profile.Id);
+        if (folder == null) return;
+        await ConfirmUninstallAsync(profile.Name, folder, null, () =>
+        {
+            _config.InstalledVersions.Remove(profile.Id);
+            _configService.Save(_config);
+            SyncCardInstallState(profile, installed: false);
+            LoadLaunchOptionsEditor();
+        });
     }
 
     /// <summary>Deletes a CNF runner's whole folder from Installed Runners and clears its recorded tag.</summary>

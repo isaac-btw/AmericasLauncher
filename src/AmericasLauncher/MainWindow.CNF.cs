@@ -247,6 +247,8 @@ public partial class MainWindow
         CnfInstallOldButton.Content = Localizer.T("Select Version (+ Pre-Release)");
         CnfInstallLastButton.Content = Localizer.T("Stable Last");
         CnfCheckButton.IsEnabled = !_cnfBusy && !_cnfRunning;
+        CnfUninstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+        CnfUninstallButton.IsEnabled = !_cnfBusy && !_cnfRunning && !_cnfConfiguring;
         if (CnfSetDefaultFolderButton != null)
             CnfSetDefaultFolderButton.Visibility = string.IsNullOrWhiteSpace(CnfActiveFolderOverride) ? Visibility.Collapsed : Visibility.Visible;
         if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
@@ -257,6 +259,32 @@ public partial class MainWindow
         UpdateCnfCards(hasUpdate);
         // The error guide is for LarpCity only (the Community runner).
         CnfErrorFixButton.Visibility = CnfActive == CnfRunner.Community ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async void CnfUninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (_cnfBusy || _cnfRunning || _cnfConfiguring || !CnfInstalled) return;
+        var runner = CnfActive;
+        var folder = CnfFolderFor(runner);
+        // Relocated installs can share a folder with other files. Gimzzy also stores settings
+        // directly in its install root, so remove only its known launcher entry point.
+        var entryPointsOnly = !string.IsNullOrWhiteSpace(CnfActiveFolderOverride) || runner == CnfRunner.Gimzzy;
+        string[] cnfEntryPoints = runner == CnfRunner.Gimzzy
+            ? ["play.cmd"]
+            : [Path.Combine("bin", "larp.exe"), "series-s.cmd", "series-x.cmd"];
+        await ConfirmUninstallAsync(CnfDisplayName(runner), folder, entryPointsOnly ? cnfEntryPoints : null, () =>
+        {
+            if (runner == CnfRunner.Community) _config.CnfCommunityTag = "";
+            else if (runner == CnfRunner.Amd) _config.CnfAmdTag = "";
+            else if (runner == CnfRunner.Gimzzy) _config.CnfGimzzyTag = "";
+            else
+            {
+                _config.CnfTag = "";
+                _config.CnfFixTag = "";
+            }
+            _configService.Save(_config);
+            UpdateCnfState();
+        });
     }
 
     private static async Task<System.Text.Json.JsonElement> GetCnfApiAsync(string path)

@@ -277,7 +277,8 @@ public partial class MainWindow
 
     private void ApplyPageRunnerUi()
     {
-        if (PageRunnerOpenButton == null) return;
+        if (PageRunnerOpenButton == null || UninstallButton == null) return;
+        UninstallButton.Visibility = Visibility.Collapsed;
         var review = _config.ReviewBeforeBuild;
         var fox = IsFoxHound(Selected);
         // The gear on the banner is the gear on the card: the runner's settings or options.
@@ -312,6 +313,8 @@ public partial class MainWindow
                 var built = Selected is { } current && _runners.IsInstalled(current);
                 LaunchButton.IsEnabled = built && !Progress.IsIndeterminate;
                 LaunchButton.Style = (Style)FindResource(built ? "PatriotRedButton" : "DockButton");
+                UninstallButton.Visibility = built ? Visibility.Visible : Visibility.Collapsed;
+                UninstallButton.IsEnabled = !Progress.IsIndeterminate && _launchCts == null;
                 PageRunnerEmptyState.Visibility = Visibility.Collapsed;
                 PlacePageConsoles();
                 SyncActionDock(LaunchActionDock);
@@ -331,6 +334,9 @@ public partial class MainWindow
             System.Windows.Data.BindingOperations.ClearBinding(RunnerColorLegendText, TextBlock.TextProperty);
             PageRunnerEmptyState.Visibility = Visibility.Collapsed;   // the normal runners' log is back
             PlacePageConsoles();
+            UninstallButton.Visibility = Selected is { } runner && _runners.IsInstalled(runner)
+                ? Visibility.Visible : Visibility.Collapsed;
+            UninstallButton.IsEnabled = _launchCts == null && !Progress.IsIndeterminate;
             SyncActionDock(LaunchActionDock);
             return;
         }
@@ -362,6 +368,8 @@ public partial class MainWindow
             : "Install last downloads the newest victory.exe. Install old lets you pick any release.";
         InstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;   // not installed: the primary button installs
         InstallButton.IsEnabled = idle;
+        UninstallButton.Visibility = installed && !IsMiniXs(page) ? Visibility.Visible : Visibility.Collapsed;
+        UninstallButton.IsEnabled = idle;
 
         // One status line (installed path and release, update checks, downloads), shown live.
         if (darner)
