@@ -32,7 +32,8 @@ public partial class MainWindow
     // Folds the runner pages (CNF, Darner) under Launch; the chevron turns with it.
     private void ApplyLaunchGroupState(bool animate)
     {
-        bool folded = _config.LaunchMenuCollapsed;
+        // The rail has no fold button. Keep the runner icons reachable while remembering the full menu preference.
+        bool folded = !_config.SidebarCollapsed && _config.LaunchMenuCollapsed;
         AnimateLaunchSubItems(folded, animate && SystemParameters.ClientAreaAnimation);
         double angle = folded ? 0 : 180;
         if (animate && SystemParameters.ClientAreaAnimation)
@@ -74,7 +75,7 @@ public partial class MainWindow
         var height = new DoubleAnimation(from, to, duration) { EasingFunction = ease };
         height.Completed += (_, _) =>
         {
-            if (_config.LaunchMenuCollapsed != fold) return; // a newer toggle took over
+            if ((!_config.SidebarCollapsed && _config.LaunchMenuCollapsed) != fold) return; // a newer toggle took over
             LaunchSubItems.BeginAnimation(HeightProperty, null);
             LaunchSubItems.Height = double.NaN;
             if (fold) LaunchSubItems.Visibility = Visibility.Collapsed;

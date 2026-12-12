@@ -479,6 +479,10 @@
                         </DockPanel>
                         <!-- Launch, with a chevron on its trailing edge that folds its runner pages away -->
                         <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
                             <RadioButton x:Name="LaunchNavButton" GroupName="Nav"
                                          Style="{StaticResource NavRadioStyle}"
                                          HorizontalContentAlignment="Stretch"
@@ -493,7 +497,7 @@
                                     </StackPanel>
                                 </DockPanel>
                             </RadioButton>
-                            <Button x:Name="LaunchGroupToggle" Style="{StaticResource SidebarIconButton}" Width="28" Height="28"
+                            <Button x:Name="LaunchGroupToggle" Grid.Column="1" Style="{StaticResource SidebarIconButton}" Width="28" Height="28"
                                     HorizontalAlignment="Right" Margin="0,0,3,0" Click="LaunchGroupToggle_Click"
                                     ToolTip="Hide runner pages" AutomationProperties.Name="Hide runner pages">
                                 <TextBlock Text="&#xE70D;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="12" RenderTransformOrigin="0.5,0.5">
