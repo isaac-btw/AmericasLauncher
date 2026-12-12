@@ -65,8 +65,7 @@ public partial class MainWindow
             IsChecked = i == 0,
             Margin = new Thickness(0, 0, 0, 8),
             FontSize = 13,
-            Foreground = ThemeBrushes.Get("Text.Primary"),
-            TextWrapping = TextWrapping.Wrap
+            Foreground = ThemeBrushes.Get("Text.Primary")
         }).ToList();
         var ok = new Button { Content = "Continue", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
