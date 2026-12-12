@@ -2914,7 +2914,8 @@ public partial class MainWindow : Window
                 {
                     Log("=== Running scripts\\PLAY_AMD.ps1 ===");
                     var code = await ProcessRunner.RunAsync(
-                        "powershell.exe", $"-NoProfile -ExecutionPolicy Bypass -File \"{playScript}\"", sourceDir, Log, cts.Token);
+                        "pwsh.exe", BogdyBuild.PlayArguments(playScript, RunnerService.ExePath(profile), exe),
+                        sourceDir, Log, cts.Token);
                     Log($"PLAY_AMD.ps1 exited with code {code}.");
                     EndLaunch(cts);
                     return;

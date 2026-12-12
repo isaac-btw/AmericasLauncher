@@ -595,6 +595,7 @@ public sealed class RunnerService
             // which may not accept -HV 2021.
             if (dxc != null) dxcLine = $"set \"DXC={dxc}\"";
         }
+        string? bogdyOutput = null;
         foreach (var command in p.BuildCommands)
         {
             log($"> {command}");
@@ -630,6 +631,8 @@ public sealed class RunnerService
             var duplicateSymbols = false;
             void BuildLog(string line)
             {
+                if (p.Id == "victory-bogdy" && BogdyBuild.OutputDirectory(line) is { } output)
+                    bogdyOutput = output;
                 if (line.Contains("LNK2005", StringComparison.Ordinal) || line.Contains("LNK1169", StringComparison.Ordinal))
                     duplicateSymbols = true;
                 log(line);
@@ -654,7 +657,17 @@ public sealed class RunnerService
             }
         }
 
-        if (!IsInstalled(p))
+        if (p.Id == "victory-bogdy")
+        {
+            if (BogdyBuild.RelativeExe(dir, bogdyOutput) is not { } relative)
+            {
+                log(@"[!!] BUILD_AMD.ps1 did not report a usable victory-amd.exe under build\artifacts. Check the build log.");
+                return false;
+            }
+            File.WriteAllText(ExeMarkerPath(p), relative);
+            log($"[ok] Found the built exe: {relative}.");
+        }
+        else if (!IsInstalled(p))
         {
             // The build may have made the exe under another name (larp.exe, a custom name): use the new one.
             if (DetectBuiltExe(p, buildStart, log) is { } detected)
