@@ -80,7 +80,7 @@ public sealed class LauncherUpdateService
     }
 
     private static string DataDir =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncherDev");
 
     /// <summary>The *.update-old files the last update left behind, deleted on the next start.</summary>
     private static string CleanupListPath => Path.Combine(DataDir, "update-cleanup.txt");

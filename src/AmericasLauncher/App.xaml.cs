@@ -30,12 +30,12 @@ public partial class App : Application
         try
         {
             var dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher");
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncherDev");
             Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, "crash.log"), DateTime.Now + Environment.NewLine + text);
         }
         catch { /* logging must never crash the app */ }
 
-        Services.LocBox.Show(text, "Americas Launcher crashed", MessageBoxButton.OK, MessageBoxImage.Error);
+        Services.LocBox.Show(text, "Americas Launcher Dev crashed", MessageBoxButton.OK, MessageBoxImage.Error);
     }
 }

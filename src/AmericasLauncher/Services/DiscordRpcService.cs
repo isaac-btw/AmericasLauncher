@@ -7,7 +7,7 @@ public static class DiscordRpcService
 {
     private const string AppId = "1579582139551326421";
     private const string LargeImageKey = "logo";
-    private const string LargeImageText = "Americas Launcher";
+    private const string LargeImageText = "Americas Launcher Dev";
 
     private static DiscordRpcClient? _client;
     private static readonly object _gate = new();

@@ -20,7 +20,7 @@ public partial class MainWindow
     private const string LocalSaveUrlPrefix = "file:";
 
     private static string LocalSavesRoot => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher", "saves");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncherDev", "saves");
 
     /// <summary>The local saves as Auto Save list items. The name is the zip name without "saves." and ".zip".</summary>
     private static List<(string Name, string Url)> LocalSaveItems()
