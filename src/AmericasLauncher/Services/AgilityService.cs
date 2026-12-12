@@ -3,7 +3,6 @@ using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
 using System.Security.Cryptography;
-using System.Text;
 
 namespace AmericasLauncher.Services;
 
@@ -219,17 +218,7 @@ public static class AgilityService
     /// The value of the exported <c>D3D12SDKVersion</c> of an executable (e.g. 614 or 620), or null when it
     /// does not export it or the file cannot be read.
     /// </summary>
-    public static int? ExportedSdkVersion(string exePath)
-    {
-        try
-        {
-            return ReadExportedUInt32(File.ReadAllBytes(exePath), "D3D12SDKVersion");
-        }
-        catch
-        {
-            return null;
-        }
-    }
+    public static int? ExportedSdkVersion(string exePath) => AgilityVersion.Read(exePath);
 
     /// <summary>
     /// Runs the runner's own <c>get-d3d12</c> command, which puts the runtime version that runner asks Windows
@@ -292,110 +281,5 @@ public static class AgilityService
     /// Whether the executable exports <c>D3D12SDKVersion</c> (it was built with the exports).
     /// Reads the PE export table; false for anything it cannot read.
     /// </summary>
-    public static bool HasExports(string exePath)
-    {
-        try
-        {
-            return ExportNames(File.ReadAllBytes(exePath)).Contains("D3D12SDKVersion");
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    /// <summary>The 32-bit value stored at an exported data symbol of a PE32+ image, or null.</summary>
-    internal static int? ReadExportedUInt32(byte[] image, string symbol)
-    {
-        int I32(int at) => BitConverter.ToInt32(image, at);
-        int U16(int at) => BitConverter.ToUInt16(image, at);
-        if (image.Length < 0x40 || U16(0) != 0x5A4D) return null;
-        var pe = I32(0x3C);
-        if (pe <= 0 || pe + 24 > image.Length || I32(pe) != 0x4550) return null;
-        var sections = U16(pe + 6);
-        var optionalSize = U16(pe + 20);
-        var optional = pe + 24;
-        if (U16(optional) != 0x20B) return null;
-        var exportRva = I32(optional + 112);
-        if (exportRva == 0) return null;
-
-        var table = optional + optionalSize;
-        int Offset(int rva)
-        {
-            for (var i = 0; i < sections; i++)
-            {
-                var s = table + i * 40;
-                var size = Math.Max(I32(s + 8), I32(s + 16));
-                var start = I32(s + 12);
-                if (rva >= start && rva < start + size) return rva - start + I32(s + 20);
-            }
-            return -1;
-        }
-
-        var directory = Offset(exportRva);
-        if (directory < 0) return null;
-        var functionCount = I32(directory + 20);
-        var nameCount = I32(directory + 24);
-        var functions = Offset(I32(directory + 28));
-        var namesAt = Offset(I32(directory + 32));
-        var ordinals = Offset(I32(directory + 36));
-        if (functions < 0 || namesAt < 0 || ordinals < 0 || nameCount < 0 || nameCount > 65536) return null;
-        for (var i = 0; i < nameCount; i++)
-        {
-            var at = Offset(I32(namesAt + i * 4));
-            if (at < 0) continue;
-            var end = Array.IndexOf(image, (byte)0, at);
-            if (end <= at || Encoding.ASCII.GetString(image, at, end - at) != symbol) continue;
-            var index = U16(ordinals + i * 2);
-            if (index >= functionCount) return null;
-            var data = Offset(I32(functions + index * 4));
-            return data < 0 || data + 4 > image.Length ? null : I32(data);
-        }
-        return null;
-    }
-
-    /// <summary>The names a PE32+ image exports.</summary>
-    internal static HashSet<string> ExportNames(byte[] image)
-    {
-        var names = new HashSet<string>(StringComparer.Ordinal);
-        int I32(int at) => BitConverter.ToInt32(image, at);
-        int U16(int at) => BitConverter.ToUInt16(image, at);
-
-        if (image.Length < 0x40 || U16(0) != 0x5A4D) return names;            // "MZ"
-        var pe = I32(0x3C);
-        if (pe <= 0 || pe + 24 > image.Length || I32(pe) != 0x4550) return names;   // "PE\0\0"
-        var sections = U16(pe + 6);
-        var optionalSize = U16(pe + 20);
-        var optional = pe + 24;
-        if (U16(optional) != 0x20B) return names;                             // PE32+ only
-        var exportRva = I32(optional + 112);
-        if (exportRva == 0) return names;
-
-        var table = optional + optionalSize;
-        int Offset(int rva)
-        {
-            for (var i = 0; i < sections; i++)
-            {
-                var s = table + i * 40;
-                var size = Math.Max(I32(s + 8), I32(s + 16));
-                var start = I32(s + 12);
-                if (rva >= start && rva < start + size) return rva - start + I32(s + 20);
-            }
-            return -1;
-        }
-
-        var directory = Offset(exportRva);
-        if (directory < 0) return names;
-        var count = I32(directory + 24);
-        var namesAt = Offset(I32(directory + 32));
-        if (namesAt < 0 || count < 0 || count > 65536) return names;
-        for (var i = 0; i < count; i++)
-        {
-            var at = Offset(I32(namesAt + i * 4));
-            if (at < 0) continue;
-            var end = Array.IndexOf(image, (byte)0, at);
-            if (end > at) names.Add(Encoding.ASCII.GetString(image, at, end - at));
-        }
-        return names;
-    }
+    public static bool HasExports(string exePath) => ExportedSdkVersion(exePath).HasValue;
 }
