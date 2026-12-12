@@ -19,6 +19,9 @@ Fixed after v3.0.1 ([#721](https://github.com/isaac-btw/AmericasLauncher/pull/72
 
 ## Install and build
 
+**Vodka says “Git is unavailable” or shows only Install.**
+Update the launcher first. Open **Launch → Larp Based → Vodka**. If you already installed [Git for Windows](https://git-scm.com/downloads/win), select the runner again. The launcher checks the current PATH and the registered and standard Git folders. If your copy is elsewhere, add its `cmd` folder to PATH and reopen the launcher. Choose **Install Source** and wait until the download finishes before choosing **Build**. ([#795](https://github.com/isaac-btw/AmericasLauncher/discussions/795))
+
 **Vodka: "Command failed with exit code 255" during the build.**
 Fixed after v3.0.1. Update the launcher and build again. ([#693](https://github.com/isaac-btw/AmericasLauncher/issues/693))
 

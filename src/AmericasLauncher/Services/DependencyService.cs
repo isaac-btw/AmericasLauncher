@@ -49,6 +49,8 @@ public sealed class DependencyService
 
     public static async Task<bool> IsCommandAvailableAsync(string command, CancellationToken ct = default)
     {
+        if (GitInstallation.IsGit(command)) return await GitInstallation.FindAsync(ct) != null;
+
         var code = await ProcessRunner.RunAsync("where.exe", command, null, _ => { }, ct);
         if (code == 0) return true;
 

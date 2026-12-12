@@ -57,6 +57,16 @@ public static class ProcessRunner
         Action<string> log, CancellationToken ct = default,
         IReadOnlyDictionary<string, string?>? environment = null)
     {
+        if (GitInstallation.IsGit(fileName))
+        {
+            var git = await GitInstallation.FindAsync(ct);
+            if (git == null)
+            {
+                log("[!!] Git is unavailable. Install Git for Windows and try again.");
+                return -1;
+            }
+            fileName = git;
+        }
         var psi = new ProcessStartInfo
         {
             FileName = fileName,
@@ -98,6 +108,12 @@ public static class ProcessRunner
         string fileName, string arguments, string? workingDirectory,
         CancellationToken ct = default)
     {
+        if (GitInstallation.IsGit(fileName))
+        {
+            var git = await GitInstallation.FindAsync(ct);
+            if (git == null) return string.Empty;
+            fileName = git;
+        }
         var psi = new ProcessStartInfo
         {
             FileName = fileName,
