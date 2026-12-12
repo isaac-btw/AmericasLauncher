@@ -1490,13 +1490,15 @@ public partial class MainWindow : Window
         FlushLaunchOptionsSave();
         LaunchEnvRows.ItemsSource = _envRows;
 
-        var installed = _launchProfiles.Where(p => !p.IsPageRunner && RunnerInstalled(p)).ToList();   // page runners have their own settings, not launch options
+        // Not _launchProfiles: that follows the Launch list, which drops Vodka whenever Larp Based is closed, as it is here.
+        var candidates = LaunchRunnerCandidates(includeVodka: true).ToList();
+        var installed = candidates.Where(p => !p.IsPageRunner && RunnerInstalled(p)).ToList();   // page runners have their own settings, not launch options
         var requested = _launchOptionsTarget;
         _launchOptionsTarget = null;
         // Quick Play sets a runner up before it is installed: it is listed anyway. So is a runner whose gear was
-        // clicked while it is not in the Launch list (Vodka, shown on Larp Based).
+        // clicked while it is not in the Launch list.
         if (requested != null && installed.All(p => p.Id != requested.Id)
-            && (_launchProfiles.Any(p => p.Id == requested.Id) || (!requested.IsPageRunner && RunnerInstalled(requested))))
+            && (candidates.Any(p => p.Id == requested.Id) || (!requested.IsPageRunner && RunnerInstalled(requested))))
             installed.Add(requested);
         var target = installed.FirstOrDefault(p => p.Id == requested?.Id)
                      ?? installed.FirstOrDefault(p => p.Id == _launchOptionsRunner?.Id)
