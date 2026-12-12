@@ -1564,5 +1564,6 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| Приєднуйтеся до нашого Discord, щоб отримати допомогу
+Start maximized ||| Розгортати вікно під час запуску
 """;
 }

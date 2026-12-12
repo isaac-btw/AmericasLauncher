@@ -98,6 +98,7 @@ public partial class MainWindow : Window
 
         // Interface size: a 4K TV at 300% Windows scaling has less room than the default window needs.
         UiScaleSlider.Value = Math.Clamp(_config.UiScale, 50, 100);
+        StartMaximizedToggle.IsChecked = _config.StartMaximized;
         ApplyUiScale(UiScaleSlider.Value);
         Loaded += (_, _) => ClampWindowToScreen();
         Localizer.Apply(this);
@@ -132,12 +133,27 @@ public partial class MainWindow : Window
         Loaded += async (_, _) => await RefreshVersionAsync();
         Closing += (_, _) => FlushLaunchOptionsSave();
         Closing += (_, _) => PlayTimeCheckpoint();   // a runner still running: its time so far is kept   // a launch-options edit made just before closing is saved
-        StateChanged += (_, _) =>
+        StateChanged += (_, _) => UpdateWindowCaption();
+        if (_config.StartMaximized)
         {
-            var isMax = WindowState == WindowState.Maximized;
-            RootGrid.Margin = isMax ? new Thickness(7) : new Thickness(0);
-            MaxRestoreIcon.Data = Geometry.Parse(isMax ? "M0,2 H7 V9 H0 Z M2,2 V0 H9 V7 H7" : "M0,0 H9 V9 H0 Z");
-        };
+            WindowState = WindowState.Maximized;
+            UpdateWindowCaption();  // the window may not have a handle yet
+        }
+    }
+
+    private void UpdateWindowCaption()
+    {
+        var isMax = WindowState == WindowState.Maximized;
+        RootGrid.Margin = isMax ? new Thickness(7) : new Thickness(0);
+        MaxRestoreIcon.Data = Geometry.Parse(isMax ? "M0,2 H7 V9 H0 Z M2,2 V0 H9 V7 H7" : "M0,0 H9 V9 H0 Z");
+    }
+
+    private void StartMaximized_Changed(object sender, RoutedEventArgs e)
+    {
+        var enabled = StartMaximizedToggle.IsChecked == true;
+        if (_config.StartMaximized == enabled) return;
+        _config.StartMaximized = enabled;
+        _configService.Save(_config);
     }
 
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

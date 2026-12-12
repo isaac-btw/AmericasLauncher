@@ -1315,5 +1315,6 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| เข้าร่วม Discord ของเราเพื่อขอความช่วยเหลือ
+Start maximized ||| เริ่มโปรแกรมโดยขยายหน้าต่างใหญ่สุด
 """;
 }
