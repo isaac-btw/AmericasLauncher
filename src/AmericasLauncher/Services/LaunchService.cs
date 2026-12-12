@@ -54,7 +54,7 @@ public sealed class LaunchService
         }
         options = merged;
 
-        var env = LaunchOptionsService.ResolveEnv(options, RunnerService.SourceDir(p), gameFolder, gameExe, log);
+        var env = LaunchOptionsService.ResolveEnv(options, RunnerService.InstallDir(p), gameFolder, gameExe, log);
         // Vodka's output size, chosen in the Runner Status panel. LARP_RESOLUTION takes a size from the game's list.
         if (p.Id == "vodka" && resolution != "default" && !env.ContainsKey("LARP_RESOLUTION"))
             env["LARP_RESOLUTION"] = resolution;
