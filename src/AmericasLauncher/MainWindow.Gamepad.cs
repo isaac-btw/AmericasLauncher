@@ -36,7 +36,7 @@ public partial class MainWindow
     private IEnumerable<RadioButton> NavButtons() => new[]
     {
         HomeNavButton, ReleaseNotesNavButton, LaunchNavButton, CnfNavButton, NvidiaNavButton,
-        SaveNavButton, ModsNavButton, FoldersNavButton, PortStatusNavButton, SettingsNavButton,
+        SaveNavButton, SaveBackupNavButton, ModsNavButton, FoldersNavButton, PortStatusNavButton, SettingsNavButton,
     };
 
     private void MoveControllerFocus(GamepadService.Nav nav)
