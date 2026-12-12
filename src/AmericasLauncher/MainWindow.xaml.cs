@@ -557,6 +557,8 @@ public partial class MainWindow : Window
         NvidiaFramegenButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning && installed;
         NvidiaStopButton.IsEnabled = _nvidiaRunning;
         NvidiaPreloadButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning && installed;
+        NvidiaUninstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+        NvidiaUninstallButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning;
         SetPagePill(NvidiaPill, NvidiaPillDot, NvidiaLineDot, _nvidiaRunning, _nvidiaBusy, installed);
         SyncPageRunnerStates();   // its card and panel on the Launch page
     }
@@ -1943,6 +1945,82 @@ public partial class MainWindow : Window
         {
             LocBox.Show($"Failed to delete {profile.Name}: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    /// <summary>Confirms with the user and deletes the given runner installation folder safely.</summary>
+    private async Task<bool> ConfirmAndDeleteRunnerDirAsync(string name, string? dir)
+    {
+        if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return false;
+
+        var answer = LocBox.Show(
+            $"Uninstall {name}?\n\nThis will delete its installed files from:\n{dir}",
+            "Uninstall",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return false;
+
+        try
+        {
+            await Task.Run(() => RunnerService.DeleteDirectorySafe(dir));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            LocBox.Show($"Failed to uninstall {name}: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            return false;
+        }
+    }
+
+    private async void NvidiaUninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (_nvidiaBusy || _nvidiaRunning) return;
+        if (!await ConfirmAndDeleteRunnerDirAsync("Darner", Path.GetDirectoryName(NvidiaExe))) return;
+        _config.NvidiaTag = "";
+        _config.AutoSaveInstalled.Remove("Darner");
+        _config.WorldSmithInstalled.Remove("Darner");
+        _config.MfgUnlockerInstalled.Remove("Darner");
+        _configService.Save(_config);
+        await RefreshStorageAsync();
+        UpdateNvidiaState();
+    }
+
+    private async void Uninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } profile) return;
+        if (_launchCts != null || (profile.IsPageRunner && (PageRunnerBusy(profile) || PageRunnerRunning(profile)))) return;
+
+        var dir = profile.IsPageRunner
+            ? Path.GetDirectoryName(PageRunnerFiles(profile).Exe)
+            : RunnerService.SourceDir(profile);
+
+        if (!await ConfirmAndDeleteRunnerDirAsync(profile.Name, dir)) return;
+
+        if (profile.IsPageRunner)
+        {
+            if (IsNvidiaProfile(profile))
+            {
+                _config.NvidiaTag = "";
+                _config.AutoSaveInstalled.Remove("Darner");
+                _config.WorldSmithInstalled.Remove("Darner");
+                _config.MfgUnlockerInstalled.Remove("Darner");
+            }
+            else if (SameId(profile.Id, "foxhound")) _config.FoxHoundTag = "";
+            else _config.ReVIctoryTag = "";
+            _configService.Save(_config);
+            SyncPageRunnerStates();
+        }
+        else
+        {
+            _config.InstalledVersions.Remove(profile.Id);
+            _configService.Save(_config);
+            SyncCardInstallState(profile, installed: false);
+            LoadLaunchOptionsEditor();
+        }
+
+        await RefreshStorageAsync();
+        await RefreshVersionAsync();
+        await CheckAllRunnersHealthAsync();
+        UpdatePageRunnerUi();
     }
 
     /// <summary>Deletes a CNF runner's whole folder from Installed Runners and clears its recorded tag.</summary>

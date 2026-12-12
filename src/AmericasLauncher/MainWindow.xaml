@@ -992,6 +992,8 @@
                                                              VerticalAlignment="Center" Visibility="Collapsed" ToolTip="New source is downloaded. Build it to get vodka.exe."/>
                                                     <Button x:Name="PageRunnerCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates"
                                                             Visibility="Collapsed" ToolTip="Checks whether the runner has a newer release." Click="PageRunnerCheck_Click"/>
+                                                    <Button x:Name="UninstallButton" Style="{StaticResource DockButton}" Tag="&#xE74D;" Content="Uninstall"
+                                                            Visibility="Collapsed" ToolTip="Uninstall this recomp from your device." Click="Uninstall_Click"/>
                                                 </StackPanel>
                                             </Border>
                                         </WrapPanel>
@@ -1452,6 +1454,7 @@
                                                             <Button x:Name="NvidiaPreloadButton" Style="{StaticResource DockButton}" Tag="&#xE945;" Content="Preload shaders"
                                                             ToolTip="Preloads the shaders once, for this start only, then launches the game." Click="NvidiaPreload_Click"/>
                                                             <Button x:Name="NvidiaGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings" Click="NvidiaGameSettings_Click"/>
+                                                            <Button x:Name="NvidiaUninstallButton" Style="{StaticResource DockButton}" Tag="&#xE74D;" Content="Uninstall" Visibility="Collapsed" ToolTip="Uninstall Darner from your device." Click="NvidiaUninstall_Click"/>
                                                         </StackPanel>
                                                     </Border>
                                                 </WrapPanel>
@@ -2030,6 +2033,7 @@
                                                                 </Border>
                                                             </Popup>
                                                             <Button x:Name="ReVIctoryCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" Click="ReVIctoryCheck_Click"/>
+                                                            <Button x:Name="ReVIctoryUninstallButton" Style="{StaticResource DockButton}" Tag="&#xE74D;" Content="Uninstall" Visibility="Collapsed" ToolTip="Uninstall ReVIctory from your device." Click="ReVIctoryUninstall_Click"/>
                                                         </StackPanel>
                                                     </Border>
                                                 </WrapPanel>
@@ -2310,6 +2314,9 @@
                                                             <Button x:Name="CnfGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings" Click="CnfGameSettings_Click"/>
                                                         </StackPanel>
                                                     </Border>
+                                                    <Border Style="{StaticResource ActionDock}" Margin="0,0,10,8" Visibility="{Binding Visibility, ElementName=CnfUninstallButton}">
+                                                        <Button x:Name="CnfUninstallButton" Style="{StaticResource DockButton}" Tag="&#xE74D;" Content="Uninstall" Visibility="Collapsed" ToolTip="Uninstall this CNF runner from your device." Click="CnfUninstall_Click"/>
+                                                    </Border>
                                                     <Popup x:Name="CnfInstallMenu" PlacementTarget="{Binding ElementName=CnfInstallButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
                                                       <Border Style="{StaticResource MenuSurface}">
                                                         <StackPanel MinWidth="170">
@@ -2467,6 +2474,7 @@
                                                         </Popup>
                                                         <Button x:Name="FoxHoundCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" Click="FoxHoundCheck_Click"/>
                                                         <Button x:Name="FoxHoundSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Settings" Click="FoxHoundSettings_Click"/>
+                                                        <Button x:Name="FoxHoundUninstallButton" Style="{StaticResource DockButton}" Tag="&#xE74D;" Content="Uninstall" Visibility="Collapsed" ToolTip="Uninstall FoxHound from your device." Click="FoxHoundUninstall_Click"/>
                                                     </StackPanel>
                                                 </Border>
                                             </WrapPanel>

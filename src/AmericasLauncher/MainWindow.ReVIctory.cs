@@ -45,10 +45,22 @@ public partial class MainWindow
             : "Not installed yet. Click Install.";
         ReVIctoryInstallButton.IsEnabled = !_reviBusy && !_reviRunning;
         ReVIctoryCheckButton.IsEnabled = !_reviBusy && installed;
+        ReVIctoryUninstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+        ReVIctoryUninstallButton.IsEnabled = !_reviBusy && !_reviRunning;
         ReVIctoryPlayButton.IsEnabled = !_reviBusy && !_reviRunning && installed;
         ReVIctoryStopButton.IsEnabled = _reviRunning;
         SetPagePill(ReVIctoryPill, ReVIctoryPillDot, ReVIctoryLineDot, _reviRunning, _reviBusy, installed);
         SyncPageRunnerStates();   // its card and panel on the Launch page
+    }
+
+    private async void ReVIctoryUninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (_reviBusy || _reviRunning) return;
+        if (!await ConfirmAndDeleteRunnerDirAsync("ReVIctory", Path.GetDirectoryName(ReVIctoryExe))) return;
+        _config.ReVIctoryTag = "";
+        _configService.Save(_config);
+        await RefreshStorageAsync();
+        UpdateReVIctoryState();
     }
 
     private static async Task<System.Text.Json.JsonElement> GetReVIctoryApiAsync(string path)

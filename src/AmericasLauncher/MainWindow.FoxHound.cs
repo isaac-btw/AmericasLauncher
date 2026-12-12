@@ -39,9 +39,21 @@ public partial class MainWindow
         }
         FoxHoundInstallButton.IsEnabled = !_foxBusy;
         FoxHoundCheckButton.IsEnabled = !_foxBusy && FoxHoundInstalled;
+        FoxHoundUninstallButton.Visibility = FoxHoundInstalled ? Visibility.Visible : Visibility.Collapsed;
+        FoxHoundUninstallButton.IsEnabled = !_foxBusy;
         FoxHoundOpenButton.IsEnabled = !_foxBusy && FoxHoundInstalled;
         SetPagePill(FoxHoundPill, FoxHoundPillDot, FoxHoundLineDot, false, _foxBusy, FoxHoundInstalled);
         SyncPageRunnerStates();   // its card and panel on the Launch page
+    }
+
+    private async void FoxHoundUninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (_foxBusy) return;
+        if (!await ConfirmAndDeleteRunnerDirAsync("FoxHound", FoxHoundRoot)) return;
+        _config.FoxHoundTag = "";
+        _configService.Save(_config);
+        await RefreshStorageAsync();
+        UpdateFoxHoundState();
     }
 
     /// <summary>The newest release's tag and the download address of the Windows zip (empty when the release has none).</summary>

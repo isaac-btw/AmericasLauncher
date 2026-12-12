@@ -259,6 +259,8 @@ public partial class MainWindow
                 var built = Selected is { } current && _runners.IsInstalled(current);
                 LaunchButton.IsEnabled = built && !Progress.IsIndeterminate;
                 LaunchButton.Style = (Style)FindResource(built ? "PatriotRedButton" : "DockButton");
+                UninstallButton.Visibility = built ? Visibility.Visible : Visibility.Collapsed;
+                UninstallButton.IsEnabled = !Progress.IsIndeterminate && _launchCts == null;
                 PageRunnerEmptyState.Visibility = Visibility.Collapsed;
                 PlacePageConsoles();
                 SyncActionDock(LaunchActionDock);
@@ -280,6 +282,9 @@ public partial class MainWindow
             PlacePageConsoles();
             VersionText.Visibility = Visibility.Visible;
             if (_launchCts == null) LaunchButton.Content = "▶  Launch Game";
+            var normalInstalled = Selected is { } sel && _runners.IsInstalled(sel);
+            UninstallButton.Visibility = normalInstalled ? Visibility.Visible : Visibility.Collapsed;
+            UninstallButton.IsEnabled = _launchCts == null && !Progress.IsIndeterminate;
             SyncActionDock(LaunchActionDock);
             return;
         }
@@ -309,6 +314,8 @@ public partial class MainWindow
         InstallButton.ToolTip = null;
         InstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;   // not installed: the primary button installs
         InstallButton.IsEnabled = idle;
+        UninstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+        UninstallButton.IsEnabled = idle;
 
         // Its page fills that line in once the page has been shown; until then a short line of our own stands in.
         RunnerColorLegendText.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(TextBlock.Text))

@@ -247,6 +247,8 @@ public partial class MainWindow
         CnfInstallOldButton.Content = Localizer.T("Select Version (+ Pre-Release)");
         CnfInstallLastButton.Content = Localizer.T("Stable Last");
         CnfCheckButton.IsEnabled = !_cnfBusy && !_cnfRunning;
+        CnfUninstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+        CnfUninstallButton.IsEnabled = !_cnfBusy && !_cnfRunning;
         if (CnfSetDefaultFolderButton != null)
             CnfSetDefaultFolderButton.Visibility = string.IsNullOrWhiteSpace(CnfActiveFolderOverride) ? Visibility.Collapsed : Visibility.Visible;
         if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
@@ -257,6 +259,26 @@ public partial class MainWindow
         UpdateCnfCards(hasUpdate);
         // The error guide is for LarpCity only (the Community runner).
         CnfErrorFixButton.Visibility = CnfActive == CnfRunner.Community ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async void CnfUninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (_cnfBusy || _cnfRunning) return;
+        var folder = CnfFolderPath;
+        if (!await ConfirmAndDeleteRunnerDirAsync(CnfDisplayName(CnfActive), folder)) return;
+
+        if (CnfActive == CnfRunner.Community) _config.CnfCommunityTag = "";
+        else if (CnfActive == CnfRunner.Amd) _config.CnfAmdTag = "";
+        else if (CnfActive == CnfRunner.Gimzzy) _config.CnfGimzzyTag = "";
+        else
+        {
+            _config.CnfTag = "";
+            _config.CnfFixTag = "";
+        }
+
+        _configService.Save(_config);
+        await RefreshStorageAsync();
+        UpdateCnfState();
     }
 
     private static async Task<System.Text.Json.JsonElement> GetCnfApiAsync(string path)
