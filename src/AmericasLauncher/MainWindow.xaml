@@ -3170,6 +3170,10 @@
                                             </Grid>
                                         </Border>
                                         <ToggleButton x:Name="AutoUpdateToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE777;" Content="Auto Update: OFF" IsChecked="False" Checked="AutoUpdate_Changed" Unchecked="AutoUpdate_Changed"/>
+                                        <ToggleButton x:Name="LimitStartupChecksToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE823;"
+                                                      Checked="LimitStartupChecks_Changed" Unchecked="LimitStartupChecks_Changed">
+                                            <TextBlock Text="Limit startup update checks to once every 10 hours" TextWrapping="Wrap"/>
+                                        </ToggleButton>
                                     </StackPanel>
                                 </Border>
                                 <TextBlock x:Name="SettingsGameHeading" Text="Game" Style="{StaticResource SettingsGroupHeading}"/>

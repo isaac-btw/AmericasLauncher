@@ -87,6 +87,7 @@ public partial class MainWindow : Window
         GameFolderBox.Text = _config.GameFolder;
         GameExeBox.Text = _config.GameExe;
         AutoUpdateToggle.IsChecked = _config.AutoUpdate;
+        LimitStartupChecksToggle.IsChecked = _config.LimitStartupChecks;
         DiscordRpcToggle.IsChecked = _config.DiscordRpcEnabled;
         DiscordRpcShowBuildToggle.IsChecked = _config.DiscordRpcShowBuild;
 
@@ -2041,8 +2042,23 @@ public partial class MainWindow : Window
         catch (Exception ex) { LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
+    // A manual check supersedes a slow startup request and any retry it has scheduled.
+    private int _launcherCheckGeneration;
+
+    private void RememberLauncherCheck(LauncherUpdateResult? result)
+    {
+        if (!_config.LimitStartupChecks) return;
+        var check = result is { HasRelease: true } && Version.TryParse(result.LatestVersion?.TrimStart('v', 'V'), out _)
+            ? new LauncherCheck(DateTimeOffset.UtcNow, LauncherUpdateService.CurrentVersionString, result.IsUpdateAvailable)
+            : null;
+        if (_config.LastLauncherCheck == check) return;
+        _config.LastLauncherCheck = check;
+        _configService.Save(_config);
+    }
+
     private async void CheckLauncherUpdate_Click(object sender, RoutedEventArgs e)
     {
+        _launcherCheckGeneration++;
         CheckLauncherUpdateButton.IsEnabled = false;
         OpenReleaseButton.Visibility = Visibility.Collapsed;
         LauncherUpdateStatusText.Text = "Checking for updates...";
@@ -2051,6 +2067,7 @@ public partial class MainWindow : Window
         try
         {
             var res = await _launcherUpdates.CheckForUpdateAsync();
+            RememberLauncherCheck(res);
             SetUpdateIndicator(res.IsUpdateAvailable);
             LauncherUpdateStatusText.Text = res.Message;
             LauncherUpdateStatusText.Foreground = res.IsUpdateAvailable
@@ -2067,6 +2084,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            RememberLauncherCheck(null);
             LauncherUpdateStatusText.Text = "Could not check for updates: " + ex.Message;
             LauncherUpdateStatusText.Foreground = ThemeBrushes.Get("Status.Danger");
         }
@@ -2110,15 +2128,26 @@ public partial class MainWindow : Window
 
     private async Task AutoCheckUpdateAsync()
     {
+        if (_config.LimitStartupChecks && _config.LastLauncherCheck is { } check
+            && check.CanReuse(DateTimeOffset.UtcNow, LauncherUpdateService.CurrentVersionString, _config.AutoUpdate))
+        {
+            SetUpdateIndicator(check.UpdateAvailable);
+            return;
+        }
+        var generation = ++_launcherCheckGeneration;
         // Auto Update ON: the new version is downloaded and installed right away, no click needed.
         // A failed check (no network yet, GitHub busy) is tried once more.
         for (var attempt = 1; attempt <= 2; attempt++)
         {
+            if (generation != _launcherCheckGeneration) return;
             try
             {
                 var res = await _launcherUpdates.CheckForUpdateAsync();
+                if (generation != _launcherCheckGeneration) return;
+                RememberLauncherCheck(res);
                 SetUpdateIndicator(res.IsUpdateAvailable);
-                if (res.IsUpdateAvailable) { _latestReleaseUrl = res.ReleaseUrl; _latestUpdate = res; }
+                _latestReleaseUrl = res.ReleaseUrl;
+                _latestUpdate = res.IsUpdateAvailable ? res : null;
                 // A development build (run from the source tree) never installs over its own build output.
                 // Started from a shortcut with --play: the game starts now, the update waits for the next normal start.
                 if (_config.AutoUpdate && res.IsUpdateAvailable && LauncherUpdateService.CanSelfUpdate && !StartedToPlay)
@@ -2150,6 +2179,8 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
+                if (generation != _launcherCheckGeneration) return;
+                RememberLauncherCheck(null);
                 // Silent on startup, but written to %LocalAppData%\AmericasLauncher\update.log
                 LauncherUpdateService.LogProblem($"startup update check failed (attempt {attempt}): " + ex.Message);
                 if (attempt == 2) { LauncherUpdateStatusText.Text = "Auto Update failed: " + ex.Message; return; }
@@ -2230,6 +2261,15 @@ public partial class MainWindow : Window
             CnfSavePathBox.Text = Localizer.T("Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh.");
             CnfSavePathBox.FlowDirection = Localizer.RightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         }
+    }
+
+    private void LimitStartupChecks_Changed(object sender, RoutedEventArgs e)
+    {
+        var enabled = LimitStartupChecksToggle.IsChecked == true;
+        if (_config.LimitStartupChecks == enabled) return;
+        _config.LimitStartupChecks = enabled;
+        _config.LastLauncherCheck = null;
+        _configService.Save(_config);
     }
 
     private void AutoUpdate_Changed(object sender, RoutedEventArgs e)
