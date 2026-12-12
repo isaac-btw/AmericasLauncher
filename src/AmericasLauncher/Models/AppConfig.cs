@@ -35,6 +35,8 @@ public sealed class AppConfig
     /// <summary>The folder MiniXS lives in (a minixs folder inside it). Empty = %LocalAppData%.</summary>
     public string MiniXsFolder { get; set; } = "";
     public string FoxHoundFolder { get; set; } = "";
+    /// <summary>Jaxe: the folder the user picked or moved it to. Empty means the default folder.</summary>
+    public string JaxeFolder { get; set; } = "";
 
     /// <summary>Darner page: the release tag of the darner.exe that was downloaded.</summary>
     public string NvidiaTag { get; set; } = "";

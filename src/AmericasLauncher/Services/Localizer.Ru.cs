@@ -1324,5 +1324,30 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| Присоединяйтесь к нашему Discord, чтобы получить помощь
+# Jaxe
+  by MrEikka |||   от MrEikka
+by MrEikka ||| от MrEikka
+Choose a Jaxe release to download: ||| Выберите релиз Jaxe для скачивания:
+Choose the folder for Jaxe ||| Выберите папку для Jaxe
+Choose the new folder for Jaxe ||| Выберите новую папку для Jaxe
+Close Jaxe first, then move its folder. ||| Сначала закройте Jaxe, затем переместите его папку.
+Could not start Jaxe: {0} ||| Не удалось запустить Jaxe: {0}
+Downloading Jaxe... ||| Скачивание Jaxe...
+Downloads the newest stable Jaxe release. Your settings, saves, shader cache and logs are kept. ||| Скачивает новейший стабильный релиз Jaxe. Настройки, сохранения, кэш шейдеров и логи сохраняются.
+First start: choose your game folder and graphics card profile in Jaxe's window, then press Play there. After that, Play here uses those settings. ||| Первый запуск: выберите папку игры и профиль видеокарты в окне Jaxe и нажмите там «Играть». После этого «Играть» здесь использует эти настройки.
+For AMD Radeon cards (RX 6000 and newer). Install downloads the Jaxe zip and unpacks it; your settings, saves, shader cache and logs are kept when you update. ||| Для видеокарт AMD Radeon (RX 6000 и новее). Установка скачивает zip Jaxe и распаковывает его; при обновлении настройки, сохранения, кэш шейдеров и логи сохраняются.
+Install last downloads the newest stable Jaxe. Install old lets you pick any release. ||| «Установить последнюю» скачивает новейший стабильный Jaxe. «Установить старую» позволяет выбрать любой релиз.
+Jaxe Settings ||| Настройки Jaxe
+Jaxe is already running. ||| Jaxe уже запущен.
+Jaxe or its launcher window is still open. Close them, then install again. ||| Jaxe или его окно лаунчера всё ещё открыты. Закройте их и установите снова.
+No releases with a jaxe zip were found. ||| Релизы с архивом jaxe не найдены.
+Opening Jaxe's window... ||| Открытие окна Jaxe...
+Pick any Jaxe release. ||| Выбрать любой релиз Jaxe.
+Starting the game with your Jaxe settings. Its log is in the logs folder of Jaxe. ||| Игра запускается с вашими настройками Jaxe. Её лог в папке logs у Jaxe.
+Starts the game with the settings saved in Jaxe's own window. ||| Запускает игру с настройками, сохранёнными в собственном окне Jaxe.
+Tip: the first time, click the gear to open Jaxe's window, pick your game folder and your graphics card's profile, and press Play there: it compiles the shaders once. After that, Launch Game starts the game with those settings. ||| Совет: в первый раз нажмите на шестерёнку, чтобы открыть окно Jaxe, выберите папку игры и профиль своей видеокарты и нажмите там «Играть»: шейдеры скомпилируются один раз. После этого «Запустить игру» запускает игру с этими настройками.
+the download is incomplete ({n0} of {n1} bytes). ||| загрузка не завершена ({n0} из {n1} байт).
+the latest release has no jaxe zip. Use the Releases page. ||| в последнем релизе нет zip Jaxe. Используйте страницу релизов.
+the zip has no jaxe launcher. ||| в zip нет лаунчера jaxe.
 """;
 }
