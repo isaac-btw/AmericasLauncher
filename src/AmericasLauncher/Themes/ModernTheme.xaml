@@ -813,6 +813,7 @@
                         <DockPanel>
                             <ToggleButton x:Name="HeaderToggle"
                                       DockPanel.Dock="Top"
+                                          Foreground="{TemplateBinding Foreground}"
                                       Style="{x:Null}"
                                       Background="Transparent"
                                       BorderThickness="0"
@@ -1438,6 +1439,7 @@
                     <DockPanel>
                         <ToggleButton x:Name="HeaderToggle"
                                       DockPanel.Dock="Top"
+                                      Foreground="{TemplateBinding Foreground}"
                                       Style="{x:Null}"
                                       Background="Transparent"
                                       BorderThickness="0"
