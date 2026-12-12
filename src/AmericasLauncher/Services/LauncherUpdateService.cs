@@ -43,6 +43,10 @@ public sealed class LauncherUpdateService
     }
 
     private const string Repo = "isaac-btw/AmericasLauncher";
+    private const string MainActionsApi = $"https://api.github.com/repos/{Repo}/actions/runs?branch=main&status=success&per_page=1";
+    private const string DevArtifactZipUrl = $"https://nightly.link/{Repo}/workflows/build/main/AmericasLauncher-win-x64.zip";
+    private static string DevCommitFilePath => Path.Combine(DataDir, "dev-commit.txt");
+    private static string? _pendingDevSha;
     private const string LatestReleaseApi = $"https://api.github.com/repos/{Repo}/releases/latest";
 
     /// <summary>
@@ -110,6 +114,60 @@ public sealed class LauncherUpdateService
     }
 
     public async Task<LauncherUpdateResult> CheckForUpdateAsync(CancellationToken ct = default)
+    {
+        using var resp = await Http.GetAsync(MainActionsApi, ct);
+        if (!resp.IsSuccessStatusCode)
+        {
+            return new LauncherUpdateResult(
+                HasRelease: false,
+                IsUpdateAvailable: false,
+                LatestVersion: null,
+                ReleaseUrl: $"https://github.com/{Repo}/actions?query=branch%3Amain",
+                DownloadUrl: null,
+                ReleaseNotes: null,
+                Message: $"Could not check main branch builds (HTTP {(int)resp.StatusCode}).");
+        }
+
+        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+        if (!doc.RootElement.TryGetProperty("workflow_runs", out var runs) || runs.GetArrayLength() == 0)
+            return NoRelease();
+
+        var latestRun = runs[0];
+        var fullSha = latestRun.TryGetProperty("head_sha", out var shaEl) ? shaEl.GetString() ?? "" : "";
+        var shortSha = fullSha.Length > 7 ? fullSha[..7] : fullSha;
+        var title = latestRun.TryGetProperty("display_title", out var titleEl) ? titleEl.GetString() ?? "" : "";
+        var htmlUrl = latestRun.TryGetProperty("html_url", out var urlEl) ? urlEl.GetString() : $"https://github.com/{Repo}/actions";
+
+        var currentSha = "";
+        try { if (File.Exists(DevCommitFilePath)) currentSha = File.ReadAllText(DevCommitFilePath).Trim(); } catch { }
+
+        _pendingDevSha = shortSha;
+        var isNew = !string.IsNullOrWhiteSpace(shortSha) && !string.Equals(currentSha, shortSha, StringComparison.OrdinalIgnoreCase);
+
+        if (isNew)
+        {
+            var curLabel = string.IsNullOrWhiteSpace(currentSha) ? "dev" : currentSha;
+            return new LauncherUpdateResult(
+                HasRelease: true,
+                IsUpdateAvailable: true,
+                LatestVersion: shortSha,
+                ReleaseUrl: htmlUrl,
+                DownloadUrl: DevArtifactZipUrl,
+                ReleaseNotes: $"Latest main commit ({shortSha}):\n{title}",
+                Message: $"New main build available: {shortSha} (current: {curLabel}).");
+        }
+
+        return new LauncherUpdateResult(
+            HasRelease: true,
+            IsUpdateAvailable: false,
+            LatestVersion: shortSha,
+            ReleaseUrl: htmlUrl,
+            DownloadUrl: DevArtifactZipUrl,
+            ReleaseNotes: title,
+            Message: $"You are up to date (main @ {shortSha}).");
+    }
+
+    private async Task<LauncherUpdateResult> LegacyCheckForUpdateAsync(CancellationToken ct = default)
     {
         using var resp = await Http.GetAsync(LatestReleaseApi, ct);
         if (resp.StatusCode == HttpStatusCode.NotFound) return NoRelease();
@@ -327,6 +385,15 @@ public sealed class LauncherUpdateService
         await Task.Run(() => Apply(newRoot, installDir), ct);
 
         onStatus("Restarting launcher...");
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(_pendingDevSha))
+            {
+                Directory.CreateDirectory(DataDir);
+                File.WriteAllText(DevCommitFilePath, _pendingDevSha);
+            }
+        }
+        catch { }
         Process.Start(new ProcessStartInfo(Path.Combine(installDir, ExeName), $"{WaitPidArg} {Environment.ProcessId}")
         {
             UseShellExecute = false,
