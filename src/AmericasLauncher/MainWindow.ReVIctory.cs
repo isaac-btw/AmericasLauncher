@@ -171,15 +171,7 @@ public partial class MainWindow
             if (releaseTag == null || downloadUrl == null) (tag, url) = await GetLatestReVIctoryAsync();
             else (tag, url) = (releaseTag, downloadUrl);
 
-            using (var resp = await NvidiaHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
-            {
-                resp.EnsureSuccessStatusCode();
-                await using var input = await resp.Content.ReadAsStreamAsync();
-                await using var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None);
-                await input.CopyToAsync(output);
-            }
-            if (File.Exists(target)) File.Delete(target);
-            File.Move(part, target);
+            await ReleaseDownload.DownloadAsync(NvidiaHttp, url, target);   // via victory.exe.part
 
             _config.ReVIctoryFolder = _config.GameFolder;
             _config.ReVIctoryTag = tag;
