@@ -2968,6 +2968,38 @@
                                                     </DockPanel>
                                                 </StackPanel>
                                             </Border>
+                                            <!-- Menyoo DX12 (third mod): Install asks the runner, then runs its Install-Menyoo.cmd in a console with a log window -->
+                                            <Border Padding="24,20,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,1,0,0">
+                                                <StackPanel>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel Margin="0,0,24,0">
+                                                            <TextBlock Text="Menyoo DX12" Style="{StaticResource SubPageStepTitle}"/>
+                                                            <TextBlock Style="{StaticResource PanelNote}" TextWrapping="Wrap">
+                                                                <Run Text="Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. Source: "/>
+                                                                <Hyperlink NavigateUri="https://github.com/joeplenty/menyoo-dx12" RequestNavigate="MenyooLink_RequestNavigate"><Run Text="github.com/joeplenty/menyoo-dx12"/></Hyperlink>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                                                            <Button x:Name="MenyooInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Click="MenyooInstall_Click"/>
+                                                            <Button x:Name="MenyooUpdateButton" Style="{StaticResource CompactDockButton}" Content="Update" Margin="8,0,0,0" Click="MenyooUpdate_Click"/>
+                                                            <Button x:Name="MenyooDeleteButton" Style="{StaticResource CompactDockButton}" Content="Delete" Margin="8,0,0,0" Click="MenyooDelete_Click"/>
+                                                            <Button x:Name="MenyooCoopButton" Style="{StaticResource CompactDockButton}" Content="Allow Co-Op" Margin="8,0,0,0" Click="MenyooCoop_Click"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                    <DockPanel Margin="0,12,0,0">
+                                                        <TextBlock DockPanel.Dock="Left" Text="&#xE7B8;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="13"
+                                                                   Foreground="{DynamicResource Text.Tertiary}" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                                                        <StackPanel>
+                                                            <TextBlock x:Name="MenyooRunnersText" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="Not installed for any runner."/>
+                                                            <TextBlock x:Name="MenyooStatusText" Style="{StaticResource PanelStatus}" Foreground="{DynamicResource Text.Muted}" Margin="0,4,0,0"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </StackPanel>
+                                            </Border>
                                         </StackPanel>
                                     </ScrollViewer>
                                 </Grid>
