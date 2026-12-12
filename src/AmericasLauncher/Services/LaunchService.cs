@@ -70,6 +70,7 @@ public sealed class LaunchService
         // launcher's mods folder is given with LARP_MODS_DIR, so the mods survive a rebuild and the Mods page finds them.
         if (p.Id == "vodka" && !env.ContainsKey("LARP_MODS_DIR"))
             env["LARP_MODS_DIR"] = RunnerService.VodkaModsDirectory;
+        if (p.Id == "vodka") UseLocalVodkaShaders(workDir, env, log);
         if (!string.IsNullOrWhiteSpace(RunnerService.CustomCacheRoot) && !env.ContainsKey("VICTORY_CACHE_DIR"))
             env["VICTORY_CACHE_DIR"] = RunnerService.CustomCacheRoot;
         if (preset != null)
@@ -159,6 +160,30 @@ public sealed class LaunchService
             }
         }
         catch { /* the log is only a convenience; never affect the game */ }
+    }
+
+    // A manual Cargo build can leave the replacement shaders in target\shader-replace. Vodka looks
+    // beside the exe and two levels above it, so a target\release build misses that folder (#693).
+    private static void UseLocalVodkaShaders(string workDir, IDictionary<string, string?> env, Action<string> log)
+    {
+        const string key = "LARP_SHADER_REPLACE";
+        if (env.ContainsKey(key) || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(key))) return;
+        var target = Directory.GetParent(workDir);
+        if (target?.Parent == null || !target.Name.Equals("target", StringComparison.OrdinalIgnoreCase)) return;
+        const string name = "shader-replace";
+        var fallback = Path.Combine(target.FullName, name);
+        if (Directory.Exists(Path.Combine(workDir, name)) || Directory.Exists(Path.Combine(target.Parent.FullName, name))
+            || !Directory.Exists(fallback)) return;
+        try
+        {
+            if (!Directory.EnumerateFiles(fallback, "*.dxil").Any()) return;
+            env[key] = fallback;
+            log("Using replacement shaders from " + fallback);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log("Could not check Vodka's replacement shaders: " + ex.Message);
+        }
     }
 
     private static string FormatArgs(string template, string gameFolder, string gameExe) =>
