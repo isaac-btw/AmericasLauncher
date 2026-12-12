@@ -5,6 +5,21 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ArData = """
+Measure performance ||| قياس الأداء
+Use the same route and settings. FPS is based on PresentMon intervals. ||| استخدم المسار والإعدادات ذاتها. يُحسب معدل الإطارات من فواصل PresentMon.
+Import CSV ||| استيراد CSV
+Copy report ||| نسخ التقرير
+Export JSON ||| تصدير JSON
+Clear results ||| مسح النتائج
+Average FPS ||| متوسط الإطارات في الثانية
+Duration (s) ||| المدة (ث)
+Swap chains ||| سلاسل العرض
+Start a game or import a PresentMon CSV. ||| ابدأ لعبة أو استورد ملف CSV من PresentMon.
+Run this PresentMon console? Capture starts after 5 seconds. ||| هل تريد تشغيل أداة PresentMon هذه؟ يبدأ القياس بعد 5 ثوانٍ.
+Reports include measurements only. ||| تتضمن التقارير القياسات فقط.
+Capture failed. Check the game and PresentMon. ||| فشل القياس. تحقق من اللعبة وPresentMon.
+Choose a CSV for one process with MsBetweenPresents. ||| اختر ملف CSV لعملية واحدة يتضمن MsBetweenPresents.
+Report copied. ||| تم نسخ التقرير.
 - New Update available ||| - يتوفر تحديث جديد
 Minimize ||| تصغير
 Maximize / Restore ||| تكبير / استعادة

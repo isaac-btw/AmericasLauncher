@@ -5,6 +5,21 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string FaData = """
+Measure performance ||| سنجش عملکرد
+Use the same route and settings. FPS is based on PresentMon intervals. ||| از مسیر و تنظیمات یکسان استفاده کنید. نرخ فریم از فاصله‌های PresentMon به دست می‌آید.
+Import CSV ||| ورود CSV
+Copy report ||| کپی گزارش
+Export JSON ||| خروجی JSON
+Clear results ||| پاک کردن نتایج
+Average FPS ||| میانگین نرخ فریم
+Duration (s) ||| مدت (ثانیه)
+Swap chains ||| زنجیره‌های نمایش
+Start a game or import a PresentMon CSV. ||| بازی را شروع کنید یا فایل CSV از PresentMon وارد کنید.
+Run this PresentMon console? Capture starts after 5 seconds. ||| این کنسول PresentMon اجرا شود؟ ثبت پس از ۵ ثانیه آغاز می‌شود.
+Reports include measurements only. ||| گزارش‌ها فقط شامل اندازه‌گیری‌ها هستند.
+Capture failed. Check the game and PresentMon. ||| ثبت ناموفق بود. بازی و PresentMon را بررسی کنید.
+Choose a CSV for one process with MsBetweenPresents. ||| یک CSV برای یک فرایند با ستون MsBetweenPresents انتخاب کنید.
+Report copied. ||| گزارش کپی شد.
 # Sidebar, launch and home
 - New Update available ||| - به‌روزرسانی جدید در دسترس است
 Minimize ||| کوچک‌کردن پنجره

@@ -5,6 +5,21 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string CaData = """
+Measure performance ||| Mesura el rendiment
+Use the same route and settings. FPS is based on PresentMon intervals. ||| Utilitza la mateixa ruta i configuració. Els FPS es calculen amb els intervals de PresentMon.
+Import CSV ||| Importa CSV
+Copy report ||| Copia l’informe
+Export JSON ||| Exporta JSON
+Clear results ||| Esborra els resultats
+Average FPS ||| FPS mitjans
+Duration (s) ||| Durada (s)
+Swap chains ||| Cadenes d’intercanvi
+Start a game or import a PresentMon CSV. ||| Inicia un joc o importa un CSV de PresentMon.
+Run this PresentMon console? Capture starts after 5 seconds. ||| Vols executar aquesta consola de PresentMon? La captura comença en 5 segons.
+Reports include measurements only. ||| Els informes només inclouen les mesures.
+Capture failed. Check the game and PresentMon. ||| La captura ha fallat. Comprova el joc i PresentMon.
+Choose a CSV for one process with MsBetweenPresents. ||| Tria un CSV d’un sol procés amb MsBetweenPresents.
+Report copied. ||| S’ha copiat l’informe.
 - New Update available ||| - Actualització disponible
 Minimize ||| Minimitzar
 Maximize / Restore ||| Maximitzar / Restaurar

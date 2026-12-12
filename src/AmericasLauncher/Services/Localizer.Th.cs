@@ -5,6 +5,21 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ThData = """
+Measure performance ||| วัดประสิทธิภาพ
+Use the same route and settings. FPS is based on PresentMon intervals. ||| ใช้เส้นทางและการตั้งค่าเดียวกัน ค่า FPS คำนวณจากช่วงเวลาของ PresentMon
+Import CSV ||| นำเข้า CSV
+Copy report ||| คัดลอกรายงาน
+Export JSON ||| ส่งออก JSON
+Clear results ||| ล้างผลลัพธ์
+Average FPS ||| FPS เฉลี่ย
+Duration (s) ||| ระยะเวลา (วินาที)
+Swap chains ||| ชุดบัฟเฟอร์ภาพ
+Start a game or import a PresentMon CSV. ||| เริ่มเกมหรือนำเข้าไฟล์ CSV ของ PresentMon
+Run this PresentMon console? Capture starts after 5 seconds. ||| เรียกใช้คอนโซล PresentMon นี้หรือไม่ การบันทึกจะเริ่มใน 5 วินาที
+Reports include measurements only. ||| รายงานมีเฉพาะค่าที่วัดได้
+Capture failed. Check the game and PresentMon. ||| บันทึกไม่สำเร็จ ตรวจสอบเกมและ PresentMon
+Choose a CSV for one process with MsBetweenPresents. ||| เลือก CSV ของโปรเซสเดียวที่มีคอลัมน์ MsBetweenPresents
+Report copied. ||| คัดลอกรายงานแล้ว
 - New Update available ||| - มีอัปเดตใหม่
 Minimize ||| ย่อหน้าต่าง
 Maximize / Restore ||| ขยาย / คืนขนาด

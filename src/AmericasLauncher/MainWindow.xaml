@@ -1618,6 +1618,9 @@
                                            FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.BodyMuted}"
                                            Text="No play time yet. It is counted from Play until the game closes."/>
                                 <StackPanel x:Name="PlayTimeList"/>
+                                <Button x:Name="MeasurePerformanceButton" Content="Measure performance"
+                                        Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left"
+                                        Margin="0,12,0,0" Padding="16,8" Click="MeasurePerformance_Click"/>
                             </StackPanel>
                         </Border>
 

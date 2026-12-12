@@ -5,6 +5,21 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RoData = """
+Measure performance ||| Măsoară performanța
+Use the same route and settings. FPS is based on PresentMon intervals. ||| Folosește același traseu și aceleași setări. FPS se calculează pe baza intervalelor PresentMon.
+Import CSV ||| Importă CSV
+Copy report ||| Copiază raportul
+Export JSON ||| Exportă JSON
+Clear results ||| Șterge rezultatele
+Average FPS ||| FPS mediu
+Duration (s) ||| Durată (s)
+Swap chains ||| Lanțuri de schimb
+Start a game or import a PresentMon CSV. ||| Pornește un joc sau importă un CSV PresentMon.
+Run this PresentMon console? Capture starts after 5 seconds. ||| Rulezi această consolă PresentMon? Captura începe după 5 secunde.
+Reports include measurements only. ||| Rapoartele includ doar măsurătorile.
+Capture failed. Check the game and PresentMon. ||| Captura a eșuat. Verifică jocul și PresentMon.
+Choose a CSV for one process with MsBetweenPresents. ||| Alege un CSV pentru un singur proces cu MsBetweenPresents.
+Report copied. ||| Raport copiat.
 - New Update available ||| - Este disponibilă o actualizare nouă
 Minimize ||| Minimizează
 Maximize / Restore ||| Maximizează / Restabilește

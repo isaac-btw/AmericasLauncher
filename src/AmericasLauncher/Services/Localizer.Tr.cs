@@ -5,6 +5,21 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string TrData = """
+Measure performance ||| Performansı ölç
+Use the same route and settings. FPS is based on PresentMon intervals. ||| Aynı rotayı ve ayarları kullanın. FPS, PresentMon aralıklarından hesaplanır.
+Import CSV ||| CSV içe aktar
+Copy report ||| Raporu kopyala
+Export JSON ||| JSON dışa aktar
+Clear results ||| Sonuçları temizle
+Average FPS ||| Ortalama FPS
+Duration (s) ||| Süre (sn)
+Swap chains ||| Takas zincirleri
+Start a game or import a PresentMon CSV. ||| Bir oyun başlatın veya PresentMon CSV dosyasını içe aktarın.
+Run this PresentMon console? Capture starts after 5 seconds. ||| Bu PresentMon konsolu çalıştırılsın mı? Kayıt 5 saniye sonra başlar.
+Reports include measurements only. ||| Raporlarda yalnızca ölçümler bulunur.
+Capture failed. Check the game and PresentMon. ||| Kayıt başarısız. Oyunu ve PresentMon’u kontrol edin.
+Choose a CSV for one process with MsBetweenPresents. ||| MsBetweenPresents içeren tek işlemli bir CSV seçin.
+Report copied. ||| Rapor kopyalandı.
 - New Update available ||| Yeni güncelleme var
 Minimize ||| Küçült
 Maximize / Restore ||| Büyüt / Geri yükle

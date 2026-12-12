@@ -5,6 +5,21 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string UkData = """
+Measure performance ||| Виміряти продуктивність
+Use the same route and settings. FPS is based on PresentMon intervals. ||| Використовуйте однаковий маршрут і налаштування. FPS обчислюється за інтервалами PresentMon.
+Import CSV ||| Імпорт CSV
+Copy report ||| Копіювати звіт
+Export JSON ||| Експорт JSON
+Clear results ||| Очистити результати
+Average FPS ||| Середній FPS
+Duration (s) ||| Тривалість (с)
+Swap chains ||| Ланцюжки обміну
+Start a game or import a PresentMon CSV. ||| Запустіть гру або імпортуйте CSV з PresentMon.
+Run this PresentMon console? Capture starts after 5 seconds. ||| Запустити цю консоль PresentMon? Запис почнеться через 5 секунд.
+Reports include measurements only. ||| Звіти містять тільки результати вимірювань.
+Capture failed. Check the game and PresentMon. ||| Помилка запису. Перевірте гру й PresentMon.
+Choose a CSV for one process with MsBetweenPresents. ||| Виберіть CSV для одного процесу зі стовпцем MsBetweenPresents.
+Report copied. ||| Звіт скопійовано.
 - New Update available ||| - Доступне оновлення
 Minimize ||| Згорнути
 Maximize / Restore ||| Розгорнути / Відновити

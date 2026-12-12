@@ -5,6 +5,21 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string NlData = """
+Measure performance ||| Prestaties meten
+Use the same route and settings. FPS is based on PresentMon intervals. ||| Gebruik dezelfde route en instellingen. FPS is gebaseerd op de intervallen van PresentMon.
+Import CSV ||| CSV importeren
+Copy report ||| Rapport kopiëren
+Export JSON ||| JSON exporteren
+Clear results ||| Resultaten wissen
+Average FPS ||| Gemiddelde FPS
+Duration (s) ||| Duur (s)
+Swap chains ||| Wisselketens
+Start a game or import a PresentMon CSV. ||| Start een spel of importeer een CSV van PresentMon.
+Run this PresentMon console? Capture starts after 5 seconds. ||| Deze PresentMon-console uitvoeren? De opname start na 5 seconden.
+Reports include measurements only. ||| Rapporten bevatten alleen meetwaarden.
+Capture failed. Check the game and PresentMon. ||| Opname mislukt. Controleer het spel en PresentMon.
+Choose a CSV for one process with MsBetweenPresents. ||| Kies een CSV voor één proces met MsBetweenPresents.
+Report copied. ||| Rapport gekopieerd.
 - New Update available ||| - Nieuwe update beschikbaar
 Minimize ||| Minimaliseren
 Maximize / Restore ||| Maximaliseren / Herstellen

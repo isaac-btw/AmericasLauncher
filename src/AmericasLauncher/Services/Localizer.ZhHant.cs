@@ -5,6 +5,21 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ZhHantData = """
+Measure performance ||| 測量效能
+Use the same route and settings. FPS is based on PresentMon intervals. ||| 請使用相同的路線和設定。FPS 根據 PresentMon 時間間隔計算。
+Import CSV ||| 匯入 CSV
+Copy report ||| 複製報告
+Export JSON ||| 匯出 JSON
+Clear results ||| 清除結果
+Average FPS ||| 平均 FPS
+Duration (s) ||| 持續時間（秒）
+Swap chains ||| 交換鏈
+Start a game or import a PresentMon CSV. ||| 請啟動遊戲或匯入 PresentMon 的 CSV 檔案。
+Run this PresentMon console? Capture starts after 5 seconds. ||| 執行此 PresentMon 主控台程式？將於 5 秒後開始擷取。
+Reports include measurements only. ||| 報告僅包含測量資料。
+Capture failed. Check the game and PresentMon. ||| 擷取失敗。請檢查遊戲和 PresentMon。
+Choose a CSV for one process with MsBetweenPresents. ||| 請選擇含有 MsBetweenPresents 欄的單一處理程序 CSV 檔案。
+Report copied. ||| 已複製報告。
 - New Update available ||| - 有新版本可用
 Minimize ||| 最小化
 Maximize / Restore ||| 最大化 / 還原

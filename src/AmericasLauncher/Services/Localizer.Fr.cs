@@ -5,6 +5,21 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string FrData = """
+Measure performance ||| Mesurer les performances
+Use the same route and settings. FPS is based on PresentMon intervals. ||| Gardez le même trajet et les mêmes réglages. Les FPS sont calculés à partir des intervalles de PresentMon.
+Import CSV ||| Importer CSV
+Copy report ||| Copier le rapport
+Export JSON ||| Exporter JSON
+Clear results ||| Effacer les résultats
+Average FPS ||| FPS moyens
+Duration (s) ||| Durée (s)
+Swap chains ||| Chaînes de permutation
+Start a game or import a PresentMon CSV. ||| Lancez un jeu ou importez un CSV de PresentMon.
+Run this PresentMon console? Capture starts after 5 seconds. ||| Exécuter cette console PresentMon ? La capture commence après 5 secondes.
+Reports include measurements only. ||| Les rapports contiennent uniquement les mesures.
+Capture failed. Check the game and PresentMon. ||| Échec de la capture. Vérifiez le jeu et PresentMon.
+Choose a CSV for one process with MsBetweenPresents. ||| Choisissez un CSV pour un seul processus avec MsBetweenPresents.
+Report copied. ||| Rapport copié.
 # ---- sidebar and window
 - New Update available ||| - Mise à jour disponible
 Minimize ||| Réduire

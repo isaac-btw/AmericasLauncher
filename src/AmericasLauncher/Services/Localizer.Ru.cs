@@ -5,6 +5,21 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RuData = """
+Measure performance ||| Измерить производительность
+Use the same route and settings. FPS is based on PresentMon intervals. ||| Используйте одинаковый маршрут и настройки. FPS рассчитывается по интервалам PresentMon.
+Import CSV ||| Импорт CSV
+Copy report ||| Копировать отчёт
+Export JSON ||| Экспорт JSON
+Clear results ||| Очистить результаты
+Average FPS ||| Средний FPS
+Duration (s) ||| Длительность (с)
+Swap chains ||| Цепочки обмена
+Start a game or import a PresentMon CSV. ||| Запустите игру или импортируйте CSV из PresentMon.
+Run this PresentMon console? Capture starts after 5 seconds. ||| Запустить эту консоль PresentMon? Запись начнётся через 5 секунд.
+Reports include measurements only. ||| Отчёты содержат только результаты измерений.
+Capture failed. Check the game and PresentMon. ||| Ошибка записи. Проверьте игру и PresentMon.
+Choose a CSV for one process with MsBetweenPresents. ||| Выберите CSV для одного процесса со столбцом MsBetweenPresents.
+Report copied. ||| Отчёт скопирован.
 # ---- sidebar and window
 - New Update available ||| - Доступно обновление
 Minimize ||| Свернуть
