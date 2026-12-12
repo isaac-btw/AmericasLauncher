@@ -84,6 +84,41 @@ public partial class MainWindow
         return chosen;
     }
 
+    /// <summary>The installer's own 1 / 2 / 3 choice: Trainer, Online Co-Op or both. Null when cancelled.</summary>
+    private string? MenyooAskMode(string runnerName)
+    {
+        var modes = new[]
+        {
+            ("trainer", "1  Menyoo DX12 Trainer (solo mod menu)"),
+            ("online", "2  Menyoo Online Co-Op (shared world, no trainer cheats)"),
+            ("both", "3  Both (Trainer + Online Co-Op)"),
+        };
+        var radios = modes.Select((m, i) => new RadioButton
+        {
+            Content = m.Item2,
+            GroupName = "MenyooMode",
+            IsChecked = i == 0,
+            Margin = new Thickness(0, 0, 0, 8),
+            FontSize = 13,
+            Foreground = ThemeBrushes.Get("Text.Primary")
+        }).ToList();
+        var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
+        var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+        var win = NewDialog("Install Menyoo DX12", 620, 300);
+        string? chosen = null;
+        ok.Click += (_, _) =>
+        {
+            var idx = radios.FindIndex(r => r.IsChecked == true);
+            if (idx >= 0) chosen = modes[idx].Item1;
+            win.Close();
+        };
+        var body = new List<UIElement> { Txt($"Install into {runnerName}:", 14, "Text.Heading") };
+        body.AddRange(radios);
+        win.Content = DialogLayout(body, ok, cancel);
+        win.ShowDialog();
+        return chosen;
+    }
+
     private static string MenyooQuote(string s) => "'" + s.Replace("'", "''") + "'";
 
     /// <summary>
@@ -210,6 +245,8 @@ public partial class MainWindow
             "No runner with its game exe was found. Install the runner first, then try again.");
         if (pick == null) return;
         var (runner, dir) = pick.Value;
+        var mode = MenyooAskMode(runner.Name);
+        if (mode == null) return;
 
         _menyooBusy = true;
         MenyooStatusText.Text = "Downloading the newest Menyoo DX12...";
@@ -228,8 +265,8 @@ public partial class MainWindow
             return;
         }
         _menyooBusy = false;   // MenyooRun sets it again while the console runs
-        MenyooRun(scriptDir, "Install-Menyoo.cmd", new[] { "-GameDir", dir },
-            $"Install Menyoo DX12 {release.Tag} for {runner.Name} ({dir})", "Running the Menyoo installer...");
+        MenyooRun(scriptDir, "Install-Menyoo.cmd", new[] { "-GameDir", dir, "-Mode", mode },
+            $"Install Menyoo DX12 {release.Tag} ({mode}) for {runner.Name} ({dir})", "Running the Menyoo installer...");
     }
 
     private void MenyooUpdate_Click(object sender, RoutedEventArgs e)
