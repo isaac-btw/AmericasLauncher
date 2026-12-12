@@ -2543,6 +2543,8 @@ public partial class MainWindow : Window
     /// <summary>Check for updates on a git runner's card: off while a job or a game runs, on again when it ends.</summary>
     private void SyncGitCheckButton()
     {
+        if (VodkaCheckButton != null)
+            VodkaCheckButton.IsEnabled = !_checkingChannel && !Progress.IsIndeterminate && _launchCts == null;
         if (PageRunnerCheckButton != null && Selected is { IsPageRunner: false } p && !RunnerService.IsChannelRunner(p))
             PageRunnerCheckButton.IsEnabled = !Progress.IsIndeterminate && _launchCts == null;
     }
@@ -2807,7 +2809,7 @@ public partial class MainWindow : Window
         finally
         {
             SetBusy(false);
-            if (RunnerService.IsChannelRunner(profile)) ApplyActionButtons(profile);   // Build turns grey again once built
+            if (RunnerService.IsChannelRunner(profile)) UpdateRunnerLegendAndButtons(Selected);
             UpdateCnfCards();   // the green tick on the Vodka card follows the build at once
         }
     }
