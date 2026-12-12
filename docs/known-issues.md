@@ -19,6 +19,9 @@ Fixed after v3.0.1 ([#721](https://github.com/isaac-btw/AmericasLauncher/pull/72
 
 ## Install and build
 
+**Vodka stops at `LNK1104` or cannot open `msvcrt.lib`.**
+The C++ compiler can be present while its libraries are missing from the build environment. The launcher checks the x64 library and header folders if Visual Studio setup leaves them out. If Build still stops, open **Visual Studio Installer → Modify** for the Visual Studio or Build Tools installation you use. Select **Desktop development with C++**, the x64/x86 MSVC tools and a Windows 10 or 11 SDK. Finish installation, reopen the launcher and choose **Build** again. Your downloaded source can stay in place. ([#796](https://github.com/isaac-btw/AmericasLauncher/issues/796))
+
 **Vodka: "Command failed with exit code 255" during the build.**
 Fixed after v3.0.1. Update the launcher and build again. ([#693](https://github.com/isaac-btw/AmericasLauncher/issues/693))
 
