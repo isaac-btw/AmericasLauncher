@@ -257,6 +257,7 @@ public partial class MainWindow
         UpdateCnfCards(hasUpdate);
         // The error guide is for LarpCity only (the Community runner).
         CnfErrorFixButton.Visibility = CnfActive == CnfRunner.Community ? Visibility.Visible : Visibility.Collapsed;
+        CnfAchievementsButton.Visibility = CnfErrorFixButton.Visibility;
     }
 
     private static async Task<System.Text.Json.JsonElement> GetCnfApiAsync(string path)

@@ -297,6 +297,20 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <DataTemplate x:Key="AchievementEntry">
+            <Grid Margin="8,5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="58"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Id, StringFormat=ID {0}}" Foreground="{DynamicResource Text.Heading}"/>
+                <ProgressBar Grid.Column="1" Minimum="0" Maximum="100" Height="8" Value="{Binding Percent, Mode=OneWay}"
+                             VerticalAlignment="Center" Foreground="{DynamicResource Accent.Blue}"/>
+                <TextBlock Grid.Column="2" Text="{Binding Percent, StringFormat={}{0}%}" TextAlignment="Right"
+                           FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
+            </Grid>
+        </DataTemplate>
     </Window.Resources>
 
     <Grid x:Name="RootGrid">
@@ -2505,6 +2519,8 @@
                                                     </Button>
                                                     <Button x:Name="CnfErrorFixButton" Style="{StaticResource SecondaryButton}" Content="Error fix" MinHeight="44" Padding="20,8" Margin="0,0,8,8"
                                                             Visibility="Collapsed" ToolTip="Open the LarpCity error guide" Click="CnfErrorFix_Click"/>
+                                                    <Button x:Name="CnfAchievementsButton" Style="{StaticResource SecondaryButton}" Content="Achievements"
+                                                            MinHeight="44" Padding="20,8" Margin="0,0,8,8" Visibility="Collapsed" Click="CnfAchievements_Click"/>
                                                 </WrapPanel>
                                                 <!-- Getting and setting up the version: one dock, then the link out -->
                                                 <WrapPanel Margin="0,4,0,0">

@@ -12,6 +12,11 @@ In `%LOCALAPPDATA%\larp\data`. The **Save** page shows the saves folder of every
 **Can I use my saves with another runner?**
 Each runner has its own saves folder. The **Save** page shows them: copy the files from the folder of the old runner into the folder of the new one. A request to do this from the launcher is in [#673](https://github.com/isaac-btw/AmericasLauncher/discussions/673).
 
+**Where can I see local achievements?**
+In **CNF**, select **Larpcity (Community)** and open **Achievements**. Pick a game ID and use **Refresh** after playing. Only IDs reported on this PC are counted. An entry at 100% counts as completed. Game names, achievement names and a complete catalog are unavailable.
+
+LarpCity [added local recording](https://github.com/larpcity/larp/commit/2566fff25b80a43ef65647c74d6f5f4935b5652a) after v1.3.1. A compatible build writes **achievements.txt** beside **settings.ini** under **data** and the eight-digit game ID. If a custom launch script sets **LARP_DATA_DIR**, use **Choose data folder** to select that directory for this view. The viewer never edits progress, changes runner paths or syncs with an online account. ([#701](https://github.com/isaac-btw/AmericasLauncher/issues/701))
+
 ## Mods
 
 **Mods do not load in Vodka.**
