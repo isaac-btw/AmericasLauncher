@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,17 +14,9 @@ namespace AmericasLauncher;
 // minutes between two counts (the PC slept) is counted as two minutes, so sleep never adds hours.
 public partial class MainWindow
 {
-    private sealed class PlayRun
-    {
-        public required string Name;
-        public DateTime Started;
-        public DateTime Counted;
-    }
-
     private readonly Dictionary<string, PlayRun> _playRuns = new(StringComparer.OrdinalIgnoreCase);
     private DispatcherTimer? _playTimer;
     private static readonly TimeSpan PlayTick = TimeSpan.FromMinutes(1);
-    private static readonly TimeSpan PlayMaxGap = TimeSpan.FromMinutes(2);
 
     /// <summary>The key a CNF version's play time is saved under.</summary>
     private static string PlayKey(CnfRunner runner) => "cnf:" + runner.ToString().ToLowerInvariant();
@@ -31,9 +24,10 @@ public partial class MainWindow
     /// <summary>Starts counting for a runner. <paramref name="name"/> is shown on Home.</summary>
     private void PlayTimeStart(string key, string name)
     {
-        var now = DateTime.UtcNow;
-        if (_playRuns.ContainsKey(key)) PlayTimeCount(key, now);   // already counting (should not happen): keep that time
-        _playRuns[key] = new PlayRun { Name = name, Started = now, Counted = now };
+        var now = Stopwatch.GetTimestamp();
+        _playRuns.TryAdd(key, new PlayRun(name, now));
+        PlayTimeCount(key, now);
+        UpdatePlayTimeViews();
         if (_playTimer == null)
         {
             _playTimer = new DispatcherTimer { Interval = PlayTick };
@@ -46,27 +40,22 @@ public partial class MainWindow
     private string? PlayTimeStop(string key)
     {
         if (!_playRuns.TryGetValue(key, out var run)) return null;
-        var now = DateTime.UtcNow;
+        var now = Stopwatch.GetTimestamp();
         PlayTimeCount(key, now);
         _playRuns.Remove(key);
         if (_playRuns.Count == 0) _playTimer?.Stop();
         SavePlayTime();
         var total = _config.PlayTime.TryGetValue(key, out var entry) ? entry.Seconds : 0;
-        var thisTime = (long)(now - run.Started).TotalSeconds;
-        return $"Played {FormatPlayTime(thisTime)} this time, {FormatPlayTime(total)} in all.";
+        return $"Played {FormatPlayTime(run.Seconds)} this time, {FormatPlayTime(total)} in all.";
     }
 
     /// <summary>Adds the time since the last count to the runner's total (a long gap counts as two minutes).</summary>
-    private void PlayTimeCount(string key, DateTime now)
+    private void PlayTimeCount(string key, long now)
     {
         if (!_playRuns.TryGetValue(key, out var run)) return;
-        var gap = now - run.Counted;
-        if (gap < TimeSpan.Zero) gap = TimeSpan.Zero;
-        if (gap > PlayMaxGap) gap = PlayMaxGap;
-        run.Counted = now;
-        if (!_config.PlayTime.TryGetValue(key, out var entry))
+        if (!_config.PlayTime.TryGetValue(key, out var entry) || entry == null)
             _config.PlayTime[key] = entry = new PlayTimeEntry();
-        entry.Seconds += (long)Math.Round(gap.TotalSeconds);
+        entry.Seconds += run.Count(now);
         entry.Name = run.Name;
         entry.LastPlayed = DateTime.Now;
     }
@@ -75,7 +64,7 @@ public partial class MainWindow
     private void PlayTimeCheckpoint()
     {
         if (_playRuns.Count == 0) return;
-        var now = DateTime.UtcNow;
+        var now = Stopwatch.GetTimestamp();
         foreach (var key in _playRuns.Keys.ToList()) PlayTimeCount(key, now);
         SavePlayTime();
     }
@@ -108,7 +97,7 @@ public partial class MainWindow
         if (PlayTimeText != null)
         {
             var key = Selected?.Id;
-            PlayTimeText.Text = key != null && _config.PlayTime.TryGetValue(key, out var e) && e.Seconds > 0
+            PlayTimeText.Text = key != null && _config.PlayTime.TryGetValue(key, out var e) && e is { Seconds: > 0 }
                 ? Localizer.T($"Played: {FormatPlayTime(e.Seconds)}")
                 : "";
             PlayTimeText.Visibility = PlayTimeText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -116,7 +105,8 @@ public partial class MainWindow
 
         if (PlayTimeList == null) return;
         PlayTimeList.Children.Clear();
-        var entries = _config.PlayTime.Where(p => p.Value.Seconds > 0).OrderByDescending(p => p.Value.Seconds).ToList();
+        var entries = _config.PlayTime.Where(p => p.Value != null && (p.Value.Seconds > 0 || _playRuns.ContainsKey(p.Key)))
+            .OrderByDescending(p => p.Value.Seconds).ToList();
         PlayTimeEmptyText.Visibility = entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         PlayTimeTotalText.Text = entries.Count == 0
             ? ""
