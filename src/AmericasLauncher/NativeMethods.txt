@@ -13,3 +13,4 @@ GetWindowRect
 MonitorFromWindow
 GetMonitorInfoW
 SetWindowPos
+SetThreadExecutionState

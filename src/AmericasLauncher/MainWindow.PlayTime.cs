@@ -5,6 +5,8 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using AmericasLauncher.Models;
 using AmericasLauncher.Services;
+using Windows.Win32;
+using Windows.Win32.System.Power;
 
 namespace AmericasLauncher;
 
@@ -22,6 +24,7 @@ public partial class MainWindow
 
     private readonly Dictionary<string, PlayRun> _playRuns = new(StringComparer.OrdinalIgnoreCase);
     private DispatcherTimer? _playTimer;
+    private EXECUTION_STATE _beforePlay;
     private static readonly TimeSpan PlayTick = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan PlayMaxGap = TimeSpan.FromMinutes(2);
 
@@ -31,6 +34,11 @@ public partial class MainWindow
     /// <summary>Starts counting for a runner. <paramref name="name"/> is shown on Home.</summary>
     private void PlayTimeStart(string key, string name)
     {
+        // Windows does not always count gamepad input as activity. This request belongs to the
+        // dispatcher thread and lasts only while it is tracking a game. Leave the power plan alone.
+        if (_playRuns.Count == 0)
+            _beforePlay = PInvoke.SetThreadExecutionState(EXECUTION_STATE.ES_CONTINUOUS |
+                EXECUTION_STATE.ES_DISPLAY_REQUIRED | EXECUTION_STATE.ES_SYSTEM_REQUIRED);
         var now = DateTime.UtcNow;
         if (_playRuns.ContainsKey(key)) PlayTimeCount(key, now);   // already counting (should not happen): keep that time
         _playRuns[key] = new PlayRun { Name = name, Started = now, Counted = now };
@@ -49,11 +57,19 @@ public partial class MainWindow
         var now = DateTime.UtcNow;
         PlayTimeCount(key, now);
         _playRuns.Remove(key);
-        if (_playRuns.Count == 0) _playTimer?.Stop();
+        if (_playRuns.Count == 0) StopPlayTracking();
         SavePlayTime();
         var total = _config.PlayTime.TryGetValue(key, out var entry) ? entry.Seconds : 0;
         var thisTime = (long)(now - run.Started).TotalSeconds;
         return $"Played {FormatPlayTime(thisTime)} this time, {FormatPlayTime(total)} in all.";
+    }
+
+    private void StopPlayTracking()
+    {
+        _playTimer?.Stop();
+        if (_beforePlay == 0) return;
+        PInvoke.SetThreadExecutionState(_beforePlay | EXECUTION_STATE.ES_CONTINUOUS);
+        _beforePlay = 0;
     }
 
     /// <summary>Adds the time since the last count to the runner's total (a long gap counts as two minutes).</summary>

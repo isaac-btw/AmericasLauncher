@@ -131,7 +131,8 @@ public partial class MainWindow : Window
         RunnerBox.SelectionChanged += async (_, _) => await OnRunnerSelectionChangedAsync();
         Loaded += async (_, _) => await RefreshVersionAsync();
         Closing += (_, _) => FlushLaunchOptionsSave();
-        Closing += (_, _) => PlayTimeCheckpoint();   // a runner still running: its time so far is kept   // a launch-options edit made just before closing is saved
+        Closing += (_, _) => PlayTimeCheckpoint();   // a runner still running: its time so far is kept
+        Closed += (_, _) => StopPlayTracking();
         StateChanged += (_, _) =>
         {
             var isMax = WindowState == WindowState.Maximized;
