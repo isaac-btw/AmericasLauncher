@@ -1494,12 +1494,13 @@ public partial class MainWindow : Window
         LaunchEnvRows.ItemsSource = _envRows;
 
         var installed = _launchProfiles.Where(p => !p.IsPageRunner && RunnerInstalled(p)).ToList();   // page runners have their own settings, not launch options
+        if (!_vodkaOnCnf && _profiles.FirstOrDefault(IsVodka) is { } vodka && RunnerInstalled(vodka))
+            installed.Add(vodka);
         var requested = _launchOptionsTarget;
         _launchOptionsTarget = null;
         // Quick Play sets a runner up before it is installed: it is listed anyway. So is a runner whose gear was
         // clicked while it is not in the Launch list (Vodka, shown on Larp Based).
-        if (requested != null && installed.All(p => p.Id != requested.Id)
-            && (_launchProfiles.Any(p => p.Id == requested.Id) || (!requested.IsPageRunner && RunnerInstalled(requested))))
+        if (requested is { IsPageRunner: false } && installed.All(p => p.Id != requested.Id))
             installed.Add(requested);
         var target = installed.FirstOrDefault(p => p.Id == requested?.Id)
                      ?? installed.FirstOrDefault(p => p.Id == _launchOptionsRunner?.Id)
