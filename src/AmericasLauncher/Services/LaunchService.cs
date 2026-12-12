@@ -114,34 +114,54 @@ public sealed class LaunchService
         psi.Environment["AL_LOG"] = GameLogPath;
         if (envConsole != null) psi.Environment["XCL_DEVICE_TYPE"] = envConsole;
 
-        var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
-        var tailDone = new CancellationTokenSource();
-        Task? tail = null;
-        process.Exited += (_, _) =>
+        var process = new Process { StartInfo = psi };
+        try
         {
-            try
-            {
-                tailDone.Cancel();
-                tail?.Wait(2000);
-                log($"Process exited with code {process.ExitCode}.");
-            }
-            catch { /* ignore if window already closed */ }
-
-            try { onExited?.Invoke(); }
-            catch { /* ignore if window already closed */ }
-        };
-
-        if (!process.Start())
+            if (!process.Start()) throw new InvalidOperationException("Failed to start the process.");
+        }
+        catch
         {
             process.Dispose();
-            throw new InvalidOperationException("Failed to start the process.");
+            throw;
         }
 
-        tail = Task.Run(() => TailAsync(GameLogPath, log, tailDone.Token));
+        // A runner can exit before its first log read. Drain its last error before reporting the exit.
+        _ = Task.Run(() => FollowGameAsync(process, p.Id == "vodka", log, onExited));
         return process;
     }
 
     public static string GameLogPath => Path.Combine(Paths.Root, "logs", "game.log");
+
+    private static async Task FollowGameAsync(Process process, bool vodka, Action<string> log, Action? onExited)
+    {
+        using var stop = new CancellationTokenSource();
+        var missingTable = false;
+        var tail = TailAsync(GameLogPath, line =>
+        {
+            log(line);
+            if (vodka && line.Contains("no table of the pieces' functions for this build", StringComparison.OrdinalIgnoreCase))
+                missingTable = true;
+        }, stop.Token);
+        try
+        {
+            await process.WaitForExitAsync();
+            stop.Cancel();
+            try { await tail.WaitAsync(TimeSpan.FromSeconds(2)); }
+            catch (TimeoutException) { /* a busy log reader must not keep the launcher locked */ }
+            if (tail.IsCompletedSuccessfully && missingTable)
+                log("[!!] This version of Vodka has no function table for the selected game build. " +
+                    "Check the game executable in Settings, then update Vodka's source and build it again. " +
+                    "If it still fails, report the game build and Vodka version to the runner project.");
+            log($"Process exited with code {process.ExitCode}.");
+        }
+        catch { /* the launcher or process was closed */ }
+        finally
+        {
+            stop.Cancel();
+            try { onExited?.Invoke(); }
+            catch { /* the window is closing */ }
+        }
+    }
 
     /// <summary>Follows the game's log file and passes new lines to <paramref name="log"/>. Drains what is left when cancelled.</summary>
     private static async Task TailAsync(string path, Action<string> log, CancellationToken stop)
