@@ -2187,20 +2187,23 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <Grid Margin="20,14,14,12">
-                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="52"/>
-                                                    <ColumnDefinition Width="*" MinWidth="200"/>
-                                                    <ColumnDefinition Width="170"/>
-                                                    <ColumnDefinition Width="130"/>
-                                                    <ColumnDefinition Width="200"/>
-                                                    <ColumnDefinition Width="170"/>
-                                                    <ColumnDefinition Width="72"/>
-                                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="2" Text="Frame rate" Style="{StaticResource SettingsGroupLabel}" Margin="0"/>
-                                <TextBlock Grid.Column="3" Text="Graphical fidelity" Style="{StaticResource SettingsGroupLabel}" Margin="0"/>
-                                <TextBlock Grid.Column="4" Text="Memory use" Style="{StaticResource SettingsGroupLabel}" Margin="0"/>
-                            </Grid>
+                            <!-- Size the header to the list viewport so a vertical scrollbar never offsets the columns. -->
+                            <Border Width="{Binding ActualWidth, ElementName=PortRaceList}" HorizontalAlignment="Left" Padding="20,14,14,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="40"/>
+                                        <ColumnDefinition Width="2.4*"/>
+                                        <ColumnDefinition Width="1.1*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="1.4*"/>
+                                        <ColumnDefinition Width="1.4*" MinWidth="106"/>
+                                        <ColumnDefinition Width="72"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="2" Text="Frame rate" Style="{StaticResource SettingsGroupLabel}" Margin="0,0,12,0" TextWrapping="Wrap"/>
+                                    <TextBlock Grid.Column="3" Text="Graphical fidelity" Style="{StaticResource SettingsGroupLabel}" Margin="0,0,12,0" TextWrapping="Wrap"/>
+                                    <TextBlock Grid.Column="4" Text="Memory use" Style="{StaticResource SettingsGroupLabel}" Margin="0,0,12,0" TextWrapping="Wrap"/>
+                                </Grid>
+                            </Border>
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                                 <ItemsControl x:Name="PortRaceList">
                                     <ItemsControl.ItemTemplate>
@@ -2208,12 +2211,12 @@
                                             <Border Style="{StaticResource FolderRow}">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="52"/>
-                                                        <ColumnDefinition Width="*" MinWidth="200"/>
-                                                        <ColumnDefinition Width="170"/>
-                                                        <ColumnDefinition Width="130"/>
-                                                        <ColumnDefinition Width="200"/>
-                                                        <ColumnDefinition Width="170"/>
+                                                        <ColumnDefinition Width="40"/>
+                                                        <ColumnDefinition Width="2.4*"/>
+                                                        <ColumnDefinition Width="1.1*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="1.4*"/>
+                                                        <ColumnDefinition Width="1.4*" MinWidth="106"/>
                                                         <ColumnDefinition Width="72"/>
                                                     </Grid.ColumnDefinitions>
                                                     <TextBlock Text="{Binding Rank, StringFormat=\#{0}}" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Subtitle}" FontWeight="Bold" VerticalAlignment="Center">
@@ -2228,16 +2231,16 @@
                                                             </Style>
                                                         </TextBlock.Style>
                                                     </TextBlock>
-                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="{Binding Name}" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                                                            <Border Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="7,1,7,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                        <WrapPanel>
+                                                            <TextBlock Text="{Binding Name}" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextWrapping="Wrap" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                            <Border Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="7,1,7,2" Margin="0,1" VerticalAlignment="Center">
                                                                 <TextBlock Text="{Binding Reached}" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                                                             </Border>
                                                             <Border Background="{DynamicResource Badge.DangerSurface}" CornerRadius="4" Padding="7,1,7,2" Margin="6,0,0,0" VerticalAlignment="Center">
                                                                 <Border.Style>
                                                                     <Style TargetType="Border">
-                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Setter Property="Visibility" Value="Visible"/>
                                                                         <Style.Triggers>
                                                                             <DataTrigger Binding="{Binding Status}" Value="">
                                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -2247,26 +2250,22 @@
                                                                 </Border.Style>
                                                                 <TextBlock Text="{Binding Status}" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Status.DangerText}"/>
                                                             </Border>
-                                                        </StackPanel>
-                                                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                                                            <TextBlock Text="{Binding RtText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}"/>
-                                                            <TextBlock Text=" · " FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}"/>
-                                                            <TextBlock Text="{Binding PlatformText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}"/>
-                                                            <TextBlock Text=" · " FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}"/>
-                                                            <TextBlock Text="{Binding GpuText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}"/>
-                                                        </StackPanel>
+                                                        </WrapPanel>
+                                                        <TextBlock Margin="0,3,0,0" TextWrapping="Wrap" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}">
+                                                            <Run Text="{Binding RtText, Mode=OneWay}"/> · <Run Text="{Binding PlatformText, Mode=OneWay}"/> · <Run Text="{Binding GpuText, Mode=OneWay}"/>
+                                                        </TextBlock>
                                                     </StackPanel>
-                                                    <TextBlock Grid.Column="2" Text="{Binding FpsText}" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding FpsText}" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
                                                     <TextBlock Grid.Column="3" Text="{Binding RenderText}" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
-                                                    <TextBlock Grid.Column="4" Text="{Binding MemoryText}" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
-                                                    <Grid Grid.Column="5" VerticalAlignment="Center" Margin="0,0,16,0">
+                                                    <TextBlock Grid.Column="4" Text="{Binding MemoryText}" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                                    <Grid Grid.Column="5" VerticalAlignment="Center" Margin="0,0,10,0">
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="*"/>
                                                             <ColumnDefinition Width="Auto"/>
                                                         </Grid.ColumnDefinitions>
                                                         <ProgressBar Height="6" MinHeight="6" Minimum="0" Maximum="100" Value="{Binding Score, Mode=OneWay}" VerticalAlignment="Center"
                                                                      Background="{DynamicResource Surface.Input}" Foreground="{DynamicResource Accent.Light}" BorderThickness="0"/>
-                                                        <TextBlock Grid.Column="1" Text="{Binding ScoreText}" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Subtitle}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" VerticalAlignment="Center" Margin="12,0,0,0" MinWidth="56" TextAlignment="Right"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding ScoreText}" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Subtitle}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" VerticalAlignment="Center" Margin="6,0,0,0" MinWidth="56" TextAlignment="Right"/>
                                                     </Grid>
                                                     <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
                                                         <Button Style="{StaticResource IconContentButton}" Content="&#xE9F9;" Tag="{Binding ReportUrl}"
