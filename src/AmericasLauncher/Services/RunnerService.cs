@@ -543,8 +543,23 @@ public sealed class RunnerService
 
         // 1) Requirements (git, build tools, rust ...)
         log($"=== {p.Name}: checking requirements ===");
+        VodkaToolset? vodkaTools = null;
         foreach (var dependency in p.Dependencies)
         {
+            if (p.Id == "vodka" && dependency.Check == "vsbuildtools")
+            {
+                // An old C++ workload is installed, but it cannot compile libdeflate. Do not silently modify it.
+                if (!await _dependencies.IsInstalledAsync(dependency, ct)
+                    && !await _dependencies.EnsureAsync(dependency, log, ct)) return false;
+                vodkaTools = await DependencyService.FindVodkaToolsetAsync(ct);
+                if (vodkaTools == null)
+                {
+                    log("[!!] Vodka needs Visual Studio 2019 16.8 or newer (MSVC 14.28+). Install or update the x64 C++ build tools in Visual Studio Installer, then click Build again.");
+                    return false;
+                }
+                log($"[ok] Vodka will use MSVC {vodkaTools.Version}.");
+                continue;
+            }
             if (!await _dependencies.EnsureAsync(dependency, log, ct)) return false;
         }
         // Rust needs the MSVC linker AND the Windows SDK libraries; Build Tools installed by hand often lack the SDK.
@@ -572,9 +587,14 @@ public sealed class RunnerService
         log($"=== Building {after} from the local source (this can take several minutes) ===");
         var buildStart = DateTime.UtcNow;
         var buildEnv = await AgilityService.BuildEnvironmentAsync(log, dir, ct);
-        var vcvars = await DependencyService.FindVcvars64Async(ct) ?? FindVcvars64();
+        var vcvars = vodkaTools != null ? vodkaTools.Vcvars : await DependencyService.FindVcvars64Async(ct) ?? FindVcvars64();
         // No vcvars64.bat (a Visual Studio layout that lacks it): LIB and INCLUDE are set from the MSVC and Windows SDK folders.
-        var manualEnv = vcvars == null ? DependencyService.FindMsvcEnvironment() : null;
+        var manualEnv = vcvars == null ? DependencyService.FindMsvcEnvironment(vodkaTools?.DirectoryPath) : null;
+        if (vodkaTools != null && vcvars == null && manualEnv == null)
+        {
+            log("[!!] Could not set up the selected MSVC toolset. Check the C++ tools and Windows SDK in Visual Studio Installer.");
+            return false;
+        }
         if (vcvars == null && manualEnv == null)
             log("[!!] vcvars64.bat was not found and the MSVC / Windows SDK folders could not be used: the build may fail to find link.exe or msvcrt.lib.");
         else if (manualEnv != null)
@@ -610,6 +630,7 @@ public sealed class RunnerService
             }
             if (manualEnv is { } env)
             {
+                if (vodkaTools != null) lines.Add($"set \"PATH={vodkaTools.Bin};%PATH%\"");
                 lines.Add($"set \"LIB={env.Lib};%LIB%\"");
                 lines.Add($"set \"INCLUDE={env.Include};%INCLUDE%\"");
             }
