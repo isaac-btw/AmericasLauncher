@@ -8,22 +8,12 @@ namespace AmericasLauncher.Services;
 public static class ProcessRunner
 {
     /// <summary>
-    /// Git must never ask for a login. GIT_TERMINAL_PROMPT=0 only stops the console prompt: Git Credential Manager
-    /// (installed with Git for Windows) still opened a GitHub sign-in window when a repository was not found or
-    /// private (for example a deleted runner or a mistyped Custom Runner URL), and signing in did nothing.
-    /// Every runner here is a public repository, so no credentials are used at all.
+    /// Since every runner here is a public repository, no credentials are used at all.
+    /// 
     /// </summary>
     public static void NoGitPrompts(IDictionary<string, string?> env)
     {
-        env["GIT_TERMINAL_PROMPT"] = "0";        // no console prompt
-        env["GCM_INTERACTIVE"] = "never";        // Git Credential Manager: no sign-in window
-        env["GIT_ASKPASS"] = "echo";             // no askpass program either
-        env["SSH_ASKPASS"] = "echo";
-        env["GIT_CONFIG_COUNT"] = "1";           // credential.helper cleared for these git runs (git 2.31+)
-        env["GIT_CONFIG_KEY_0"] = "credential.helper";
-        env["GIT_CONFIG_VALUE_0"] = "";
-        env["GIT_CONFIG_NOSYSTEM"] = "1";   // skips etc/gitconfig, where credential.helper=manager lives
-        env["GIT_CONFIG_GLOBAL"] = "NUL";   // skips the user's ~/.gitconfig (git 2.32+)
+        env["GIT_SSH_COMMAND"] = "ssh -o PubkeyAuthentication=no";
     }
 
     /// <summary>
