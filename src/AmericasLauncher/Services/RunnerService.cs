@@ -17,9 +17,8 @@ public sealed class RunnerService
 
     /// <summary>Vodka's folder: the chosen one, or %LOCALAPPDATA%\larp. Its cache is root\cache, its data root\data.</summary>
     public static string VodkaRoot { get; set; } = "";
-    public static string VodkaRootDirectory => string.IsNullOrWhiteSpace(VodkaRoot)
-        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp")
-        : VodkaRoot;
+    public static string DefaultVodkaRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp");
+    public static string VodkaRootDirectory => string.IsNullOrWhiteSpace(VodkaRoot) ? DefaultVodkaRoot : VodkaRoot;
 
     /// <summary>Vodka's mods folder: root\mods. Vodka is started with LARP_MODS_DIR set to it (LaunchService).</summary>
     public static string VodkaModsDirectory => Path.Combine(VodkaRootDirectory, "mods");
