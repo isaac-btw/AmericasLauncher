@@ -696,6 +696,7 @@ public partial class MainWindow
                 var st = await _runners.CheckForUpdateAsync(p);
                 switch (st)
                 {
+                    case UpdateStatus.NotChecked: OneClickStatusText.Text = Localizer.T("Installed"); break;
                     case UpdateStatus.UpToDate: OneClickStatusText.Text = "Up to date."; break;
                     case UpdateStatus.UpdateAvailable: _oneClickUpdateReady = true; OneClickStatusText.Text = "A new release is available. Press Update."; break;
                     case UpdateStatus.NotInstalled: _oneClickUpdateReady = true; OneClickStatusText.Text = "Not installed yet. Press Update to download it, then Build."; break;

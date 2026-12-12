@@ -5,7 +5,7 @@ using AmericasLauncher.Models;
 
 namespace AmericasLauncher.Services;
 
-public enum UpdateStatus { NotInstalled, UpToDate, UpdateAvailable, Unknown }
+public enum UpdateStatus { NotInstalled, UpToDate, UpdateAvailable, Unknown, NotChecked }
 
 /// <summary>Installs requirements, downloads the runner's source with git and builds it.</summary>
 public sealed class RunnerService
@@ -258,7 +258,7 @@ public sealed class RunnerService
                 bool gone;
                 lock (lines) gone = lines.Any(IsRepositoryGoneLine);
                 if (gone) return RunnerHealthState.Broken;
-                return IsInstalled(p) ? RunnerHealthState.UpToDate : RunnerHealthState.NotInstalled;
+                return IsInstalled(p) ? RunnerHealthState.Installed : RunnerHealthState.NotInstalled;
             }
 
             if (!IsInstalled(p))
@@ -267,9 +267,12 @@ public sealed class RunnerService
             if (IsChannelRunner(p))
             {
                 var vodkaStatus = await CheckVodkaAsync(p, cts.Token);
-                return vodkaStatus == UpdateStatus.UpdateAvailable
-                    ? RunnerHealthState.UpdateAvailable
-                    : RunnerHealthState.UpToDate;
+                return vodkaStatus switch
+                {
+                    UpdateStatus.UpdateAvailable => RunnerHealthState.UpdateAvailable,
+                    UpdateStatus.UpToDate => RunnerHealthState.UpToDate,
+                    _ => RunnerHealthState.Installed
+                };
             }
 
             var local = await GetHeadAsync(SourceDir(p), cts.Token, full: true);
@@ -280,35 +283,27 @@ public sealed class RunnerService
                     .FirstOrDefault(l => l.Length >= 40 && l[..40].All(Uri.IsHexDigit))?[..40] ?? "";
             }
 
-            if (local != "" && remote != "" && !string.Equals(local, remote, StringComparison.OrdinalIgnoreCase))
-                return RunnerHealthState.UpdateAvailable;
-
-            return RunnerHealthState.UpToDate;
+            if (local == "" || remote == "") return RunnerHealthState.Installed;
+            return string.Equals(local, remote, StringComparison.OrdinalIgnoreCase)
+                ? RunnerHealthState.UpToDate : RunnerHealthState.UpdateAvailable;
         }
         catch
         {
-            return IsInstalled(p) ? RunnerHealthState.UpToDate : RunnerHealthState.NotInstalled;
+            return IsInstalled(p) ? RunnerHealthState.Installed : RunnerHealthState.NotInstalled;
         }
     }
 
-    /// <summary>
-    /// Vodka: the update rule follows the channel. Stable: a new release is an update. Experimental: the build is
-    /// meant to be ahead of the release, so only a release that appeared after it was downloaded counts.
-    /// </summary>
+    /// <summary>Only the Stable channel follows GitHub's latest release.</summary>
     private async Task<UpdateStatus> CheckVodkaAsync(RunnerProfile p, CancellationToken ct)
     {
-        if (!HasSource(p)) return UpdateStatus.NotInstalled;
+        if (!HasSource(p)) return IsInstalled(p) ? UpdateStatus.Unknown : UpdateStatus.NotInstalled;
         var state = VodkaSource.ReadState(SourceDir(p));
-        if (state.Channel != VodkaSource.Stable) return UpdateStatus.UpToDate;   // Check for updates looks at Stable only
+        if (state.Channel != VodkaSource.Stable) return UpdateStatus.NotChecked;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeSpan.FromSeconds(20));
-        // Select Version compares against the newest release of any kind; a pre-release with nothing newer is "no update".
-        var latest = state.Channel == VodkaSource.Version
-            ? (await VodkaSource.ReleaseTagsAsync(p.GitUrl, cts.Token)).FirstOrDefault()?.Tag
-            : await VodkaSource.LatestReleaseTagAsync(p.GitUrl, cts.Token);
-        if (string.IsNullOrEmpty(latest)) return UpdateStatus.UpToDate;   // no release published yet
-        var seen = state.Channel == VodkaSource.Stable ? state.Tag : state.StableSeen;
-        return string.Equals(seen, latest, StringComparison.OrdinalIgnoreCase)
+        var latest = await VodkaSource.LatestReleaseTagAsync(p.GitUrl, cts.Token);
+        if (string.IsNullOrWhiteSpace(latest) || string.IsNullOrWhiteSpace(state.Tag)) return UpdateStatus.Unknown;
+        return string.Equals(state.Tag, latest, StringComparison.OrdinalIgnoreCase)
             ? UpdateStatus.UpToDate
             : UpdateStatus.UpdateAvailable;
     }

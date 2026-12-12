@@ -2395,20 +2395,16 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>
-    /// Keeps a runner card in step with what is on disk after an install or delete (its colour and its
-    /// launch-options gear). Only the installed / not installed change is made: any other state the
-    /// startup health check set (an update, a broken repository) is left as it is.
-    /// </summary>
+    // Only a successful comparison can clear a known update or declare the build current.
     private void SyncCardInstallState(RunnerProfile profile, bool installed, bool updateAvailable = false, bool checkedUpstream = false)
     {
         var before = profile.HealthState;
-        if (!installed && before != RunnerHealthState.NotInstalled && before != RunnerHealthState.Broken)
-            profile.HealthState = RunnerHealthState.NotInstalled;
-        else if (installed && before == RunnerHealthState.NotInstalled)
-            profile.HealthState = updateAvailable ? RunnerHealthState.UpdateAvailable : RunnerHealthState.UpToDate;
-        else if (installed && checkedUpstream && before == RunnerHealthState.UpdateAvailable && !updateAvailable)
-            profile.HealthState = RunnerHealthState.UpToDate;   // it was updated: the yellow card turns green again
+        if (!installed)
+            profile.HealthState = before == RunnerHealthState.Broken ? before : RunnerHealthState.NotInstalled;
+        else if (updateAvailable) profile.HealthState = RunnerHealthState.UpdateAvailable;
+        else if (checkedUpstream) profile.HealthState = RunnerHealthState.UpToDate;
+        else if (before is not (RunnerHealthState.UpdateAvailable or RunnerHealthState.Broken))
+            profile.HealthState = RunnerHealthState.Installed;
 
         if (profile.HealthState != before && Selected?.Id == profile.Id) UpdateRunnerLegendAndButtons(profile);
     }
@@ -2454,6 +2450,7 @@ public partial class MainWindow : Window
             if (ticket != _refreshCounter) return;
             if (!gitAvailable)
             {
+                SyncCardInstallState(profile, RunnerInstalled(profile));
                 VersionText.Text = RunnerInstalled(profile)
                     ? "Emulator version: " + (BuiltVersion(profile) ?? "unknown")
                     : "Emulator version: not installed";
@@ -2492,10 +2489,14 @@ public partial class MainWindow : Window
             if (ticket != _refreshCounter) return;
             SyncCardInstallState(profile, installed: true,
                 updateAvailable: status == UpdateStatus.UpdateAvailable || needsBuild,
-                checkedUpstream: status != UpdateStatus.Unknown);
+                checkedUpstream: status is UpdateStatus.UpToDate or UpdateStatus.UpdateAvailable);
 
             switch (status)
             {
+                case UpdateStatus.NotChecked when !needsBuild:
+                    SetStatus(Localizer.T("Installed"), ThemeBrushes.Get("Text.StatusIdle"));
+                    break;
+                case UpdateStatus.NotChecked:
                 case UpdateStatus.UpToDate when needsBuild:
                     SetStatus("Source newer than build", ThemeBrushes.Get("Status.WarningVivid"));
                     break;
@@ -2512,7 +2513,9 @@ public partial class MainWindow : Window
         }
         catch
         {
-            if (ticket == _refreshCounter) SetStatus("Could not check for updates", ThemeBrushes.Get("Text.StatusIdle"));
+            if (ticket != _refreshCounter) return;
+            SyncCardInstallState(profile, RunnerInstalled(profile));
+            SetStatus("Could not check for updates", ThemeBrushes.Get("Text.StatusIdle"));
         }
     }
 
@@ -2627,16 +2630,21 @@ public partial class MainWindow : Window
         EndLaunch(cts);
     }
 
+    private int _healthRequest;
+
     private async Task CheckAllRunnersHealthAsync()
     {
+        var request = ++_healthRequest;
         SyncPageRunnerStates();   // their own installed check, no git
         if (!await CanCheckRunnerUpdatesAsync()) return;
 
         var tasks = _launchProfiles.Where(p => !p.IsPageRunner).Select(async p =>
         {
+            var before = p.HealthState;
+            var dir = RunnerService.SourceDir(p);
             var state = await _runners.CheckHealthAsync(p);
             // Source already updated but not built yet: show it like an update (yellow).
-            if (state == RunnerHealthState.UpToDate && BuiltVersion(p) is { } built)
+            if (state is RunnerHealthState.UpToDate or RunnerHealthState.Installed && BuiltVersion(p) is { } built)
             {
                 var source = await _runners.GetSourceVersionAsync(p);
                 if (source != "" && !string.Equals(source, built, StringComparison.OrdinalIgnoreCase))
@@ -2644,6 +2652,8 @@ public partial class MainWindow : Window
             }
             Dispatcher.Invoke(() =>
             {
+                if (request != _healthRequest || dir != RunnerService.SourceDir(p) || before != p.HealthState) return;
+                if (state == RunnerHealthState.Installed && before == RunnerHealthState.UpdateAvailable) return;
                 p.HealthState = state;
                 if (Selected?.Id == p.Id)
                     UpdateRunnerLegendAndButtons(p);
@@ -2672,6 +2682,7 @@ public partial class MainWindow : Window
         var review = _config.ReviewBeforeBuild;
         RunnerColorLegendText.Text = profile.HealthState switch
         {
+            RunnerHealthState.Installed => Localizer.T("Installed"),
             RunnerHealthState.UpToDate => "Green: Runner is installed and up to date.",
             RunnerHealthState.Broken => "Red: Runner repository was deleted or is no longer working.",
             RunnerHealthState.UpdateAvailable => review
