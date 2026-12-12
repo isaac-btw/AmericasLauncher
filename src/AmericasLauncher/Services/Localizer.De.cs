@@ -491,7 +491,7 @@ PROFILE ||| PROFIL
 Quality ||| Qualität
 RESOLUTION ||| AUFLÖSUNG
 Releases page ||| Versionsseite
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Läuft eigenständig. Installieren lädt das FoxHound-ZIP herunter und entpackt es; FoxHound öffnen startet Foxhound.exe, die ein eigenes Einstellungsfenster hat (die Einstellungen des Spiels erreichst du mit F1 im Spiel).
+Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Läuft eigenständig. Installieren lädt das FoxHound-ZIP herunter und entpackt es; Spiel starten startet Foxhound.exe, die ein eigenes Einstellungsfenster hat (die Einstellungen des Spiels erreichst du mit F1 im Spiel).
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| STREAMLINE-ORDNER (für DLSS; bin\x64 des Streamline SDK von NVIDIA)
 Series S (faster) ||| Series S (schneller)
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| Startet Foxhound.exe. Ihre Einstellungen (Auflösung, DLSS, Ordner ...) befinden sich in ihrem eigenen Fenster.
@@ -637,7 +637,7 @@ WARNING: This warning applies to ALL mods in this list. The mods are the respons
 Launch ReVIctory ||| ReVIctory starten
 Running... ||| Läuft...
 Choose a ReVIctory release to download: ||| ReVIctory-Version zum Herunterladen wählen:
-Install downloads victory.exe into your Game Folder (set in Settings). Launch ReVIctory starts it; Stop ends it. ||| Installieren lädt victory.exe in deinen Spielordner (in den Einstellungen festgelegt). ReVIctory starten startet sie; Stopp beendet sie.
+Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it. ||| Installieren lädt victory.exe in deinen Spielordner (in den Einstellungen festgelegt). Spiel starten startet sie; Spiel beenden beendet sie.
 Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Lege zuerst den Spielordner in den Einstellungen fest. victory.exe wird dort hineingeladen.
 Delete victory.exe in folder ||| victory.exe im Ordner löschen
 Delete everything about ReVIctory ||| Alles zu ReVIctory löschen
@@ -1220,5 +1220,25 @@ The mods folder inside the Gimzzy folder. The launcher does not create it. The f
 Gimzzy does not load mods yet. Files in this folder have no effect. ||| Gimzzy lädt noch keine Mods. Dateien in diesem Ordner haben keine Wirkung.
 Pipeline / shared cache for Vodka ||| Pipeline-/Shared-Cache für Vodka
 Interface size ||| Oberflächengröße
+# Play time
+Play time ||| Spielzeit
+No play time yet. It is counted from Play until the game closes. ||| Noch keine Spielzeit. Sie wird ab Spielen gezählt, bis das Spiel geschlossen wird.
+{n0} h {n1} min ||| {n0} Std. {n1} Min.
+{n0} h ||| {n0} Std.
+{n0} min ||| {n0} Min.
+less than a minute ||| weniger als eine Minute
+Played: {0} ||| Gespielt: {0}
+In all: {0} ||| Insgesamt: {0}
+Running now ||| Läuft gerade
+Last played {0} ||| Zuletzt gespielt {0}
+Played {0} this time, {1} in all. ||| Diesmal {0} gespielt, insgesamt {1}.
+# Start from a shortcut (--play)
+Quick Play is not set up yet. Set it up on Home first. ||| Quick Play ist noch nicht eingerichtet. Richte es zuerst auf der Startseite ein.
+{0} is not installed. Install it on the Larp Based page first. ||| {0} ist nicht installiert. Installiere es zuerst auf der Seite Larp Based.
+{0} is not installed. Install it in the launcher first. ||| {0} ist nicht installiert. Installiere es zuerst im Launcher.
+There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...). ||| Es gibt keinen Runner namens '{0}'. Nutze cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay oder die ID eines Runners (vodka, sandbar, ...).
+# Discord button
+Discord ||| Discord
+Join our Discord for support ||| Tritt unserem Discord bei, um Hilfe zu bekommen
 """;
 }

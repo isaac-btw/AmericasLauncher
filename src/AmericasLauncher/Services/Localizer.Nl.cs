@@ -491,7 +491,7 @@ PROFILE ||| PROFIEL
 Quality ||| Kwaliteit
 RESOLUTION ||| RESOLUTIE
 Releases page ||| Releasepagina
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Draait zelfstandig. Installeren downloadt de FoxHound-zip en pakt die uit; FoxHound openen start Foxhound.exe, dat een eigen instellingenvenster heeft (druk in het spel op F1 voor de instellingen).
+Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Draait zelfstandig. Installeren downloadt de FoxHound-zip en pakt die uit; Spel starten start Foxhound.exe, dat een eigen instellingenvenster heeft (druk in het spel op F1 voor de instellingen).
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| STREAMLINE-MAP (voor DLSS; bin\x64 van de Streamline SDK van NVIDIA)
 Series S (faster) ||| Series S (sneller)
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| Start Foxhound.exe. De instellingen (resolutie, DLSS, mappen ...) staan in het eigen venster.
@@ -637,7 +637,7 @@ WARNING: This warning applies to ALL mods in this list. The mods are the respons
 Launch ReVIctory ||| ReVIctory starten
 Running... ||| Bezig...
 Choose a ReVIctory release to download: ||| Kies een ReVIctory-release om te downloaden:
-Install downloads victory.exe into your Game Folder (set in Settings). Launch ReVIctory starts it; Stop ends it. ||| Installeren downloadt victory.exe naar je spelmap (ingesteld bij Instellingen). ReVIctory starten start hem; Stoppen beëindigt hem.
+Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it. ||| Installeren downloadt victory.exe naar je spelmap (ingesteld bij Instellingen). Spel starten start hem; Spel stoppen beëindigt hem.
 Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Stel eerst de spelmap in bij Instellingen. victory.exe wordt daarin gedownload.
 Delete victory.exe in folder ||| victory.exe in map verwijderen
 Delete everything about ReVIctory ||| Alles over ReVIctory verwijderen
@@ -1220,5 +1220,25 @@ The mods folder inside the Gimzzy folder. The launcher does not create it. The f
 Gimzzy does not load mods yet. Files in this folder have no effect. ||| Gimzzy laadt nog geen mods. Bestanden in deze map hebben geen effect.
 Pipeline / shared cache for Vodka ||| Pipeline- / gedeelde cache voor Vodka
 Interface size ||| Interfacegrootte
+# Play time
+Play time ||| Speeltijd
+No play time yet. It is counted from Play until the game closes. ||| Nog geen speeltijd. Die wordt geteld vanaf Spelen tot het spel sluit.
+{n0} h {n1} min ||| {n0} u {n1} min
+{n0} h ||| {n0} u
+{n0} min ||| {n0} min
+less than a minute ||| minder dan een minuut
+Played: {0} ||| Gespeeld: {0}
+In all: {0} ||| In totaal: {0}
+Running now ||| Draait nu
+Last played {0} ||| Laatst gespeeld {0}
+Played {0} this time, {1} in all. ||| Deze keer {0} gespeeld, {1} in totaal.
+# Start from a shortcut (--play)
+Quick Play is not set up yet. Set it up on Home first. ||| Quick Play is nog niet ingesteld. Stel het eerst in op Home.
+{0} is not installed. Install it on the Larp Based page first. ||| {0} is niet geïnstalleerd. Installeer het eerst op de pagina Larp Based.
+{0} is not installed. Install it in the launcher first. ||| {0} is niet geïnstalleerd. Installeer het eerst in de launcher.
+There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...). ||| Er is geen runner met de naam '{0}'. Gebruik cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay of de id van een runner (vodka, sandbar, ...).
+# Discord button
+Discord ||| Discord
+Join our Discord for support ||| Word lid van onze Discord voor ondersteuning
 """;
 }

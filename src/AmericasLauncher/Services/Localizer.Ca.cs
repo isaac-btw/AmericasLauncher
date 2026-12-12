@@ -486,7 +486,7 @@ PROFILE ||| perfil
 Quality ||| Qualitat
 RESOLUTION ||| RESOLUCIÓ
 Releases page ||| Pàgina de versions
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Funciona per si sol. Instal·lar descàrrega el zip de FoxHound i ho descomprimeix; Obrir FoxHound inicia Foxhound.exe, que té la seva pròpia finestra d'ajustos (prem F1 en el joc per als seus ajustos).
+Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Funciona per si sol. Instal·lar descàrrega el zip de FoxHound i ho descomprimeix; Iniciar joc inicia Foxhound.exe, que té la seva pròpia finestra d'ajustos (prem F1 en el joc per als seus ajustos).
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| carpeta DE STREAMLINE (per a DLSS; bin\x64 del SDK Streamline de NVIDIA)
 Series S (faster) ||| Series S (més ràpid)
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| Inicia Foxhound.exe. Els seus ajustos (resolució, DLSS, carpetes...) estan en la seva pròpia finestra.
@@ -626,7 +626,7 @@ WARNING: This warning applies to ALL mods in this list. The mods are the respons
 Launch ReVIctory ||| Iniciar ReVIctory
 Running... ||| Executant-se...
 Choose a ReVIctory release to download: ||| Tria una versió de ReVIctory per a descarregar:
-Install downloads victory.exe into your Game Folder (set in Settings). Launch ReVIctory starts it; Stop ends it. ||| Install descàrrega victory.exe en la teva Carpeta del joc (en Ajustos). Launch ReVIctory ho inicia; Stop ho deté.
+Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it. ||| Install descàrrega victory.exe en la teva Carpeta del joc (en Ajustos). Iniciar joc ho inicia; Detenir joc ho deté.
 Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Primer configura la Carpeta del joc en Ajustos. victory.exe es descarrega aquí.
 Delete victory.exe in folder ||| Esborrar victory.exe de la carpeta
 Delete everything about ReVIctory ||| Esborrar tot sobre ReVIctory
@@ -1300,5 +1300,25 @@ The mods folder inside the Gimzzy folder. The launcher does not create it. The f
 Gimzzy does not load mods yet. Files in this folder have no effect. ||| Gimzzy encara no carrega mods. Els fitxers d'aquesta carpeta no tenen cap efecte.
 Pipeline / shared cache for Vodka ||| Memòria cau de pipeline / compartida per a Vodka
 Interface size ||| Mida de la interfície
+# Play time
+Play time ||| Temps de joc
+No play time yet. It is counted from Play until the game closes. ||| Encara no hi ha temps de joc. Es compta des de Jugar fins que es tanca el joc.
+{n0} h {n1} min ||| {n0} h {n1} min
+{n0} h ||| {n0} h
+{n0} min ||| {n0} min
+less than a minute ||| menys d'un minut
+Played: {0} ||| Jugat: {0}
+In all: {0} ||| En total: {0}
+Running now ||| En marxa ara
+Last played {0} ||| Última partida {0}
+Played {0} this time, {1} in all. ||| Has jugat {0} aquesta vegada, {1} en total.
+# Start from a shortcut (--play)
+Quick Play is not set up yet. Set it up on Home first. ||| El Joc ràpid encara no està configurat. Configura'l primer a Inici.
+{0} is not installed. Install it on the Larp Based page first. ||| {0} no està instal·lat. Instal·la'l primer a la pàgina Larp Based.
+{0} is not installed. Install it in the launcher first. ||| {0} no està instal·lat. Instal·la'l primer al llançador.
+There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...). ||| No hi ha cap runner anomenat '{0}'. Fes servir cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay o l'id d'un runner (vodka, sandbar, ...).
+# Discord button
+Discord ||| Discord
+Join our Discord for support ||| Uniu-vos al nostre Discord per obtenir ajuda
 """;
 }

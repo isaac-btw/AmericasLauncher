@@ -460,7 +460,7 @@ PROFILE ||| ПРОФІЛЬ
 Quality ||| Якість
 RESOLUTION ||| РОЗДІЛЬНІСТЬ
 Releases page ||| Сторінка релізів
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Працює окремо. «Встановити» завантажує zip FoxHound і розпаковує його; «Відкрити FoxHound» запускає Foxhound.exe, що має власне вікно налаштувань (натисніть F1 у грі, щоб відкрити його налаштування).
+Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Працює окремо. «Встановити» завантажує zip FoxHound і розпаковує його; «Запустити гру» запускає Foxhound.exe, що має власне вікно налаштувань (натисніть F1 у грі, щоб відкрити його налаштування).
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| ПАПКА STREAMLINE (для DLSS; bin\x64 зі Streamline SDK від NVIDIA)
 Series S (faster) ||| Series S (швидше)
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| Запускає Foxhound.exe. Його налаштування (роздільність, DLSS, папки ...) — у власному вікні.
@@ -600,7 +600,7 @@ WARNING: This warning applies to ALL mods in this list. The mods are the respons
 Launch ReVIctory ||| Запустити ReVIctory
 Running... ||| Працює...
 Choose a ReVIctory release to download: ||| Виберіть реліз ReVIctory для завантаження:
-Install downloads victory.exe into your Game Folder (set in Settings). Launch ReVIctory starts it; Stop ends it. ||| «Встановити» завантажує victory.exe у вашу папку гри (задається в Налаштуваннях). «Запустити ReVIctory» запускає його; «Зупинити» завершує.
+Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it. ||| «Встановити» завантажує victory.exe у вашу папку гри (задається в Налаштуваннях). «Запустити гру» запускає його; «Зупинити гру» завершує.
 Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Спочатку вкажіть папку гри в Налаштуваннях. victory.exe завантажується в неї.
 Delete victory.exe in folder ||| Видалити victory.exe у папці
 Delete everything about ReVIctory ||| Видалити все, що стосується ReVIctory
@@ -1544,5 +1544,25 @@ The mods folder inside the Gimzzy folder. The launcher does not create it. The f
 Gimzzy does not load mods yet. Files in this folder have no effect. ||| Gimzzy поки не завантажує моди. Файли в цій папці ні на що не впливають.
 Pipeline / shared cache for Vodka ||| Спільний кеш конвеєрів для Vodka
 Interface size ||| Розмір інтерфейсу
+# Play time
+Play time ||| Час у грі
+No play time yet. It is counted from Play until the game closes. ||| Часу в грі поки немає. Він рахується від натискання «Грати» до закриття гри.
+{n0} h {n1} min ||| {n0} год {n1} хв
+{n0} h ||| {n0} год
+{n0} min ||| {n0} хв
+less than a minute ||| менше хвилини
+Played: {0} ||| Зіграно: {0}
+In all: {0} ||| Усього: {0}
+Running now ||| Запущено зараз
+Last played {0} ||| Остання гра {0}
+Played {0} this time, {1} in all. ||| Цього разу зіграно {0}, усього {1}.
+# Start from a shortcut (--play)
+Quick Play is not set up yet. Set it up on Home first. ||| Швидку гру ще не налаштовано. Спочатку налаштуйте її на головній.
+{0} is not installed. Install it on the Larp Based page first. ||| {0} не встановлено. Спочатку встановіть його на сторінці Larp Based.
+{0} is not installed. Install it in the launcher first. ||| {0} не встановлено. Спочатку встановіть його в лаунчері.
+There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...). ||| Ранера з назвою '{0}' немає. Використайте cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay або id ранера (vodka, sandbar, ...).
+# Discord button
+Discord ||| Discord
+Join our Discord for support ||| Приєднуйтеся до нашого Discord, щоб отримати допомогу
 """;
 }

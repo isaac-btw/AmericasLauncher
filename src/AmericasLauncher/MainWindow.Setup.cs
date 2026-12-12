@@ -158,8 +158,32 @@ public partial class MainWindow
         catch (Exception) { return null; }
     }
 
-    /// <summary>Launch, CNF and the runner pages show the game's own splash (xbs_splash.png in the Game Folder). Without it the
-    /// banners are a plain dark surface.</summary>
+    /// <summary>The cover art the launcher was built with (assets\covers\cover.png or .jpg), or null when there is none.</summary>
+    internal static System.Windows.Media.Imaging.BitmapImage? LoadCoverArt() => CoverArt.Value;
+
+    private static readonly Lazy<System.Windows.Media.Imaging.BitmapImage?> CoverArt = new(ReadCoverArt);
+
+    private static System.Windows.Media.Imaging.BitmapImage? ReadCoverArt()
+    {
+        var assembly = typeof(MainWindow).Assembly;
+        var name = assembly.GetManifestResourceNames().FirstOrDefault(n => n.StartsWith("covers/cover.", StringComparison.OrdinalIgnoreCase));
+        if (name == null) return null;
+        try
+        {
+            using var stream = assembly.GetManifestResourceStream(name)!;
+            var bmp = new System.Windows.Media.Imaging.BitmapImage();
+            bmp.BeginInit();
+            bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;   // the stream is closed after this
+            bmp.StreamSource = stream;
+            bmp.EndInit();
+            bmp.Freeze();
+            return bmp;
+        }
+        catch (Exception) { return null; }   // not a picture: the game's splash is used
+    }
+
+    /// <summary>Launch, CNF and the runner pages show the cover art, else the game's own splash (xbs_splash.png in the Game
+    /// Folder). Without either the banners are a plain dark surface.</summary>
     private void UpdateBannerArt()
     {
         if (LaunchBannerArt == null || CnfBannerArt == null) return;
@@ -168,25 +192,27 @@ public partial class MainWindow
         _bannerArtApplied = true;
         _bannerArtFile = file;
 
+        if (LoadCoverArt() is { } cover)
+        {
+            ApplyKeyArt(cover);
+            return;
+        }
         var art = LoadGameImage("xbs_splash.png");
         if (art == null)
         {
             LaunchBanner.SetResourceReference(BackgroundProperty, "Surface.Card");
             CnfBanner.SetResourceReference(BackgroundProperty, "Surface.Card");
-            foreach (var b in new Border[] { NvidiaBanner, FoxHoundBanner, ReVIctoryBanner }) b.SetResourceReference(BackgroundProperty, "Surface.Card");
+            NvidiaBanner.SetResourceReference(BackgroundProperty, "Surface.Card");
             return;
         }
         LaunchBanner.Background = LaunchBannerArt;
         CnfBanner.Background = CnfBannerArt;
-        // Launch, CNF and the runner pages show the whole splash the same way, a little higher so the VI sits mid-banner;
+        // Launch, CNF and Darner's page show the whole splash the same way, a little higher so the VI sits mid-banner;
         // Launch and CNF are narrower (their list sits beside them), so there it moves right to clear the text.
         PinBannerArt(LaunchBanner, LaunchBannerArt, art, 1400, 0.5, -40, 160);
         PinBannerArt(CnfBanner, CnfBannerArt, art, 1400, 0.5, -40, 160);
-        foreach (var (banner, brush) in new[] { (NvidiaBanner, NvidiaBannerArt), (FoxHoundBanner, FoxHoundBannerArt), (ReVIctoryBanner, ReVIctoryBannerArt) })
-        {
-            banner.Background = brush;
-            PinBannerArt(banner, brush, art, 1400, 0.5, -40);
-        }
+        NvidiaBanner.Background = NvidiaBannerArt;
+        PinBannerArt(NvidiaBanner, NvidiaBannerArt, art, 1400, 0.5, -40);
     }
 
     /// <summary>Draws the art at a fixed width (in DIPs), centred in its banner, instead of stretching it to the banner:

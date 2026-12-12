@@ -490,7 +490,7 @@ PROFILE ||| PROFİL
 Quality ||| Kalite
 RESOLUTION ||| ÇÖZÜNÜRLÜK
 Releases page ||| Sürümler sayfası
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Bağımsız çalışır. Kur, FoxHound zip dosyasını indirir ve açar; FoxHound'u aç, kendi ayarlar penceresi olan Foxhound.exe'yi başlatır (ayarları için oyunda F1'e basın).
+Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Bağımsız çalışır. Kur, FoxHound zip dosyasını indirir ve açar; Oyunu başlat, kendi ayarlar penceresi olan Foxhound.exe'yi başlatır (ayarları için oyunda F1'e basın).
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| STREAMLINE KLASÖRÜ (DLSS için; NVIDIA'nın Streamline SDK'sının bin\x64 klasörü)
 Series S (faster) ||| Series S (daha hızlı)
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| Foxhound.exe'yi başlatır. Ayarları (çözünürlük, DLSS, klasörler...) kendi penceresinde.
@@ -636,7 +636,7 @@ WARNING: This warning applies to ALL mods in this list. The mods are the respons
 Launch ReVIctory ||| ReVIctory'yi başlat
 Running... ||| Çalışıyor...
 Choose a ReVIctory release to download: ||| İndirmek için bir ReVIctory sürümü seçin:
-Install downloads victory.exe into your Game Folder (set in Settings). Launch ReVIctory starts it; Stop ends it. ||| Install, victory.exe'yi Ayarlar'daki Oyun Klasörü'ne indirir. Launch ReVIctory'yi başlatır; Stop durdurur.
+Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it. ||| Install, victory.exe'yi Ayarlar'daki Oyun Klasörü'ne indirir. Oyunu başlat onu başlatır; Oyunu durdur durdurur.
 Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Önce Ayarlar'da Oyun Klasörü'nü seçin. victory.exe oraya indirilir.
 Delete victory.exe in folder ||| Klasördeki victory.exe'yi sil
 Delete everything about ReVIctory ||| ReVIctory hakkında her şeyi sil
@@ -1294,5 +1294,25 @@ The mods folder inside the Gimzzy folder. The launcher does not create it. The f
 Gimzzy does not load mods yet. Files in this folder have no effect. ||| Gimzzy henüz mod yüklemiyor. Bu klasördeki dosyaların etkisi yok.
 Pipeline / shared cache for Vodka ||| Vodka için pipeline / paylaşılan önbellek
 Interface size ||| Arayüz boyutu
+# Play time
+Play time ||| Oynama süresi
+No play time yet. It is counted from Play until the game closes. ||| Henüz oynama süresi yok. Oyna'dan oyun kapanana kadar sayılır.
+{n0} h {n1} min ||| {n0} sa {n1} dk
+{n0} h ||| {n0} sa
+{n0} min ||| {n0} dk
+less than a minute ||| bir dakikadan az
+Played: {0} ||| Oynandı: {0}
+In all: {0} ||| Toplam: {0}
+Running now ||| Şu an çalışıyor
+Last played {0} ||| Son oynama {0}
+Played {0} this time, {1} in all. ||| Bu sefer {0} oynandı, toplam {1}.
+# Start from a shortcut (--play)
+Quick Play is not set up yet. Set it up on Home first. ||| Hızlı Oyna henüz ayarlanmadı. Önce Ana Sayfa'da ayarlayın.
+{0} is not installed. Install it on the Larp Based page first. ||| {0} kurulu değil. Önce Larp Based sayfasından kurun.
+{0} is not installed. Install it in the launcher first. ||| {0} kurulu değil. Önce başlatıcıdan kurun.
+There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...). ||| '{0}' adında bir çalıştırıcı yok. cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay ya da bir çalıştırıcının id'sini (vodka, sandbar, ...) kullanın.
+# Discord button
+Discord ||| Discord
+Join our Discord for support ||| Destek için Discord sunucumuza katılın
 """;
 }

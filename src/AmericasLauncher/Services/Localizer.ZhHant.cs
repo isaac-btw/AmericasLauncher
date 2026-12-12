@@ -483,7 +483,7 @@ PROFILE ||| 配置檔案
 Quality ||| 品質
 RESOLUTION ||| 解析度
 Releases page ||| 釋出頁面
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| 獨立執行。安裝會下載 FoxHound 壓縮包並解壓；開啟 FoxHound 會啟動 Foxhound.exe，它有自己的設定視窗（在遊戲中按 F1 開啟其設定）。
+Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| 獨立執行。安裝會下載 FoxHound 壓縮包並解壓；啟動遊戲 會啟動 Foxhound.exe，它有自己的設定視窗（在遊戲中按 F1 開啟其設定）。
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| STREAMLINE 資料夾（用於 DLSS；NVIDIA Streamline SDK 的 bin\x64）
 Series S (faster) ||| Series S（更快）
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| 啟動 Foxhound.exe。其設定（解析度、DLSS、資料夾等）在其自己的視窗中。
@@ -677,7 +677,7 @@ WARNING: This warning applies to ALL mods in this list. The mods are the respons
 Launch ReVIctory ||| 啟動 ReVIctory
 Running... ||| 執行中...
 Choose a ReVIctory release to download: ||| 選擇要下載的 ReVIctory 版本：
-Install downloads victory.exe into your Game Folder (set in Settings). Launch ReVIctory starts it; Stop ends it. ||| 安裝會將 victory.exe 下載到設定中的遊戲資料夾。啟動 ReVIctory 會執行它；停止會結束它。
+Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it. ||| 安裝會將 victory.exe 下載到設定中的遊戲資料夾。啟動遊戲會執行它；停止遊戲會結束它。
 Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| 請先在設定中選擇遊戲資料夾，victory.exe 將下載到那裡。
 Delete victory.exe in folder ||| 刪除資料夾中的 victory.exe
 Delete everything about ReVIctory ||| 刪除有關 ReVIctory 的所有內容
@@ -1300,5 +1300,25 @@ The mods folder inside the Gimzzy folder. The launcher does not create it. The f
 Gimzzy does not load mods yet. Files in this folder have no effect. ||| Gimzzy 尚不載入模組。此資料夾中的檔案不會生效。
 Pipeline / shared cache for Vodka ||| Vodka 的管線 / 共用快取
 Interface size ||| 介面大小
+# Play time
+Play time ||| 遊戲時數
+No play time yet. It is counted from Play until the game closes. ||| 還沒有遊戲時數。從按下開始遊戲到遊戲關閉期間計時。
+{n0} h {n1} min ||| {n0} 小時 {n1} 分鐘
+{n0} h ||| {n0} 小時
+{n0} min ||| {n0} 分鐘
+less than a minute ||| 不到一分鐘
+Played: {0} ||| 已玩：{0}
+In all: {0} ||| 總計：{0}
+Running now ||| 正在執行
+Last played {0} ||| 上次遊玩 {0}
+Played {0} this time, {1} in all. ||| 本次遊玩 {0}，總計 {1}。
+# Start from a shortcut (--play)
+Quick Play is not set up yet. Set it up on Home first. ||| 尚未設定快速遊戲。請先在首頁設定。
+{0} is not installed. Install it on the Larp Based page first. ||| {0} 尚未安裝。請先在 Larp Based 頁面安裝。
+{0} is not installed. Install it in the launcher first. ||| {0} 尚未安裝。請先在啟動器中安裝。
+There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...). ||| 沒有名為 '{0}' 的執行器。請使用 cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay 或執行器 id（vodka、sandbar、...）。
+# Discord button
+Discord ||| Discord
+Join our Discord for support ||| 加入我們的 Discord 取得支援
 """;
 }

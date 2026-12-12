@@ -6,7 +6,7 @@ public sealed class AppConfig
     /// <summary>Darner page: the folder darner.exe was downloaded to (next to the game files and exe).</summary>
     public string NvidiaFolder { get; set; } = "";
 
-    /// <summary>FoxHound page: the release tag of the FoxHound zip that was unpacked.</summary>
+    /// <summary>FoxHound: the release tag of the FoxHound zip that was unpacked.</summary>
     public string FoxHoundTag { get; set; } = "";
     public string ReVIctoryTag { get; set; } = "";
     public string CnfTag { get; set; } = "";
@@ -31,6 +31,9 @@ public sealed class AppConfig
     /// <summary>Sidebar: the runner pages under Launch are folded away.</summary>
     public bool LaunchMenuCollapsed { get; set; }
     public string ReVIctoryFolder { get; set; } = "";
+
+    /// <summary>The folder MiniXS lives in (a minixs folder inside it). Empty = %LocalAppData%.</summary>
+    public string MiniXsFolder { get; set; } = "";
     public string FoxHoundFolder { get; set; } = "";
 
     /// <summary>Darner page: the release tag of the darner.exe that was downloaded.</summary>
@@ -111,4 +114,15 @@ public sealed class AppConfig
     /// <summary>World Smith Trainer VI: runner key ("Darner" or "VIctory") -> installed release tag.</summary>
     public Dictionary<string, string> WorldSmithInstalled { get; set; } = new();
     public Dictionary<string, string> MfgUnlockerInstalled { get; set; } = new();
+
+    /// <summary>Play time: runner key (a runner id, or "cnf:community" ...) -> the time it has run (MainWindow.PlayTime.cs).</summary>
+    public Dictionary<string, PlayTimeEntry> PlayTime { get; set; } = new();
+}
+
+public sealed class PlayTimeEntry
+{
+    /// <summary>The runner's name when it last ran, shown on Home.</summary>
+    public string Name { get; set; } = "";
+    public long Seconds { get; set; }
+    public DateTime? LastPlayed { get; set; }
 }

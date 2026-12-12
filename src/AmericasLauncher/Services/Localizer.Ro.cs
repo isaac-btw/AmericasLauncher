@@ -460,7 +460,7 @@ PROFILE ||| PROFIL
 Quality ||| Calitate
 RESOLUTION ||| REZOLUȚIE
 Releases page ||| Pagina versiunilor
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Rulează independent. „Instalează” descarcă arhiva zip FoxHound și o dezarhivează; „Deschide FoxHound” pornește Foxhound.exe, care are propria fereastră de setări (apăsați F1 în joc pentru setările lui).
+Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Rulează independent. „Instalează” descarcă arhiva zip FoxHound și o dezarhivează; „Lansează jocul” pornește Foxhound.exe, care are propria fereastră de setări (apăsați F1 în joc pentru setările lui).
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| FOLDER STREAMLINE (pentru DLSS; bin\x64 din SDK-ul Streamline al NVIDIA)
 Series S (faster) ||| Series S (mai rapid)
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| Pornește Foxhound.exe. Setările lui (rezoluție, DLSS, foldere ...) sunt în propria fereastră.
@@ -600,7 +600,7 @@ WARNING: This warning applies to ALL mods in this list. The mods are the respons
 Launch ReVIctory ||| Lansează ReVIctory
 Running... ||| Rulează...
 Choose a ReVIctory release to download: ||| Alegeți o versiune ReVIctory de descărcat:
-Install downloads victory.exe into your Game Folder (set in Settings). Launch ReVIctory starts it; Stop ends it. ||| „Instalează” descarcă victory.exe în folderul jocului (setat în Setări). „Lansează ReVIctory” îl pornește; „Oprește” îl încheie.
+Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it. ||| „Instalează” descarcă victory.exe în folderul jocului (setat în Setări). „Lansează jocul” îl pornește; „Oprește jocul” îl încheie.
 Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Setați mai întâi folderul jocului în Setări. În el se descarcă victory.exe.
 Delete victory.exe in folder ||| Șterge victory.exe din folder
 Delete everything about ReVIctory ||| Șterge tot ce ține de ReVIctory
@@ -1544,5 +1544,25 @@ The mods folder inside the Gimzzy folder. The launcher does not create it. The f
 Gimzzy does not load mods yet. Files in this folder have no effect. ||| Gimzzy nu încarcă încă moduri. Fișierele din acest folder nu au niciun efect.
 Pipeline / shared cache for Vodka ||| Cache comun de pipeline pentru Vodka
 Interface size ||| Dimensiunea interfeței
+# Play time
+Play time ||| Timp de joc
+No play time yet. It is counted from Play until the game closes. ||| Încă nu există timp de joc. Se numără de la Joacă până se închide jocul.
+{n0} h {n1} min ||| {n0} h {n1} min
+{n0} h ||| {n0} h
+{n0} min ||| {n0} min
+less than a minute ||| mai puțin de un minut
+Played: {0} ||| Jucat: {0}
+In all: {0} ||| În total: {0}
+Running now ||| Rulează acum
+Last played {0} ||| Ultima dată jucat {0}
+Played {0} this time, {1} in all. ||| Ați jucat {0} de data aceasta, {1} în total.
+# Start from a shortcut (--play)
+Quick Play is not set up yet. Set it up on Home first. ||| Joc rapid nu este încă configurat. Configurați-l mai întâi pe pagina principală.
+{0} is not installed. Install it on the Larp Based page first. ||| {0} nu este instalat. Instalați-l mai întâi pe pagina Larp Based.
+{0} is not installed. Install it in the launcher first. ||| {0} nu este instalat. Instalați-l mai întâi în lansator.
+There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...). ||| Nu există niciun runner numit '{0}'. Folosiți cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay sau id-ul unui runner (vodka, sandbar, ...).
+# Discord button
+Discord ||| Discord
+Join our Discord for support ||| Alătură-te serverului nostru Discord pentru asistență
 """;
 }

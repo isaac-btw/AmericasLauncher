@@ -484,7 +484,7 @@ PROFILE ||| پروفایل
 Quality ||| کیفیت
 RESOLUTION ||| وضوح تصویر
 Releases page ||| صفحهٔ نسخه‌ها
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| مستقل اجرا می‌شود. نصب، فایل zip مربوط به FoxHound را دریافت و استخراج می‌کند؛ «بازکردن FoxHound» فایل Foxhound.exe را اجرا می‌کند که پنجرهٔ تنظیمات خود را دارد (برای تنظیمات آن در بازی F1 را فشار دهید).
+Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| مستقل اجرا می‌شود. نصب، فایل zip مربوط به FoxHound را دریافت و استخراج می‌کند؛ «اجرای بازی» فایل Foxhound.exe را اجرا می‌کند که پنجرهٔ تنظیمات خود را دارد (برای تنظیمات آن در بازی F1 را فشار دهید).
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| پوشهٔ STREAMLINE (برای DLSS؛ پوشهٔ bin\x64 در Streamline SDK انویدیا)
 Series S (faster) ||| Series S (سریع‌تر)
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| فایل Foxhound.exe را اجرا می‌کند. تنظیمات آن (وضوح تصویر، DLSS، پوشه‌ها و...) در پنجرهٔ خودش قرار دارند.
@@ -687,7 +687,7 @@ WARNING: This warning applies to ALL mods in this list. The mods are the respons
 Launch ReVIctory ||| اجرای ReVIctory
 Running... ||| در حال اجرا...
 Choose a ReVIctory release to download: ||| نسخه‌ای از ReVIctory را برای دریافت انتخاب کنید:
-Install downloads victory.exe into your Game Folder (set in Settings). Launch ReVIctory starts it; Stop ends it. ||| نصب، فایل victory.exe را در پوشهٔ بازی دریافت می‌کند (در تنظیمات تعیین می‌شود). «اجرای ReVIctory» آن را شروع و «توقف» آن را متوقف می‌کند.
+Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it. ||| نصب، فایل victory.exe را در پوشهٔ بازی دریافت می‌کند (در تنظیمات تعیین می‌شود). «اجرای بازی» آن را شروع و «توقف بازی» آن را متوقف می‌کند.
 Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| ابتدا پوشهٔ بازی را در تنظیمات تعیین کنید. فایل victory.exe در آن دریافت می‌شود.
 Delete victory.exe in folder ||| حذف victory.exe در پوشه
 Delete everything about ReVIctory ||| حذف همهٔ داده‌های ReVIctory
@@ -1310,5 +1310,25 @@ Runtime ||| Runtime
 The commit of the latest GitHub release (recommended). ||| کامیت آخرین نسخهٔ GitHub (پیشنهادی).
 Vodka (Inside of Launch page) ||| Vodka (داخل صفحهٔ اجرا)
 Vodka Save folder ||| پوشهٔ ذخیرهٔ Vodka
+# Play time
+Play time ||| زمان بازی
+No play time yet. It is counted from Play until the game closes. ||| هنوز زمان بازی ثبت نشده است. از زدن اجرا تا بسته شدن بازی شمرده می‌شود.
+{n0} h {n1} min ||| {n0} ساعت {n1} دقیقه
+{n0} h ||| {n0} ساعت
+{n0} min ||| {n0} دقیقه
+less than a minute ||| کمتر از یک دقیقه
+Played: {0} ||| بازی شده: {0}
+In all: {0} ||| در مجموع: {0}
+Running now ||| در حال اجرا
+Last played {0} ||| آخرین بازی {0}
+Played {0} this time, {1} in all. ||| این بار {0} بازی کردید، در مجموع {1}.
+# Start from a shortcut (--play)
+Quick Play is not set up yet. Set it up on Home first. ||| اجرای سریع هنوز تنظیم نشده است. اول آن را در خانه تنظیم کنید.
+{0} is not installed. Install it on the Larp Based page first. ||| {0} نصب نیست. اول آن را در صفحهٔ Larp Based نصب کنید.
+{0} is not installed. Install it in the launcher first. ||| {0} نصب نیست. اول آن را در لانچر نصب کنید.
+There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...). ||| رانری به نام '{0}' وجود ندارد. از cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay یا شناسهٔ یک رانر (vodka، sandbar، ...) استفاده کنید.
+# Discord button
+Discord ||| Discord
+Join our Discord for support ||| برای دریافت پشتیبانی به Discord ما بپیوندید
 """;
 }

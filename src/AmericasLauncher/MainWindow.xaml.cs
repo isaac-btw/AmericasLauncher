@@ -54,6 +54,7 @@ public partial class MainWindow : Window
         LauncherUpdateStatusText.Text = $"Current version: v{version}";
 
         _config = _configService.Load();
+        MiniXsService.BaseFolder = _config.MiniXsFolder;
         ApplySidebarState(animate: false);
         Loaded += (_, _) => StartSidebarGlow();
         _configService.SaveFailed += ConfigSaveFailed;
@@ -74,7 +75,7 @@ public partial class MainWindow : Window
         _launchStore = LaunchOptionsStore.Load();   // never throws; an unreadable file is set aside
         if (_launchStore.LoadProblem != null) Log("[!] " + _launchStore.LoadProblem);
 
-        // Darner, FoxHound and ReVIctory have their own pages and a card on the Launch list too (MainWindow.RunnerList.cs).
+        // Darner, FoxHound and ReVIctory are release downloads with a card on the Launch list (MainWindow.RunnerList.cs); only Darner has a page too.
         foreach (var custom in _profiles.Where(p => p.IsCustom)) _defaultCustomNames[custom.Id] = custom.Name;
         ApplyCustomRunnerNames();
         RunnerService.CustomRunnersRoot = _config.CustomRunnersDir;
@@ -118,16 +119,19 @@ public partial class MainWindow : Window
 
 
         Loaded += (_, _) => { LoadReleaseNotes(); UpdateOneClickState(); Localizer.ApplyAll(); };   // the launcher opens on Home
+        ReadCommandLine();   // --play <runner> from a shortcut (MainWindow.CommandLine.cs)
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
         Loaded += (_, _) => UpdateTitleSection(HomeNavButton);
+        Loaded += (_, _) => UpdatePlayTimeViews();
         UpdateRunnerLegendAndButtons(Selected);
 
         // Attached after the initial selection so it does not fire during setup.
         RunnerBox.SelectionChanged += async (_, _) => await OnRunnerSelectionChangedAsync();
         Loaded += async (_, _) => await RefreshVersionAsync();
-        Closing += (_, _) => FlushLaunchOptionsSave();   // a launch-options edit made just before closing is saved
+        Closing += (_, _) => FlushLaunchOptionsSave();
+        Closing += (_, _) => PlayTimeCheckpoint();   // a runner still running: its time so far is kept   // a launch-options edit made just before closing is saved
         StateChanged += (_, _) =>
         {
             var isMax = WindowState == WindowState.Maximized;
@@ -466,7 +470,7 @@ public partial class MainWindow : Window
 
     /// <summary>The console a launch uses: Vodka's own choice (Series S by default), other runners keep none.</summary>
     private string ConsoleModeFor(RunnerProfile profile) =>
-        IsVodka(profile) ? (_config.ConsoleMode.GetValueOrDefault("vodka") == "x" ? "x" : "s") : "off";
+        IsVodka(profile) ? CommandLineConsoleFor(profile) ?? (_config.ConsoleMode.GetValueOrDefault("vodka") == "x" ? "x" : "s") : "off";
 
     /// <summary>Shows the current page after the title, e.g. "Americas Launcher - CNF".</summary>
     private RadioButton? _titleNav;
@@ -960,6 +964,7 @@ public partial class MainWindow : Window
         _nvidiaRunning = true;
         UpdateNvidiaState();
         DiscordRpcService.SetBuild("Darner");
+        PlayTimeStart("nvidia", "Darner");
         NvidiaLog($"> {exe}");
         // "Preload shaders" is for this start only.
         var preload = _preloadOnce;
@@ -993,6 +998,7 @@ public partial class MainWindow : Window
             _nvidiaRunning = false;
             UpdateNvidiaState();
             DiscordRpcService.ClearBuild();
+            if (PlayTimeStop("nvidia") is { } played) NvidiaLog(played);
             LoadNvidiaSettings();   // the first run creates the settings file
         }
     }
@@ -1432,8 +1438,8 @@ public partial class MainWindow : Window
     private async void Nav_Checked(object sender, RoutedEventArgs e)
     {
         UpdateTitleSection(sender as RadioButton);
-        Dispatcher.BeginInvoke(PlacePageConsoles);   // Darner's and ReVIctory's console: back on its page, or on Launch
-        if (LaunchView == null || ReleaseNotesView == null || PortStatusView == null || SettingsView == null || NvidiaView == null || FoxHoundView == null || ReVIctoryView == null || CnfView == null || HomeView == null || SaveView == null || ModsView == null || FoldersView == null) return;
+        Dispatcher.BeginInvoke(PlacePageConsoles);   // Darner's console: back on its page, or on Launch
+        if (LaunchView == null || ReleaseNotesView == null || PortStatusView == null || SettingsView == null || NvidiaView == null || CnfView == null || HomeView == null || SaveView == null || ModsView == null || FoldersView == null) return;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (HomeNavButton.IsChecked == true) UpdateOneClickState();
@@ -1442,20 +1448,19 @@ public partial class MainWindow : Window
         SaveView.Visibility = SaveNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); RefreshVictorySavePage(); RefreshVodkaSavePage(); _ = RefreshAutoSaveListAsync(); }
         ModsView.Visibility = ModsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        RuntimeView.Visibility = RuntimeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (RuntimeNavButton.IsChecked == true) _ = RefreshRuntimePageAsync();
         FoldersView.Visibility = FoldersNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (FoldersNavButton.IsChecked == true) RefreshFoldersPage();
         if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
         if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
         LaunchView.Visibility = LaunchNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (LaunchNavButton.IsChecked == true) SyncPageRunnerStates();   // FoxHound and ReVIctory have no page of their own to refresh them
         NvidiaView.Visibility = NvidiaNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NvidiaNavButton.IsChecked == true) { UpdateNvidiaState(); LoadNvidiaSettings(); }
-        FoxHoundView.Visibility = FoxHoundNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (FoxHoundNavButton.IsChecked == true) { UpdateFoxHoundState(); LoadFoxSettings(); }
-        ReVIctoryView.Visibility = ReVIctoryNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         CnfView.Visibility = CnfNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (CnfNavButton.IsChecked != true) SetVodkaOnCnf(false);   // leaving the page puts the Launch panel back
         if (CnfNavButton.IsChecked == true && !EnsureCnfShown()) { UpdateCnfState(); LoadCnfSettings(); }
-        if (ReVIctoryNavButton.IsChecked == true) UpdateReVIctoryState();
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = SettingsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (Localizer.Translating) Localizer.ApplyAll();
@@ -1490,11 +1495,13 @@ public partial class MainWindow : Window
         FlushLaunchOptionsSave();
         LaunchEnvRows.ItemsSource = _envRows;
 
-        var installed = _launchProfiles.Where(p => !p.IsPageRunner && RunnerInstalled(p)).ToList();   // page runners keep their settings on their page
+        var installed = _launchProfiles.Where(p => !p.IsPageRunner && RunnerInstalled(p)).ToList();   // page runners have their own settings, not launch options
         var requested = _launchOptionsTarget;
         _launchOptionsTarget = null;
-        // Quick Play sets a runner up before it is installed: it is listed anyway.
-        if (requested != null && installed.All(p => p.Id != requested.Id) && _launchProfiles.Any(p => p.Id == requested.Id))
+        // Quick Play sets a runner up before it is installed: it is listed anyway. So is a runner whose gear was
+        // clicked while it is not in the Launch list (Vodka, shown on Larp Based).
+        if (requested != null && installed.All(p => p.Id != requested.Id)
+            && (_launchProfiles.Any(p => p.Id == requested.Id) || (!requested.IsPageRunner && RunnerInstalled(requested))))
             installed.Add(requested);
         var target = installed.FirstOrDefault(p => p.Id == requested?.Id)
                      ?? installed.FirstOrDefault(p => p.Id == _launchOptionsRunner?.Id)
@@ -1550,7 +1557,17 @@ public partial class MainWindow : Window
     {
         if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
         e.Handled = true;
+        OpenRunnerSettings(profile);
+    }
 
+    /// <summary>The gear on the Launch banner: the same as the gear on the selected runner's card.</summary>
+    private void RunnerGear_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is { } profile) OpenRunnerSettings(profile);
+    }
+
+    private void OpenRunnerSettings(RunnerProfile profile)
+    {
         if (IsCustomId(profile.Id))
         {
             ShowRunnerSettingsPopup(profile, finishSetup: false);   // name, GitHub URL and Remove
@@ -1558,7 +1575,7 @@ public partial class MainWindow : Window
         }
         if (profile.IsPageRunner)
         {
-            OpenPageRunnerPage(profile);   // its settings are on its own page
+            OpenPageRunnerSettings(profile);   // Darner's page, FoxHound's settings pop-up, ReVIctory's options
             return;
         }
 
@@ -1947,80 +1964,104 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Confirms with the user and deletes the given runner installation folder safely.</summary>
-    private async Task<bool> ConfirmAndDeleteRunnerDirAsync(string name, string? dir)
-    {
-        if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return false;
+    private bool _uninstallInProgress;
 
+    private async Task ConfirmUninstallAsync(string name, string? dir, string[]? entryPoints, Action clearInstallRecord)
+    {
+        if (_uninstallInProgress || string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return;
+
+        var protectedGameFolder = _config.GameFolder;
+        var detail = entryPoints == null
+            ? "This removes the installation, keeping the data, saves, mods, and settings folders and known settings files."
+            : "This removes only the runner’s executable or launch scripts. Other files are kept.";
         var answer = LocBox.Show(
-            $"Uninstall {name}?\n\nThis will delete its installed files from:\n{dir}",
+            $"Uninstall {name}?\n\n{detail}\n\nLocation:\n{dir}",
             "Uninstall",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
-        if (answer != MessageBoxResult.Yes) return false;
+        if (answer != MessageBoxResult.Yes) return;
 
+        _uninstallInProgress = true;
+        var wasEnabled = IsEnabled;
+        IsEnabled = false;
         try
         {
-            await Task.Run(() => RunnerService.DeleteDirectorySafe(dir));
-            return true;
+            await Task.Run(() =>
+            {
+                if (entryPoints == null) RunnerUninstall.RemoveManagedInstall(dir, protectedGameFolder);
+                else RunnerUninstall.RemoveEntryPoints(dir, entryPoints);
+            });
+            clearInstallRecord();
+            IsEnabled = wasEnabled;
+            await RefreshStorageAsync();
+            await RefreshVersionAsync();
+            await CheckAllRunnersHealthAsync();
+            UpdatePageRunnerUi();
         }
         catch (Exception ex)
         {
-            LocBox.Show($"Failed to uninstall {name}: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            return false;
+            IsEnabled = wasEnabled;
+            LocBox.Show($"Could not finish uninstalling {name}: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsEnabled = wasEnabled;
+            _uninstallInProgress = false;
         }
     }
 
-    private async void NvidiaUninstall_Click(object sender, RoutedEventArgs e)
+    private Task UninstallDarnerAsync()
     {
-        if (_nvidiaBusy || _nvidiaRunning) return;
-        if (!await ConfirmAndDeleteRunnerDirAsync("Darner", Path.GetDirectoryName(NvidiaExe))) return;
-        _config.NvidiaTag = "";
-        _config.AutoSaveInstalled.Remove("Darner");
-        _config.WorldSmithInstalled.Remove("Darner");
-        _config.MfgUnlockerInstalled.Remove("Darner");
-        _configService.Save(_config);
-        await RefreshStorageAsync();
-        UpdateNvidiaState();
+        if (!NvidiaInstalled || _nvidiaBusy || _nvidiaRunning) return Task.CompletedTask;
+        // Darner shares the base game's directory; its installer adds only this executable.
+        return ConfirmUninstallAsync("Darner", Path.GetDirectoryName(NvidiaExe), [Path.GetFileName(NvidiaExe)], () =>
+        {
+            _config.NvidiaTag = "";
+            _configService.Save(_config);
+            UpdateNvidiaState();
+        });
     }
+
+    private async void NvidiaUninstall_Click(object sender, RoutedEventArgs e) => await UninstallDarnerAsync();
 
     private async void Uninstall_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { } profile) return;
-        if (_launchCts != null || (profile.IsPageRunner && (PageRunnerBusy(profile) || PageRunnerRunning(profile)))) return;
-
-        var dir = profile.IsPageRunner
-            ? Path.GetDirectoryName(PageRunnerFiles(profile).Exe)
-            : RunnerService.SourceDir(profile);
-
-        if (!await ConfirmAndDeleteRunnerDirAsync(profile.Name, dir)) return;
-
+        if (Selected is not { } profile || _launchCts != null || Progress.IsIndeterminate || IsMiniXs(profile)) return;
         if (profile.IsPageRunner)
         {
+            if (!PageRunnerInstalled(profile) || PageRunnerBusy(profile) || PageRunnerRunning(profile)) return;
             if (IsNvidiaProfile(profile))
             {
-                _config.NvidiaTag = "";
-                _config.AutoSaveInstalled.Remove("Darner");
-                _config.WorldSmithInstalled.Remove("Darner");
-                _config.MfgUnlockerInstalled.Remove("Darner");
+                await UninstallDarnerAsync();
+                return;
             }
-            else if (SameId(profile.Id, "foxhound")) _config.FoxHoundTag = "";
-            else _config.ReVIctoryTag = "";
-            _configService.Save(_config);
-            SyncPageRunnerStates();
+            var exe = PageRunnerFiles(profile).Exe;
+            var fox = IsFoxHound(profile);
+            if (!fox && !IsReVIctory(profile)) return;
+            // ReVIctory installs one executable into the base game folder. For a custom
+            // FoxHound folder we can't identify which other files belong to the archive.
+            string[]? entryPoints = fox && string.IsNullOrWhiteSpace(FoxHoundFolderOverride)
+                ? null : [Path.GetFileName(exe)];
+            await ConfirmUninstallAsync(profile.Name, Path.GetDirectoryName(exe), entryPoints, () =>
+            {
+                if (fox) _config.FoxHoundTag = "";
+                else _config.ReVIctoryTag = "";
+                _configService.Save(_config);
+                SyncPageRunnerStates();
+            });
+            return;
         }
-        else
+
+        if (!_runners.IsInstalled(profile) || RunnerService.GetRunnerCpuTime(profile).Count > 0) return;
+        var folder = RunnerUninstall.ManagedChild(Path.Combine(RunnerService.EffectiveRunnersRoot, "sources"), profile.Id);
+        if (folder == null) return;
+        await ConfirmUninstallAsync(profile.Name, folder, null, () =>
         {
             _config.InstalledVersions.Remove(profile.Id);
             _configService.Save(_config);
             SyncCardInstallState(profile, installed: false);
             LoadLaunchOptionsEditor();
-        }
-
-        await RefreshStorageAsync();
-        await RefreshVersionAsync();
-        await CheckAllRunnersHealthAsync();
-        UpdatePageRunnerUi();
+        });
     }
 
     /// <summary>Deletes a CNF runner's whole folder from Installed Runners and clears its recorded tag.</summary>
@@ -2181,7 +2222,8 @@ public partial class MainWindow : Window
                 SetUpdateIndicator(res.IsUpdateAvailable);
                 if (res.IsUpdateAvailable) { _latestReleaseUrl = res.ReleaseUrl; _latestUpdate = res; }
                 // A development build (run from the source tree) never installs over its own build output.
-                if (_config.AutoUpdate && res.IsUpdateAvailable && LauncherUpdateService.CanSelfUpdate)
+                // Started from a shortcut with --play: the game starts now, the update waits for the next normal start.
+                if (_config.AutoUpdate && res.IsUpdateAvailable && LauncherUpdateService.CanSelfUpdate && !StartedToPlay)
                 {
                     if (string.IsNullOrWhiteSpace(res.DownloadUrl))
                     {
@@ -2218,6 +2260,14 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Game opens its download page in the browser; it never becomes a page, so it stays unchecked.</summary>
+    private void DownloadGameNav_Click(object sender, RoutedEventArgs e)
+    {
+        DownloadGameNavButton.IsChecked = false;
+        try { Process.Start(new ProcessStartInfo("https://gtahub.st/a/ddls") { UseShellExecute = true }); }
+        catch (Exception ex) { LocBox.Show(ex.Message, "Game", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
     private void Quit_Click(object sender, RoutedEventArgs e)
     {
         if (LocBox.Show("Quit Americas Launcher?", "Quit", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
@@ -2227,6 +2277,12 @@ public partial class MainWindow : Window
     private void Coffee_Click(object sender, RoutedEventArgs e)
     {
         try { Process.Start(new ProcessStartInfo("https://buymeacoffee.com/americaslauncher") { UseShellExecute = true }); }
+        catch (Exception ex) { LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private void Discord_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo("https://discord.gg/NSMRVUbHmJ") { UseShellExecute = true }); }
         catch (Exception ex) { LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
@@ -2270,6 +2326,7 @@ public partial class MainWindow : Window
         Localizer.SetLanguage(language);
         // The page name after the title is a copy of the translated menu label: copy it again in the new language.
         UpdateTitleSection(_titleNav);
+        UpdatePlayTimeViews();
         if (!CnfSaveOpenButton.IsEnabled)
         {
             CnfSavePathBox.Text = Localizer.T("Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh.");
@@ -2475,6 +2532,7 @@ public partial class MainWindow : Window
     private async Task RefreshVersionAsync()
     {
         var ticket = ++_refreshCounter;   // ignore results if the selection changed meanwhile
+        UpdatePlayTimeViews();
 
         if (Selected is not { } profile)
         {
@@ -2484,9 +2542,13 @@ public partial class MainWindow : Window
         }
         if (profile.IsPageRunner)
         {
-            UpdatePageRunnerUi();   // no git: its page checks for updates
+            UpdatePageRunnerUi();   // no git: it has its own update check
             return;
         }
+
+        // git takes a moment to answer: the card shown before must not leave its pill and version line on this one.
+        VersionText.Text = "";
+        SetStatus("", ThemeBrushes.Get("Text.StatusNone"));
 
         try
         {
@@ -2574,6 +2636,14 @@ public partial class MainWindow : Window
         LaunchButton.IsEnabled = !busy && !missingCustom;
         RunnerBox.IsEnabled = !busy;
         Progress.IsIndeterminate = busy;
+        SyncGitCheckButton();
+    }
+
+    /// <summary>Check for updates on a git runner's card: off while a job or a game runs, on again when it ends.</summary>
+    private void SyncGitCheckButton()
+    {
+        if (PageRunnerCheckButton != null && Selected is { IsPageRunner: false } p && !RunnerService.IsChannelRunner(p))
+            PageRunnerCheckButton.IsEnabled = !Progress.IsIndeterminate && _launchCts == null;
     }
 
     /// <summary>Switches the Launch button between "Launch Game" and "Stop Game" and locks the rest of the UI.</summary>
@@ -2587,18 +2657,22 @@ public partial class MainWindow : Window
         InstallButton.IsEnabled = !active && !isBroken && !missingCustom;
         RunnerBox.IsEnabled = !active;
         Progress.IsIndeterminate = active;
+        SyncGitCheckButton();
     }
 
     private void EndLaunch(CancellationTokenSource cts)
     {
         if (!ReferenceEquals(_launchCts, cts)) return;   // already ended
         _launchCts = null;
+        if (_launchProfile?.Id is { } playKey && PlayTimeStop(playKey) is { } played) Log(played);
         _launchProfile = null;
         _runningProcess = null;
         SetLogInputSender(null);
         cts.Dispose();
         SetLaunchUi(false);
+        UpdateRunnerLegendAndButtons(Selected);   // the card that is shown may be another one than the game's by now
         DiscordRpcService.ClearBuild();
+        CommandLineGameEnded();
     }
 
     private static string DiscordBuildName(CnfRunner runner) => CnfDisplayName(runner);
@@ -2781,7 +2855,7 @@ public partial class MainWindow : Window
     private async void Install_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } profile) return;
-        if (profile.IsPageRunner) { PageRunnerInstall(profile); return; }   // its page's own Install
+        if (profile.IsPageRunner) { PageRunnerInstall(profile); return; }   // its own Install menu
         if (!RequireGamePaths()) return;
         if (RunnerService.IsChannelRunner(profile))
         {
@@ -2825,6 +2899,7 @@ public partial class MainWindow : Window
         {
             SetBusy(false);
             if (RunnerService.IsChannelRunner(profile)) ApplyActionButtons(profile);   // Build turns grey again once built
+            UpdateCnfCards();   // the green tick on the Vodka card follows the build at once
         }
     }
 
@@ -2890,7 +2965,7 @@ public partial class MainWindow : Window
         if (_vodkaMoving) return;   // Vodka's saves and cache are between two folders (Folders page)
 
         if (Selected is not { } profile) return;
-        if (profile.IsPageRunner) { PageRunnerPrimary(profile); return; }   // Install or start, by its page's own handlers
+        if (profile.IsPageRunner) { PageRunnerPrimary(profile); return; }   // Install or start, by its own handlers
         FlushLaunchOptionsSave();
 
         if (!RunnerInstalled(profile))
@@ -2928,6 +3003,7 @@ public partial class MainWindow : Window
         _launchCts = cts;
         _launchProfile = profile;
         DiscordRpcService.SetBuild(DiscordBuildName(profile));
+        PlayTimeStart(profile.Id, DiscordBuildName(profile));
         SetLaunchUi(true);
 
         try

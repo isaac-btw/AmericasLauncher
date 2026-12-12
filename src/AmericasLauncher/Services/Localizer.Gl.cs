@@ -486,7 +486,7 @@ PROFILE ||| perfil
 Quality ||| Calidade
 RESOLUTION ||| RESOLUCIÓN
 Releases page ||| Páxina de versións
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Funciona por se só. Instalar descarga o zip de FoxHound e o descomprime; Abrir FoxHound inicia Foxhound.exe, que ten a súa propia xanela de axustes (preme F1 no xogo para os seus axustes).
+Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| Funciona por se só. Instalar descarga o zip de FoxHound e o descomprime; Iniciar xogo inicia Foxhound.exe, que ten a súa propia xanela de axustes (preme F1 no xogo para os seus axustes).
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| cartafol DE STREAMLINE (para DLSS; bin\x64 do SDK Streamline de NVIDIA)
 Series S (faster) ||| Series S (máis rápido)
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| Inicia Foxhound.exe. Os seus axustes (resolución, DLSS, cartafoles...) están na súa propia xanela.
@@ -626,7 +626,7 @@ WARNING: This warning applies to ALL mods in this list. The mods are the respons
 Launch ReVIctory ||| Iniciar ReVIctory
 Running... ||| Executándose...
 Choose a ReVIctory release to download: ||| Elixe unha versión de ReVIctory para descargar:
-Install downloads victory.exe into your Game Folder (set in Settings). Launch ReVIctory starts it; Stop ends it. ||| Install descarga victory.exe no teu Cartafol do xogo (en Axustes). Launch ReVIctory iníciao; Stop deteno.
+Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it. ||| Install descarga victory.exe no teu Cartafol do xogo (en Axustes). Iniciar xogo iníciao; Deter xogo deteno.
 Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| Primeiro configura o Cartafol do xogo en Ajustes. victory.exe descárgase aí.
 Delete victory.exe in folder ||| Borrar victory.exe do cartafol
 Delete everything about ReVIctory ||| Borrar todo sobre ReVIctory
@@ -1300,5 +1300,25 @@ The mods folder inside the Gimzzy folder. The launcher does not create it. The f
 Gimzzy does not load mods yet. Files in this folder have no effect. ||| Gimzzy aínda non carga mods. Os ficheiros deste cartafol non teñen efecto.
 Pipeline / shared cache for Vodka ||| Caché de pipeline / compartida para Vodka
 Interface size ||| Tamaño da interface
+# Play time
+Play time ||| Tempo de xogo
+No play time yet. It is counted from Play until the game closes. ||| Aínda non hai tempo de xogo. Cóntase desde Xogar ata que se pecha o xogo.
+{n0} h {n1} min ||| {n0} h {n1} min
+{n0} h ||| {n0} h
+{n0} min ||| {n0} min
+less than a minute ||| menos dun minuto
+Played: {0} ||| Xogado: {0}
+In all: {0} ||| En total: {0}
+Running now ||| En execución agora
+Last played {0} ||| Última partida {0}
+Played {0} this time, {1} in all. ||| Xogaches {0} esta vez, {1} en total.
+# Start from a shortcut (--play)
+Quick Play is not set up yet. Set it up on Home first. ||| O Xogo rápido aínda non está configurado. Configúrao primeiro en Inicio.
+{0} is not installed. Install it on the Larp Based page first. ||| {0} non está instalado. Instálao primeiro na páxina Larp Based.
+{0} is not installed. Install it in the launcher first. ||| {0} non está instalado. Instálao primeiro no lanzador.
+There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...). ||| Non hai ningún runner chamado '{0}'. Usa cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay ou o id dun runner (vodka, sandbar, ...).
+# Discord button
+Discord ||| Discord
+Join our Discord for support ||| Únete ao noso Discord para obter axuda
 """;
 }

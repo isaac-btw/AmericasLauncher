@@ -236,7 +236,7 @@ public partial class MainWindow
         var (pill, dot) = _cnfRunning ? ("Running...", "Accent.Light")
             : _cnfBusy ? ("Working...", "Accent.Light")
             : !installed ? ("Not installed", "Text.StatusIdle")
-            : hasUpdate ? ("Installed", "Status.Attention")
+            : hasUpdate ? ("New Update Available", "Status.Attention")
             : ("Installed", "Status.SuccessVivid");
         CnfStatePill.Text = pill;
         CnfStatusDot.Fill = CnfStatusLineDot.Fill = ThemeBrushes.Get(dot);
@@ -248,7 +248,7 @@ public partial class MainWindow
         CnfInstallLastButton.Content = Localizer.T("Stable Last");
         CnfCheckButton.IsEnabled = !_cnfBusy && !_cnfRunning;
         CnfUninstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
-        CnfUninstallButton.IsEnabled = !_cnfBusy && !_cnfRunning;
+        CnfUninstallButton.IsEnabled = !_cnfBusy && !_cnfRunning && !_cnfConfiguring;
         if (CnfSetDefaultFolderButton != null)
             CnfSetDefaultFolderButton.Visibility = string.IsNullOrWhiteSpace(CnfActiveFolderOverride) ? Visibility.Collapsed : Visibility.Visible;
         if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
@@ -263,22 +263,28 @@ public partial class MainWindow
 
     private async void CnfUninstall_Click(object sender, RoutedEventArgs e)
     {
-        if (_cnfBusy || _cnfRunning) return;
-        var folder = CnfFolderPath;
-        if (!await ConfirmAndDeleteRunnerDirAsync(CnfDisplayName(CnfActive), folder)) return;
-
-        if (CnfActive == CnfRunner.Community) _config.CnfCommunityTag = "";
-        else if (CnfActive == CnfRunner.Amd) _config.CnfAmdTag = "";
-        else if (CnfActive == CnfRunner.Gimzzy) _config.CnfGimzzyTag = "";
-        else
+        if (_cnfBusy || _cnfRunning || _cnfConfiguring || !CnfInstalled) return;
+        var runner = CnfActive;
+        var folder = CnfFolderFor(runner);
+        // Relocated installs can share a folder with other files. Gimzzy also stores settings
+        // directly in its install root, so remove only its known launcher entry point.
+        var entryPointsOnly = !string.IsNullOrWhiteSpace(CnfActiveFolderOverride) || runner == CnfRunner.Gimzzy;
+        string[] cnfEntryPoints = runner == CnfRunner.Gimzzy
+            ? ["play.cmd"]
+            : [Path.Combine("bin", "larp.exe"), "series-s.cmd", "series-x.cmd"];
+        await ConfirmUninstallAsync(CnfDisplayName(runner), folder, entryPointsOnly ? cnfEntryPoints : null, () =>
         {
-            _config.CnfTag = "";
-            _config.CnfFixTag = "";
-        }
-
-        _configService.Save(_config);
-        await RefreshStorageAsync();
-        UpdateCnfState();
+            if (runner == CnfRunner.Community) _config.CnfCommunityTag = "";
+            else if (runner == CnfRunner.Amd) _config.CnfAmdTag = "";
+            else if (runner == CnfRunner.Gimzzy) _config.CnfGimzzyTag = "";
+            else
+            {
+                _config.CnfTag = "";
+                _config.CnfFixTag = "";
+            }
+            _configService.Save(_config);
+            UpdateCnfState();
+        });
     }
 
     private static async Task<System.Text.Json.JsonElement> GetCnfApiAsync(string path)
@@ -396,11 +402,20 @@ public partial class MainWindow
             LaunchView.Children.Add(LaunchDetailPanel);
             Grid.SetColumn(LaunchDetailPanel, 2);
         }
+        // Vodka's banner has one more row than the others (Console and Resolution): on Larp Based the banner is
+        // that much taller, so its description, version line and GitHub link have room in a small window too.
+        var bannerMin = on ? 452 : 380;
+        LaunchBanner.MinHeight = bannerMin;
+        LaunchDetailPanel.RowDefinitions[0].MinHeight = bannerMin;
         // Vodka replaces the shown CNF version: none is selected then, so clicking one of them selects it again.
         if (on) _cnfExpanded = false;
-        RebuildLaunchList(on ? "vodka" : null);
+        RebuildLaunchList(on ? "vodka" : _config.SelectedRunnerId);   // back on Launch: the card that was selected there
+        // The rebuild changes the selected runner without the selection handler: the panel still has the buttons of
+        // the card that was selected before (ReVIctory's options and console, a page runner's Install ...).
+        // While a game runs the primary button stays Stop Game (UpdatePageRunnerUi sees to that).
+        UpdateRunnerLegendAndButtons(Selected);
         UpdateCnfCards();
-        if (on) _ = RefreshVersionAsync();
+        if (on || (_launchCts == null && !Progress.IsIndeterminate)) _ = RefreshVersionAsync();   // version line and pill of the card that is shown now
     }
 
     private void CnfCardCommunity_Click(object sender, RoutedEventArgs e)
@@ -437,6 +452,21 @@ public partial class MainWindow
     private void CnfCardAmd_Click(object sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Amd);
 
     private void CnfCardGimzzy_Click(object sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Gimzzy);
+
+    /// <summary>A runner chip on the Home page: opens the Larp Based page with that runner's card open.</summary>
+    private void HomeRunnerChip_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Border { Tag: string runner }) return;
+        CnfNavButton.IsChecked = true;
+        switch (runner)
+        {
+            case "vodka": CnfCardVodka_Click(sender, e); break;
+            case "community": CnfSelectRunner(CnfRunner.Community); break;
+            case "original": CnfSelectRunner(CnfRunner.Original); break;
+            case "amd": CnfSelectRunner(CnfRunner.Amd); break;
+            case "gimzzy": CnfSelectRunner(CnfRunner.Gimzzy); break;
+        }
+    }
 
     /// <summary>
     /// The version list on the left, styled like the Launch runner list: the shown version is the selected row, and each
@@ -538,13 +568,15 @@ public partial class MainWindow
     /// <summary>A click on a version selects it. Clicking the shown one again keeps it: one version is always selected.</summary>
     private void CnfSelectRunner(CnfRunner runner)
     {
-        if (_cnfExpanded && CnfActive == runner) return;
+        // Every click on a card checks that runner for updates, also when it is the one already shown.
+        if (_cnfExpanded && CnfActive == runner) { CnfCheck_Click(this, new RoutedEventArgs()); return; }
         if (_cnfBusy || _cnfRunning)
         {
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         ShowCnfRunner(runner);
+        CnfCheck_Click(this, new RoutedEventArgs());
     }
 
     /// <summary>
@@ -1281,6 +1313,8 @@ public partial class MainWindow
         _cnfNote = null;
         UpdateCnfState();
         DiscordRpcService.SetBuild(DiscordBuildName(CnfActive));
+        var playKey = PlayKey(CnfActive);
+        PlayTimeStart(playKey, CnfDisplayName(CnfActive));
         CnfLog($"> {script}");
         try
         {
@@ -1330,7 +1364,9 @@ public partial class MainWindow
             _cnfRunning = false;
             UpdateCnfState();
             DiscordRpcService.ClearBuild();
+            if (PlayTimeStop(playKey) is { } played) CnfLog(played);
             LoadCnfSettings();   // the game may have changed settings.ini: show what it holds now
+            CommandLineGameEnded();
         }
     }
 

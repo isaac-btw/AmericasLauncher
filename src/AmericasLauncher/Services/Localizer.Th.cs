@@ -488,7 +488,7 @@ PROFILE ||| โปรไฟล์
 Quality ||| คุณภาพ
 RESOLUTION ||| ความละเอียด
 Releases page ||| หน้าเผยแพร่เวอร์ชัน
-Runs standalone. Install downloads the FoxHound zip and unpacks it; Open FoxHound starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| ทำงานแยกได้เอง ปุ่มติดตั้งจะดาวน์โหลดและแตกไฟล์ ZIP ของ FoxHound ส่วนปุ่มเปิด FoxHound จะเปิด Foxhound.exe ซึ่งมีหน้าตั้งค่าของตัวเอง (กด F1 ในเกมเพื่อตั้งค่า)
+Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings). ||| ทำงานแยกได้เอง ปุ่มติดตั้งจะดาวน์โหลดและแตกไฟล์ ZIP ของ FoxHound ส่วนปุ่มเปิดเกม จะเปิด Foxhound.exe ซึ่งมีหน้าตั้งค่าของตัวเอง (กด F1 ในเกมเพื่อตั้งค่า)
 STREAMLINE FOLDER (for DLSS; bin\x64 of NVIDIA's Streamline SDK) ||| โฟลเดอร์ STREAMLINE (สำหรับ DLSS; bin\x64 ของ NVIDIA Streamline SDK)
 Series S (faster) ||| Series S (เร็วกว่า)
 Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window. ||| เปิด Foxhound.exe โดยมีการตั้งค่าความละเอียด DLSS และโฟลเดอร์ต่าง ๆ ในหน้าต่างของตัวเอง
@@ -629,7 +629,7 @@ WARNING: This warning applies to ALL mods in this list. The mods are the respons
 Launch ReVIctory ||| เปิด ReVIctory
 Running... ||| กำลังทำงาน...
 Choose a ReVIctory release to download: ||| เลือกเวอร์ชัน ReVIctory ที่ต้องการดาวน์โหลด:
-Install downloads victory.exe into your Game Folder (set in Settings). Launch ReVIctory starts it; Stop ends it. ||| ปุ่มติดตั้งจะดาวน์โหลด victory.exe ไปยังโฟลเดอร์เกมที่กำหนดในหน้าตั้งค่า ปุ่มเปิด ReVIctory จะเริ่มทำงาน และปุ่มหยุดจะปิดการทำงาน
+Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it. ||| ปุ่มติดตั้งจะดาวน์โหลด victory.exe ไปยังโฟลเดอร์เกมที่กำหนดในหน้าตั้งค่า ปุ่มเปิดเกมจะเริ่มทำงาน และปุ่มหยุดเกมจะปิดการทำงาน
 Set the Game Folder in Settings first. victory.exe is downloaded into it. ||| กำหนดโฟลเดอร์เกมในหน้าตั้งค่าก่อน ระบบจะดาวน์โหลด victory.exe ไปไว้ที่นั่น
 Delete victory.exe in folder ||| ลบ victory.exe ในโฟลเดอร์
 Delete everything about ReVIctory ||| ลบข้อมูลทั้งหมดของ ReVIctory
@@ -1295,5 +1295,25 @@ The mods folder inside the Gimzzy folder. The launcher does not create it. The f
 Gimzzy does not load mods yet. Files in this folder have no effect. ||| Gimzzy ยังไม่โหลดม็อด ไฟล์ในโฟลเดอร์นี้จะไม่มีผล
 Pipeline / shared cache for Vodka ||| แคช Pipeline / แคชที่ใช้ร่วมกันของ Vodka
 Interface size ||| ขนาดอินเทอร์เฟซ
+# Play time
+Play time ||| เวลาเล่น
+No play time yet. It is counted from Play until the game closes. ||| ยังไม่มีเวลาเล่น นับตั้งแต่กดเล่นจนเกมปิด
+{n0} h {n1} min ||| {n0} ชม. {n1} นาที
+{n0} h ||| {n0} ชม.
+{n0} min ||| {n0} นาที
+less than a minute ||| น้อยกว่าหนึ่งนาที
+Played: {0} ||| เล่นไปแล้ว: {0}
+In all: {0} ||| รวมทั้งหมด: {0}
+Running now ||| กำลังทำงาน
+Last played {0} ||| เล่นล่าสุด {0}
+Played {0} this time, {1} in all. ||| ครั้งนี้เล่น {0} รวมทั้งหมด {1}
+# Start from a shortcut (--play)
+Quick Play is not set up yet. Set it up on Home first. ||| ยังไม่ได้ตั้งค่าเล่นด่วน ตั้งค่าที่หน้าหลักก่อน
+{0} is not installed. Install it on the Larp Based page first. ||| {0} ยังไม่ได้ติดตั้ง ติดตั้งที่หน้า Larp Based ก่อน
+{0} is not installed. Install it in the launcher first. ||| {0} ยังไม่ได้ติดตั้ง ติดตั้งในตัวเปิดก่อน
+There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...). ||| ไม่มีรันเนอร์ชื่อ '{0}' ใช้ cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay หรือ id ของรันเนอร์ (vodka, sandbar, ...)
+# Discord button
+Discord ||| Discord
+Join our Discord for support ||| เข้าร่วม Discord ของเราเพื่อขอความช่วยเหลือ
 """;
 }
