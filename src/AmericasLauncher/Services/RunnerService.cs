@@ -573,12 +573,8 @@ public sealed class RunnerService
         var buildStart = DateTime.UtcNow;
         var buildEnv = await AgilityService.BuildEnvironmentAsync(log, dir, ct);
         var vcvars = await DependencyService.FindVcvars64Async(ct) ?? FindVcvars64();
-        // No vcvars64.bat (a Visual Studio layout that lacks it): LIB and INCLUDE are set from the MSVC and Windows SDK folders.
-        var manualEnv = vcvars == null ? DependencyService.FindMsvcEnvironment() : null;
-        if (vcvars == null && manualEnv == null)
-            log("[!!] vcvars64.bat was not found and the MSVC / Windows SDK folders could not be used: the build may fail to find link.exe or msvcrt.lib.");
-        else if (manualEnv != null)
-            log("[..] vcvars64.bat was not found: using the MSVC and Windows SDK folders directly.");
+        var manualEnv = DependencyService.FindMsvcEnvironment(vcvars);
+        var needsMsvc = p.Dependencies.Any(d => d.Check == "vsbuildtools");
         if (ProcessRunner.QuotedPathEntries() is var quoted and > 0)
             log($"[..] {quoted} entries of your PATH have stray quote marks (an installer wrote them wrong). They break vcvars64.bat, so they are left out for this build. Windows' own PATH is not changed.");
         var buildScript = Path.Combine(Path.GetTempPath(), "AmericasLauncher-build.cmd");
@@ -602,17 +598,7 @@ public sealed class RunnerService
             // vcvars' own noise ("The system cannot find the file specified.") is hidden, and a missing LIB is reported.
             var lines = new List<string> { "@echo off", "chcp 65001 >NUL" };
             if (dxcLine != null) lines.Add(dxcLine);
-            if (vcvars != null)
-            {
-                lines.Add("set \"VSCMD_SKIP_SENDTELEMETRY=1\"");
-                lines.Add($"call \"{vcvars}\" >NUL 2>&1");
-                lines.Add("if not defined LIB echo [!!] vcvars did not set LIB: the Windows SDK or C++ tools are not installed correctly.");
-            }
-            if (manualEnv is { } env)
-            {
-                lines.Add($"set \"LIB={env.Lib};%LIB%\"");
-                lines.Add($"set \"INCLUDE={env.Include};%INCLUDE%\"");
-            }
+            MsvcEnvironment.AppendSetup(lines, vcvars, manualEnv, needsMsvc);
             // The build commands use "rustup" and "cargo +toolchain", which only rustup's proxies understand. Put
             // rustup's bin folder first so another cargo on PATH (Chocolatey, MSYS2, a standalone Rust) is not used.
             lines.Add("set \"AL_CARGO_BIN=%USERPROFILE%\\.cargo\\bin\"");
