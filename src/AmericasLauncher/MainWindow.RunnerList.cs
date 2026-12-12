@@ -41,10 +41,14 @@ public partial class MainWindow
         if (before != string.Join(",", added)) _configService.Save(_config);
     }
 
-    /// <summary>The runners of the Launch list before favourites are applied: the built-in ones, the page runners, then the added Custom Runners.</summary>
-    private IEnumerable<RunnerProfile> LaunchRunnerCandidates()
+    /// <summary>
+    /// The runners of the Launch list before favourites are applied: the built-in ones, the page runners, then the added Custom Runners.
+    /// Vodka is listed only while Larp Based shows it, unless <paramref name="includeVodka"/> asks for it regardless
+    /// (Settings opens with Larp Based closed, but Vodka's launch options still apply).
+    /// </summary>
+    private IEnumerable<RunnerProfile> LaunchRunnerCandidates(bool includeVodka = false)
     {
-        foreach (var p in _profiles.Where(p => !p.IsCustom && !p.IsPageRunner && (!IsVodka(p) || _vodkaOnCnf)))
+        foreach (var p in _profiles.Where(p => !p.IsCustom && !p.IsPageRunner && (!IsVodka(p) || _vodkaOnCnf || includeVodka)))
             yield return p;
         foreach (var p in PageRunners())
             yield return p;
