@@ -2893,6 +2893,9 @@ public partial class MainWindow : Window
             return;
         }
 
+        // Vodka cannot start without the Direct3D 12 runtime next to vodka.exe: get it first (#625, #647).
+        if (IsVodka(profile) && !await EnsureVodkaD3D12Async(profile)) return;
+
         // Tell the player what changed before the game starts; Cancel keeps the game from starting.
         if (!ConfirmBeforeLaunch()) return;
 
