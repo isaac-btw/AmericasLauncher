@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -293,6 +295,66 @@ public partial class MainWindow
         if (Selected is { } mini && IsMiniXs(mini)) { ShowMiniXsRuntimeDialog(); return; }
         if (Selected is not { } profile || !IsVodka(profile)) return;
         ShowVodkaRuntimeDialog(profile);
+    }
+
+    private bool _vodkaShaderHeapBusy;
+
+    /// <summary>
+    /// NVIDIA's shader heap setting in vodka.exe's driver profile. Without it Vodka warns at every start, and the
+    /// driver can remove the device during long play. `vodka.exe nvprofile` says without administrator rights
+    /// whether the setting is there (exit 0 set, 1 failed, 2 needs administrator rights, 3 not an NVIDIA driver);
+    /// only when it needs writing is it run again as administrator, with one Windows prompt.
+    /// </summary>
+    private async void VodkaShaderHeap_Click(object sender, RoutedEventArgs e)
+    {
+        if (_vodkaShaderHeapBusy || Selected is not { } profile || !IsVodka(profile)) return;
+        var exe = RunnerService.ExePath(profile);
+        if (!File.Exists(exe))
+        {
+            Log("Build Vodka first: the shader heap setting is written for vodka.exe.");
+            return;
+        }
+
+        var dir = Path.GetDirectoryName(exe)!;
+        _vodkaShaderHeapBusy = true;
+        VodkaShaderHeapButton.IsEnabled = false;
+        try
+        {
+            Log("=== NVIDIA shader heap for vodka.exe ===");
+            var code = await ProcessRunner.RunAsync(exe, "nvprofile", dir, Log, CancellationToken.None);
+            if (code == 2)
+            {
+                Log("Writing it needs administrator access: Windows asks for it now.");
+                var start = new ProcessStartInfo(exe)
+                {
+                    WorkingDirectory = dir, UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden
+                };
+                start.ArgumentList.Add("nvprofile");
+                using (var process = Process.Start(start) ?? throw new InvalidOperationException("vodka.exe did not start."))
+                    await process.WaitForExitAsync();
+                code = await ProcessRunner.RunAsync(exe, "nvprofile", dir, Log, CancellationToken.None);
+            }
+
+            Log(code switch
+            {
+                0 => "[ok] The shader heap setting is set. It applies from the next start of the game.",
+                3 => "Nothing to do: this PC has no NVIDIA driver settings.",
+                _ => "[!!] The shader heap setting is not set. Check the messages above.",
+            });
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
+        {
+            Log("Not changed: administrator access was not given.");
+        }
+        catch (Exception ex)
+        {
+            Log("ERROR: " + ex.Message);
+        }
+        finally
+        {
+            _vodkaShaderHeapBusy = false;
+            VodkaShaderHeapButton.IsEnabled = true;
+        }
     }
 
     /// <summary>

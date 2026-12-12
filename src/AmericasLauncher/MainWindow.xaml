@@ -1090,6 +1090,11 @@
                                             <Button x:Name="RuntimeButton" Style="{StaticResource SecondaryButton}" Content="Runtime" Margin="0,0,10,8"
                                                     Visibility="Collapsed" ToolTip="Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe."
                                                     Click="Runtime_Click"/>
+                                            <!-- Vodka only: shown whenever the Runtime button is (MainWindow.Vodka.cs) -->
+                                            <Button x:Name="VodkaShaderHeapButton" Style="{StaticResource SecondaryButton}" Content="Shader heap" Margin="0,0,10,8"
+                                                    Visibility="{Binding Visibility, ElementName=RuntimeButton}"
+                                                    ToolTip="Puts NVIDIA's shader heap setting into vodka.exe's driver profile. Windows asks for administrator access once."
+                                                    Click="VodkaShaderHeap_Click"/>
                                                                                         <!-- Secondary actions share one dock; what shows depends on the runner (MainWindow.RunnerList.cs) -->
                                             <Border x:Name="LaunchActionDock" Style="{StaticResource ActionDock}" Margin="0,0,10,8">
                                                 <!-- Wraps: in a narrow window (or a long language) the last buttons go to a second line instead of being cut off -->
