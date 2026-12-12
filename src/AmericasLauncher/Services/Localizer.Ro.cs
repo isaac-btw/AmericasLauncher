@@ -5,6 +5,9 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RoData = """
+Record run ||| Înregistrează
+Frame count ||| Număr de cadre
+Slowest {0} · FPS ||| Cele mai lente {0} · FPS
 Measure performance ||| Măsoară performanța
 Use the same route and settings. FPS is based on PresentMon intervals. ||| Folosește același traseu și aceleași setări. FPS se calculează pe baza intervalelor PresentMon.
 Import CSV ||| Importă CSV

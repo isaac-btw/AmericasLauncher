@@ -45,7 +45,7 @@ public partial class MainWindow
 
     private void MeasurePerformance_Click(object sender, RoutedEventArgs e)
     {
-        var win = NewDialog(Localizer.T("Measure performance"), 770, 640);
+        var win = NewDialog(Localizer.T("Measure performance"), 780, 590);
         win.MinWidth = 520;
         win.MinHeight = 420;
         var layout = new DockPanel { Margin = new Thickness(18) };
@@ -56,7 +56,7 @@ public partial class MainWindow
         layout.Children.Add(bottom);
         layout.Children.Add(body);
         win.Content = layout;
-        var status = Txt("", 13, "Status.Attention");
+        var status = Txt("", 13);
         status.Name = "MeasureStatus";
         status.Margin = new Thickness(0, 8, 0, 0);
         var footer = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right };
@@ -81,6 +81,12 @@ public partial class MainWindow
         close.IsCancel = true;
         panel.Children.Add(Txt(Localizer.T("Use the same route and settings. FPS is based on PresentMon intervals.")));
         var tools = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+        var noGame = Txt(Localizer.T("Start a game or import a PresentMon CSV."), 13, "Text.Heading");
+        noGame.Name = "MeasureNoGame";
+        noGame.MaxWidth = 330;
+        noGame.Margin = new Thickness(0, 6, 12, 0);
+        noGame.VerticalAlignment = VerticalAlignment.Center;
+        tools.Children.Add(noGame);
         var games = new ComboBox { Name = "MeasureGame", Width = 260, Margin = new Thickness(0, 6, 8, 0) };
         AutomationProperties.SetName(games, Localizer.T("Game"));
         tools.Children.Add(games);
@@ -104,13 +110,14 @@ public partial class MainWindow
             Grid.SetColumn(child, column);
             grid.Children.Add(child);
         }
-        var rows = new[] { "Average FPS", "1% low · FPS", "0.1% low · FPS", "P50 / P95 / P99 · ms",
-            "> 100 / 250 / 500 ms", "Duration (s)", "Frames", "Swap chains" };
+        string Low(string percent) => string.Format(Localizer.T("Slowest {0} · FPS"), percent);
+        var rows = new[] { "Average FPS", Low("1%"), Low("0.1%"), "P50 / P95 / P99 · ms",
+            "> 100 / 250 / 500 ms", "Duration (s)", "Frame count", "Swap chains" };
         for (int i = 0; i < rows.Length; i++)
         {
             var caption = Txt(Localizer.T(rows[i]));
             caption.VerticalAlignment = VerticalAlignment.Center;
-            if (i is 1 or 2 or 3 or 4) caption.FlowDirection = FlowDirection.LeftToRight;
+            if (i is 3 or 4) caption.FlowDirection = FlowDirection.LeftToRight;
             Cell(i + 2, 0, caption);
         }
         var values = new TextBlock[2, rows.Length];
@@ -154,7 +161,9 @@ public partial class MainWindow
         {
             games.ItemsSource = FrameTargets();
             games.SelectedIndex = games.Items.Count == 0 ? -1 : 0;
-            status.Text = games.Items.Count == 0 ? Localizer.T("Start a game or import a PresentMon CSV.") : "";
+            noGame.Visibility = games.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            games.Visibility = duration.Visibility = games.Items.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            status.Text = _frameReports.Any(r => r != null) ? Localizer.T("Reports include measurements only.") : "";
             Render();
         }
 
@@ -235,7 +244,7 @@ public partial class MainWindow
                     await MeasureAsync(slot, files[0]);
                 }
             };
-            record[slot] = ActionButton(actions, "MeasureRecord" + tag, "Record");
+            record[slot] = ActionButton(actions, "MeasureRecord" + tag, "Record run");
             record[slot].Click += async (_, _) => await MeasureAsync(slot, null);
             Cell(1, col, actions);
             for (int i = 0; i < rows.Length; i++)

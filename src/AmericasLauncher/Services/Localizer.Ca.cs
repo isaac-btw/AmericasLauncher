@@ -5,6 +5,9 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string CaData = """
+Record run ||| Enregistra
+Frame count ||| Nombre de fotogrames
+Slowest {0} · FPS ||| {0} més lent · FPS
 Measure performance ||| Mesura el rendiment
 Use the same route and settings. FPS is based on PresentMon intervals. ||| Utilitza la mateixa ruta i configuració. Els FPS es calculen amb els intervals de PresentMon.
 Import CSV ||| Importa CSV

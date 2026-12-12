@@ -5,6 +5,9 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string DeData = """
+Record run ||| Aufzeichnen
+Frame count ||| Bildanzahl
+Slowest {0} · FPS ||| Langsamste {0} · FPS
 Measure performance ||| Leistung messen
 Use the same route and settings. FPS is based on PresentMon intervals. ||| Nutze dieselbe Route und dieselben Einstellungen. Die FPS basieren auf PresentMon-Intervallen.
 Import CSV ||| CSV importieren

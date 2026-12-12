@@ -5,6 +5,9 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string UkData = """
+Record run ||| Почати вимір
+Frame count ||| Кількість кадрів
+Slowest {0} · FPS ||| Найповільніші {0} · FPS
 Measure performance ||| Виміряти продуктивність
 Use the same route and settings. FPS is based on PresentMon intervals. ||| Використовуйте однаковий маршрут і налаштування. FPS обчислюється за інтервалами PresentMon.
 Import CSV ||| Імпорт CSV

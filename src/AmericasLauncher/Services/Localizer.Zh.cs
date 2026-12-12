@@ -5,6 +5,9 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ZhData = """
+Record run ||| 开始采集
+Frame count ||| 帧数
+Slowest {0} · FPS ||| 最慢 {0} · FPS
 Measure performance ||| 测量性能
 Use the same route and settings. FPS is based on PresentMon intervals. ||| 请使用相同的路线和设置。FPS 根据 PresentMon 时间间隔计算。
 Import CSV ||| 导入 CSV

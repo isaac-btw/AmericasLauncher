@@ -5,6 +5,9 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ZhHantData = """
+Record run ||| 開始擷取
+Frame count ||| 影格數
+Slowest {0} · FPS ||| 最慢 {0} · FPS
 Measure performance ||| 測量效能
 Use the same route and settings. FPS is based on PresentMon intervals. ||| 請使用相同的路線和設定。FPS 根據 PresentMon 時間間隔計算。
 Import CSV ||| 匯入 CSV

@@ -5,6 +5,9 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RuData = """
+Record run ||| Начать замер
+Frame count ||| Число кадров
+Slowest {0} · FPS ||| Медленные {0} · FPS
 Measure performance ||| Измерить производительность
 Use the same route and settings. FPS is based on PresentMon intervals. ||| Используйте одинаковый маршрут и настройки. FPS рассчитывается по интервалам PresentMon.
 Import CSV ||| Импорт CSV

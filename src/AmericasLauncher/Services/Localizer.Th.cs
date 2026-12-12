@@ -5,6 +5,9 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ThData = """
+Record run ||| บันทึกการทดสอบ
+Frame count ||| จำนวนเฟรม
+Slowest {0} · FPS ||| ช้าที่สุด {0} · FPS
 Measure performance ||| วัดประสิทธิภาพ
 Use the same route and settings. FPS is based on PresentMon intervals. ||| ใช้เส้นทางและการตั้งค่าเดียวกัน ค่า FPS คำนวณจากช่วงเวลาของ PresentMon
 Import CSV ||| นำเข้า CSV

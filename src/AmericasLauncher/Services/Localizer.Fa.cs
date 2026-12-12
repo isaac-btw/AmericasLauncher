@@ -5,6 +5,9 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string FaData = """
+Record run ||| ثبت اجرا
+Frame count ||| تعداد فریم‌ها
+Slowest {0} · FPS ||| کندترین {0} · FPS
 Measure performance ||| سنجش عملکرد
 Use the same route and settings. FPS is based on PresentMon intervals. ||| از مسیر و تنظیمات یکسان استفاده کنید. نرخ فریم از فاصله‌های PresentMon به دست می‌آید.
 Import CSV ||| ورود CSV

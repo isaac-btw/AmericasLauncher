@@ -5,6 +5,9 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ArData = """
+Record run ||| تسجيل الجولة
+Frame count ||| عدد الإطارات
+Slowest {0} · FPS ||| أبطأ {0} · FPS
 Measure performance ||| قياس الأداء
 Use the same route and settings. FPS is based on PresentMon intervals. ||| استخدم المسار والإعدادات ذاتها. يُحسب معدل الإطارات من فواصل PresentMon.
 Import CSV ||| استيراد CSV

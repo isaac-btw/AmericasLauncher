@@ -5,6 +5,9 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string PlData = """
+Record run ||| Nagraj pomiar
+Frame count ||| Liczba klatek
+Slowest {0} · FPS ||| Najwolniejsze {0} · FPS
 Measure performance ||| Zmierz wydajność
 Use the same route and settings. FPS is based on PresentMon intervals. ||| Użyj tej samej trasy i tych samych ustawień. FPS oblicza się na podstawie odstępów z PresentMon.
 Import CSV ||| Importuj CSV

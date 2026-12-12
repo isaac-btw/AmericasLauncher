@@ -5,6 +5,9 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string TrData = """
+Record run ||| Ölçümü kaydet
+Frame count ||| Kare sayısı
+Slowest {0} · FPS ||| En yavaş {0} · FPS
 Measure performance ||| Performansı ölç
 Use the same route and settings. FPS is based on PresentMon intervals. ||| Aynı rotayı ve ayarları kullanın. FPS, PresentMon aralıklarından hesaplanır.
 Import CSV ||| CSV içe aktar
