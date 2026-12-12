@@ -1330,5 +1330,11 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| برای دریافت پشتیبانی به Discord ما بپیوندید
+Achievements ||| دستاوردها
+Only IDs and progress recorded on this PC are available. ||| فقط شناسه‌ها و میزان پیشرفت ثبت‌شده در این رایانه در دسترس است.
+Recorded {0} · Completed {1} ||| ثبت‌شده {0} · تکمیل‌شده {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| هنوز پیشرفتی در این رایانه ثبت نشده است. نسخهٔ 1.3.1 و نسخه‌های قدیمی‌تر LarpCity دستاوردها را ثبت نمی‌کنند.
+Some records could not be read. Check the data folder and refresh. ||| خواندن برخی رکوردها ممکن نبود. پوشهٔ داده‌ها را بررسی و فهرست را تازه کنید.
+Choose data folder ||| انتخاب پوشهٔ داده‌ها
 """;
 }

@@ -1324,5 +1324,11 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| Rejoignez notre Discord pour obtenir de l'aide
+Achievements ||| Succès
+Only IDs and progress recorded on this PC are available. ||| Seuls les identifiants et la progression enregistrés sur ce PC sont disponibles.
+Recorded {0} · Completed {1} ||| Enregistrés {0} · Terminés {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| Aucune progression locale pour le moment. LarpCity v1.3.1 et les versions antérieures n’enregistrent pas les succès.
+Some records could not be read. Check the data folder and refresh. ||| Certaines données sont illisibles. Vérifiez le dossier de données et actualisez la liste.
+Choose data folder ||| Choisir le dossier de données
 """;
 }

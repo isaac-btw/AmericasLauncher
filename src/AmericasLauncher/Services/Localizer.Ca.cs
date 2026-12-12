@@ -1320,5 +1320,11 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| Uniu-vos al nostre Discord per obtenir ajuda
+Achievements ||| Assoliments
+Only IDs and progress recorded on this PC are available. ||| Només es mostren els identificadors i el progrés registrats en aquest ordinador.
+Recorded {0} · Completed {1} ||| Registrats {0} · Completats {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| Encara no hi ha progrés local. LarpCity v1.3.1 i les versions anteriors no registren assoliments.
+Some records could not be read. Check the data folder and refresh. ||| No s’han pogut llegir alguns registres. Comprova la carpeta de dades i actualitza la llista.
+Choose data folder ||| Tria la carpeta de dades
 """;
 }

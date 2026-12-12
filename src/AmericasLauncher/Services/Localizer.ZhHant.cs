@@ -1320,5 +1320,11 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| 加入我們的 Discord 取得支援
+Achievements ||| 成就
+Only IDs and progress recorded on this PC are available. ||| 僅顯示這台電腦上記錄的 ID 和進度。
+Recorded {0} · Completed {1} ||| 已記錄 {0} 項 · 已完成 {1} 項
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| 尚無本機進度。LarpCity v1.3.1 及更早版本不會記錄成就。
+Some records could not be read. Check the data folder and refresh. ||| 無法讀取部分記錄。請檢查資料夾並重新整理。
+Choose data folder ||| 選擇資料夾
 """;
 }

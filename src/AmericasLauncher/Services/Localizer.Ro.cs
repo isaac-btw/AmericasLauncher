@@ -1564,5 +1564,11 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| Alătură-te serverului nostru Discord pentru asistență
+Achievements ||| Realizări
+Only IDs and progress recorded on this PC are available. ||| Sunt disponibile doar ID-urile și progresul înregistrate pe acest PC.
+Recorded {0} · Completed {1} ||| Înregistrate {0} · Finalizate {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| Nu există încă progres local. LarpCity v1.3.1 și versiunile anterioare nu înregistrează realizări.
+Some records could not be read. Check the data folder and refresh. ||| Unele înregistrări nu au putut fi citite. Verifică folderul de date și reîmprospătează lista.
+Choose data folder ||| Alege folderul de date
 """;
 }

@@ -31,7 +31,7 @@ public partial class MainWindow
         path.TextTrimming = TextTrimming.CharacterEllipsis;
         var game = new ComboBox
         {
-            Name = "AchievementTitle", DisplayMemberPath = "Id", SelectedValuePath = "Id",
+            Name = "AchievementTitle",
             MinWidth = 130, FlowDirection = FlowDirection.LeftToRight
         };
         AutomationProperties.SetName(game, Localizer.T("Game"));
@@ -87,7 +87,7 @@ public partial class MainWindow
         LarpAchievements.Library library = new([], false);
         void ShowTitle()
         {
-            var current = game.SelectedItem as LarpAchievements.Title;
+            var current = library.Titles.FirstOrDefault(t => t.Id == game.SelectedItem as string);
             entries.ItemsSource = current?.Entries;
             var count = current?.Entries.Count ?? 0;
             var partial = library.Incomplete || current?.Incomplete == true;
@@ -112,9 +112,10 @@ public partial class MainWindow
                 var result = await Task.Run(() => LarpAchievements.Read(data, token), token);
                 if (token.IsCancellationRequested) return;
                 library = result;
-                game.ItemsSource = library.Titles;
-                game.SelectedItem = library.Titles.FirstOrDefault(t => t.Id == previous)
-                    ?? library.Titles.FirstOrDefault(t => t.Id == "7952987A") ?? library.Titles.FirstOrDefault();
+                var ids = library.Titles.Select(t => t.Id).ToArray();
+                game.ItemsSource = ids;
+                game.SelectedItem = ids.FirstOrDefault(id => id == previous)
+                    ?? ids.FirstOrDefault(id => id == "7952987A") ?? ids.FirstOrDefault();
                 game.IsEnabled = library.Titles.Count > 1;
                 row.Visibility = library.Titles.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
                 ShowTitle();
