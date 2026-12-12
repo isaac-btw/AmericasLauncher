@@ -881,7 +881,9 @@
                     </ScrollViewer>
 
                     <!-- Selected runner -->
-                    <Grid x:Name="LaunchDetailPanel" Grid.Column="2">
+                    <!-- The detail scrolls when the window is short (high Windows scaling): nothing is cut off, such as the Vodka buttons. -->
+                    <ScrollViewer x:Name="LaunchDetailScroll" Grid.Column="2" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid x:Name="LaunchDetailPanel">
                         <Grid.RowDefinitions>
                             <!-- In a short window the banner keeps room for a release runner's two button rows and its
                                  version line (FoxHound, ReVIctory, Darner); the log gives up that height. -->
@@ -1454,6 +1456,7 @@
                             </Grid>
                         </Border>
                     </Grid>
+                    </ScrollViewer>
                 </Grid>
 
                 <!-- VIEW: HOME

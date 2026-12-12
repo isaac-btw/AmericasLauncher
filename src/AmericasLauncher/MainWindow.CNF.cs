@@ -350,7 +350,7 @@ public partial class MainWindow
     /// </summary>
     private void SetVodkaOnCnf(bool on)
     {
-        if (CnfVodkaHost == null || CnfDetailScroll == null || LaunchView == null || LaunchDetailPanel == null) return;
+        if (CnfVodkaHost == null || CnfDetailScroll == null || LaunchDetailScroll == null || LaunchDetailPanel == null) return;
         if (on == _vodkaOnCnf)
         {
             if (on) _ = RefreshVersionAsync();
@@ -361,7 +361,7 @@ public partial class MainWindow
         {
             VodkaFirstLaunchCard.Visibility = Visibility.Visible;
             VodkaNoteBorder.Visibility = Visibility.Collapsed;
-            LaunchView.Children.Remove(LaunchDetailPanel);
+            LaunchDetailScroll.Content = null;
             CnfVodkaHost.Content = LaunchDetailPanel;
             CnfVodkaHost.Visibility = Visibility.Visible;
             CnfDetailScroll.Visibility = Visibility.Collapsed;
@@ -371,8 +371,7 @@ public partial class MainWindow
             CnfVodkaHost.Content = null;
             CnfVodkaHost.Visibility = Visibility.Collapsed;
             CnfDetailScroll.Visibility = Visibility.Visible;
-            LaunchView.Children.Add(LaunchDetailPanel);
-            Grid.SetColumn(LaunchDetailPanel, 2);
+            LaunchDetailScroll.Content = LaunchDetailPanel;
         }
         // Vodka's banner has one more row than the others (Console and Resolution): on Larp Based the banner is
         // that much taller, so its description, version line and GitHub link have room in a small window too.
