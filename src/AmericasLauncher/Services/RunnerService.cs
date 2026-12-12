@@ -188,13 +188,8 @@ public sealed class RunnerService
     }
 
     /// <summary>Short git revision of the installed source, or "" if unknown.</summary>
-    public async Task<string> GetInstalledVersionAsync(RunnerProfile p, CancellationToken ct = default)
-    {
-        var dir = SourceDir(p);
-        if (!Directory.Exists(Path.Combine(dir, ".git"))) return "";
-        try { return await GetHeadAsync(dir, ct); }
-        catch { return ""; }
-    }
+    public Task<string> GetInstalledVersionAsync(RunnerProfile p, CancellationToken ct = default) =>
+        GetSourceVersionAsync(p, ct);
 
     /// <summary>Compares the installed revision with the remote default branch (needs internet).</summary>
     public async Task<UpdateStatus> CheckForUpdateAsync(RunnerProfile p, CancellationToken ct = default, bool sourceOnly = false)
@@ -207,6 +202,7 @@ public sealed class RunnerService
 
         // sourceOnly: runners without a built exe (Nvidia page) count as installed when the git clone exists.
         if (sourceOnly ? !HasSource(p) : !IsInstalled(p)) return UpdateStatus.NotInstalled;
+        if (await CustomSourceProblemAsync(p, ct) != null) return UpdateStatus.NotInstalled;
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -241,6 +237,7 @@ public sealed class RunnerService
 
     public async Task<RunnerHealthState> CheckHealthAsync(RunnerProfile p, CancellationToken ct = default)
     {
+        if (await CustomSourceProblemAsync(p, ct) != null) return RunnerHealthState.NotInstalled;
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -429,10 +426,54 @@ public sealed class RunnerService
 
     public static bool HasSource(RunnerProfile p) => Directory.Exists(Path.Combine(SourceDir(p), ".git"));
 
+    // Removing a custom slot deliberately keeps its checkout. Never assume it belongs to the
+    // next repository assigned to that slot. Ask Git locally and keep remote URLs out of logs.
+    internal static async Task<string?> CustomSourceProblemAsync(RunnerProfile p, CancellationToken ct = default)
+    {
+        if (!p.IsCustom) return null;
+        var url = p.GitUrl;
+        if (string.IsNullOrWhiteSpace(url)) return "Set this Custom Runner's GitHub URL in Settings first.";
+        var dir = SourceDir(p);
+        if (!HasSource(p))
+        {
+            try
+            {
+                if (!File.Exists(dir) && (!Directory.Exists(dir) || !Directory.EnumerateFileSystemEntries(dir).Any()))
+                    return null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            return "This Custom Runner folder is occupied and has no usable Git checkout. " +
+                "Keep your files by renaming the folder before using Update Source: " + dir;
+        }
+
+        var origin = (await ProcessRunner.RunAndCaptureAsync("git", "remote get-url --all origin", dir, ct)).Trim();
+        ct.ThrowIfCancellationRequested();
+        if (url != p.GitUrl || dir != SourceDir(p)) return "The Custom Runner changed. Try again.";
+        if (origin.Length == 0 || origin.Contains('\n'))
+            return "Could not verify a single Git origin for this Custom Runner. Check Git and the checkout in " + dir;
+        if (SameRepository(url, origin)) return null;
+        return "This Custom Runner's Git origin differs from the URL in Settings. Restore the previous URL or " +
+            "rename the folder to keep it, then use Update Source to download a fresh copy: " + dir;
+    }
+
+    private static bool SameRepository(string configured, string origin)
+    {
+        // Settings removes the trailing slash and .git. GitHub owner and repository names ignore
+        // case. On other hosts (and for local paths), distinct names can be separate repositories.
+        static string Normalize(string value)
+        {
+            value = value.Trim().TrimEnd('/');
+            if (!value.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase)) return value;
+            if (value.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) value = value[..^4];
+            return value.ToUpperInvariant();
+        }
+        return Normalize(configured) == Normalize(origin);
+    }
+
     /// <summary>Short git revision of the downloaded source, or "" if there is none.</summary>
     public async Task<string> GetSourceVersionAsync(RunnerProfile p, CancellationToken ct = default)
     {
-        if (!HasSource(p)) return "";
+        if (!HasSource(p) || await CustomSourceProblemAsync(p, ct) != null) return "";
         try { return await GetHeadAsync(SourceDir(p), ct); }
         catch { return ""; }
     }
@@ -456,6 +497,11 @@ public sealed class RunnerService
         }
 
         var dir = SourceDir(p);
+        if (await CustomSourceProblemAsync(p, ct) is { } problem)
+        {
+            log("[!!] " + problem);
+            return false;
+        }
         var before = "";
         if (HasSource(p))
         {
@@ -538,6 +584,12 @@ public sealed class RunnerService
         if (!HasSource(p))
         {
             log($"[!!] {p.Name} has no source yet. Click 'Update Source' first.");
+            return false;
+        }
+
+        if (await CustomSourceProblemAsync(p, ct) is { } problem)
+        {
+            log("[!!] " + problem);
             return false;
         }
 
@@ -679,7 +731,9 @@ public sealed class RunnerService
         }
 
         config.InstalledVersions[p.Id] = after;
-        log($"[ok] {p.Name} is ready ({after}).");
+        log(p.IsCustom
+            ? $"[ok] {p.Name} compiled ({after}). Check the project's instructions for additional files such as replacement shaders and runtime libraries."
+            : $"[ok] {p.Name} is ready ({after}).");
         return true;
     }
 

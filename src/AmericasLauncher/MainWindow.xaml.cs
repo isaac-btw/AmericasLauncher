@@ -257,18 +257,27 @@ public partial class MainWindow : Window
     private void CustomRunnerUrlSave_Click(object sender, RoutedEventArgs e) =>
         SaveCustomUrl((sender as FrameworkElement)?.Tag as string ?? "custom");
 
-    private void SaveCustomUrl(string id)
+    private bool SaveCustomUrl(string id)
     {
         var (box, status) = CustomUi(id);
         var url = (box?.Text ?? "").Trim().TrimEnd('/');
         if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
             url = url[..^4];
 
+        if (url != CustomUrl(id))
+        {
+            if (CustomRunnerInUse()) return false;
+            _config.InstalledVersions.Remove(id);
+        }
         SetCustomUrl(id, url);
         _configService.Save(_config);
 
         var custom = _profiles.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
-        if (custom != null) custom.GitUrl = url;
+        if (custom != null && custom.GitUrl != url)
+        {
+            custom.GitUrl = url;
+            custom.HealthState = RunnerHealthState.NotInstalled;
+        }
 
         if (status != null)
         {
@@ -284,6 +293,16 @@ public partial class MainWindow : Window
         // startup or after Update Source / Build / Delete. Without this, a slot saved after an earlier
         // failed check (e.g. the URL was empty before) stays red forever, even though it now builds fine.
         if (custom != null) _ = CheckAllRunnersHealthAsync();
+        if (custom != null && Selected == custom) _ = RefreshVersionAsync();
+        return true;
+    }
+
+    private bool CustomRunnerInUse()
+    {
+        if (!Progress.IsIndeterminate && _launchCts == null) return false;
+        LocBox.Show("Wait for the current operation or game to finish before changing a Custom Runner.",
+            "Custom Runner", MessageBoxButton.OK, MessageBoxImage.Information);
+        return true;
     }
 
     private void UpdateCustomDirBoxes()
@@ -2452,6 +2471,19 @@ public partial class MainWindow : Window
         {
             var gitAvailable = await CanCheckRunnerUpdatesAsync();
             if (ticket != _refreshCounter) return;
+            if (profile.IsCustom && !IsMissingCustomUrl(profile))
+            {
+                var problem = await RunnerService.CustomSourceProblemAsync(profile);
+                if (ticket != _refreshCounter) return;
+                if (problem != null)
+                {
+                    VersionText.Text = "Check the Custom Runner URL and source folder";
+                    SetStatus("Source unavailable", ThemeBrushes.Get("Status.WarningVivid"));
+                    SyncCardInstallState(profile, installed: false);
+                    Log("[!!] " + problem);
+                    return;
+                }
+            }
             if (!gitAvailable)
             {
                 VersionText.Text = RunnerInstalled(profile)
@@ -2634,6 +2666,7 @@ public partial class MainWindow : Window
 
         var tasks = _launchProfiles.Where(p => !p.IsPageRunner).Select(async p =>
         {
+            var url = p.GitUrl;
             var state = await _runners.CheckHealthAsync(p);
             // Source already updated but not built yet: show it like an update (yellow).
             if (state == RunnerHealthState.UpToDate && BuiltVersion(p) is { } built)
@@ -2644,6 +2677,7 @@ public partial class MainWindow : Window
             }
             Dispatcher.Invoke(() =>
             {
+                if (p.GitUrl != url) return;
                 p.HealthState = state;
                 if (Selected?.Id == p.Id)
                     UpdateRunnerLegendAndButtons(p);
@@ -2778,7 +2812,7 @@ public partial class MainWindow : Window
 
             if (ok)
             {
-                Log("Done. You can launch the game now.");
+                if (!profile.IsCustom) Log("Done. You can launch the game now.");
                 if (!string.IsNullOrWhiteSpace(profile.Notes)) Log("NOTE: " + profile.Notes);
             }
             else
@@ -2866,6 +2900,12 @@ public partial class MainWindow : Window
         if (profile.IsPageRunner) { PageRunnerPrimary(profile); return; }   // Install or start, by its own handlers
         FlushLaunchOptionsSave();
 
+        if (profile.IsCustom)
+        {
+            var problem = await RunnerService.CustomSourceProblemAsync(profile);
+            if (Selected != profile || _launchCts != null || Progress.IsIndeterminate) return;
+            if (problem != null) { Log("[!!] " + problem); return; }
+        }
         if (!RunnerInstalled(profile))
         {
             if (RunnerService.IsChannelRunner(profile) && !RunnerService.HasSource(profile))

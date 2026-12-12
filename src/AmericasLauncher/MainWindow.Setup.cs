@@ -523,7 +523,7 @@ public partial class MainWindow
             var remove = new Button { Content = "Remove", Style = (Style)FindResource("QuietDangerButton"), HorizontalAlignment = HorizontalAlignment.Left };
             remove.Click += (_, _) =>
             {
-                if (!ConfirmRemoveRunner(win)) return;
+                if (CustomRunnerInUse() || !ConfirmRemoveRunner(win)) return;
                 removeRequested = true;
                 win.Close();
             };
@@ -632,8 +632,7 @@ public partial class MainWindow
                 LocBox.Show("Enter the GitHub URL of this Custom Runner first.", "Custom Runner", MessageBoxButton.OK, MessageBoxImage.Information);
                 return false;
             }
-            SaveCustomUrl(profile.Id);
-            return true;
+            return SaveCustomUrl(profile.Id);
         }
         FlushLaunchOptionsSave();
         return true;

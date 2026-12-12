@@ -159,6 +159,7 @@ public partial class MainWindow
     {
         var id = profile.Id;
         SetCustomUrl(id, "");
+        _config.InstalledVersions.Remove(id);
         profile.GitUrl = "";
         var (box, status) = CustomUi(id);
         if (box != null) box.Text = "";
