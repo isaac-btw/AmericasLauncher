@@ -969,7 +969,7 @@ public partial class MainWindow : Window
         _preloadOnce = false;
         if (preload)
         {
-            NvidiaLog("Preloading shaders first (VICTORY_PRELOAD=1): this can take a while.");
+            NvidiaLog("Preloading shaders first (DARNER_PRELOAD=1). This can take a while.");
         }
         try
         {
@@ -977,7 +977,8 @@ public partial class MainWindow : Window
                 exe, "", Path.GetDirectoryName(exe), NvidiaLog,
                 send => { _nvidiaSend = send; },
                 cts.Token,
-                preload ? new Dictionary<string, string?> { ["VICTORY_PRELOAD"] = "1" } : null);
+                // Current Darner uses DARNER_PRELOAD. Keep the older name for Install old.
+                preload ? new Dictionary<string, string?> { ["DARNER_PRELOAD"] = "1", ["VICTORY_PRELOAD"] = "1" } : null);
             NvidiaLog($"darner.exe exited with code {code}.");
         }
         catch (OperationCanceledException)
