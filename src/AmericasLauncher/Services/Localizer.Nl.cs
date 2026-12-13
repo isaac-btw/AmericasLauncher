@@ -1366,6 +1366,7 @@ This runner has no dedicated mods folder. Check its settings or use the creatorâ
 Wait for the current operation or game to finish. ||| Wacht tot de bewerking of het spel is afgelopen.
 All runners ||| Alle runners
 Runner folder ||| Runnermap
+Folder unavailable ||| Map niet beschikbaar
 Cache ||| Cache
 Source and builds ||| Broncode en builds
 Shared cache ||| Gedeelde cache

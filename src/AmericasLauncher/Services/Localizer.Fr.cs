@@ -1450,6 +1450,7 @@ This runner has no dedicated mods folder. Check its settings or use the creator�
 Wait for the current operation or game to finish. ||| Attendez la fin de l’opération en cours ou du jeu.
 All runners ||| Tous les runners
 Runner folder ||| Dossier du runner
+Folder unavailable ||| Dossier indisponible
 Cache ||| Cache
 Source and builds ||| Code source et compilations
 Shared cache ||| Cache partagé

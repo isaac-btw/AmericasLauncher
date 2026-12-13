@@ -235,6 +235,7 @@ Open **Folders** in the sidebar or go to **Settings → Runners & Storage → Fo
 - For LarpCity and Larp-AMD, **Pipeline Cache** shows which file sets the path. **Reset path** removes the `user.env` override first. If `settings.ini` supplies a path, you can then edit it or reset it to `default` in the same row.
 - VIctory-bogdy uses its `PLAY_AMD.ps1` launch script. The cache is selectable when the installed script accepts `-CacheDirectory`. On the current engine the default is `%LOCALAPPDATA%\VIctoryBogdy\bogdy-cache`.
 - **Storage & Cache** shows the folders immediately and fills in their sizes as it scans. A runner's total includes any cache and pipeline folders inside it. Use **Refresh Sizes** to scan again. Review the listed paths before deleting files.
+- **Folder unavailable** means the launcher could not read the folder or finish checking its contents. Check the drive and folder permissions, then refresh. Storage keeps deletion disabled until it can measure the entire folder.
 
 ### Save and Mods
 

@@ -1456,6 +1456,7 @@ This runner has no dedicated mods folder. Check its settings or use the creator�
 Wait for the current operation or game to finish. ||| تا پایان عملیات فعلی یا خروج از بازی صبر کنید.
 All runners ||| همهٔ اجراکننده‌ها
 Runner folder ||| پوشهٔ اجراکننده
+Folder unavailable ||| پوشه در دسترس نیست
 Cache ||| کش
 Source and builds ||| کد منبع و بیلدها
 Shared cache ||| کش مشترک

@@ -33,7 +33,25 @@ public partial class MainWindow
 
     private void FoldersRefresh_Click(object sender, RoutedEventArgs e) => RefreshFoldersPage();
 
-    private sealed record FolderGroup(string Id, string Name, bool Installed, Action<StackPanel>? AddRoot = null);
+    private sealed record FolderGroup(string Id, string Name, FolderState State, Action<StackPanel>? AddRoot = null)
+    {
+        public bool Installed => State == FolderState.Available;
+    }
+
+    private static FolderState RunnerFolderState(string folder, bool installed)
+    {
+        var state = StorageScan.CheckFolder(folder);
+        return state == FolderState.Available && !installed ? FolderState.Missing : state;
+    }
+
+    private static FolderState CnfFolderState(string folder)
+    {
+        var state = StorageScan.CheckFolder(folder);
+        if (state != FolderState.Available) return state;
+        // The runner markers are under bin. Saves and mods alone do not indicate an install.
+        return RunnerFolderState(Path.Combine(folder, "bin"), CnfFilesPresentIn(folder));
+    }
+
     private readonly HashSet<string> _expandedFolderRunners = [];
 
     private void FolderRunnerFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -50,12 +68,14 @@ public partial class MainWindow
     private void AddRunnerGroup(FolderGroup group, Action<StackPanel> addPaths)
     {
         var title = Localizer.T(group.Name);
-        var status = Localizer.T(group.Installed ? "Installed" : "Not installed");
+        var unavailable = group.State == FolderState.Unavailable;
+        var status = Localizer.T(unavailable ? "Folder unavailable" : group.Installed ? "Installed" : "Not installed");
         FolderRunnerFilter.Items.Add(new ComboBoxItem { Tag = group.Id, Content = title });
         var header = new DockPanel();
         header.Children.Add(new System.Windows.Shapes.Ellipse { Tag = group.Installed, Style = (Style)FindResource("FolderDot") });
         var state = new TextBlock { Text = status, FontSize = 12, VerticalAlignment = VerticalAlignment.Center,
-            Foreground = Themed(group.Installed ? "Status.SuccessText" : "Text.Muted"), Margin = new Thickness(12, 0, 0, 0) };
+            Foreground = Themed(unavailable ? "Status.Attention" : group.Installed ? "Status.SuccessText" : "Text.Muted"),
+            Margin = new Thickness(12, 0, 0, 0) };
         DockPanel.SetDock(state, Dock.Right);
         header.Children.Add(state);
         header.Children.Add(new TextBlock { Text = title, Style = (Style)FindResource("FolderRowTitle"), TextWrapping = TextWrapping.Wrap });
@@ -116,31 +136,32 @@ public partial class MainWindow
         {
             var folder = CnfFolderFor(runner);
             var fixedFolder = runner == CnfRunner.Gimzzy;
-            var installed = CnfRunnerInstalled(folder);
-            groups.Add(new(runner.ToString(), CnfDisplayName(runner), installed, panel =>
-                AddFolderSection(panel, "Runner folder", folder, installed ? CnfBuildInfo(folder) : null,
+            var state = CnfFolderState(folder);
+            groups.Add(new(runner.ToString(), CnfDisplayName(runner), state, panel =>
+                AddFolderSection(panel, "Runner folder", folder, state == FolderState.Available ? CnfBuildInfo(folder) : null,
                 fixedFolder ? null : () => { ShowCnfRunner(runner); CnfCheckFolder_Click(this, new RoutedEventArgs()); },
                 fixedFolder ? null : () => { ShowCnfRunner(runner); CnfMoveFolder_Click(this, new RoutedEventArgs()); },
                 fixedFolder || SameFolder(folder, CnfDefaultFolderOf(runner)) ? null : () => ResetCnfFolder(runner),
                 moveWhenMissing: !fixedFolder)));
         }
 
-        bool Built(string id) => _profiles.FirstOrDefault(p => p.Id == id) is { } profile && RunnerInstalled(profile);
+        FolderState Built(string id) => _profiles.FirstOrDefault(p => p.Id == id) is { } profile
+            ? RunnerFolderState(RunnerService.SourceDir(profile), RunnerInstalled(profile)) : FolderState.Missing;
         groups.Add(new("vodka", "Vodka", Built("vodka"), panel => AddFolderSection(panel,
             _config.RunnerCacheFolders.ContainsKey("vodka") ? "Save and Mods" : "Saves, cache and mods",
             RunnerService.VodkaRootDirectory, null, AddVodkaFolder, MoveVodkaFolder,
             string.IsNullOrWhiteSpace(RunnerService.VodkaRoot) ? null : () => ConfirmVodkaFolder(RunnerService.DefaultVodkaRoot),
             moveWhenMissing: true)));
-        groups.Add(new(RunnerCache.Darner, "Darner", NvidiaInstalled,
+        groups.Add(new(RunnerCache.Darner, "Darner", RunnerFolderState(_config.NvidiaFolder, NvidiaInstalled),
             panel => AddReleaseFolder(panel, RunnerCache.Darner, "Darner", _config.NvidiaFolder, "darner.exe")));
-        groups.Add(new(RunnerCache.MiniXs, "MiniXS", MiniXsService.IsInstalled, panel =>
+        groups.Add(new(RunnerCache.MiniXs, "MiniXS", RunnerFolderState(MiniXsService.Dir, MiniXsService.IsInstalled), panel =>
             AddFolderSection(panel, "Runner folder", MiniXsService.Dir, null, () => SetMiniXsLocation(false), MoveMiniXsFolder,
                 string.IsNullOrWhiteSpace(MiniXsService.BaseFolder) ? null : () => SetMiniXsLocation(false, reset: true),
                 moveWhenMissing: true, browse: true)));
-        groups.Add(new("foxhound", "FoxHound", FoxHoundInstalled, panel =>
+        groups.Add(new("foxhound", "FoxHound", RunnerFolderState(FoxHoundRoot, FoxHoundInstalled), panel =>
             AddFolderSection(panel, "Runner folder", FoxHoundRoot, null, () => SetFoxHoundLocation(false), MoveFoxHoundFolder,
                 string.IsNullOrWhiteSpace(FoxHoundFolderOverride) ? null : () => SetFoxHoundLocation(false, reset: true))));
-        groups.Add(new(RunnerCache.ReVIctory, "ReVIctory", ReVIctoryInstalled,
+        groups.Add(new(RunnerCache.ReVIctory, "ReVIctory", RunnerFolderState(_config.ReVIctoryFolder, ReVIctoryInstalled),
             panel => AddReleaseFolder(panel, RunnerCache.ReVIctory, "ReVIctory", _config.ReVIctoryFolder, "victory.exe")));
         foreach (var source in locations.Where(l => l.Kind == FolderKind.Source && l.Group != "vodka"))
             groups.Add(new(source.Group, source.Label, Built(source.Group)));
@@ -169,10 +190,9 @@ public partial class MainWindow
     /// <summary>True when the game files of a CNF runner are in the folder (the same check as Installed).</summary>
     private static bool CnfRunnerInstalled(string folder) => CnfFilesPresentIn(folder);
 
-    /// <summary>"Build: vX.Y.Z" from the version on the first line of BUILD.txt; "Not installed" when the runner is not there.</summary>
+    /// <summary>"Build: vX.Y.Z" from the version on the first line of BUILD.txt for an installed runner.</summary>
     private static string CnfBuildInfo(string folder)
     {
-        if (!CnfRunnerInstalled(folder)) return "Not installed";
         string first;
         try { first = File.ReadLines(Path.Combine(folder, "BUILD.txt")).FirstOrDefault() ?? ""; }
         catch { first = ""; }
@@ -184,15 +204,17 @@ public partial class MainWindow
         Action? add, Action? move, Action? reset = null, bool moveWhenMissing = false, bool browse = false)
     {
         var detail = panel != DefaultFoldersPanel;
-        var exists = Directory.Exists(folder);
+        var state = StorageScan.CheckFolder(folder);
+        var exists = state == FolderState.Available;
         var head = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
         head.Children.Add(new TextBlock { Text = Localizer.T(title), Style = (Style)FindResource("FolderRowTitle"),
             TextWrapping = TextWrapping.Wrap, FontSize = detail ? 13 : 14, VerticalAlignment = VerticalAlignment.Center });
         if (!string.IsNullOrWhiteSpace(info))
             head.Children.Add(new TextBlock { Text = Localizer.T(info), FontSize = 12, Margin = new Thickness(12, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center, Foreground = Themed("Text.Secondary"), TextWrapping = TextWrapping.Wrap });
-        if (!exists && folder.Length > 0 && (!browse || reset != null))
-            head.Children.Add(new TextBlock { Text = Localizer.T("Folder not found"), FontSize = 12, Margin = new Thickness(12, 0, 0, 0),
+        if (state == FolderState.Unavailable || (!exists && folder.Length > 0 && (!browse || reset != null)))
+            head.Children.Add(new TextBlock { Text = Localizer.T(state == FolderState.Unavailable ? "Folder unavailable" : "Folder not found"),
+                FontSize = 12, Margin = new Thickness(12, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center, Foreground = Themed("Status.Attention") });
         var actions = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right };
         void ButtonFor(string text, string glyph, Action? action, bool enabled = true)
@@ -212,7 +234,7 @@ public partial class MainWindow
         }
 
         ButtonFor(browse ? "Browse..." : "Add local folder", "\uE8F4", add);
-        ButtonFor("Move folder", "\uE8DE", move, exists || moveWhenMissing);
+        ButtonFor("Move folder", "\uE8DE", move, exists || (moveWhenMissing && state == FolderState.Missing));
         ButtonFor("Open folder", "\uE838", () =>
         {
             if (!Directory.Exists(folder)) throw new DirectoryNotFoundException(folder);

@@ -1688,6 +1688,7 @@ This runner has no dedicated mods folder. Check its settings or use the creator�
 Wait for the current operation or game to finish. ||| Așteaptă încheierea operației curente sau a jocului.
 All runners ||| Toate runnerele
 Runner folder ||| Folderul runnerului
+Folder unavailable ||| Folder indisponibil
 Cache ||| Cache
 Source and builds ||| Cod sursă și compilări
 Shared cache ||| Cache comun

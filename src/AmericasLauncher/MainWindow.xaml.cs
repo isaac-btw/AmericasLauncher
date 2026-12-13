@@ -1739,17 +1739,26 @@ public partial class MainWindow : Window
         public string ActionText => Localizer.T(Cache ? "Delete Cache" : "Delete");
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        public long? Measure(StorageScan scan)
+        public StorageSize Measure(StorageScan scan)
         {
             // A retained CNF data or mods directory alone is not an installation.
-            if (!Cache && Profile == null && !CnfFilesPresentIn(Location)) return null;
+            if (!Cache && Profile == null)
+            {
+                var state = CnfFolderState(Location);
+                if (state != FolderState.Available) return new(state);
+            }
             return scan.Measure(Location);
         }
 
-        public void SetSize(long? bytes)
+        public void SetSize(StorageSize size)
         {
-            SizeText = bytes.HasValue || Cache ? RunnerService.FormatBytes(bytes ?? 0) : Localizer.T("Not installed");
-            CanDelete = removable && bytes.HasValue;
+            SizeText = size.State switch
+            {
+                FolderState.Unavailable => Localizer.T("Folder unavailable"),
+                FolderState.Missing when !Cache => Localizer.T("Not installed"),
+                _ => RunnerService.FormatBytes(size.Bytes)
+            };
+            CanDelete = removable && size.State == FolderState.Available;
             PropertyChanged?.Invoke(this, new(nameof(SizeText)));
             PropertyChanged?.Invoke(this, new(nameof(CanDelete)));
         }
@@ -1805,9 +1814,9 @@ public partial class MainWindow : Window
             var scan = new StorageScan(request.Token);
             foreach (var item in caches.Concat(runners).OrderByDescending(i => i.Location.Length))
             {
-                var bytes = await Task.Run(() => item.Measure(scan), request.Token);
+                var size = await Task.Run(() => item.Measure(scan), request.Token);
                 if (request.IsCancellationRequested) return;
-                item.SetSize(bytes);
+                item.SetSize(size);
             }
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }

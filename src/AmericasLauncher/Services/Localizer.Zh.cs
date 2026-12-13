@@ -1441,6 +1441,7 @@ This runner has no dedicated mods folder. Check its settings or use the creator�
 Wait for the current operation or game to finish. ||| 请等待当前操作或游戏结束。
 All runners ||| 所有运行器
 Runner folder ||| 运行器文件夹
+Folder unavailable ||| 文件夹不可用
 Cache ||| 缓存
 Source and builds ||| 源代码和构建产物
 Shared cache ||| 共享缓存

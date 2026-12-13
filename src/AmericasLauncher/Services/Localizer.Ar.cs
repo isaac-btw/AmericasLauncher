@@ -1687,6 +1687,7 @@ This runner has no dedicated mods folder. Check its settings or use the creator�
 Wait for the current operation or game to finish. ||| انتظر انتهاء العملية الحالية أو إغلاق اللعبة.
 All runners ||| كل المشغّلات
 Runner folder ||| مجلد المشغّل
+Folder unavailable ||| المجلد غير متاح
 Cache ||| الكاش
 Source and builds ||| الكود المصدري والإصدارات المبنية
 Shared cache ||| كاش مشترك

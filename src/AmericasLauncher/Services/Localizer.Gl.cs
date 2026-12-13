@@ -1446,6 +1446,7 @@ This runner has no dedicated mods folder. Check its settings or use the creator�
 Wait for the current operation or game to finish. ||| Agarda a que remate a operación actual ou o xogo.
 All runners ||| Todos os executores
 Runner folder ||| Cartafol do executor
+Folder unavailable ||| Cartafol non dispoñible
 Cache ||| Caché
 Source and builds ||| Código fonte e compilacións
 Shared cache ||| Caché compartida

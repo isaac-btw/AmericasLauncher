@@ -77,7 +77,7 @@ public sealed class RunnerService
             ? CustomCacheRoot
             : Path.Combine(Paths.DataHome, "victory", "cache");
 
-    public static long GetDirectorySize(string path) => new StorageScan().Measure(path) ?? 0;
+    public static long GetDirectorySize(string path) => new StorageScan().Measure(path).Bytes;
 
     public static string FormatBytes(long bytes)
     {

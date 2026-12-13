@@ -1440,6 +1440,7 @@ This runner has no dedicated mods folder. Check its settings or use the creator�
 Wait for the current operation or game to finish. ||| Geçerli işlemin veya oyunun bitmesini bekleyin.
 All runners ||| Tüm runner'lar
 Runner folder ||| Runner klasörü
+Folder unavailable ||| Klasöre erişilemiyor
 Cache ||| Önbellek
 Source and builds ||| Kaynak kodu ve derlemeler
 Shared cache ||| Paylaşılan önbellek

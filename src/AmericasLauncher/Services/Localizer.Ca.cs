@@ -1446,6 +1446,7 @@ This runner has no dedicated mods folder. Check its settings or use the creator�
 Wait for the current operation or game to finish. ||| Espera que acabi l’operació actual o el joc.
 All runners ||| Tots els executors
 Runner folder ||| Carpeta de l’executor
+Folder unavailable ||| Carpeta no disponible
 Cache ||| Memòria cau
 Source and builds ||| Codi font i compilacions
 Shared cache ||| Memòria cau compartida
