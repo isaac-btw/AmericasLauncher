@@ -279,7 +279,7 @@ public partial class MainWindow
         if (FolderMigration.Overlap(source, target) || ProtectedStoragePath(target)
             || Locations().Any(l => l.Kind != FolderKind.Runners && FolderMigration.Overlap(l.Folder, target))
             || new[] { FoxHoundRoot, RunnerService.VodkaRootDirectory, CnfOriginalFolder, CnfCommunityFolder,
-                CnfAmdFolder, CnfGimzzyFolder, DarnerFolders.DefaultHome, ReVIctoryLocalFolder }
+                CnfAmdFolder, CnfGimzzyFolder, DarnerFolders.DefaultHome, BogdyLaunch.Home, ReVIctoryLocalFolder }
                 .Any(parent => FolderMigration.Overlap(parent, target)))
             throw new IOException("Choose a dedicated folder outside your game, saves and settings.");
     }

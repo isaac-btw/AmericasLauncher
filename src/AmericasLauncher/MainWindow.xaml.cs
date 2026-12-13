@@ -907,7 +907,7 @@ public partial class MainWindow : Window
             if (preload) environment["DARNER_PRELOAD"] = environment["VICTORY_PRELOAD"] = "1";
             var code = await ProcessRunner.RunInteractiveAsync(
                 exe, "", Path.GetDirectoryName(exe), NvidiaLog,
-                send => { _nvidiaSend = send; }, cts.Token, environment);
+                send => { _nvidiaSend = send; }, cts.Token, environment.Count == 0 ? null : environment);
             NvidiaLog($"darner.exe exited with code {code}.");
         }
         catch (OperationCanceledException)
@@ -2997,14 +2997,12 @@ public partial class MainWindow : Window
             if (string.Equals(profile.Id, "victory-bogdy", StringComparison.OrdinalIgnoreCase))
             {
                 var sourceDir = RunnerService.SourceDir(profile);
-                var playScript = Path.Combine(sourceDir, "scripts", "PLAY_AMD.ps1");
-                if (File.Exists(playScript))
+                if (File.Exists(BogdyLaunch.Script(sourceDir)))
                 {
-                    Log("=== Running scripts\\PLAY_AMD.ps1 ===");
-                    var code = await ProcessRunner.RunAsync(
-                        "pwsh.exe", BogdyBuild.PlayArguments(playScript, RunnerService.ExePath(profile), exe),
-                        sourceDir, Log, cts.Token);
-                    Log($"PLAY_AMD.ps1 exited with code {code}.");
+                    var cache = VodkaOption(profile, "VICTORY_CACHE_DIR") is { } option
+                        ? VodkaOptionPath(profile, option) : _config.RunnerCacheFolders.GetValueOrDefault(profile.Id);
+                    var code = await BogdyLaunch.RunAsync(sourceDir, RunnerService.ExePath(profile), exe, cache, Log, cts.Token);
+                    Log($"VIctory-bogdy exited with code {code}.");
                     EndLaunch(cts);
                     return;
                 }

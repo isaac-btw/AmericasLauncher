@@ -128,7 +128,7 @@ public partial class MainWindow
         foreach (var path in new[] { CnfOriginalFolder, CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder,
                      RunnerService.VodkaRootDirectory, FoxHoundRoot, ReVIctoryLocalFolder,
                      Path.Combine(local, "darner"), Path.Combine(local, "victory"), Path.Combine(local, "xcl"),
-                     Path.Combine(Paths.DataHome, "victory") })
+                     BogdyLaunch.Home, Path.Combine(Paths.DataHome, "victory") })
         {
             if (AtOrUnder(path, folder)) return true;
             if (AtOrUnder(folder, path) && !AtOrUnder(folder, Path.Combine(path, "cache"))

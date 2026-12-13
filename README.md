@@ -232,6 +232,7 @@ Open **Folders** in the sidebar or go to **Settings → Runners & Storage → Fo
 - Darner and ReVIctory need a folder containing the game files. Moving either runner moves only its executable. New downloads use the folder you pick here. Resetting clears the selection. Darner will ask again and ReVIctory will use the Game Folder in Settings.
 - **Pipeline Cache** appears separately for compatible Darner, LarpCity and Larp-AMD versions. It follows the cache until you choose a separate path or the runner supplies one. **Includes pipelines** means the runner uses one location for both. **Follows runner folder** means the cache moves with the installation. Gimzzy uses a fixed folder.
 - Launch Options still take priority. Supported LarpCity and Larp-AMD packages store the chosen paths in `user.env` or their title settings. If Darner has a pending F1 move, finish it in Darner first.
+- VIctory-bogdy builds that include `PLAY_AMD.ps1` use a private cache. With a custom cache, the launcher runs the built executable directly with the same game and save locations and keeps logs in `%LOCALAPPDATA%\VIctoryBogdy\logs`. Resetting the cache restores the script.
 - **Storage & Cache** shows disk usage and cleanup actions. Review the listed paths before deleting files.
 
 ### Save and Mods

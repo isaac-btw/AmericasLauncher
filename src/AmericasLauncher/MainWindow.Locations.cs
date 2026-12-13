@@ -85,13 +85,15 @@ public partial class MainWindow
             choices.Add(new(p.Id, FolderKind.Source, p.Name, RunnerService.DefaultSourceDir(p),
                 RunnerService.SourceFolders.GetValueOrDefault(p.Id), v => SaveSourceFolder(p, v), "Source and builds"));
             var vodka = p.Id == "vodka";
-            var fallback = vodka ? Path.Combine(RunnerService.VodkaRootDirectory, "cache") : RunnerService.PipelineCacheDir;
+            var bogdy = p.Id == "victory-bogdy" && BogdyLaunch.UsesPrivateCache(RunnerService.SourceDir(p));
+            var fallback = vodka ? Path.Combine(RunnerService.VodkaRootDirectory, "cache")
+                : bogdy ? Path.Combine(BogdyLaunch.Home, "cache") : RunnerService.PipelineCacheDir;
             var key = RunnerCache.SourceKey(p.Id);
             if (VodkaOption(p, key) is { } option)
                 choices.Add(new(p.Id, FolderKind.Cache, "Cache", VodkaOptionPath(p, option) ?? "", null, null,
                     "Launch Options", External: true));
             else
-                AddCache(p.Id, fallback, shared: !vodka);
+                AddCache(p.Id, fallback, shared: !vodka && !bogdy);
         }
 
         AddCache(RunnerCache.MiniXs, Path.Combine(MiniXsService.Dir, "cache"));
@@ -221,7 +223,7 @@ public partial class MainWindow
 
         var owners = new[] { CnfOriginalFolder, CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder,
             RunnerService.VodkaRootDirectory, FoxHoundRoot, ReVIctoryLocalFolder, DarnerFolders.DefaultHome,
-            MiniXsService.Dir, Path.Combine(Paths.DataHome, "victory") };
+            MiniXsService.Dir, BogdyLaunch.Home, Path.Combine(Paths.DataHome, "victory") };
         foreach (var owner in owners)
         {
             if (!FolderMigration.Overlap(folder, owner)) continue;
