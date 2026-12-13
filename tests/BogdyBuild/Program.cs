@@ -31,10 +31,42 @@ try
     Check(BogdyBuild.RelativeExe(source, first + "\0") == null, "Invalid output accepted");
     var exe = Path.Combine(first, "victory-amd.exe");
     var game = Path.Combine(source, "Game Folder");
-    var argsLine = BogdyBuild.PlayArguments(Path.Combine(source, "PLAY_AMD.ps1"), exe, Path.Combine(game, "game_scarlett_master.exe"));
+    var script = Path.Combine(source, "PLAY_AMD.ps1");
+    var gameExe = Path.Combine(game, "game_scarlett_master.exe");
+    var cache = Path.Combine(source, "shader cache é");
+    var argsLine = BogdyBuild.PlayArguments(script, exe, gameExe);
     Check(argsLine.Contains($"-Executable \"{exe}\"") && argsLine.Contains($"-GameDirectory \"{Path.Combine(game, ".")}\""),
         "Play script does not receive both paths");
-    Console.WriteLine("Bogdy build checks passed.");
+    Check(!BogdyBuild.PlayCache(script).Selectable, "Missing script offered an override");
+    File.WriteAllText(script, """
+        [CmdletBinding()]
+        # VIctory Bogdy AMD beta23
+        param([string]$GameDirectory, [string]$Executable, [string]$LogDirectory,
+            # Test runs: other data and cache folders.
+            [string]$DataDirectory, [string]$CacheDirectory,
+            [ValidateSet('series-x','series-s')][string]$Console='series-x',
+            [ValidateRange(0,8192)][Nullable[int]]$TextureTargetReserveMB)
+        $env:BOGDY_CACHE_DIR = $cache
+        """);
+    Check(BogdyBuild.PlayCache(script) == ("bogdy-cache", true), "Current play script not recognized");
+    Check(BogdyBuild.PlayArguments(script, exe, gameExe, cache + Path.DirectorySeparatorChar) ==
+        argsLine + $" -CacheDirectory \"{cache}\"", "Custom path changed other launch arguments");
+    Check(BogdyBuild.PlayArguments(script, exe, gameExe, "") == argsLine, "Reset still overrides the script");
+    foreach (var header in new[]
+    {
+        "param([string]$GameDirectory, [string]$Executable)",
+        "# param([string]$CacheDirectory)\nparam($GameDirectory)",
+        "param($GameDirectory, <# [string]$CacheDirectory, #> $Executable)",
+        "param($Value = 'x, [string]$CacheDirectory, y')",
+        "param($CacheDirectoryOld, $Other=$CacheDirectory)",
+        "function Test { param([string]$CacheDirectory) }"
+    })
+    {
+        File.WriteAllText(script, header + "\n$env:VICTORY_CACHE_DIR = Join-Path $privateRoot 'cache'\n");
+        Check(BogdyBuild.PlayCache(script) == ("cache", false), "Unrelated text counted as a parameter: " + header);
+        Check(BogdyBuild.PlayArguments(script, exe, gameExe, cache) == argsLine, "Legacy script received an unsupported argument");
+    }
+    Console.WriteLine("Bogdy build and launch checks passed.");
 }
 finally
 {

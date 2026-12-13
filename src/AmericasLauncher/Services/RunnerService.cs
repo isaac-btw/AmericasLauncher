@@ -326,7 +326,7 @@ public sealed class RunnerService
         }
 
         var dir = SourceDir(p);
-        if (!CanUpdateSource(p, dir, log)) return false;
+        if (!await CanUpdateSourceAsync(p, dir, log, ct)) return false;
         var previous = VodkaSource.ReadState(dir);
 
         string? latest;
@@ -419,30 +419,34 @@ public sealed class RunnerService
 
     // Removing a custom slot deliberately keeps its checkout. Never assume it belongs to the
     // next repository assigned to that slot. Ask Git locally and keep remote URLs out of logs.
-    internal static async Task<string?> CustomSourceProblemAsync(RunnerProfile p, CancellationToken ct = default)
+    internal static Task<string?> CustomSourceProblemAsync(RunnerProfile p, CancellationToken ct = default) =>
+        p.IsCustom ? SourceFolderProblemAsync(p, SourceDir(p), ct) : Task.FromResult<string?>(null);
+
+    // Check the proposed folder before saving a selection, and check again before either
+    // update path can fetch or reset an existing checkout. Never print remote URLs.
+    internal static async Task<string?> SourceFolderProblemAsync(RunnerProfile p, string dir, CancellationToken ct = default)
     {
-        if (!p.IsCustom) return null;
+        var current = SourceDir(p);
         var url = p.GitUrl;
-        if (string.IsNullOrWhiteSpace(url)) return "Set this Custom Runner's GitHub URL in Settings first.";
-        var dir = SourceDir(p);
-        if (!HasSource(p))
+        if (p.IsCustom && string.IsNullOrWhiteSpace(url)) return "Set this Custom Runner's GitHub URL in Settings first.";
+        try
         {
-            try
-            {
-                if (!File.Exists(dir) && (!Directory.Exists(dir) || !Directory.EnumerateFileSystemEntries(dir).Any()))
-                    return null;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-            return "This Custom Runner folder is occupied and has no usable Git checkout. " +
-                "Keep your files by renaming the folder before using Update Source: " + dir;
+            if (SourcePathProblem(p, dir) is { } problem) return problem;
+            if (!Directory.Exists(Path.Combine(dir, ".git"))) return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return "Could not check the runner's source folder: " + dir;
         }
 
-        var origin = (await ProcessRunner.RunAndCaptureAsync("git", "remote get-url --all origin", dir, ct)).Trim();
+        // Explicit --git-dir prevents falling back to a parent repository if .git is invalid.
+        var origin = (await ProcessRunner.RunAndCaptureAsync("git", "--git-dir=.git remote get-url --all origin", dir, ct)).Trim();
         ct.ThrowIfCancellationRequested();
-        if (url != p.GitUrl || dir != SourceDir(p)) return "The Custom Runner changed. Try again.";
+        if (url != p.GitUrl || current != SourceDir(p)) return "The runner changed. Try again.";
         if (origin.Length == 0 || origin.Contains('\n'))
-            return "Could not verify a single Git origin for this Custom Runner. Check Git and the checkout in " + dir;
-        if (SameRepository(url, origin)) return null;
+            return "Could not verify a single Git origin for this runner. Check Git and the checkout in " + dir;
+        if (!string.IsNullOrWhiteSpace(url) && SameRepository(url, origin)) return null;
+        if (!p.IsCustom) return $"The Git origin in this folder does not match {p.Name}. Choose its source folder or an empty folder: {dir}";
         return "This Custom Runner's Git origin differs from the URL in Settings. Restore the previous URL or " +
             "rename the folder to keep it, then use Update Source to download a fresh copy: " + dir;
     }
@@ -461,26 +465,28 @@ public sealed class RunnerService
         return Normalize(configured) == Normalize(origin);
     }
 
-    private static bool CanUpdateSource(RunnerProfile p, string dir, Action<string> log)
+    private static async Task<bool> CanUpdateSourceAsync(RunnerProfile p, string dir, Action<string> log, CancellationToken ct)
+    {
+        if (await SourceFolderProblemAsync(p, dir, ct) is not { } problem) return true;
+        log("[!!] " + problem);
+        return false;
+    }
+
+    private static string? SourcePathProblem(RunnerProfile p, string dir)
     {
         if (string.IsNullOrWhiteSpace(p.Id) || p.Id.EndsWith('.') || p.Id.EndsWith(' ')
             || p.Id.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || !Path.IsPathFullyQualified(dir))
-        {
-            log("[!!] Invalid runner source folder. Check the runner ID and the runners folder in Settings.");
-            return false;
-        }
+            return "Invalid runner source folder. Check the runner ID and the runners folder in Settings.";
         for (var part = new DirectoryInfo(Path.Combine(dir, ".git")); part != null; part = part.Parent)
         {
             if (part.LinkTarget == null && (!part.Exists || (part.Attributes & FileAttributes.ReparsePoint) == 0)) continue;
-            log("[!!] Cannot update a linked source folder: " + part.FullName);
-            return false;
+            return "Cannot update a linked source folder: " + part.FullName;
         }
         if (!File.Exists(dir) && (!Directory.Exists(dir) || Directory.Exists(Path.Combine(dir, ".git"))
             || !Directory.EnumerateFileSystemEntries(dir).Any()))
-            return true;
-        log("[!!] The source location is already in use and has no Git checkout. Your files are unchanged. " +
-            "Move or rename it before trying again: " + dir);
-        return false;
+            return null;
+        return "The source location is already in use and has no Git checkout. Your files are unchanged. " +
+            "Move or rename it before trying again: " + dir;
     }
 
     private static async Task<bool> SwitchSourceRevisionAsync(string dir, string target, Action<string> log, CancellationToken ct)
@@ -515,7 +521,11 @@ public sealed class RunnerService
                 return false;
             }
             ct.ThrowIfCancellationRequested();
-            if (!CanUpdateSource(p, dir, log)) return false;
+            if (SourcePathProblem(p, dir) is { } problem)
+            {
+                log("[!!] " + problem);
+                return false;
+            }
             if (wasEmpty && Directory.Exists(dir)) Directory.Delete(dir);  // never recursive
             Directory.Move(staging, dir);
             return true;
@@ -555,12 +565,7 @@ public sealed class RunnerService
         }
 
         var dir = SourceDir(p);
-        if (!CanUpdateSource(p, dir, log)) return false;
-        if (await CustomSourceProblemAsync(p, ct) is { } problem)
-        {
-            log("[!!] " + problem);
-            return false;
-        }
+        if (!await CanUpdateSourceAsync(p, dir, log, ct)) return false;
         var before = "";
         if (HasSource(p))
         {

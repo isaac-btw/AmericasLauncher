@@ -88,5 +88,32 @@ try
             "A clean retry did not keep both repositories separate");
     }
     Console.WriteLine("All three custom slots passed origin, build, install, launch, version, health and recovery checks.");
+
+    var builtIn = new RunnerProfile { Id = "sandbar", Name = "Built-in fixture", GitUrl = old, Branch = "main" };
+    Check(await runners.UpdateSourceAsync(builtIn, log.Enqueue), "Could not create the built-in checkout");
+    var checkout = RunnerService.SourceDir(builtIn);
+    var local = Path.Combine(checkout, "runner.txt");
+    File.WriteAllText(local, "keep my work");
+    async Task RejectOrigin(string reason)
+    {
+        log.Clear();
+        Check(!await runners.UpdateSourceAsync(builtIn, log.Enqueue) && log.Any(line => line.Contains("origin")),
+            "Source update accepted " + reason);
+        log.Clear();
+        Check(!await runners.UpdateVodkaSourceAsync(builtIn, VodkaSource.Stable, log.Enqueue)
+            && log.Any(line => line.Contains("origin")), "Channel update accepted " + reason);
+        Check(File.ReadAllText(local) == "keep my work" && !log.Any(line => line.Contains(next)),
+            "Origin rejection changed a file or logged the remote");
+    }
+    Git(checkout, "remote", "set-url", "origin", next);
+    await RejectOrigin("a different repository");
+    Git(checkout, "remote", "set-url", "--add", "origin", old);
+    await RejectOrigin("multiple remote URLs");
+    Git(checkout, "remote", "remove", "origin");
+    await RejectOrigin("a missing origin");
+    Git(checkout, "remote", "add", "origin", old);
+    Check(await runners.UpdateSourceAsync(builtIn, log.Enqueue) && File.ReadAllText(local) == "keep my work",
+        "Could not recover after restoring the matching built-in origin");
+    Console.WriteLine("Built-in updates rejected wrong, multiple and missing origins before fetching.");
 }
 finally { RunnerService.DeleteDirectorySafe(root.FullName); }

@@ -117,6 +117,14 @@ public partial class MainWindow
             .StartsWith(root, StringComparison.OrdinalIgnoreCase);
     }
 
+    private static bool InCacheTree(string folder, string owner)
+    {
+        if (SameFolder(owner, BogdyLaunch.Home))
+            return AtOrUnder(folder, Path.Combine(owner, BogdyBuild.DefaultCacheName));
+        return AtOrUnder(folder, Path.Combine(owner, "cache"))
+            || (SameFolder(owner, DarnerFolders.DefaultHome) && AtOrUnder(folder, Path.Combine(owner, "cache-next")));
+    }
+
     // A custom pipeline cache can be set to any directory. Never treat a runner's
     // entire installation, its user data or the launcher's settings as a cache.
     private bool ProtectedCachePath(string folder)
@@ -131,8 +139,7 @@ public partial class MainWindow
                      BogdyLaunch.Home, Path.Combine(Paths.DataHome, "victory") })
         {
             if (AtOrUnder(path, folder)) return true;
-            if (AtOrUnder(folder, path) && !AtOrUnder(folder, Path.Combine(path, "cache"))
-                && !(SameFolder(path, DarnerFolders.DefaultHome) && AtOrUnder(folder, Path.Combine(path, "cache-next")))) return true;
+            if (AtOrUnder(folder, path) && !InCacheTree(folder, path)) return true;
         }
         return false;
     }
@@ -146,7 +153,7 @@ public partial class MainWindow
         if (AtOrUnder(RunnerService.CustomCacheRoot, folder) || AtOrUnder(RunnerService.CustomRunnersRoot, folder)) return true;
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         var paths = new[] { CnfOriginalFolder, CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder, FoxHoundRoot,
-            ReVIctoryLocalFolder, RunnerService.VodkaRootDirectory, Path.Combine(local, "darner"),
+            ReVIctoryLocalFolder, RunnerService.VodkaRootDirectory, BogdyLaunch.Home, Path.Combine(local, "darner"),
             Path.Combine(local, "victory"), Path.Combine(local, "xcl") };
         var ownRoot = false;
         foreach (var path in paths.Concat(_profiles.Where(p => !p.IsPageRunner).Select(RunnerService.SourceDir)))

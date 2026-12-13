@@ -85,11 +85,15 @@ public partial class MainWindow
             choices.Add(new(p.Id, FolderKind.Source, p.Name, RunnerService.DefaultSourceDir(p),
                 RunnerService.SourceFolders.GetValueOrDefault(p.Id), v => SaveSourceFolder(p, v), "Source and builds"));
             var vodka = p.Id == "vodka";
-            var bogdy = p.Id == "victory-bogdy" && BogdyLaunch.UsesPrivateCache(RunnerService.SourceDir(p));
+            var source = RunnerService.SourceDir(p);
+            var bogdy = p.Id == "victory-bogdy" && BogdyLaunch.UsesPrivateCache(source);
+            var playCache = bogdy ? BogdyBuild.PlayCache(BogdyLaunch.Script(source)) : default;
             var fallback = vodka ? Path.Combine(RunnerService.VodkaRootDirectory, "cache")
-                : bogdy ? Path.Combine(BogdyLaunch.Home, "cache") : RunnerService.PipelineCacheDir;
+                : bogdy ? Path.Combine(BogdyLaunch.Home, playCache.Name) : RunnerService.PipelineCacheDir;
             var key = RunnerCache.SourceKey(p.Id);
-            if (VodkaOption(p, key) is { } option)
+            if (bogdy && !playCache.Selectable)
+                choices.Add(new(p.Id, FolderKind.Cache, "Cache", fallback, null, null, "PLAY_AMD.ps1", External: true));
+            else if (VodkaOption(p, key) is { } option)
                 choices.Add(new(p.Id, FolderKind.Cache, "Cache", VodkaOptionPath(p, option) ?? "", null, null,
                     "Launch Options", External: true));
             else
@@ -109,6 +113,7 @@ public partial class MainWindow
             var version = (_config.NvidiaTag ?? "").TrimStart('v').Split('-')[0];
             var known = Version.TryParse(version, out var installed);
             var home = darner.ChosenHome ?? DarnerFolders.DefaultHome;
+            // Darner v2026.12.10.01, crates/darner-core/src/config.rs:28 changed the default to cache-next.
             var next = known ? installed! >= new Version(2026, 12, 10, 1)
                 : Directory.Exists(Path.Combine(home, "cache-next")) || !Directory.Exists(Path.Combine(home, "cache"));
             var darnerDefault = darner.Cache ?? Path.Combine(home, next ? "cache-next" : "cache");
@@ -116,6 +121,7 @@ public partial class MainWindow
                 choices.Add(new(RunnerCache.Darner, FolderKind.Cache, "Cache", darnerDefault, null, null, "Darner F1", External: true));
             else
             {
+                // v2026.12.08.01, apps/darner/src/run.rs:760-765,2859-2868 added the pipeline override.
                 var separate = !known || installed! >= new Version(2026, 12, 8, 1);
                 AddCache(RunnerCache.Darner, darnerDefault, note: separate ? "Darner" : "Includes pipelines", external: darner.Cache != null);
                 if (separate)
@@ -162,28 +168,29 @@ public partial class MainWindow
             var file = supportsOverrides ? CnfCacheFile.Open(root) : null;
             var title = CnfTitleFolderFor(runner);
             var (setting, stored) = PipelineSetting(title);
-            if (file == null)
-            {
-                choices.Add(new(group, FolderKind.Cache, "Cache", fallback, null, null, "Follows runner folder"));
-                // Some packages only expose the title's annotated setting.
-                if (title != null && stored != null)
-                    choices.Add(new(group, FolderKind.Pipelines, "Pipeline Cache", Path.Combine(fallback, "pipelines"), setting,
-                        v =>
-                        {
-                            if (v.IndexOfAny([';', '#']) >= 0) throw new IOException("The path cannot contain ; or # in settings.ini.");
-                            var ini = Path.Combine(title, "settings.ini");
-                            FolderTransfer.CheckPath(ini);
-                            CnfIni.Save(ini, "layer", "pipeline_cache_dir", v.Length == 0 ? "default" : v, stored);
-                        }, "settings.ini"));
-                return;
-            }
-            var custom = file.Get(CnfCacheFile.Cache);
-            var pipelines = file.Get(CnfCacheFile.Pipelines);
+            var custom = file?.Get(CnfCacheFile.Cache);
+            var pipelines = file?.Get(CnfCacheFile.Pipelines);
             var cache = string.IsNullOrWhiteSpace(custom) ? fallback : custom;
-            var inherited = setting != null && string.IsNullOrWhiteSpace(pipelines);
-            choices.Add(new(group, FolderKind.Cache, "Cache", fallback, custom, v => file.Save(CnfCacheFile.Cache, v), "user.env"));
-            choices.Add(new(group, FolderKind.Pipelines, "Pipeline Cache", setting ?? Path.Combine(cache, "pipelines"), pipelines,
-                v => file.Save(CnfCacheFile.Pipelines, v), "user.env", External: inherited));
+            if (file == null)
+                choices.Add(new(group, FolderKind.Cache, "Cache", fallback, null, null, "Follows runner folder"));
+            else
+                choices.Add(new(group, FolderKind.Cache, "Cache", fallback, custom, v => file.Save(CnfCacheFile.Cache, v), "user.env"));
+
+            // Edit the active setting. Removing a package override exposes any title path,
+            // which can then be changed or reset independently from the same row.
+            var defaultPipelines = Path.Combine(cache, "pipelines");
+            if (file != null && (!string.IsNullOrWhiteSpace(pipelines) || setting == null))
+                choices.Add(new(group, FolderKind.Pipelines, "Pipeline Cache", setting ?? defaultPipelines, pipelines,
+                    v => file.Save(CnfCacheFile.Pipelines, v), "user.env"));
+            else if (title != null && stored != null)
+                choices.Add(new(group, FolderKind.Pipelines, "Pipeline Cache", defaultPipelines, setting,
+                    v =>
+                    {
+                        if (v.IndexOfAny([';', '#']) >= 0) throw new IOException("The path cannot contain ; or # in settings.ini.");
+                        var ini = Path.Combine(title, "settings.ini");
+                        FolderTransfer.CheckPath(ini);
+                        CnfIni.Save(ini, "layer", "pipeline_cache_dir", v.Length == 0 ? "default" : v, stored);
+                    }, "settings.ini"));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
@@ -204,7 +211,7 @@ public partial class MainWindow
     private static bool SameFolder(string? a, string? b) =>
         string.Equals(a?.TrimEnd('\\', '/'), b?.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
 
-    private void ValidateLocation(Location choice, string path, bool movingFrom = false)
+    private void ValidateLocation(Location choice, string path)
     {
         var folder = FolderMigration.Full(path);
         var root = choice.Kind == FolderKind.Runners;
@@ -227,8 +234,7 @@ public partial class MainWindow
         foreach (var owner in owners)
         {
             if (!FolderMigration.Overlap(folder, owner)) continue;
-            if (normalCache && (AtOrUnder(folder, Path.Combine(owner, "cache"))
-                || AtOrUnder(folder, Path.Combine(owner, "cache-next")))) continue;
+            if (normalCache && InCacheTree(folder, owner)) continue;
             throw new IOException("Choose a dedicated folder outside your game, saves and settings.");
         }
         foreach (var other in Locations())
@@ -249,14 +255,11 @@ public partial class MainWindow
             if (FolderMigration.Overlap(other.Folder, folder))
                 throw new IOException("Another runner or cache already uses this folder: " + other.Folder);
         }
-        if (!movingFrom && choice.Kind == FolderKind.Source && Directory.Exists(folder)
-            && Directory.EnumerateFileSystemEntries(folder).Any() && !Directory.Exists(Path.Combine(folder, ".git")))
-            throw new IOException("Choose an empty folder or the runner's source folder.");
     }
 
     private List<FolderMigration.Part> LocationParts(Location choice, string target)
     {
-        ValidateLocation(choice, choice.Folder, movingFrom: true);
+        ValidateLocation(choice, choice.Folder);
         if (choice.Kind != FolderKind.Runners) return [new(choice.Folder, target)];
         var parts = new List<FolderMigration.Part>();
         foreach (var p in SourceProfiles.Where(p => !RunnerService.SourceFolders.ContainsKey(p.Id)))
@@ -267,18 +270,44 @@ public partial class MainWindow
         return parts;
     }
 
-    private void ChangeLocation(Location choice, bool move, bool reset)
+    private async Task<List<RunnerProfile>> CheckSourceSelectionAsync(Location choice, string target)
+    {
+        List<RunnerProfile> changed = choice.Kind switch
+        {
+            FolderKind.Source => [SourceProfiles.Single(p => p.Id == choice.Group)],
+            FolderKind.Runners => SourceProfiles.Where(p => !RunnerService.SourceFolders.ContainsKey(p.Id)).ToList(),
+            _ => []
+        };
+        if (changed.Count == 0) return changed;
+        _changingLocation = true;
+        try
+        {
+            foreach (var profile in changed)
+            {
+                var dir = choice.Kind == FolderKind.Source ? target : Path.Combine(target, "sources", profile.Id);
+                if (!File.Exists(dir) && !Directory.Exists(dir)) continue;
+                if (await RunnerService.SourceFolderProblemAsync(profile, dir) is { } problem)
+                    throw new IOException(problem);
+            }
+            return changed;
+        }
+        finally { _changingLocation = false; }
+    }
+
+    private async void ChangeLocation(Location choice, bool move, bool reset)
     {
         if (choice.Save == null || !CanChangeLocation()) return;
         try
         {
             var picked = reset ? choice.Default : PickFolder("Choose folder", choice.Folder);
             if (picked == null || (!reset && SameFolder(choice.Folder, picked))) return;
-            var current = Locations().SingleOrDefault(x => x.Group == choice.Group && x.Kind == choice.Kind);
-            if (current?.Save == null || !SameFolder(current.Folder, choice.Folder) || !SameFolder(current.Default, choice.Default))
-                throw new IOException("The folder changed. Refresh Folders and try again.");
             var target = reset ? picked : FolderMigration.Full(picked);
-            if (move || (!reset && !SameFolder(target, choice.Default))) ValidateLocation(current, target);
+            if (move || (!reset && !SameFolder(target, choice.Default))) ValidateLocation(choice, target);
+            var changed = await CheckSourceSelectionAsync(choice, target);
+            var current = Locations().SingleOrDefault(x => x.Group == choice.Group && x.Kind == choice.Kind);
+            if (current?.Save == null || current.Note != choice.Note || !SameFolder(current.Folder, choice.Folder)
+                || !SameFolder(current.Default, choice.Default))
+                throw new IOException("The folder changed. Refresh Folders and try again.");
             var value = reset || SameFolder(target, choice.Default) ? "" : target;
             var parts = move ? LocationParts(choice, target) : [];
             var text = choice.IsCache ? CacheTitle(choice) : Localizer.T(choice.Label);
@@ -292,8 +321,6 @@ public partial class MainWindow
                 }
                 // Reconnecting to an existing tree must not report the build from the old tree.
                 var versions = _config.InstalledVersions;
-                var changed = SourceProfiles.Where(p => choice.Kind == FolderKind.Source
-                    ? p.Id == choice.Group : !RunnerService.SourceFolders.ContainsKey(p.Id));
                 var previous = changed.Where(p => versions.ContainsKey(p.Id)).ToDictionary(p => p.Id, p => versions[p.Id]);
                 foreach (var id in previous.Keys) versions.Remove(id);
                 try { current.Save(value); }
