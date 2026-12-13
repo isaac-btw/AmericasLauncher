@@ -151,7 +151,7 @@ public partial class MainWindow
         if (!string.IsNullOrWhiteSpace(info))
             head.Children.Add(new TextBlock { Text = Localizer.T(info), FontSize = 12, Margin = new Thickness(12, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center, Foreground = Themed("Text.Secondary"), TextWrapping = TextWrapping.Wrap });
-        if (!exists && (!browse || reset != null))
+        if (!exists && folder.Length > 0 && (!browse || reset != null))
             head.Children.Add(new TextBlock { Text = Localizer.T("Folder not found"), FontSize = 12, Margin = new Thickness(12, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center, Foreground = Themed("Status.Attention") });
         card.Children.Add(head);
@@ -227,16 +227,22 @@ public partial class MainWindow
     private void AddReleaseFolder(string id, string title, string folder, string exe)
     {
         var darner = id == RunnerCache.Darner;
+        var pinned = _config.ReVIctoryFolderPinned;
         void Assign(string target)
         {
             if (darner) _config.NvidiaFolder = target;
-            else _config.ReVIctoryFolder = target;
+            else
+            {
+                _config.ReVIctoryFolder = target;
+                _config.ReVIctoryFolderPinned = SameFolder(target, folder) ? pinned : target.Length > 0;
+            }
         }
         void Select(bool reset)
         {
             var target = reset ? "" : PickFolder("Choose the folder with your game files and exe",
                 string.IsNullOrEmpty(folder) ? _config.GameFolder : folder);
             if (target == null || SameFolder(folder, target)) return;
+            if (!reset) FolderMigration.Full(Path.Combine(target, exe));
             var oldTag = darner ? _config.NvidiaTag : _config.ReVIctoryTag;
             if (ApplyLocation(title, folder, target, [], () =>
             {
@@ -249,8 +255,8 @@ public partial class MainWindow
                 });
             })) SyncPageRunnerStates();
         }
-        AddFolderSection(id, title, folder, exe, () => Select(false),
-            File.Exists(Path.Combine(folder, exe)) && folder.Length > 0 ? () => MoveRunnerExe(folder, exe, Assign) : null,
+        AddFolderSection(id, title, folder, folder.Length == 0 ? "Not installed" : exe, () => Select(false),
+            folder.Length > 0 && File.Exists(Path.Combine(folder, exe)) ? () => MoveRunnerExe(folder, exe, Assign) : null,
             folder.Length > 0 ? () => Select(true) : null);
     }
 

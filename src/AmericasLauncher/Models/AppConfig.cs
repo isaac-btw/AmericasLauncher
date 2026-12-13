@@ -44,6 +44,8 @@ public sealed class AppConfig
     /// <summary>Sidebar: the runner pages under Launch are folded away.</summary>
     public bool LaunchMenuCollapsed { get; set; }
     public string ReVIctoryFolder { get; set; } = "";
+    /// <summary>Only a choice on Folders overrides the current Game Folder for future downloads.</summary>
+    public bool ReVIctoryFolderPinned { get; set; }
 
     /// <summary>The folder MiniXS lives in (a minixs folder inside it). Empty = %LocalAppData%.</summary>
     public string MiniXsFolder { get; set; } = "";

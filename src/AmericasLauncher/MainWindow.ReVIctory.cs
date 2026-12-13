@@ -150,17 +150,22 @@ public partial class MainWindow
         win.ShowDialog();
     }
 
-    /// <summary>Downloads victory.exe into the Game Folder (set in Settings).</summary>
+    // Older settings record the last installation, which can belong to an earlier game folder.
+    private string ReVIctoryDownloadFolder => _config.ReVIctoryFolderPinned ? _config.ReVIctoryFolder : _config.GameFolder;
+
+    /// <summary>Downloads victory.exe to the chosen runner folder, or the Game Folder by default.</summary>
     private async Task ReVIctoryInstallAsync(string? releaseTag, string? downloadUrl)
     {
         if (_reviBusy || _reviRunning) return;
-        if (string.IsNullOrWhiteSpace(_config.GameFolder) || !Directory.Exists(_config.GameFolder))
+        var folder = ReVIctoryDownloadFolder;
+        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
         {
-            LocBox.Show("Set the Game Folder in Settings first. victory.exe is downloaded into it.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information);
+            var message = _config.ReVIctoryFolderPinned ? Localizer.T("Folder not found") + "\n\n" + folder
+                : "Set the Game Folder in Settings first. victory.exe is downloaded into it.";
+            LocBox.Show(message, "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
-        var folder = _config.GameFolder;
         var target = Path.Combine(folder, ReVIctoryExeName);
         var previous = (_config.ReVIctoryFolder, _config.ReVIctoryTag);
         _reviBusy = true;
@@ -173,7 +178,7 @@ public partial class MainWindow
             else (tag, url) = (releaseTag, downloadUrl);
 
             await RunnerExecutable.InstallAsync(NvidiaHttp, url, target,
-                () => folder == _config.GameFolder && previous == (_config.ReVIctoryFolder, _config.ReVIctoryTag)
+                () => folder == ReVIctoryDownloadFolder && previous == (_config.ReVIctoryFolder, _config.ReVIctoryTag)
                     && !_reviRunning && IsRunnerDestination(target),
                 () =>
                 {
@@ -313,6 +318,7 @@ public partial class MainWindow
         }
 
         _config.ReVIctoryFolder = Path.GetDirectoryName(path)!;
+        _config.ReVIctoryFolderPinned = false;
         _config.ReVIctoryTag = tag;
         _configService.Save(_config);
         _reviNote = null;
@@ -375,6 +381,7 @@ public partial class MainWindow
             else RunnerService.DeleteDirectorySafe(local);
             _config.ReVIctoryTag = "";
             _config.ReVIctoryFolder = "";
+            _config.ReVIctoryFolderPinned = false;
             _configService.Save(_config);
         }
         catch (Exception ex) { LocBox.Show("Could not delete everything about ReVIctory: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }

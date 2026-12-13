@@ -158,7 +158,7 @@ public partial class MainWindow
         {
             var supportsOverrides = runner is CnfRunner.Community or CnfRunner.Amd;
             var file = supportsOverrides ? CnfCacheFile.Open(root) : null;
-            var title = supportsOverrides ? CnfTitleFolderFor(runner) : null;
+            var title = CnfTitleFolderFor(runner);
             var (setting, stored) = PipelineSetting(title);
             if (file == null)
             {
@@ -343,7 +343,8 @@ public partial class MainWindow
             : Localizer.T("Use this folder? No files will be moved or deleted.");
         var paths = parts.Count > 0
             ? string.Join("\n\n", parts.Select(p => p.From + "\n→ " + p.To))
-            : from + "\n→ " + to;
+            : (from.Length == 0 ? Localizer.T("Default") : from) + "\n→ " + (to.Length == 0 ? Localizer.T("Default") : to);
+        if (to.Length == 0) prompt = Localizer.T("Reset path") + "?";
         if (!ConfirmLocation(label, prompt, paths) || !CanChangeLocation()) return false;
 
         if (parts.Count == 0)

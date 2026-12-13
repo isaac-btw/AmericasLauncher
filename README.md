@@ -228,7 +228,8 @@ Open **Folders** in the sidebar or go to **Settings → Runners & Storage → Fo
 
 - **Runners Folder** sets the default location for source builds under `sources\<runner>`. **Pipeline / Shader Cache** sets the shared VIctory cache. A path chosen for one runner takes priority over these defaults.
 - **Browse...** and **Add local folder** select a location. **Reset path** switches back to the displayed default. These actions leave files in place. Original CNF may ask you to rename its folder to `CNF-Larp` first.
-- **Move folder** shows the files or folders that will move. Choose an empty destination. Moving the default runners folder moves only recognized source folders that still use that default. For Darner and ReVIctory, moving the game-side runner moves only the runner executable.
+- **Move folder** shows the files or folders that will move. Choose an empty destination. Moving the default runners folder moves only recognized source folders that still use that default.
+- Darner and ReVIctory need a folder containing the game files. Moving either runner moves only its executable. New downloads use the folder you pick here. Resetting clears the selection. Darner will ask again and ReVIctory will use the Game Folder in Settings.
 - **Pipeline Cache** appears separately for compatible Darner, LarpCity and Larp-AMD versions. It follows the cache until you choose a separate path or the runner supplies one. **Includes pipelines** means the runner uses one location for both. **Follows runner folder** means the cache moves with the installation. Gimzzy uses a fixed folder.
 - Launch Options still take priority. Supported LarpCity and Larp-AMD packages store the chosen paths in `user.env` or their title settings. If Darner has a pending F1 move, finish it in Darner first.
 - **Storage & Cache** shows disk usage and cleanup actions. Review the listed paths before deleting files.
