@@ -1449,6 +1449,7 @@ GitHub is limiting requests. Try again later or open the creator’s page. ||| G
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| У раннера нет отдельной папки модов. Проверьте настройки или прочитайте инструкции автора.
 Wait for the current operation or game to finish. ||| Дождитесь завершения текущей операции или игры.
 All runners ||| Все раннеры
+Runner folder ||| Папка раннера
 Cache ||| Кэш
 Source and builds ||| Исходный код и сборки
 Shared cache ||| Общий кэш

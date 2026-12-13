@@ -1445,6 +1445,7 @@ GitHub is limiting requests. Try again later or open the creator’s page. ||| G
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| 此執行器沒有專用的模組資料夾，請檢查設定或參閱作者的說明。
 Wait for the current operation or game to finish. ||| 請等待目前的操作或遊戲結束。
 All runners ||| 所有執行器
+Runner folder ||| 執行器資料夾
 Cache ||| 快取
 Source and builds ||| 原始碼和建置檔案
 Shared cache ||| 共用快取

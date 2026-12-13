@@ -1687,6 +1687,7 @@ GitHub is limiting requests. Try again later or open the creator’s page. ||| G
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Acest runner nu are un folder dedicat modurilor. Verifică setările sau instrucțiunile creatorului.
 Wait for the current operation or game to finish. ||| Așteaptă încheierea operației curente sau a jocului.
 All runners ||| Toate runnerele
+Runner folder ||| Folderul runnerului
 Cache ||| Cache
 Source and builds ||| Cod sursă și compilări
 Shared cache ||| Cache comun

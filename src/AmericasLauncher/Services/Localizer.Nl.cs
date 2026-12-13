@@ -1365,6 +1365,7 @@ GitHub is limiting requests. Try again later or open the creator’s page. ||| G
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Deze runner heeft geen eigen modmap. Controleer de instellingen of lees de instructies van de maker.
 Wait for the current operation or game to finish. ||| Wacht tot de bewerking of het spel is afgelopen.
 All runners ||| Alle runners
+Runner folder ||| Runnermap
 Cache ||| Cache
 Source and builds ||| Broncode en builds
 Shared cache ||| Gedeelde cache

@@ -1440,6 +1440,7 @@ GitHub is limiting requests. Try again later or open the creator’s page. ||| G
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| ตัวรันนี้ไม่มีโฟลเดอร์ม็อดเฉพาะ โปรดตรวจสอบการตั้งค่าหรือดูคำแนะนำของผู้สร้าง
 Wait for the current operation or game to finish. ||| รอให้การทำงานปัจจุบันหรือเกมสิ้นสุดก่อน
 All runners ||| Runner ทั้งหมด
+Runner folder ||| โฟลเดอร์ Runner
 Cache ||| แคช
 Source and builds ||| ซอร์สโค้ดและบิลด์
 Shared cache ||| แคชที่ใช้ร่วมกัน

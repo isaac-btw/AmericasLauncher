@@ -1445,6 +1445,7 @@ GitHub is limiting requests. Try again later or open the creator’s page. ||| G
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Aquest runner no té una carpeta pròpia de mods. Revisa els paràmetres o les instruccions del creador.
 Wait for the current operation or game to finish. ||| Espera que acabi l’operació actual o el joc.
 All runners ||| Tots els executors
+Runner folder ||| Carpeta de l’executor
 Cache ||| Memòria cau
 Source and builds ||| Codi font i compilacions
 Shared cache ||| Memòria cau compartida

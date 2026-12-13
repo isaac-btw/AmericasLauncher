@@ -1687,6 +1687,7 @@ GitHub is limiting requests. Try again later or open the creator’s page. ||| G
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Раннер не має окремої папки модів. Перевірте налаштування чи інструкції автора.
 Wait for the current operation or game to finish. ||| Дочекайтеся завершення поточної операції або гри.
 All runners ||| Усі ранери
+Runner folder ||| Папка ранера
 Cache ||| Кеш
 Source and builds ||| Вихідний код і збірки
 Shared cache ||| Спільний кеш

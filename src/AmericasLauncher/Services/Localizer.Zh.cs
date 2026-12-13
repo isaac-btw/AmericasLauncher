@@ -1440,6 +1440,7 @@ GitHub is limiting requests. Try again later or open the creator’s page. ||| G
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| 此运行器没有专用模组文件夹，请检查设置或查看作者的说明。
 Wait for the current operation or game to finish. ||| 请等待当前操作或游戏结束。
 All runners ||| 所有运行器
+Runner folder ||| 运行器文件夹
 Cache ||| 缓存
 Source and builds ||| 源代码和构建产物
 Shared cache ||| 共享缓存

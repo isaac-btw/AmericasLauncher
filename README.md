@@ -224,7 +224,7 @@ The Home screen lists the runners recommended for each graphics card:
 
 ### Folders
 
-Open **Folders** in the sidebar or go to **Settings → Runners & Storage → Folders**. Pick **All runners** or filter by runner.
+Open **Folders** in the sidebar or go to **Settings → Runners & Storage → Folders**. **All runners** lists installed runners first. Expand a runner to see its paths and actions, or pick one in the filter to open it directly.
 
 - **Runners Folder** sets the default location for source builds under `sources\<runner>`. Choose an empty folder or a checkout whose Git origin matches the runner. **Pipeline / Shader Cache** sets the shared VIctory cache. A path chosen for one runner takes priority over these defaults.
 - **Browse...** and **Add local folder** select a location. **Reset path** switches back to the displayed default. These actions leave files in place. Original CNF may ask you to rename its folder to `CNF-Larp` first.
@@ -234,7 +234,7 @@ Open **Folders** in the sidebar or go to **Settings → Runners & Storage → Fo
 - Launch Options still take priority. If Darner has a pending F1 move, finish it in Darner first.
 - For LarpCity and Larp-AMD, **Pipeline Cache** shows which file sets the path. **Reset path** removes the `user.env` override first. If `settings.ini` supplies a path, you can then edit it or reset it to `default` in the same row.
 - VIctory-bogdy uses its `PLAY_AMD.ps1` launch script. The cache is selectable when the installed script accepts `-CacheDirectory`. On the current engine the default is `%LOCALAPPDATA%\VIctoryBogdy\bogdy-cache`.
-- **Storage & Cache** shows disk usage and cleanup actions. Review the listed paths before deleting files.
+- **Storage & Cache** shows the folders immediately and fills in their sizes as it scans. A runner's total includes any cache and pipeline folders inside it. Use **Refresh Sizes** to scan again. Review the listed paths before deleting files.
 
 ### Save and Mods
 

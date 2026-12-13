@@ -1449,6 +1449,7 @@ GitHub is limiting requests. Try again later or open the creator’s page. ||| G
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Questo runner non ha una cartella dedicata alle mod. Controlla le impostazioni o le istruzioni dell’autore.
 Wait for the current operation or game to finish. ||| Attendi la fine dell’operazione in corso o della partita.
 All runners ||| Tutti i runner
+Runner folder ||| Cartella del runner
 Cache ||| Cache
 Source and builds ||| Codice sorgente e build
 Shared cache ||| Cache condivisa

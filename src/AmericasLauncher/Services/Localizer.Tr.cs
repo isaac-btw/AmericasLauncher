@@ -1439,6 +1439,7 @@ GitHub is limiting requests. Try again later or open the creator’s page. ||| G
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Bu çalıştırıcının özel bir mod klasörü yok. Ayarlarını veya geliştiricinin yönergelerini kontrol edin.
 Wait for the current operation or game to finish. ||| Geçerli işlemin veya oyunun bitmesini bekleyin.
 All runners ||| Tüm runner'lar
+Runner folder ||| Runner klasörü
 Cache ||| Önbellek
 Source and builds ||| Kaynak kodu ve derlemeler
 Shared cache ||| Paylaşılan önbellek

@@ -1686,6 +1686,7 @@ GitHub is limiting requests. Try again later or open the creator’s page. ||| �
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| لا يوجد مجلد مودات مخصّص لهذا المشغّل. راجع إعداداته أو تعليمات المطوّر.
 Wait for the current operation or game to finish. ||| انتظر انتهاء العملية الحالية أو إغلاق اللعبة.
 All runners ||| كل المشغّلات
+Runner folder ||| مجلد المشغّل
 Cache ||| الكاش
 Source and builds ||| الكود المصدري والإصدارات المبنية
 Shared cache ||| كاش مشترك

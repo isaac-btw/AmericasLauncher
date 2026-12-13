@@ -1445,6 +1445,7 @@ GitHub is limiting requests. Try again later or open the creator’s page. ||| G
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Este runner non ten un cartafol propio de mods. Revisa a configuración ou as instrucións do creador.
 Wait for the current operation or game to finish. ||| Agarda a que remate a operación actual ou o xogo.
 All runners ||| Todos os executores
+Runner folder ||| Cartafol do executor
 Cache ||| Caché
 Source and builds ||| Código fonte e compilacións
 Shared cache ||| Caché compartida
