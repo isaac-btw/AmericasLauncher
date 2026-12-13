@@ -1439,5 +1439,21 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| ค
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub กำลังจำกัดคำขอ โปรดลองใหม่ภายหลังหรือเปิดหน้าผู้สร้าง
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| ตัวรันนี้ไม่มีโฟลเดอร์ม็อดเฉพาะ โปรดตรวจสอบการตั้งค่าหรือดูคำแนะนำของผู้สร้าง
 Wait for the current operation or game to finish. ||| รอให้การทำงานปัจจุบันหรือเกมสิ้นสุดก่อน
+All runners ||| Runner ทั้งหมด
+Cache ||| แคช
+Source and builds ||| ซอร์สโค้ดและบิลด์
+Shared cache ||| แคชที่ใช้ร่วมกัน
+Includes pipelines ||| รวม Pipeline
+Follows runner folder ||| อยู่ในโฟลเดอร์ของ Runner
+Reset path ||| รีเซ็ตพาธ
+Use this folder? No files will be moved or deleted. ||| ใช้โฟลเดอร์นี้หรือไม่ จะไม่มีการย้ายหรือลบไฟล์ใด ๆ
+Move these files and use the new folder? ||| ย้ายไฟล์เหล่านี้และใช้โฟลเดอร์ใหม่หรือไม่
+Choose a dedicated folder outside your game, saves and settings. ||| เลือกโฟลเดอร์แยกต่างหากที่อยู่นอกโฟลเดอร์เกม ไฟล์บันทึก และการตั้งค่า
+The folder changed. Refresh Folders and try again. ||| โฟลเดอร์มีการเปลี่ยนแปลง รีเฟรชหน้าโฟลเดอร์แล้วลองอีกครั้ง
+Choose an empty folder or the runner's source folder. ||| เลือกโฟลเดอร์ว่างหรือโฟลเดอร์ซอร์สโค้ดของ Runner
+Save and Mods ||| ไฟล์บันทึกและม็อด
+Saves, cache and mods ||| ไฟล์บันทึก แคช และม็อด
+Darner saves and mods ||| ไฟล์บันทึกและม็อดของ Darner
+Folder not found ||| ไม่พบโฟลเดอร์
 """;
 }

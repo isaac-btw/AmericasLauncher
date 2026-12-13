@@ -2991,27 +2991,27 @@
                                     </DockPanel>
                                 </Expander.Header>
                                 <StackPanel>
-                                <WrapPanel Margin="0,0,0,12">
-                                    <Button Style="{StaticResource DangerButton}"
-                                            Content="Cool Start (Reset)"
-                                            Padding="12,8"
-                                            Margin="0,0,8,0"
-                                            ToolTip="Review default builds and caches before deleting them"
-                                            Click="CoolStart_Click"/>
-                                    <Button Style="{StaticResource SecondaryButton}"
-                                            Content="Refresh Sizes"
-                                            Padding="12,8"
-                                            Click="RefreshStorage_Click"/>
-                                </WrapPanel>
-                                <ItemsControl x:Name="CacheStorageList" ItemTemplate="{StaticResource StorageItemTemplate}" Margin="0,0,0,12"/>
-                                <!-- Installed Runners List -->
-                                <TextBlock Text="Installed Runners"
-                                           FontSize="{StaticResource Type.Body}"
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource Text.BodyMuted}"
-                                           Margin="0,0,0,0"/>
-                                <TextBlock x:Name="RunnerStorageLoadingText" Text="Loading..." FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}" Margin="0,0,0,8"/>
-                                <ItemsControl x:Name="RunnerStorageList" ItemTemplate="{StaticResource StorageItemTemplate}"/>
+                                    <WrapPanel Margin="0,0,0,12">
+                                        <Button Style="{StaticResource DangerButton}"
+                                                Content="Cool Start (Reset)"
+                                                Padding="12,8"
+                                                Margin="0,0,8,0"
+                                                ToolTip="Review default builds and caches before deleting them"
+                                                Click="CoolStart_Click"/>
+                                        <Button Style="{StaticResource SecondaryButton}"
+                                                Content="Refresh Sizes"
+                                                Padding="12,8"
+                                                Click="RefreshStorage_Click"/>
+                                    </WrapPanel>
+                                    <ItemsControl x:Name="CacheStorageList" ItemTemplate="{StaticResource StorageItemTemplate}" Margin="0,0,0,12"/>
+                                    <!-- Installed Runners List -->
+                                    <TextBlock Text="Installed Runners"
+                                               FontSize="{StaticResource Type.Body}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Text.BodyMuted}"
+                                               Margin="0,0,0,0"/>
+                                    <TextBlock x:Name="RunnerStorageLoadingText" Text="Loading..." FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}" Margin="0,0,0,8"/>
+                                    <ItemsControl x:Name="RunnerStorageList" ItemTemplate="{StaticResource StorageItemTemplate}"/>
                                 </StackPanel>
                             </Expander>
                         </Border>

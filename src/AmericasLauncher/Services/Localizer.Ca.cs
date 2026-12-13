@@ -1444,5 +1444,21 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| El 
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub limita les sol·licituds. Torna-ho a provar més tard o obre la pàgina del creador.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Aquest runner no té una carpeta pròpia de mods. Revisa els paràmetres o les instruccions del creador.
 Wait for the current operation or game to finish. ||| Espera que acabi l’operació actual o el joc.
+All runners ||| Tots els executors
+Cache ||| Memòria cau
+Source and builds ||| Codi font i compilacions
+Shared cache ||| Memòria cau compartida
+Includes pipelines ||| Inclou pipelines
+Follows runner folder ||| Segueix la carpeta de l’executor
+Reset path ||| Restableix el camí
+Use this folder? No files will be moved or deleted. ||| Vols utilitzar aquesta carpeta? No es mourà ni se suprimirà cap fitxer.
+Move these files and use the new folder? ||| Vols moure aquests fitxers i utilitzar la carpeta nova?
+Choose a dedicated folder outside your game, saves and settings. ||| Tria una carpeta independent fora de les carpetes del joc, les partides i la configuració.
+The folder changed. Refresh Folders and try again. ||| La carpeta ha canviat. Actualitza la pàgina Carpetes i torna-ho a provar.
+Choose an empty folder or the runner's source folder. ||| Tria una carpeta buida o la del codi font de l’executor.
+Save and Mods ||| Partides i mods
+Saves, cache and mods ||| Partides, memòria cau i mods
+Darner saves and mods ||| Partides i mods de Darner
+Folder not found ||| No s’ha trobat la carpeta
 """;
 }

@@ -1448,5 +1448,21 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| Sum
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub ogranicza liczbę żądań. Spróbuj później lub otwórz stronę twórcy.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Runner nie ma osobnego folderu modów. Sprawdź ustawienia lub instrukcje twórcy.
 Wait for the current operation or game to finish. ||| Poczekaj na zakończenie operacji lub gry.
+All runners ||| Wszystkie runnery
+Cache ||| Pamięć podręczna
+Source and builds ||| Kod źródłowy i kompilacje
+Shared cache ||| Wspólna pamięć podręczna
+Includes pipelines ||| Zawiera potoki
+Follows runner folder ||| W folderze runnera
+Reset path ||| Przywróć ścieżkę
+Use this folder? No files will be moved or deleted. ||| Użyć tego folderu? Żadne pliki nie zostaną przeniesione ani usunięte.
+Move these files and use the new folder? ||| Przenieść te pliki i użyć nowego folderu?
+Choose a dedicated folder outside your game, saves and settings. ||| Wybierz osobny folder poza folderami gry, zapisów i ustawień.
+The folder changed. Refresh Folders and try again. ||| Folder się zmienił. Odśwież stronę Foldery i spróbuj ponownie.
+Choose an empty folder or the runner's source folder. ||| Wybierz pusty folder lub folder z kodem źródłowym runnera.
+Save and Mods ||| Zapisy i mody
+Saves, cache and mods ||| Zapisy, pamięć podręczna i mody
+Darner saves and mods ||| Zapisy i mody Darner
+Folder not found ||| Nie znaleziono folderu
 """;
 }

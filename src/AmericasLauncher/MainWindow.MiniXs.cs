@@ -273,6 +273,8 @@ public partial class MainWindow
         try
         {
             if (!reset) ValidateRunnerTarget(current, target);
+            if (move && Directory.Exists(current) && ProtectedStoragePathCore(current, ignoreMiniXs: true))
+                throw new IOException("Choose a dedicated folder outside your game, saves and settings.");
             if (!move && !reset && Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any()
                 && !File.Exists(Path.Combine(target, "MiniXS.exe")))
                 throw new IOException("The minixs folder in that location is not empty. Pick another folder.");

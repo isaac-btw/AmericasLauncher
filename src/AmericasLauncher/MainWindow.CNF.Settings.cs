@@ -22,11 +22,13 @@ public partial class MainWindow
         if (ReferenceEquals(sender, e.OriginalSource)) LoadCnfSettings();
     }
 
-    private string? CnfTitleFolder()
+    private string? CnfTitleFolder() => CnfTitleFolderFor(CnfActive);
+
+    private static string? CnfTitleFolderFor(CnfRunner runner)
     {
-        var data = Path.Combine(CnfFolderPath, "data");
+        var data = Path.Combine(CnfFolderFor(runner), "data");
         var communityTitle = Path.Combine(data, "7952987A");
-        if (CnfActive == CnfRunner.Community && Directory.Exists(communityTitle)) return communityTitle;
+        if (runner == CnfRunner.Community && Directory.Exists(communityTitle)) return communityTitle;
         var saves = FindSavesFolderIn(data);
         if (saves != null) return Path.GetDirectoryName(saves);
         if (!Directory.Exists(data)) return null;
@@ -105,7 +107,21 @@ public partial class MainWindow
             var stored = rows.LastOrDefault(r => r.Section == section && r.Key == key)?.Value;
             var save = CnfWriter(file, section, key, stored);
             if (section == "layer" && key == "pipeline_cache_dir")
-                AddField(panel, setting.Label, setting.Hint, stored ?? "default", v => save(v.Length == 0 ? "default" : v));
+            {
+                // Keep a single editor. A package's user.env can take precedence over this title setting.
+                var (row, caption) = CnfLabel(panel, setting.Label, setting.Hint);
+                var button = new Button { Content = "Folders", Style = (Style)FindResource("SecondaryButton") };
+                NameCnfButton(button, caption);
+                var group = CnfActive.ToString();
+                button.Click += (_, _) =>
+                {
+                    if (Window.GetWindow(button) is Window dialog && dialog != this) dialog.Close();
+                    FoldersNavButton.IsChecked = true;
+                    FolderRunnerFilter.SelectedValue = group;
+                    FolderRunnerFilter.BringIntoView();
+                };
+                row.Children.Add(button);
+            }
             else
                 AddChoice(panel, setting, stored, save);
         }

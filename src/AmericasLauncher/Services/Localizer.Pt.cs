@@ -1446,5 +1446,21 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| O S
 GitHub is limiting requests. Try again later or open the creator’s page. ||| O GitHub está limitando as solicitações. Tente mais tarde ou abra a página do criador.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Este runner não tem uma pasta própria de mods. Confira as configurações ou as instruções do criador.
 Wait for the current operation or game to finish. ||| Aguarde o fim da operação atual ou do jogo.
+All runners ||| Todos os runners
+Cache ||| Cache
+Source and builds ||| Código-fonte e compilações
+Shared cache ||| Cache compartilhado
+Includes pipelines ||| Inclui pipelines
+Follows runner folder ||| Segue a pasta do runner
+Reset path ||| Redefinir caminho
+Use this folder? No files will be moved or deleted. ||| Usar esta pasta? Nenhum arquivo será movido ou excluído.
+Move these files and use the new folder? ||| Mover estes arquivos e usar a nova pasta?
+Choose a dedicated folder outside your game, saves and settings. ||| Escolha uma pasta separada fora das pastas do jogo, dos jogos salvos e das configurações.
+The folder changed. Refresh Folders and try again. ||| A pasta mudou. Atualize a página Pastas e tente novamente.
+Choose an empty folder or the runner's source folder. ||| Escolha uma pasta vazia ou a pasta do código-fonte do runner.
+Save and Mods ||| Jogos salvos e mods
+Saves, cache and mods ||| Jogos salvos, cache e mods
+Darner saves and mods ||| Jogos salvos e mods do Darner
+Folder not found ||| Pasta não encontrada
 """;
 }

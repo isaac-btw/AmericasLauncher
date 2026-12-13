@@ -1685,5 +1685,21 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| ق�
 GitHub is limiting requests. Try again later or open the creator’s page. ||| يحدّ GitHub من عدد الطلبات. حاول لاحقًا أو افتح صفحة المطوّر.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| لا يوجد مجلد مودات مخصّص لهذا المشغّل. راجع إعداداته أو تعليمات المطوّر.
 Wait for the current operation or game to finish. ||| انتظر انتهاء العملية الحالية أو إغلاق اللعبة.
+All runners ||| كل المشغّلات
+Cache ||| الكاش
+Source and builds ||| الكود المصدري والإصدارات المبنية
+Shared cache ||| كاش مشترك
+Includes pipelines ||| يشمل البايبلاين
+Follows runner folder ||| يتبع مجلد المشغّل
+Reset path ||| إعادة تعيين المسار
+Use this folder? No files will be moved or deleted. ||| هل تريد استخدام هذا المجلد؟ لن يتم نقل أي ملفات أو حذفها.
+Move these files and use the new folder? ||| هل تريد نقل هذه الملفات واستخدام المجلد الجديد؟
+Choose a dedicated folder outside your game, saves and settings. ||| اختر مجلدًا مخصصًا خارج مجلدات اللعبة وملفات الحفظ والإعدادات.
+The folder changed. Refresh Folders and try again. ||| تغيّر المجلد. حدّث صفحة المجلدات وحاول مرة أخرى.
+Choose an empty folder or the runner's source folder. ||| اختر مجلدًا فارغًا أو مجلد الكود المصدري للمشغّل.
+Save and Mods ||| ملفات الحفظ والتعديلات
+Saves, cache and mods ||| ملفات الحفظ والكاش والتعديلات
+Darner saves and mods ||| ملفات الحفظ والتعديلات الخاصة بـ Darner
+Launch Options ||| خيارات التشغيل
 """;
 }

@@ -1448,5 +1448,21 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| SHA
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub ограничивает запросы. Повторите попытку позже или откройте страницу автора.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| У раннера нет отдельной папки модов. Проверьте настройки или прочитайте инструкции автора.
 Wait for the current operation or game to finish. ||| Дождитесь завершения текущей операции или игры.
+All runners ||| Все раннеры
+Cache ||| Кэш
+Source and builds ||| Исходный код и сборки
+Shared cache ||| Общий кэш
+Includes pipelines ||| Включает конвейеры
+Follows runner folder ||| В папке раннера
+Reset path ||| Сбросить путь
+Use this folder? No files will be moved or deleted. ||| Использовать эту папку? Файлы не будут перемещены или удалены.
+Move these files and use the new folder? ||| Переместить эти файлы и использовать новую папку?
+Choose a dedicated folder outside your game, saves and settings. ||| Выберите отдельную папку вне папок игры, сохранений и настроек.
+The folder changed. Refresh Folders and try again. ||| Папка изменилась. Обновите страницу «Папки» и повторите попытку.
+Choose an empty folder or the runner's source folder. ||| Выберите пустую папку или папку с исходным кодом раннера.
+Save and Mods ||| Сохранения и моды
+Saves, cache and mods ||| Сохранения, кэш и моды
+Darner saves and mods ||| Сохранения и моды Darner
+Folder not found ||| Папка не найдена
 """;
 }

@@ -222,6 +222,17 @@ The Home screen lists the runners recommended for each graphics card:
 
 </details>
 
+### Folders
+
+Open **Folders** in the sidebar or go to **Settings → Runners & Storage → Folders**. Pick **All runners** or filter by runner.
+
+- **Runners Folder** sets the default location for source builds under `sources\<runner>`. **Pipeline / Shader Cache** sets the shared VIctory cache. A path chosen for one runner takes priority over these defaults.
+- **Browse...** and **Add local folder** select a location. **Reset path** switches back to the displayed default. These actions leave files in place. Original CNF may ask you to rename its folder to `CNF-Larp` first.
+- **Move folder** shows the files or folders that will move. Choose an empty destination. Moving the default runners folder moves only recognized source folders that still use that default. For Darner and ReVIctory, moving the game-side runner moves only the runner executable.
+- **Pipeline Cache** appears separately for compatible Darner, LarpCity and Larp-AMD versions. It follows the cache until you choose a separate path or the runner supplies one. **Includes pipelines** means the runner uses one location for both. **Follows runner folder** means the cache moves with the installation. Gimzzy uses a fixed folder.
+- Launch Options still take priority. Supported LarpCity and Larp-AMD packages store the chosen paths in `user.env` or their title settings. If Darner has a pending F1 move, finish it in Darner first.
+- **Storage & Cache** shows disk usage and cleanup actions. Review the listed paths before deleting files.
+
 ### Save and Mods
 
 - **Save** shows the save folder of each runner. Darner and VIctory-based runners have their own cards, and each Larp runner has its own card. The cards are closed by default. The folder is found automatically; the **Open save folder** button opens it.
@@ -245,7 +256,7 @@ Settings has four tabs: **Launcher updates**, **Game**, **Runners & Storage** an
 | **Custom Runners** | Add up to three runners of your own. Paste a GitHub repository URL (without `.git`). The repository must build like a VIctory fork (`cargo build --release`, `target\release\victory.exe`). |
 | **Runners** | The GitHub addresses of the runners. Click one to open its page in your browser. |
 | **Recommended Settings & Launch Options** | What each runner's project recommends, for the GPU you choose on the Launch page. Your own launch options win over the recommended ones. |
-| **Storage & Cache** | Shows the disk space used by installed runners and the shader cache. **Cool Start (Reset)** removes all installed runners, the pipeline cache, the CNF runner folders and the ReVIctory folder, and clears the saved install state. Your Game Folder and Game Executable settings are kept, and so are the saves (`data`) and `mods` folders of every runner. In a runners folder you chose yourself, only the launcher's `sources` folder is removed. |
+| **Storage & Cache** | Opens **Folders** for runner paths, cache paths and disk usage. **Cool Start (Reset)** lists default builds and caches for removal and keeps saves, mods and custom folders. |
 | **Review Before Build** | Splits Install / Update into two steps: **Update Source** downloads the runner's code without building it, and **Build** builds the downloaded code. This lets you check the code before it is built. |
 
 ### Portable launcher data

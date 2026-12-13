@@ -1364,5 +1364,24 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| De 
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub beperkt het aantal aanvragen. Probeer het later of open de pagina van de maker.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Deze runner heeft geen eigen modmap. Controleer de instellingen of lees de instructies van de maker.
 Wait for the current operation or game to finish. ||| Wacht tot de bewerking of het spel is afgelopen.
+All runners ||| Alle runners
+Cache ||| Cache
+Source and builds ||| Broncode en builds
+Shared cache ||| Gedeelde cache
+Includes pipelines ||| Inclusief pipelines
+Follows runner folder ||| Volgt de runnermap
+Reset path ||| Pad herstellen
+Use this folder? No files will be moved or deleted. ||| Deze map gebruiken? Er worden geen bestanden verplaatst of verwijderd.
+Move these files and use the new folder? ||| Deze bestanden verplaatsen en de nieuwe map gebruiken?
+Choose a dedicated folder outside your game, saves and settings. ||| Kies een aparte map buiten de mappen voor de game, opgeslagen spellen en instellingen.
+The folder changed. Refresh Folders and try again. ||| De map is gewijzigd. Vernieuw Mappen en probeer het opnieuw.
+Choose an empty folder or the runner's source folder. ||| Kies een lege map of de bronmap van de runner.
+Save and Mods ||| Opgeslagen spellen en mods
+Saves, cache and mods ||| Opgeslagen spellen, cache en mods
+Darner saves and mods ||| Opgeslagen spellen en mods van Darner
+Folder not found ||| Map niet gevonden
+Launch Options ||| Startopties
+Move folder ||| Map verplaatsen
+Add local folder ||| Lokale map toevoegen
 """;
 }

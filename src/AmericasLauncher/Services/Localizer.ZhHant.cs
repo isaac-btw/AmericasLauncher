@@ -1444,5 +1444,21 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| 下
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub 正在限制要求數量，請稍後再試或開啟作者頁面。
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| 此執行器沒有專用的模組資料夾，請檢查設定或參閱作者的說明。
 Wait for the current operation or game to finish. ||| 請等待目前的操作或遊戲結束。
+All runners ||| 所有執行器
+Cache ||| 快取
+Source and builds ||| 原始碼和建置檔案
+Shared cache ||| 共用快取
+Includes pipelines ||| 包含管線
+Follows runner folder ||| 隨執行器資料夾變更
+Reset path ||| 重設路徑
+Use this folder? No files will be moved or deleted. ||| 要使用此資料夾嗎？不會移動或刪除任何檔案。
+Move these files and use the new folder? ||| 要移動這些檔案並使用新資料夾嗎？
+Choose a dedicated folder outside your game, saves and settings. ||| 請選擇獨立的資料夾，避開遊戲、存檔和設定資料夾。
+The folder changed. Refresh Folders and try again. ||| 資料夾已變更。請重新整理「資料夾」頁面後再試一次。
+Choose an empty folder or the runner's source folder. ||| 請選擇空白資料夾或執行器的原始碼資料夾。
+Save and Mods ||| 存檔和模組
+Saves, cache and mods ||| 存檔、快取和模組
+Darner saves and mods ||| Darner 存檔和模組
+Folder not found ||| 找不到資料夾
 """;
 }

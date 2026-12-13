@@ -664,7 +664,7 @@ public partial class MainWindow
 
     private async void CnfCheckFolder_Click(object sender, RoutedEventArgs e)
     {
-        if (CnfActive == CnfRunner.Gimzzy || !CanChangeCnfFolder()) return;
+        if (CnfActive == CnfRunner.Gimzzy || !CanChangeLocation()) return;
         var dlg = new Microsoft.Win32.OpenFolderDialog
         {
             Title = "Choose the CNF-Larp folder",
@@ -689,31 +689,24 @@ public partial class MainWindow
                 "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        // The original CNF folder is always used as CNF-Larp: rename it when it has another name.
-        // Larpcity and Larp-AMD keep the chosen folder as it is.
-        if (CnfActive == CnfRunner.Original && !string.Equals(Path.GetFileName(folder.TrimEnd('\\')), "CNF-Larp", StringComparison.OrdinalIgnoreCase))
-        {
-            var parent = Path.GetDirectoryName(folder.TrimEnd('\\'))!;
-            var renamed = Path.Combine(parent, "CNF-Larp");
-            if (Directory.Exists(renamed) || File.Exists(renamed))
-            {
-                LocBox.Show($"A folder named CNF-Larp already exists in {parent}. Rename or move it first.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-            if (LocBox.Show($"Rename this folder and everything in it?\n\n{folder}\n\nNew name:\n{renamed}",
-                    "CNF", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
-            try { Directory.Move(folder, renamed); }
-            catch (Exception ex)
-            {
-                LocBox.Show("Could not rename the folder to CNF-Larp: " + ex.Message, "CNF", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-            folder = renamed;
-        }
         try
         {
-            if (!SameFolder(folder, CnfFolderPath)) ValidateRunnerTarget(CnfFolderPath, folder);
-            SaveCnfFolder(folder, keepTag: SameFolder(folder, CnfFolderPath));
+            var current = CnfFolderPath;
+            if (!SameFolder(folder, current)) ValidateRunnerTarget(current, folder);
+            // Original CNF requires this name. Include the rename in the same transaction as
+            // the setting, so a failed save cannot strand the install under a new name.
+            if (CnfActive == CnfRunner.Original && !SameFolder(Path.GetFileName(Path.TrimEndingDirectorySeparator(folder)), "CNF-Larp"))
+            {
+                var renamed = Path.Combine(Directory.GetParent(folder)!.FullName, "CNF-Larp");
+                if (Directory.Exists(renamed) || File.Exists(renamed))
+                    throw new IOException($"A folder named CNF-Larp already exists in {Directory.GetParent(folder)}. Rename or move it first.");
+                if (!SameFolder(renamed, current)) ValidateRunnerTarget(current, renamed);
+                if (!ApplyLocation(CnfDisplayName(CnfActive), folder, renamed, [new(folder, renamed)],
+                    () => SaveCnfFolder(renamed, keepTag: false))) return;
+                folder = renamed;
+            }
+            else if (!SameFolder(folder, current) && !ApplyLocation(CnfDisplayName(CnfActive), current, folder, [],
+                () => SaveCnfFolder(folder, keepTag: false))) return;
             RefreshCnfLocation();
         }
         catch (Exception ex) { LocationError(ex.Message); return; }
@@ -791,12 +784,9 @@ public partial class MainWindow
     {
         if (runner == CnfRunner.Gimzzy || !CanChangeCnfFolder()) return;
         var target = CnfDefaultFolderOf(runner);
-        if (LocBox.Show($"Use the default folder for {CnfDisplayName(runner)}?\n\n{target}\n\n" +
-                $"All files, including saves and mods, will stay in the old folder.\n\n{CnfFolderOf(runner)}",
-                "Folders", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes || !CanChangeCnfFolder()) return;
         ShowCnfRunner(runner);
-        SaveCnfFolder(target, keepTag: false);
-        RefreshCnfLocation();
+        if (ApplyLocation(CnfDisplayName(runner), CnfFolderFor(runner), target, [],
+            () => SaveCnfFolder(target, keepTag: false))) RefreshCnfLocation();
     }
 
     private void CnfGitHub_Click(object sender, RoutedEventArgs e) =>

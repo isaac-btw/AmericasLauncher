@@ -1444,5 +1444,21 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| O S
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub limita as solicitudes. Téntao máis tarde ou abre a páxina do creador.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Este runner non ten un cartafol propio de mods. Revisa a configuración ou as instrucións do creador.
 Wait for the current operation or game to finish. ||| Agarda a que remate a operación actual ou o xogo.
+All runners ||| Todos os executores
+Cache ||| Caché
+Source and builds ||| Código fonte e compilacións
+Shared cache ||| Caché compartida
+Includes pipelines ||| Inclúe pipelines
+Follows runner folder ||| Segue o cartafol do executor
+Reset path ||| Restablecer ruta
+Use this folder? No files will be moved or deleted. ||| Usar este cartafol? Non se moverá nin eliminará ningún ficheiro.
+Move these files and use the new folder? ||| Mover estes ficheiros e usar o novo cartafol?
+Choose a dedicated folder outside your game, saves and settings. ||| Escolle un cartafol independente fóra dos cartafoles do xogo, as partidas e a configuración.
+The folder changed. Refresh Folders and try again. ||| O cartafol cambiou. Actualiza a páxina Cartafoles e téntao de novo.
+Choose an empty folder or the runner's source folder. ||| Escolle un cartafol baleiro ou o do código fonte do executor.
+Save and Mods ||| Partidas e mods
+Saves, cache and mods ||| Partidas, caché e mods
+Darner saves and mods ||| Partidas e mods de Darner
+Folder not found ||| Non se atopou o cartafol
 """;
 }

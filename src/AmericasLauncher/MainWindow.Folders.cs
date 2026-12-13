@@ -70,7 +70,7 @@ public partial class MainWindow
             var id = runner.ToString();
             var title = CnfDisplayName(runner);
             Group(id, title);
-            var folder = CnfFolderOf(runner);
+            var folder = CnfFolderFor(runner);
             var fixedFolder = runner == CnfRunner.Gimzzy;
             AddFolderSection(id, title, folder, CnfBuildInfo(folder),
                 fixedFolder ? null : () => { ShowCnfRunner(runner); CnfCheckFolder_Click(this, new RoutedEventArgs()); },
@@ -124,7 +124,6 @@ public partial class MainWindow
         if (StorageExpander.IsExpanded) _ = RefreshStorageAsync();
     }
 
-    private static string CnfFolderOf(CnfRunner runner) => CnfFolderFor(runner);
 
     /// <summary>True when the game files of a CNF runner are in the folder (the same check as Installed).</summary>
     private static bool CnfRunnerInstalled(string folder) => CnfFilesPresentIn(folder);
@@ -259,7 +258,7 @@ public partial class MainWindow
     private void MoveRunnerExe(string source, string exeName, Action<string> setFolder)
     {
         if (!CanChangeLocation()) return;
-        var target = PickFolder("Choose the new folder", source);
+        var target = PickFolder("Choose folder", source);
         if (target == null || SameFolder(source, target)) return;
         var from = Path.Combine(source, exeName);
         var to = Path.Combine(target, exeName);
@@ -306,7 +305,6 @@ public partial class MainWindow
         })) UpdateFoxHoundState();
     }
 
-    private bool _vodkaMoving => _changingLocation;
     private static readonly string[] VodkaFolderParts = { "cache", "data", "mods" };
 
     private void AddVodkaFolder()
@@ -326,7 +324,7 @@ public partial class MainWindow
     private void MoveVodkaFolder()
     {
         if (!CanChangeLocation()) return;
-        var picked = PickFolder("Choose the new folder", RunnerService.VodkaRootDirectory);
+        var picked = PickFolder("Choose folder", RunnerService.VodkaRootDirectory);
         if (picked != null) ChangeVodkaFolder(picked, true);
     }
 
@@ -336,8 +334,7 @@ public partial class MainWindow
         if (SameFolder(current, folder)) return;
         var standard = SameFolder(folder, RunnerService.DefaultVodkaRoot);
         if (!standard || move) ValidateRunnerTarget(current, folder);
-        var separate = _config.RunnerCacheFolders.ContainsKey("vodka")
-            || _launchStore.Get("vodka")?.Env.ContainsKey("LARP_CACHE_DIR") == true;
+        var separate = Locations().Any(l => l.Group == "vodka" && l.Kind == FolderKind.Cache && l.Protected);
         var parts = new List<FolderMigration.Part>();
         if (move)
         {

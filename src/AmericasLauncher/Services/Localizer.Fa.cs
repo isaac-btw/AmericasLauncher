@@ -1454,5 +1454,21 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| م�
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub تعداد درخواست‌ها را محدود کرده است. بعداً تلاش کنید یا به صفحهٔ سازنده بروید.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| این رانر پوشهٔ اختصاصی ماد ندارد. تنظیمات رانر یا راهنمای سازنده را بررسی کنید.
 Wait for the current operation or game to finish. ||| تا پایان عملیات فعلی یا خروج از بازی صبر کنید.
+All runners ||| همهٔ اجراکننده‌ها
+Cache ||| کش
+Source and builds ||| کد منبع و بیلدها
+Shared cache ||| کش مشترک
+Includes pipelines ||| شامل پایپ‌لاین‌ها
+Follows runner folder ||| تابع پوشهٔ اجراکننده
+Reset path ||| بازنشانی مسیر
+Use this folder? No files will be moved or deleted. ||| از این پوشه استفاده شود؟ هیچ فایلی جابه‌جا یا حذف نمی‌شود.
+Move these files and use the new folder? ||| این فایل‌ها منتقل شوند و از پوشهٔ جدید استفاده شود؟
+Choose a dedicated folder outside your game, saves and settings. ||| پوشه‌ای جداگانه خارج از پوشه‌های بازی، ذخیره‌ها و تنظیمات انتخاب کنید.
+The folder changed. Refresh Folders and try again. ||| پوشه تغییر کرده است. صفحهٔ پوشه‌ها را تازه‌سازی کنید و دوباره تلاش کنید.
+Choose an empty folder or the runner's source folder. ||| یک پوشهٔ خالی یا پوشهٔ کد منبع اجراکننده را انتخاب کنید.
+Save and Mods ||| ذخیره‌ها و مادها
+Saves, cache and mods ||| ذخیره‌ها، کش و مادها
+Darner saves and mods ||| ذخیره‌ها و مادهای Darner
+Folder not found ||| پوشه پیدا نشد
 """;
 }

@@ -84,7 +84,7 @@ public partial class MainWindow : Window
         ApplyCustomRunnerNames();
         RunnerService.CustomRunnersRoot = _config.CustomRunnersDir;
         RunnerService.CustomCacheRoot = _config.CustomCacheDir;
-        RunnerService.SourceFolders = new Dictionary<string, string>(_config.RunnerSourceFolders ??= new(), StringComparer.OrdinalIgnoreCase);
+        RunnerService.SourceFolders = new Dictionary<string, string>(_config.RunnerSourceFolders ??= new());
         _config.RunnerCacheFolders ??= new();
         RunnerService.VodkaRoot = _config.VodkaRoot;
 
@@ -408,7 +408,6 @@ public partial class MainWindow : Window
                 UpdateCnfState();
                 UpdateFoxHoundState();
                 LoadLaunchOptionsEditor();
-                _ = RefreshStorageAsync();
                 _ = CheckAllRunnersHealthAsync();
                 _ = RefreshVersionAsync();
             }
@@ -769,29 +768,6 @@ public partial class MainWindow : Window
     /// <summary>Gear > Check manually added exe: uses a darner.exe the user put in place, as if it had been downloaded.
     /// Its release is found by its SHA-256 among all releases (asset digest or a hash in the release notes); when no
     /// release has that hash, the version is "unknown".</summary>
-    /// <summary>Gear > Change folder: sets the folder darner.exe is kept in. Nothing is downloaded or moved.</summary>
-    private void NvidiaChangeFolder_Click(object sender, RoutedEventArgs e)
-    {
-        NvidiaGearMenu.IsOpen = false;
-        if (_nvidiaBusy || _nvidiaRunning)
-        {
-            LocBox.Show("Wait until darner has finished.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        var dlg = new OpenFolderDialog
-        {
-            Title = Localizer.T("Choose the folder with your game files and exe"),
-            InitialDirectory = Directory.Exists(_config.NvidiaFolder) ? _config.NvidiaFolder
-                : Directory.Exists(_config.GameFolder) ? _config.GameFolder : ""
-        };
-        if (dlg.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dlg.FolderName)) return;
-
-        _config.NvidiaFolder = dlg.FolderName;
-        _configService.Save(_config);
-        if (!File.Exists(NvidiaExe))
-            LocBox.Show("No darner.exe is in that folder yet. Click Install to download it there.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
-        UpdateNvidiaState();
-    }
 
     private async void NvidiaCheckManual_Click(object sender, RoutedEventArgs e)
     {
@@ -1781,20 +1757,22 @@ public partial class MainWindow : Window
         RunnerStorageList.ItemsSource = null;
         var locations = Locations();
         var caches = locations.Where(l => l.IsCache && Path.IsPathFullyQualified(l.Folder))
-            .DistinctBy(l => l.Folder, StringComparer.OrdinalIgnoreCase).ToList();
+            .DistinctBy(l => l.Folder, StringComparer.OrdinalIgnoreCase)
+            .Select(l => (Choice: l, Title: CacheTitle(l))).ToList();
         var sources = SourceProfiles.Where(p => !p.IsCustom || !string.IsNullOrWhiteSpace(p.GitUrl)).ToList();
-        var cnf = Enum.GetValues<CnfRunner>().Select(r => (Name: CnfDisplayName(r), Folder: CnfFolderOf(r))).ToList();
+        var cnf = Enum.GetValues<CnfRunner>().Select(r => (Name: CnfDisplayName(r), Folder: CnfFolderFor(r))).ToList();
         var (cacheItems, items) = await Task.Run(() =>
         {
-            var cacheItems = caches.Select(c =>
+            var cacheItems = caches.Select(item =>
             {
+                var c = item.Choice;
                 var exists = Directory.Exists(c.Folder);
                 // A custom directory can contain unrelated files. Keep it visible, never add a new
                 // recursive delete action just because someone chose it in the folder picker.
-                var removable = c.Kind == FolderKind.SharedCache || (c.Kind == FolderKind.Cache && !c.IsCustom
-                    && c.Note != "Launch Options" && c.Group is not (RunnerCache.MiniXs or RunnerCache.ReVIctory)
+                var removable = c.Kind == FolderKind.SharedCache || (c.Kind == FolderKind.Cache && !c.Protected
+                    && c.Group is not (RunnerCache.MiniXs or RunnerCache.ReVIctory)
                     && c.Group != CnfRunner.Gimzzy.ToString());
-                return new RunnerStorageItem(null, CacheTitle(c), RunnerService.FormatBytes(RunnerService.GetDirectorySize(c.Folder)),
+                return new RunnerStorageItem(null, item.Title, RunnerService.FormatBytes(RunnerService.GetDirectorySize(c.Folder)),
                     exists && removable, c.Folder) { Cache = true };
             }).ToList();
             var items = sources.Where(p => !p.IsCustom).Select(StorageItemFor).ToList();
@@ -1820,14 +1798,14 @@ public partial class MainWindow : Window
             return;
         }
         await DeleteCacheAsync(item.Location, item.Name);
-        RefreshFoldersPage();
     }
 
     private static RunnerStorageItem StorageItemFor(RunnerProfile p)
     {
         var dir = RunnerService.SourceDir(p);
         var exists = Directory.Exists(dir);
-        return new RunnerStorageItem(p, p.Name, exists ? RunnerService.FormatBytes(RunnerService.GetDirectorySize(dir)) : "Not installed", exists, dir);
+        return new RunnerStorageItem(p, p.Name, exists ? RunnerService.FormatBytes(RunnerService.GetDirectorySize(dir)) : "Not installed",
+            exists && !RunnerService.SourceFolders.ContainsKey(p.Id), dir);
     }
 
     /// <summary>One CNF runner's row in Installed Runners: its own folder, deletable when it exists.</summary>
@@ -1865,7 +1843,7 @@ public partial class MainWindow : Window
             SyncCardInstallState(profile, installed: false);
             LoadLaunchOptionsEditor();
 
-            await RefreshStorageAsync();
+            RefreshFoldersPage();
             await RefreshVersionAsync();
             await CheckAllRunnersHealthAsync();   // also refreshes anything else that counts installed runners
         }
@@ -1910,7 +1888,7 @@ public partial class MainWindow : Window
                         $"Delete {item.Name}? Clearing the checkbox also deletes saves, settings and mods in this folder.", offerKeep: true)) return;
             ForgetCnfInstall(folder);
             _configService.Save(_config);
-            await RefreshStorageAsync();
+            RefreshFoldersPage();
             RefreshCnfPaths();
             UpdateCnfState();
         }
@@ -2087,7 +2065,7 @@ public partial class MainWindow : Window
         || _nvidiaBusy || _nvidiaRunning
         || _cnfBusy || _cnfRunning
         || _reviBusy || _reviRunning
-        || _mxBusy || _mxRunning || _menyooBusy || _vodkaMoving
+        || _mxBusy || _mxRunning || _menyooBusy
         || _storageDeleting || _changingLocation || _runtimeDownloads > 0
         || _foxBusy || _wsBusy || _mfgBusy || _autoSaveBusy;
 
@@ -2970,7 +2948,7 @@ public partial class MainWindow : Window
             StopGame();
             return;
         }
-        if (_vodkaMoving) return;   // Vodka's saves and cache are between two folders (Folders page)
+        if (_changingLocation) return;
 
         if (Selected is not { } profile) return;
         if (profile.IsPageRunner) { PageRunnerPrimary(profile); return; }   // Install or start, by its own handlers

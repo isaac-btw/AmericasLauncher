@@ -1448,5 +1448,21 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| L�
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub limite les requêtes. Réessayez plus tard ou consultez la page de l’auteur.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Ce runner n’a pas de dossier réservé aux mods. Vérifiez ses paramètres ou consultez les instructions de l’auteur.
 Wait for the current operation or game to finish. ||| Attendez la fin de l’opération en cours ou du jeu.
+All runners ||| Tous les runners
+Cache ||| Cache
+Source and builds ||| Code source et compilations
+Shared cache ||| Cache partagé
+Includes pipelines ||| Pipelines inclus
+Follows runner folder ||| Suit le dossier du runner
+Reset path ||| Réinitialiser le chemin
+Use this folder? No files will be moved or deleted. ||| Utiliser ce dossier ? Aucun fichier ne sera déplacé ni supprimé.
+Move these files and use the new folder? ||| Déplacer ces fichiers et utiliser le nouveau dossier ?
+Choose a dedicated folder outside your game, saves and settings. ||| Choisissez un dossier dédié en dehors des dossiers du jeu, des sauvegardes et des paramètres.
+The folder changed. Refresh Folders and try again. ||| Le dossier a changé. Actualisez la page Dossiers et réessayez.
+Choose an empty folder or the runner's source folder. ||| Choisissez un dossier vide ou le dossier du code source du runner.
+Save and Mods ||| Sauvegardes et mods
+Saves, cache and mods ||| Sauvegardes, cache et mods
+Darner saves and mods ||| Sauvegardes et mods de Darner
+Folder not found ||| Dossier introuvable
 """;
 }

@@ -1686,5 +1686,21 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| SHA
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub limitează solicitările. Încearcă mai târziu sau deschide pagina creatorului.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Acest runner nu are un folder dedicat modurilor. Verifică setările sau instrucțiunile creatorului.
 Wait for the current operation or game to finish. ||| Așteaptă încheierea operației curente sau a jocului.
+All runners ||| Toate runnerele
+Cache ||| Cache
+Source and builds ||| Cod sursă și compilări
+Shared cache ||| Cache comun
+Includes pipelines ||| Include pipeline-uri
+Follows runner folder ||| Urmează folderul runnerului
+Reset path ||| Resetează calea
+Use this folder? No files will be moved or deleted. ||| Folosești acest folder? Niciun fișier nu va fi mutat sau șters.
+Move these files and use the new folder? ||| Muți aceste fișiere și folosești noul folder?
+Choose a dedicated folder outside your game, saves and settings. ||| Alege un folder separat în afara folderelor pentru joc, salvări și setări.
+The folder changed. Refresh Folders and try again. ||| Folderul s-a schimbat. Reîmprospătează pagina Foldere și încearcă din nou.
+Choose an empty folder or the runner's source folder. ||| Alege un folder gol sau folderul cu codul sursă al runnerului.
+Save and Mods ||| Salvări și moduri
+Saves, cache and mods ||| Salvări, cache și moduri
+Darner saves and mods ||| Salvări și moduri Darner
+Launch Options ||| Opțiuni de lansare
 """;
 }

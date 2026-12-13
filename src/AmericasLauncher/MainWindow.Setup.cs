@@ -767,7 +767,8 @@ public partial class MainWindow
     private bool OneClickBusy(RunnerProfile p)
     {
         var busy = IsNvidiaProfile(p) ? _nvidiaBusy || _nvidiaRunning : Progress.IsIndeterminate || _launchCts != null;
-        if (IsVodka(p)) busy |= _cnfBusy || _cnfRunning || _vodkaMoving;
+        busy |= _changingLocation;
+        if (IsVodka(p)) busy |= _cnfBusy || _cnfRunning;
         if (busy) OneClickStatusText.Text = "Something is still running for this runner. Wait until it has finished, or stop the game on its page.";
         return busy;
     }
@@ -776,9 +777,10 @@ public partial class MainWindow
     // runner list while its Larp Based card is shown. Never act on a fallback card.
     private bool ShowLaunchRunner(RunnerProfile profile)
     {
+        if (_changingLocation) return false;
         if (IsVodka(profile))
         {
-            if (_cnfBusy || _cnfRunning || _vodkaMoving) return false;
+            if (_cnfBusy || _cnfRunning) return false;
             CnfNavButton.IsChecked = true;
             SetVodkaOnCnf(true);
         }

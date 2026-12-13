@@ -1364,5 +1364,24 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| Die
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub begrenzt Anfragen. Versuche es später erneut oder öffne die Seite des Autors.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Dieser Runner hat keinen eigenen Mod-Ordner. Prüfe die Einstellungen oder lies die Anleitung des Autors.
 Wait for the current operation or game to finish. ||| Warte, bis der aktuelle Vorgang oder das Spiel beendet ist.
+All runners ||| Alle Runner
+Cache ||| Cache
+Source and builds ||| Quellcode und Builds
+Shared cache ||| Gemeinsamer Cache
+Includes pipelines ||| Enthält Pipelines
+Follows runner folder ||| Folgt dem Runner-Ordner
+Reset path ||| Pfad zurücksetzen
+Use this folder? No files will be moved or deleted. ||| Diesen Ordner verwenden? Es werden keine Dateien verschoben oder gelöscht.
+Move these files and use the new folder? ||| Diese Dateien verschieben und den neuen Ordner verwenden?
+Choose a dedicated folder outside your game, saves and settings. ||| Wähle einen eigenen Ordner außerhalb der Spiel-, Speicherstand- und Einstellungsordner.
+The folder changed. Refresh Folders and try again. ||| Der Ordner hat sich geändert. Aktualisiere die Ordnerseite und versuche es erneut.
+Choose an empty folder or the runner's source folder. ||| Wähle einen leeren Ordner oder den Quellordner des Runners.
+Save and Mods ||| Spielstände und Mods
+Saves, cache and mods ||| Spielstände, Cache und Mods
+Darner saves and mods ||| Darner-Spielstände und Mods
+Folder not found ||| Ordner nicht gefunden
+Launch Options ||| Startoptionen
+Move folder ||| Ordner verschieben
+Add local folder ||| Lokalen Ordner hinzufügen
 """;
 }

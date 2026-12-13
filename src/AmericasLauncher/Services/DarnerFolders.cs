@@ -41,9 +41,10 @@ internal sealed record DarnerFolders(string? Data, string? ChosenHome, string? P
         {
             data = Resolve(Outside("DARNER_DATA_DIR"));
             home = Resolve(Outside("DARNER_HOME"));
+            Dictionary<string, string>? values = null;
             if (home == null)
             {
-                var values = ReadChoices(Path.Combine(original, "folders.txt"));
+                values = ReadChoices(Path.Combine(original, "folders.txt"));
                 if (!values.TryGetValue("DARNER_HOME", out var choice) && !values.ContainsKey("MOVE_HOME_FROM"))
                 {
                     // Older builds used the VIctory names. Never let a leftover legacy value
@@ -57,7 +58,7 @@ internal sealed record DarnerFolders(string? Data, string? ChosenHome, string? P
             if (previous == null || string.Equals(previous, home, StringComparison.OrdinalIgnoreCase))
                 data ??= Path.Combine(home, "data");
             var cache = Resolve(Outside("DARNER_CACHE_DIR"));
-            var choices = cache == null ? ReadChoices(Path.Combine(original, "folders.txt")) : null;
+            var choices = cache == null ? values ?? ReadChoices(Path.Combine(original, "folders.txt")) : null;
             return new(data, home, previous)
             {
                 Cache = cache ?? Resolve(choices?.GetValueOrDefault("DARNER_CACHE_DIR")),

@@ -32,6 +32,13 @@ try
     env["DARNER_DATA_DIR_PICKED"] = "1";
     Check(Path.Combine(other, "data"));
     env.Clear();
+    File.WriteAllText(file, $"DARNER_CACHE_DIR={other}\nMOVE_CACHE_FROM={original}\n");
+    var pickedCache = DarnerFolders.Read(original, game, k => env.GetValueOrDefault(k));
+    if (pickedCache.Cache != other || !pickedCache.MovePending) throw new Exception("Pending cache choice was missed.");
+    env["DARNER_CACHE_DIR"] = game;
+    var outsideCache = DarnerFolders.Read(original, game, k => env.GetValueOrDefault(k));
+    if (outsideCache.Cache != game || outsideCache.MovePending) throw new Exception("Explicit cache did not win.");
+    env.Clear();
 
     var move = $"DARNER_HOME={other}\nMOVE_HOME_FROM={original}\n";
     File.WriteAllText(file, move);

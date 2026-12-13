@@ -55,7 +55,9 @@ public partial class MainWindow
             && Overlaps(data);
     }
 
-    private bool ProtectedStoragePath(string folder)
+    private bool ProtectedStoragePath(string folder) => ProtectedStoragePathCore(folder, ignoreMiniXs: false);
+
+    private bool ProtectedStoragePathCore(string folder, bool ignoreMiniXs)
     {
         if (string.IsNullOrWhiteSpace(folder) || !Path.IsPathFullyQualified(folder)) return true;
         var dir = new DirectoryInfo(folder);
@@ -63,7 +65,8 @@ public partial class MainWindow
         for (var part = dir; part != null; part = part.Parent)
             if (part.LinkTarget != null || (part.Exists && (part.Attributes & FileAttributes.ReparsePoint) != 0)) return true;
         var root = Path.TrimEndingDirectorySeparator(dir.FullName);
-        if (AtOrUnder(root, MiniXsService.Dir) || AtOrUnder(MiniXsService.Dir, root) || OverlapsDarnerFiles(root)) return true;
+        if (!ignoreMiniXs && FolderMigration.Overlap(root, MiniXsService.Dir)) return true;
+        if (OverlapsDarnerFiles(root)) return true;
         if (VodkaDataHome() is { } data && (AtOrUnder(data, root) || AtOrUnder(root, data))) return true;
         // Launch Options are also supplied to the runner as environment variables.
         foreach (var profile in _profiles)
@@ -118,7 +121,7 @@ public partial class MainWindow
     // entire installation, its user data or the launcher's settings as a cache.
     private bool ProtectedCachePath(string folder)
     {
-        if (ProtectedStoragePath(folder) || AtOrUnder(folder, Paths.Root)
+        if (ProtectedStoragePath(folder) || CustomLocationOverlap(folder) || AtOrUnder(folder, Paths.Root)
             || (AtOrUnder(folder, AppContext.BaseDirectory) && !(Paths.IsPortable && AtOrUnder(folder, Paths.DataHome)))
             || AtOrUnder(folder, Path.Combine(RunnerService.EffectiveRunnersRoot, "sources"))) return true;
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -128,13 +131,14 @@ public partial class MainWindow
                      Path.Combine(Paths.DataHome, "victory") })
         {
             if (AtOrUnder(path, folder)) return true;
-            if (AtOrUnder(folder, path) && !AtOrUnder(folder, Path.Combine(path, "cache"))) return true;
+            if (AtOrUnder(folder, path) && !AtOrUnder(folder, Path.Combine(path, "cache"))
+                && !(SameFolder(path, DarnerFolders.DefaultHome) && AtOrUnder(folder, Path.Combine(path, "cache-next")))) return true;
         }
         return false;
     }
 
     private bool CustomLocationOverlap(string folder) =>
-        Locations().Any(l => (l.IsCustom || l.Note == "Launch Options") && FolderMigration.Overlap(folder, l.Folder));
+        Locations().Any(l => l.Protected && FolderMigration.Overlap(folder, l.Folder));
 
     private bool SharedRunnerPath(string folder)
     {
@@ -241,7 +245,7 @@ public partial class MainWindow
                 ? $"Delete the custom {name} cache? This deletes the entire selected folder, including unrelated files in it."
                 : $"Delete the {name} cache? This removes the entire folder and all files in it.";
             if (await RemoveStorageFolderAsync(folder, detail, cache: true))
-                await RefreshStorageAsync();
+                RefreshFoldersPage();
         }
         catch (Exception ex)
         {

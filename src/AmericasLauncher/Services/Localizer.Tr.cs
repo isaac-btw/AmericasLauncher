@@ -1438,5 +1438,21 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| SHA
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub istekleri sınırlıyor. Daha sonra yeniden deneyin veya geliştiricinin sayfasını açın.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Bu çalıştırıcının özel bir mod klasörü yok. Ayarlarını veya geliştiricinin yönergelerini kontrol edin.
 Wait for the current operation or game to finish. ||| Geçerli işlemin veya oyunun bitmesini bekleyin.
+All runners ||| Tüm runner'lar
+Cache ||| Önbellek
+Source and builds ||| Kaynak kodu ve derlemeler
+Shared cache ||| Paylaşılan önbellek
+Includes pipelines ||| Pipeline'ları içerir
+Follows runner folder ||| Runner klasörünü izler
+Reset path ||| Yolu sıfırla
+Use this folder? No files will be moved or deleted. ||| Bu klasör kullanılsın mı? Hiçbir dosya taşınmayacak veya silinmeyecek.
+Move these files and use the new folder? ||| Bu dosyalar taşınıp yeni klasör kullanılsın mı?
+Choose a dedicated folder outside your game, saves and settings. ||| Oyun, kayıt ve ayar klasörlerinin dışında ayrı bir klasör seçin.
+The folder changed. Refresh Folders and try again. ||| Klasör değişti. Klasörler sayfasını yenileyip tekrar deneyin.
+Choose an empty folder or the runner's source folder. ||| Boş bir klasör veya runner’ın kaynak kodu klasörünü seçin.
+Save and Mods ||| Kayıtlar ve modlar
+Saves, cache and mods ||| Kayıtlar, önbellek ve modlar
+Darner saves and mods ||| Darner kayıtları ve modları
+Folder not found ||| Klasör bulunamadı
 """;
 }

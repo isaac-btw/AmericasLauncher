@@ -45,8 +45,8 @@ internal static class RunnerCache
             env["VICTORY_HOME"] = MiniXsService.Dir;
             env["VICTORY_DATA_DIR"] = Path.Combine(MiniXsService.Dir, "data");
             env["VICTORY_CACHE_DIR"] = folder ?? Path.Combine(MiniXsService.Dir, "cache");
-            // Current Larp-based builds use LARP_CACHE_DIR. Keep the old release's choice when unset.
-            if (!string.IsNullOrWhiteSpace(folder)) env["LARP_CACHE_DIR"] = folder;
+            // Current Larp-based builds use LARP_CACHE_DIR. Both builds must follow the same picker.
+            env["LARP_CACHE_DIR"] = env["VICTORY_CACHE_DIR"];
         }
         else if (id == ReVIctory && !string.IsNullOrWhiteSpace(folder))
             env["VICTORY_CACHE_DIR"] = folder;

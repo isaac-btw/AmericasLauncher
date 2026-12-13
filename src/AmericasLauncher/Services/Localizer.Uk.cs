@@ -1686,5 +1686,21 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| SHA
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub обмежує запити. Спробуйте пізніше або відкрийте сторінку автора.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Раннер не має окремої папки модів. Перевірте налаштування чи інструкції автора.
 Wait for the current operation or game to finish. ||| Дочекайтеся завершення поточної операції або гри.
+All runners ||| Усі ранери
+Cache ||| Кеш
+Source and builds ||| Вихідний код і збірки
+Shared cache ||| Спільний кеш
+Includes pipelines ||| Містить конвеєри
+Follows runner folder ||| У папці ранера
+Reset path ||| Скинути шлях
+Use this folder? No files will be moved or deleted. ||| Використовувати цю папку? Файли не буде переміщено чи видалено.
+Move these files and use the new folder? ||| Перемістити ці файли й використовувати нову папку?
+Choose a dedicated folder outside your game, saves and settings. ||| Виберіть окрему папку поза папками гри, збережень і налаштувань.
+The folder changed. Refresh Folders and try again. ||| Папка змінилася. Оновіть сторінку «Папки» та повторіть спробу.
+Choose an empty folder or the runner's source folder. ||| Виберіть порожню папку або папку з вихідним кодом ранера.
+Save and Mods ||| Збереження та моди
+Saves, cache and mods ||| Збереження, кеш і моди
+Darner saves and mods ||| Збереження та моди Darner
+Launch Options ||| Параметри запуску
 """;
 }
