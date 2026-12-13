@@ -77,21 +77,7 @@ public sealed class RunnerService
             ? CustomCacheRoot
             : Path.Combine(Paths.DataHome, "victory", "cache");
 
-    public static long GetDirectorySize(string path)
-    {
-        if (!Directory.Exists(path)) return 0;
-        long total = 0;
-        try
-        {
-            foreach (var file in Directory.EnumerateFiles(path, "*", new EnumerationOptions { RecurseSubdirectories = true,
-                         AttributesToSkip = FileAttributes.ReparsePoint }))
-            {
-                try { total += new FileInfo(file).Length; } catch { /* ignore locked/inaccessible files */ }
-            }
-        }
-        catch { /* ignore */ }
-        return total;
-    }
+    public static long GetDirectorySize(string path) => new StorageScan().Measure(path) ?? 0;
 
     public static string FormatBytes(long bytes)
     {

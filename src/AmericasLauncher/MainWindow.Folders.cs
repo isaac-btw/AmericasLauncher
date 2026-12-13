@@ -121,7 +121,7 @@ public partial class MainWindow
         }
         FolderRunnerFilter.SelectedValue = selected ?? "";
         if (FolderRunnerFilter.SelectedIndex < 0) FolderRunnerFilter.SelectedIndex = 0;
-        if (StorageExpander.IsExpanded) _ = RefreshStorageAsync();
+        if (StorageExpander.IsExpanded && FoldersView.Visibility == Visibility.Visible) _ = ScanStorageAsync(locations);
     }
 
 

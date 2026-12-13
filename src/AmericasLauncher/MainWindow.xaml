@@ -2980,7 +2980,8 @@
                             <StackPanel x:Name="FoldersPanel"/>
                         </Border>
                         <Border Style="{StaticResource FolderListCard}" Margin="0,16,0,0" Padding="12">
-                            <Expander x:Name="StorageExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False" Expanded="Storage_Expanded">
+                            <Expander x:Name="StorageExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False"
+                                      Expanded="Storage_Expanded" Collapsed="Storage_Collapsed" Unloaded="Storage_Collapsed">
                                 <Expander.Header>
                                     <DockPanel>
                                         <Border DockPanel.Dock="Left" Style="{StaticResource SettingsIconTile}"><TextBlock Text="&#xEDA2;" Style="{StaticResource SettingsIconGlyph}"/></Border>
@@ -3002,6 +3003,9 @@
                                                 Content="Refresh Sizes"
                                                 Padding="12,8"
                                                 Click="RefreshStorage_Click"/>
+                                        <TextBlock x:Name="RunnerStorageLoadingText" Text="Loading..." Visibility="Collapsed"
+                                                   FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}"
+                                                   VerticalAlignment="Center" Margin="12,0,0,0"/>
                                     </WrapPanel>
                                     <ItemsControl x:Name="CacheStorageList" ItemTemplate="{StaticResource StorageItemTemplate}" Margin="0,0,0,12"/>
                                     <!-- Installed Runners List -->
@@ -3010,7 +3014,6 @@
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource Text.BodyMuted}"
                                                Margin="0,0,0,0"/>
-                                    <TextBlock x:Name="RunnerStorageLoadingText" Text="Loading..." FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}" Margin="0,0,0,8"/>
                                     <ItemsControl x:Name="RunnerStorageList" ItemTemplate="{StaticResource StorageItemTemplate}"/>
                                 </StackPanel>
                             </Expander>

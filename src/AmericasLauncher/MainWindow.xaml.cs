@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Collections.Concurrent;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -1380,6 +1381,7 @@ public partial class MainWindow : Window
         if (RuntimeNavButton.IsChecked == true) _ = RefreshRuntimePageAsync();
         FoldersView.Visibility = FoldersNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (FoldersNavButton.IsChecked == true) RefreshFoldersPage();
+        else _storageScan?.Cancel();
         if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
         if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
         LaunchView.Visibility = LaunchNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -1725,15 +1727,38 @@ public partial class MainWindow : Window
         LaunchOptionsStatusText.Foreground = color;
     }
 
-    private sealed record RunnerStorageItem(RunnerProfile? Profile, string Name, string SizeText, bool CanDelete, string Location = "")
+    private sealed class RunnerStorageItem(RunnerProfile? profile, string name, string location, bool removable,
+        bool cache = false) : INotifyPropertyChanged
     {
-        public bool Cache { get; init; }
+        public RunnerProfile? Profile { get; } = profile;
+        public string Name { get; } = name;
+        public string Location { get; } = location;
+        public bool Cache { get; } = cache;
+        public string SizeText { get; private set; } = "…";
+        public bool CanDelete { get; private set; }
         public string ActionText => Localizer.T(Cache ? "Delete Cache" : "Delete");
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public long? Measure(StorageScan scan)
+        {
+            // A retained CNF data or mods directory alone is not an installation.
+            if (!Cache && Profile == null && !CnfFilesPresentIn(Location)) return null;
+            return scan.Measure(Location);
+        }
+
+        public void SetSize(long? bytes)
+        {
+            SizeText = bytes.HasValue || Cache ? RunnerService.FormatBytes(bytes ?? 0) : Localizer.T("Not installed");
+            CanDelete = removable && bytes.HasValue;
+            PropertyChanged?.Invoke(this, new(nameof(SizeText)));
+            PropertyChanged?.Invoke(this, new(nameof(CanDelete)));
+        }
     }
 
-    private int _storageRefresh;
+    private CancellationTokenSource? _storageScan;
     private async void RefreshStorage_Click(object sender, RoutedEventArgs e) => await RefreshStorageAsync();
     private async void Storage_Expanded(object sender, RoutedEventArgs e) => await RefreshStorageAsync();
+    private void Storage_Collapsed(object sender, RoutedEventArgs e) => _storageScan?.Cancel();
 
     private string CacheTitle(Location location)
     {
@@ -1749,74 +1774,73 @@ public partial class MainWindow : Window
         return title + " · " + Localizer.T(location.Label);
     }
 
-    private async Task RefreshStorageAsync()
+    private Task RefreshStorageAsync() => ScanStorageAsync(Locations());
+
+    private async Task ScanStorageAsync(List<Location> locations)
     {
-        var request = ++_storageRefresh;
-        RunnerStorageLoadingText.Visibility = Visibility.Visible;
-        CacheStorageList.ItemsSource = null;
-        RunnerStorageList.ItemsSource = null;
-        var locations = Locations();
-        var caches = locations.Where(l => l.IsCache && Path.IsPathFullyQualified(l.Folder))
-            .DistinctBy(l => l.Folder, StringComparer.OrdinalIgnoreCase)
-            .Select(l => (Choice: l, Title: CacheTitle(l))).ToList();
-        var sources = SourceProfiles.Where(p => !p.IsCustom || !string.IsNullOrWhiteSpace(p.GitUrl)).ToList();
-        var cnf = Enum.GetValues<CnfRunner>().Select(r => (Name: CnfDisplayName(r), Folder: CnfFolderFor(r))).ToList();
-        var (cacheItems, items) = await Task.Run(() =>
+        _storageScan?.Cancel();
+        using var request = new CancellationTokenSource();
+        _storageScan = request;
+        try
         {
-            var cacheItems = caches.Select(item =>
+            // Snapshot the paths and permissions on the UI thread. Keep the visible order
+            // stable and show every row immediately, with removal disabled until measured.
+            var caches = locations.Where(l => l.IsCache && Path.IsPathFullyQualified(l.Folder))
+                .DistinctBy(l => l.Folder, StringComparer.OrdinalIgnoreCase)
+                .Select(c =>
+                {
+                    var removable = c.Kind == FolderKind.SharedCache || (c.Kind == FolderKind.Cache && !c.Protected
+                        && c.Group is not (RunnerCache.MiniXs or RunnerCache.ReVIctory)
+                        && c.Group != CnfRunner.Gimzzy.ToString());
+                    return new RunnerStorageItem(null, CacheTitle(c), c.Folder, removable, cache: true);
+                }).ToList();
+            var sources = SourceProfiles.Where(p => !p.IsCustom || !string.IsNullOrWhiteSpace(p.GitUrl)).ToList();
+            var runners = sources.Where(p => !p.IsCustom).Select(StorageItemFor).ToList();
+            runners.AddRange(Enum.GetValues<CnfRunner>().Select(r => CnfStorageItem(CnfDisplayName(r), CnfFolderFor(r))));
+            runners.AddRange(sources.Where(p => p.IsCustom).Select(StorageItemFor));
+            RunnerStorageLoadingText.Visibility = Visibility.Visible;
+            CacheStorageList.ItemsSource = caches;
+            RunnerStorageList.ItemsSource = runners;
+
+            var scan = new StorageScan(request.Token);
+            foreach (var item in caches.Concat(runners).OrderByDescending(i => i.Location.Length))
             {
-                var c = item.Choice;
-                var exists = Directory.Exists(c.Folder);
-                // A custom directory can contain unrelated files. Keep it visible, never add a new
-                // recursive delete action just because someone chose it in the folder picker.
-                var removable = c.Kind == FolderKind.SharedCache || (c.Kind == FolderKind.Cache && !c.Protected
-                    && c.Group is not (RunnerCache.MiniXs or RunnerCache.ReVIctory)
-                    && c.Group != CnfRunner.Gimzzy.ToString());
-                return new RunnerStorageItem(null, item.Title, RunnerService.FormatBytes(RunnerService.GetDirectorySize(c.Folder)),
-                    exists && removable, c.Folder) { Cache = true };
-            }).ToList();
-            var items = sources.Where(p => !p.IsCustom).Select(StorageItemFor).ToList();
-            items.AddRange(cnf.Select(c => CnfStorageItem(c.Name, c.Folder)));
-            items.AddRange(sources.Where(p => p.IsCustom).Select(StorageItemFor));
-            return (cacheItems, items);
-        });
-        if (request != _storageRefresh) return;
-        CacheStorageList.ItemsSource = cacheItems;
-        RunnerStorageList.ItemsSource = items;
-        RunnerStorageLoadingText.Visibility = Visibility.Collapsed;
+                var bytes = await Task.Run(() => item.Measure(scan), request.Token);
+                if (request.IsCancellationRequested) return;
+                item.SetSize(bytes);
+            }
+        }
+        catch (OperationCanceledException) when (request.IsCancellationRequested) { }
+        finally
+        {
+            if (ReferenceEquals(request, _storageScan))
+            {
+                _storageScan = null;
+                RunnerStorageLoadingText.Visibility = Visibility.Collapsed;
+            }
+        }
     }
 
     private async void StorageItem_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not System.Windows.Controls.Button { Tag: RunnerStorageItem item } || !item.CanDelete) return;
-        if (!item.Cache) { DeleteRunner_Click(sender, e); return; }
         // Do not act on a retired row while a new measurement is outstanding.
-        if (!CacheStorageList.Items.Cast<RunnerStorageItem>().Any(i => ReferenceEquals(i, item))
-            || !Locations().Any(l => l.IsCache && SameFolder(l.Folder, item.Location) && CacheTitle(l) == item.Name))
+        var list = item.Cache ? CacheStorageList : RunnerStorageList;
+        if (!list.Items.Contains(item)
+            || (item.Cache && !Locations().Any(l => l.IsCache && SameFolder(l.Folder, item.Location) && CacheTitle(l) == item.Name)))
         {
             await RefreshStorageAsync();
             return;
         }
-        await DeleteCacheAsync(item.Location, item.Name);
+        if (item.Cache) await DeleteCacheAsync(item.Location, item.Name);
+        else DeleteRunner_Click(sender, e);
     }
 
-    private static RunnerStorageItem StorageItemFor(RunnerProfile p)
-    {
-        var dir = RunnerService.SourceDir(p);
-        var exists = Directory.Exists(dir);
-        return new RunnerStorageItem(p, p.Name, exists ? RunnerService.FormatBytes(RunnerService.GetDirectorySize(dir)) : "Not installed",
-            exists && !RunnerService.SourceFolders.ContainsKey(p.Id), dir);
-    }
+    private static RunnerStorageItem StorageItemFor(RunnerProfile p) =>
+        new(p, p.Name, RunnerService.SourceDir(p), !RunnerService.SourceFolders.ContainsKey(p.Id));
 
     /// <summary>One CNF runner's row in Installed Runners: its own folder, deletable when it exists.</summary>
-    private static RunnerStorageItem CnfStorageItem(string name, string folder)
-    {
-        // A retained data or mods directory by itself is not an installed runner.
-        var exists = CnfFilesPresentIn(folder);
-        return new RunnerStorageItem(null, name,
-            exists ? RunnerService.FormatBytes(RunnerService.GetDirectorySize(folder)) : "Not installed",
-            exists, folder);
-    }
+    private static RunnerStorageItem CnfStorageItem(string name, string folder) => new(null, name, folder, true);
 
 
     private async void DeleteRunner_Click(object sender, RoutedEventArgs e)
