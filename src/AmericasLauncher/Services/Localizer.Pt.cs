@@ -1449,6 +1449,7 @@ Wait for the current operation or game to finish. ||| Aguarde o fim da operaçã
 All runners ||| Todos os runners
 Runner folder ||| Pasta do runner
 Folder unavailable ||| Pasta indisponível
+Linked folder ||| Pasta vinculada
 Cache ||| Cache
 Source and builds ||| Código-fonte e compilações
 Shared cache ||| Cache compartilhado

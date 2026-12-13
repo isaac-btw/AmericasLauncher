@@ -4,7 +4,7 @@ using System.IO.Enumeration;
 
 namespace AmericasLauncher.Services;
 
-internal enum FolderState { Missing, Available, Unavailable }
+internal enum FolderState { Missing, Available, Unavailable, Linked }
 internal readonly record struct StorageSize(FolderState State, long Bytes = 0);
 
 /// <summary>One refresh, measured child folders first. A runner can contain its cache,
@@ -17,17 +17,14 @@ internal sealed class StorageScan(CancellationToken cancellationToken = default)
         ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or System.Security.SecurityException;
 
     // Directory.Exists returns false for both a missing path and a failed access check.
-    // Reading attributes alone also succeeds when Windows denies permission to list files.
-    internal static FolderState CheckFolder(string folder, bool checkListing = true)
+    private static FolderState RootState(string folder)
     {
         if (string.IsNullOrWhiteSpace(folder)) return FolderState.Missing;
         try
         {
             var attributes = File.GetAttributes(folder);
-            if ((attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != FileAttributes.Directory)
-                return FolderState.Unavailable;
-            if (checkListing) _ = Directory.EnumerateFileSystemEntries(folder).Any();
-            return FolderState.Available;
+            if ((attributes & FileAttributes.Directory) == 0) return FolderState.Unavailable;
+            return (attributes & FileAttributes.ReparsePoint) != 0 ? FolderState.Linked : FolderState.Available;
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
@@ -37,10 +34,26 @@ internal sealed class StorageScan(CancellationToken cancellationToken = default)
         catch (Exception ex) when (ReadError(ex)) { return FolderState.Unavailable; }
     }
 
-    internal StorageSize Measure(string folder)
+    // A working junction or symbolic link can be opened like any other runner folder.
+    // Reading attributes alone can succeed even when Windows denies directory listing.
+    internal static FolderState CheckFolder(string folder)
+    {
+        var state = RootState(folder);
+        if (state is not (FolderState.Available or FolderState.Linked)) return state;
+        try
+        {
+            _ = Directory.EnumerateFileSystemEntries(folder).Any();
+            return FolderState.Available;
+        }
+        catch (Exception ex) when (ReadError(ex)) { return FolderState.Unavailable; }
+    }
+
+    internal StorageSize Measure(string folder, Func<string, FolderState>? checkInstallation = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var state = CheckFolder(folder, checkListing: false);
+        // Never read installation markers or measure a linked root on behalf of cleanup.
+        var state = RootState(folder);
+        if (state == FolderState.Available && checkInstallation != null) state = checkInstallation(folder);
         if (state != FolderState.Available) return new(state);
         try
         {

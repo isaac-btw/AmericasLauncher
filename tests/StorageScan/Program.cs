@@ -82,7 +82,9 @@ try
     }
     if (Directory.Exists(link))
     {
-        Check(new StorageScan().Measure(link).State == FolderState.Unavailable, "Followed a linked root or showed it as missing");
+        Check(StorageScan.CheckFolder(link) == FolderState.Available, "A readable linked folder cannot be opened");
+        var size = new StorageScan().Measure(link, _ => throw new Exception("Inspected a linked runner for cleanup"));
+        Check(size.State == FolderState.Linked, "Followed a linked root or showed it as missing");
         Check(new StorageScan().Measure(runner.FullName) == Measured(290), "Followed a linked subdirectory");
         Console.WriteLine("Linked roots and nested links skipped.");
     }

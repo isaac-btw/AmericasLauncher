@@ -1451,6 +1451,7 @@ Wait for the current operation or game to finish. ||| Дождитесь зав�
 All runners ||| Все раннеры
 Runner folder ||| Папка раннера
 Folder unavailable ||| Папка недоступна
+Linked folder ||| Ссылка на папку
 Cache ||| Кэш
 Source and builds ||| Исходный код и сборки
 Shared cache ||| Общий кэш

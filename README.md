@@ -236,6 +236,7 @@ Open **Folders** in the sidebar or go to **Settings → Runners & Storage → Fo
 - VIctory-bogdy uses its `PLAY_AMD.ps1` launch script. The cache is selectable when the installed script accepts `-CacheDirectory`. On the current engine the default is `%LOCALAPPDATA%\VIctoryBogdy\bogdy-cache`.
 - **Storage & Cache** shows the folders immediately and fills in their sizes as it scans. A runner's total includes any cache and pipeline folders inside it. Use **Refresh Sizes** to scan again. Review the listed paths before deleting files.
 - **Folder unavailable** means the launcher could not read the folder or finish checking its contents. Check the drive and folder permissions, then refresh. Storage keeps deletion disabled until it can measure the entire folder.
+- **Linked folder** in Storage means the folder is a junction or symbolic link. You can still open a readable link and use the runner. The launcher skips its size and blocks moving or deleting it through Folders.
 
 ### Save and Mods
 

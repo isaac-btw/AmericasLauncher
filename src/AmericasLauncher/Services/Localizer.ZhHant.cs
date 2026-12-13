@@ -1447,6 +1447,7 @@ Wait for the current operation or game to finish. ||| 請等待目前的操作�
 All runners ||| 所有執行器
 Runner folder ||| 執行器資料夾
 Folder unavailable ||| 資料夾無法使用
+Linked folder ||| 連結資料夾
 Cache ||| 快取
 Source and builds ||| 原始碼和建置檔案
 Shared cache ||| 共用快取

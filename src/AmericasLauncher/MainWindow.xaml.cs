@@ -1739,22 +1739,16 @@ public partial class MainWindow : Window
         public string ActionText => Localizer.T(Cache ? "Delete Cache" : "Delete");
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        public StorageSize Measure(StorageScan scan)
-        {
-            // A retained CNF data or mods directory alone is not an installation.
-            if (!Cache && Profile == null)
-            {
-                var state = CnfFolderState(Location);
-                if (state != FolderState.Available) return new(state);
-            }
-            return scan.Measure(Location);
-        }
+        // A retained CNF data or mods directory alone is not an installation.
+        public StorageSize Measure(StorageScan scan) =>
+            scan.Measure(Location, !Cache && Profile == null ? CnfFolderState : null);
 
         public void SetSize(StorageSize size)
         {
             SizeText = size.State switch
             {
                 FolderState.Unavailable => Localizer.T("Folder unavailable"),
+                FolderState.Linked => Localizer.T("Linked folder"),
                 FolderState.Missing when !Cache => Localizer.T("Not installed"),
                 _ => RunnerService.FormatBytes(size.Bytes)
             };

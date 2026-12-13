@@ -1451,6 +1451,7 @@ Wait for the current operation or game to finish. ||| Attendi la fine dell’ope
 All runners ||| Tutti i runner
 Runner folder ||| Cartella del runner
 Folder unavailable ||| Cartella non disponibile
+Linked folder ||| Cartella collegata
 Cache ||| Cache
 Source and builds ||| Codice sorgente e build
 Shared cache ||| Cache condivisa

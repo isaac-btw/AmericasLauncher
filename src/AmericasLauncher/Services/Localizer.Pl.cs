@@ -1451,6 +1451,7 @@ Wait for the current operation or game to finish. ||| Poczekaj na zakończenie o
 All runners ||| Wszystkie runnery
 Runner folder ||| Folder runnera
 Folder unavailable ||| Folder niedostępny
+Linked folder ||| Folder połączony
 Cache ||| Pamięć podręczna
 Source and builds ||| Kod źródłowy i kompilacje
 Shared cache ||| Wspólna pamięć podręczna

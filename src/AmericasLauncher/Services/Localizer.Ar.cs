@@ -1688,6 +1688,7 @@ Wait for the current operation or game to finish. ||| انتظر انتهاء ا
 All runners ||| كل المشغّلات
 Runner folder ||| مجلد المشغّل
 Folder unavailable ||| المجلد غير متاح
+Linked folder ||| مجلد مرتبط
 Cache ||| الكاش
 Source and builds ||| الكود المصدري والإصدارات المبنية
 Shared cache ||| كاش مشترك

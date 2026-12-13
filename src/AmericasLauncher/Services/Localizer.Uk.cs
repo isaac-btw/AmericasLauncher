@@ -1689,6 +1689,7 @@ Wait for the current operation or game to finish. ||| Дочекайтеся з�
 All runners ||| Усі ранери
 Runner folder ||| Папка ранера
 Folder unavailable ||| Папка недоступна
+Linked folder ||| Посилання на папку
 Cache ||| Кеш
 Source and builds ||| Вихідний код і збірки
 Shared cache ||| Спільний кеш

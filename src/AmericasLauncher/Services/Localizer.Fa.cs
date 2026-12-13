@@ -1457,6 +1457,7 @@ Wait for the current operation or game to finish. ||| تا پایان عملیا
 All runners ||| همهٔ اجراکننده‌ها
 Runner folder ||| پوشهٔ اجراکننده
 Folder unavailable ||| پوشه در دسترس نیست
+Linked folder ||| پوشهٔ پیوندشده
 Cache ||| کش
 Source and builds ||| کد منبع و بیلدها
 Shared cache ||| کش مشترک

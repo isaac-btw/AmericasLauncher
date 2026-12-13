@@ -1447,6 +1447,7 @@ Wait for the current operation or game to finish. ||| Espera que acabi l’opera
 All runners ||| Tots els executors
 Runner folder ||| Carpeta de l’executor
 Folder unavailable ||| Carpeta no disponible
+Linked folder ||| Carpeta enllaçada
 Cache ||| Memòria cau
 Source and builds ||| Codi font i compilacions
 Shared cache ||| Memòria cau compartida

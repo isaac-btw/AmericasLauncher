@@ -1451,6 +1451,7 @@ Wait for the current operation or game to finish. ||| Attendez la fin de l’op�
 All runners ||| Tous les runners
 Runner folder ||| Dossier du runner
 Folder unavailable ||| Dossier indisponible
+Linked folder ||| Dossier lié
 Cache ||| Cache
 Source and builds ||| Code source et compilations
 Shared cache ||| Cache partagé

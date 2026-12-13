@@ -1367,6 +1367,7 @@ Wait for the current operation or game to finish. ||| Warte, bis der aktuelle Vo
 All runners ||| Alle Runner
 Runner folder ||| Runner-Ordner
 Folder unavailable ||| Ordner nicht verfügbar
+Linked folder ||| Verknüpfter Ordner
 Cache ||| Cache
 Source and builds ||| Quellcode und Builds
 Shared cache ||| Gemeinsamer Cache

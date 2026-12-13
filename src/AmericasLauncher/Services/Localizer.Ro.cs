@@ -1689,6 +1689,7 @@ Wait for the current operation or game to finish. ||| Așteaptă încheierea ope
 All runners ||| Toate runnerele
 Runner folder ||| Folderul runnerului
 Folder unavailable ||| Folder indisponibil
+Linked folder ||| Folder legat
 Cache ||| Cache
 Source and builds ||| Cod sursă și compilări
 Shared cache ||| Cache comun

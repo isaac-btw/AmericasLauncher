@@ -1451,6 +1451,7 @@ Wait for the current operation or game to finish. ||| Espera a que termine la op
 All runners ||| Todos los runners
 Runner folder ||| Carpeta del runner
 Folder unavailable ||| Carpeta no disponible
+Linked folder ||| Carpeta vinculada
 Cache ||| Caché
 Source and builds ||| Código fuente y compilaciones
 Shared cache ||| Caché compartida

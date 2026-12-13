@@ -1367,6 +1367,7 @@ Wait for the current operation or game to finish. ||| Wacht tot de bewerking of 
 All runners ||| Alle runners
 Runner folder ||| Runnermap
 Folder unavailable ||| Map niet beschikbaar
+Linked folder ||| Gekoppelde map
 Cache ||| Cache
 Source and builds ||| Broncode en builds
 Shared cache ||| Gedeelde cache

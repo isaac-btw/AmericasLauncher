@@ -1442,6 +1442,7 @@ Wait for the current operation or game to finish. ||| รอให้การ�
 All runners ||| Runner ทั้งหมด
 Runner folder ||| โฟลเดอร์ Runner
 Folder unavailable ||| ไม่สามารถเข้าถึงโฟลเดอร์ได้
+Linked folder ||| โฟลเดอร์ที่เชื่อมโยง
 Cache ||| แคช
 Source and builds ||| ซอร์สโค้ดและบิลด์
 Shared cache ||| แคชที่ใช้ร่วมกัน
