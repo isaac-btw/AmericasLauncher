@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -12,100 +11,120 @@ using Microsoft.Win32;
 
 namespace AmericasLauncher;
 
-// Folders page: one section per runner with the folder it uses, Add local folder and Move folder.
-// Adding a folder makes it the place updates and saves use from then on.
 public partial class MainWindow
 {
-    private void RefreshFoldersPage()
+    private void ManageFolders_Click(object sender, RoutedEventArgs e)
     {
-        if (FoldersPanel == null) return;
-        FoldersPanel.Children.Clear();
+        FoldersNavButton.IsChecked = true;
+        FolderRunnerFilter.SelectedIndex = 0;
+        FoldersView.ScrollToTop();
+    }
 
-        var cnfRunners = new[]
-        {
-            (CnfRunner.Original, "Original CNF"),
-            (CnfRunner.Community, "Larpcity (Community)"),
-            (CnfRunner.Amd, "Larp-AMD"),
-            (CnfRunner.Gimzzy, "Gimzzy"),
-        };
-        foreach (var (runner, title) in cnfRunners)
-        {
-            var r = runner;
-            var folder = CnfFolderOf(r);
-            if (r == CnfRunner.Gimzzy)
-            {
-                // Gimzzy reads from its fixed AppData directory. A move would leave the build behind.
-                AddFolderSection(title, folder, CnfBuildInfo(folder), null, null, addEnabled: false);
-                continue;
-            }
-            AddFolderSection(title, folder, CnfBuildInfo(folder),
-                () => { if (!CanChangeCnfFolder()) return; ShowCnfRunner(r); CnfCheckFolder_Click(this, new RoutedEventArgs()); Refresh(); },
-                () => { if (!CanChangeCnfFolder()) return; ShowCnfRunner(r); CnfMoveFolder_Click(this, new RoutedEventArgs()); Refresh(); },
-                reset: folder.Equals(CnfDefaultFolderOf(r), StringComparison.OrdinalIgnoreCase) ? null : () => ResetCnfFolder(r));
-        }
-
-        // Darner has two folders, each with its own section, so every button works on the folder its section shows.
-        // darner.exe is in the game folder: Add local folder and Move folder are about that one.
-        AddFolderSection("Darner", _config.NvidiaFolder, null,
-            () => { NvidiaChangeFolder_Click(this, new RoutedEventArgs()); Refresh(); },
-            () => MoveRunnerExe(_config.NvidiaFolder, "darner.exe", f => _config.NvidiaFolder = f));
-        // Moving the data in Darner's F1 menu does not move its mods directory.
-        var data = DarnerDataHome();
-        var modsHome = VictoryHome();
-        if (string.Equals(data, Path.Combine(modsHome, "data"), StringComparison.OrdinalIgnoreCase))
-            AddFolderSection("Darner saves and mods", modsHome, null, null, null, addEnabled: false);
-        else
-        {
-            AddFolderSection("Darner · " + Localizer.T("Save"), data ?? "", null, null, null, addEnabled: false);
-            AddFolderSection("Darner · " + Localizer.T("Mods"), Path.Combine(modsHome, "mods"), null, null, null, addEnabled: false);
-        }
-
-        // This location belongs to the player. Installing or removing the source does not move their saves.
-        AddFolderSection("Vodka", RunnerService.VodkaRootDirectory, "Saves, cache and mods", AddVodkaFolder, MoveVodkaFolder,
-            reset: string.IsNullOrWhiteSpace(RunnerService.VodkaRoot) ? null : ResetVodkaFolder, moveWhenMissing: true);
-
-        // MiniXS: its folder (MiniXS.exe, runtimes, logs and saves). Move folder moves it and Install then uses the new place.
-        AddFolderSection("MiniXS", MiniXsService.Dir, null, null, MoveMiniXsFolder, addEnabled: false);
-
-        AddFolderSection("FoxHound", FoxHoundRoot, null,
-            () =>
-            {
-                if (_foxBusy) return;
-                var picked = PickFolder("Choose the folder for FoxHound", FoxHoundRoot);
-                if (picked == null || _foxBusy) return;
-                FoxHoundFolderOverride = picked;
-                _config.FoxHoundFolder = picked;
-                _configService.Save(_config);
-                UpdateFoxHoundState();
-                Refresh();
-            },
-            MoveFoxHoundFolder);
-
-        AddFolderSection("ReVIctory", _config.ReVIctoryFolder, null,
-            () =>
-            {
-                var picked = PickFolder("Choose the folder with your game files and victory.exe", _config.ReVIctoryFolder);
-                if (picked == null) return;
-                _config.ReVIctoryFolder = picked;
-                _configService.Save(_config);
-                UpdateReVIctoryState();
-                Refresh();
-            },
-            () => MoveRunnerExe(_config.ReVIctoryFolder, "victory.exe", f => _config.ReVIctoryFolder = f));
-
-        void Refresh() => Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(RefreshFoldersPage));
+    private void ShowStorage_Click(object sender, RoutedEventArgs e)
+    {
+        StorageExpander.IsExpanded = true;
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => StorageExpander.BringIntoView(new Rect(0, 0, 1, 160)));
     }
 
     private void FoldersRefresh_Click(object sender, RoutedEventArgs e) => RefreshFoldersPage();
 
-    /// <summary>The folder a CNF runner uses: its override, or its default folder.</summary>
-    private static string CnfFolderOf(CnfRunner runner) => runner switch
+    private void FolderRunnerFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        CnfRunner.Community => CnfCommunityFolder,
-        CnfRunner.Amd => CnfAmdFolder,
-        CnfRunner.Gimzzy => CnfGimzzyFolder,
-        _ => string.IsNullOrWhiteSpace(CnfFolderOverride) ? CnfDefaultFolder : CnfFolderOverride,
-    };
+        if (FoldersPanel == null) return;
+        var group = FolderRunnerFilter.SelectedValue as string;
+        foreach (FrameworkElement row in FoldersPanel.Children)
+            row.Visibility = string.IsNullOrEmpty(group) || group == row.Tag as string ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void RefreshFoldersPage()
+    {
+        if (FoldersPanel == null) return;
+        var selected = FolderRunnerFilter.SelectedValue as string;
+        FolderRunnerFilter.Items.Clear();
+        DefaultFoldersPanel.Children.Clear();
+        FoldersPanel.Children.Clear();
+        var locations = Locations();
+        void Group(string id, string title) =>
+            FolderRunnerFilter.Items.Add(new ComboBoxItem { Tag = id, Content = Localizer.T(title) });
+
+        void PathsFor(string group)
+        {
+            foreach (var entry in locations.Where(c => c.Group == group))
+            {
+                var move = entry.Save != null && entry.AllowMove;
+                if (entry.Kind == FolderKind.Runners)
+                    move = SourceProfiles.Any(p => !RunnerService.SourceFolders.ContainsKey(p.Id) && Directory.Exists(RunnerService.SourceDir(p)));
+                AddFolderSection(group, entry.Kind == FolderKind.Source && group == "vodka" ? "Source and builds" : entry.Label,
+                    entry.Folder, entry.Kind == FolderKind.Source && group == "vodka" ? null : entry.Note,
+                    entry.Save == null ? null : () => ChangeLocation(entry, false, false),
+                    move ? () => ChangeLocation(entry, true, false) : null,
+                    entry.Save != null && entry.IsCustom ? () => ChangeLocation(entry, false, true) : null,
+                    browse: true, detail: group != "" && entry.IsCache);
+            }
+        }
+
+        Group("", "All runners");
+        PathsFor("");
+        foreach (var runner in new[] { CnfRunner.Community, CnfRunner.Original, CnfRunner.Amd, CnfRunner.Gimzzy })
+        {
+            var id = runner.ToString();
+            var title = CnfDisplayName(runner);
+            Group(id, title);
+            var folder = CnfFolderOf(runner);
+            var fixedFolder = runner == CnfRunner.Gimzzy;
+            AddFolderSection(id, title, folder, CnfBuildInfo(folder),
+                fixedFolder ? null : () => { ShowCnfRunner(runner); CnfCheckFolder_Click(this, new RoutedEventArgs()); },
+                fixedFolder ? null : () => { ShowCnfRunner(runner); CnfMoveFolder_Click(this, new RoutedEventArgs()); },
+                fixedFolder || SameFolder(folder, CnfDefaultFolderOf(runner)) ? null : () => ResetCnfFolder(runner),
+                moveWhenMissing: !fixedFolder);
+            PathsFor(id);
+        }
+
+        Group("vodka", "Vodka");
+        AddFolderSection("vodka", "Vodka", RunnerService.VodkaRootDirectory,
+            _config.RunnerCacheFolders.ContainsKey("vodka") ? "Save and Mods" : "Saves, cache and mods",
+            AddVodkaFolder, MoveVodkaFolder,
+            string.IsNullOrWhiteSpace(RunnerService.VodkaRoot) ? null : () => ConfirmVodkaFolder(RunnerService.DefaultVodkaRoot),
+            moveWhenMissing: true);
+        PathsFor("vodka");
+
+        Group(RunnerCache.Darner, "Darner");
+        AddReleaseFolder(RunnerCache.Darner, "Darner", _config.NvidiaFolder, "darner.exe");
+        PathsFor(RunnerCache.Darner);
+        var data = DarnerDataHome();
+        var modsHome = VictoryHome();
+        if (SameFolder(data, Path.Combine(modsHome, "data")))
+            AddFolderSection(RunnerCache.Darner, "Darner saves and mods", modsHome, null, null, null, detail: true);
+        else
+        {
+            AddFolderSection(RunnerCache.Darner, "Save", data ?? "", null, null, null, detail: true);
+            AddFolderSection(RunnerCache.Darner, "Mods", Path.Combine(modsHome, "mods"), null, null, null, detail: true);
+        }
+
+        Group(RunnerCache.MiniXs, "MiniXS");
+        AddFolderSection(RunnerCache.MiniXs, "MiniXS", MiniXsService.Dir, null,
+            () => SetMiniXsLocation(false), MoveMiniXsFolder,
+            string.IsNullOrWhiteSpace(MiniXsService.BaseFolder) ? null : () => SetMiniXsLocation(false, reset: true),
+            moveWhenMissing: true, browse: true);
+        PathsFor(RunnerCache.MiniXs);
+
+        Group("foxhound", "FoxHound");
+        AddFolderSection("foxhound", "FoxHound", FoxHoundRoot, null, () => SetFoxHoundLocation(false), MoveFoxHoundFolder,
+            string.IsNullOrWhiteSpace(FoxHoundFolderOverride) ? null : () => SetFoxHoundLocation(false, reset: true));
+        Group(RunnerCache.ReVIctory, "ReVIctory");
+        AddReleaseFolder(RunnerCache.ReVIctory, "ReVIctory", _config.ReVIctoryFolder, "victory.exe");
+        PathsFor(RunnerCache.ReVIctory);
+        foreach (var source in locations.Where(l => l.Kind == FolderKind.Source && l.Group != "vodka"))
+        {
+            Group(source.Group, source.Label);
+            PathsFor(source.Group);
+        }
+        FolderRunnerFilter.SelectedValue = selected ?? "";
+        if (FolderRunnerFilter.SelectedIndex < 0) FolderRunnerFilter.SelectedIndex = 0;
+        if (StorageExpander.IsExpanded) _ = RefreshStorageAsync();
+    }
+
+    private static string CnfFolderOf(CnfRunner runner) => CnfFolderFor(runner);
 
     /// <summary>True when the game files of a CNF runner are in the folder (the same check as Installed).</summary>
     private static bool CnfRunnerInstalled(string folder) => CnfFilesPresentIn(folder);
@@ -121,84 +140,77 @@ public partial class MainWindow
         return "Build: " + (m.Success ? m.Value : "unknown");
     }
 
-    private void AddFolderSection(string title, string folder, string? info, Action? add, Action? move, bool addEnabled = true,
-        Action? reset = null, bool moveWhenMissing = false)
+    private void AddFolderSection(string group, string title, string folder, string? info,
+        Action? add, Action? move, Action? reset = null, bool moveWhenMissing = false, bool browse = false, bool detail = false)
     {
-        var exists = !string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder);
-
-        // Left: a status dot, the runner and its build, then the folder path (mono, selectable) or "Folder not found".
-        var head = new StackPanel { Orientation = Orientation.Horizontal };
-        head.Children.Add(new TextBlock { Text = title, Style = (Style)FindResource("FolderRowTitle"), FontSize = 14 });
-        if (!string.IsNullOrEmpty(info))
-            head.Children.Add(new Border
-            {
-                Background = ThemeBrushes.Get("Surface.Elevated"),
-                CornerRadius = new CornerRadius(6),
-                Padding = new Thickness(7, 1, 7, 2),
-                Margin = new Thickness(10, 0, 0, 0),
-                VerticalAlignment = VerticalAlignment.Center,
-                Child = new TextBlock { Text = info, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = ThemeBrushes.Get("Text.Secondary") }
-            });
-
-        var card = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        var panel = group == "" ? DefaultFoldersPanel : FoldersPanel;
+        var exists = Directory.Exists(folder);
+        var card = new StackPanel();
+        var head = new WrapPanel();
+        head.Children.Add(new TextBlock { Text = Localizer.T(title), Style = (Style)FindResource("FolderRowTitle"),
+            TextWrapping = TextWrapping.Wrap, FontSize = detail ? 13 : 14, VerticalAlignment = VerticalAlignment.Center });
+        if (!string.IsNullOrWhiteSpace(info))
+            head.Children.Add(new TextBlock { Text = Localizer.T(info), FontSize = 12, Margin = new Thickness(12, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center, Foreground = Themed("Text.Secondary"), TextWrapping = TextWrapping.Wrap });
+        if (!exists && (!browse || reset != null))
+            head.Children.Add(new TextBlock { Text = Localizer.T("Folder not found"), FontSize = 12, Margin = new Thickness(12, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center, Foreground = Themed("Status.Attention") });
         card.Children.Add(head);
-        if (exists || reset != null)
-            card.Children.Add(new TextBox { Text = folder, FlowDirection = FlowDirection.LeftToRight, Style = (Style)FindResource("FolderPathBox"), Margin = new Thickness(0, 4, 0, 0) });
-        if (!exists)
-            card.Children.Add(new TextBlock { Text = "Folder not found", FontSize = 12, Foreground = ThemeBrushes.Get("Status.Attention"), Margin = new Thickness(0, 4, 0, 0) });
+        if (folder.Length > 0)
+            card.Children.Add(new TextBox { Text = folder, FlowDirection = FlowDirection.LeftToRight,
+                Style = (Style)FindResource("FolderPathBox"), Margin = new Thickness(0, 4, 0, 0) });
 
-        var dot = new System.Windows.Shapes.Ellipse
+        var actions = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right };
+        void ButtonFor(string text, string glyph, Action? action, bool enabled = true)
         {
-            Width = 8, Height = 8, Margin = new Thickness(0, 6, 14, 0), VerticalAlignment = VerticalAlignment.Top,
-            Fill = ThemeBrushes.Get(exists ? "Status.SuccessVivid" : "Status.Attention")
-        };
-
-        // Right: the three actions as flat icon + label buttons (the runner pages' dock buttons, without the dock).
-        Button DockButton(string text, string glyph, bool enabled, Action? onClick)
-        {
-            var b = new Button { Content = Localizer.T(text), Tag = glyph, Style = (Style)FindResource("DockButton"), IsEnabled = enabled };
-            b.Click += (_, _) => onClick?.Invoke();
-            return b;
-        }
-        if (reset != null)
-        {
-            var resetButton = DockButton("Reset path", "\uE777", true, reset);
-            resetButton.HorizontalAlignment = HorizontalAlignment.Left;
-            card.Children.Add(resetButton);
-        }
-        var actions = new StackPanel { Orientation = Orientation.Horizontal };
-        actions.Children.Add(DockButton("Add local folder", "\uE8F4", addEnabled, add));
-        actions.Children.Add(DockButton("Move folder", "\uE8DE", (exists || moveWhenMissing) && move != null, move));
-        actions.Children.Add(DockButton("Open folder", "\uE838", exists, () =>
-        {
-            // The folder may have been deleted since this page was drawn: check again, never start a missing path.
-            if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+            if (action == null) return;
+            var button = new Button { Content = Localizer.T(text), Tag = glyph, Style = (Style)FindResource("CompactDockButton"),
+                IsEnabled = enabled, FontSize = 12 };
+            button.Click += (_, _) =>
             {
-                LocBox.Show("The folder is gone. Start the runner once, then reopen this page.", title, MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-            try { Process.Start(new ProcessStartInfo { FileName = folder, UseShellExecute = true }); }
-            catch (Exception ex) { LocBox.Show("Could not open the folder: " + ex.Message, title, MessageBoxButton.OK, MessageBoxImage.Warning); }
-        }));
-        var buttons = new Border { Margin = new Thickness(24, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Child = actions };
+                try
+                {
+                    if (text == "Open folder" || CanChangeLocation()) action();
+                }
+                catch (Exception ex) { LocationError(ex.Message); }
+            };
+            actions.Children.Add(button);
+        }
+
+        ButtonFor(browse ? "Browse..." : "Add local folder", "\uE8F4", add);
+        ButtonFor("Move folder", "\uE8DE", move, exists || moveWhenMissing);
+        ButtonFor("Open folder", "\uE838", () =>
+        {
+            if (!Directory.Exists(folder)) throw new DirectoryNotFoundException(folder);
+            Process.Start(new ProcessStartInfo { FileName = folder, UseShellExecute = true });
+        }, exists);
+        ButtonFor("Reset path", "\uE777", reset);
 
         var row = new Grid();
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        Grid.SetColumn(card, 1);
-        Grid.SetColumn(buttons, 2);
-        row.Children.Add(dot);
+        row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Grid.SetColumn(actions, 1);
         row.Children.Add(card);
-        row.Children.Add(buttons);
-
-        // A hairline above every row but the first.
-        FoldersPanel.Children.Add(new Border
+        row.Children.Add(actions);
+        // Long translations flow below the path instead of squeezing it into a few letters.
+        void Fit()
         {
-            BorderBrush = ThemeBrushes.Get("Border.Divider"),
-            BorderThickness = new Thickness(0, FoldersPanel.Children.Count == 0 ? 0 : 1, 0, 0),
-            Padding = new Thickness(22, 16, 16, 16),
-            Child = row
+            var stack = row.ActualWidth < 300 + actions.Children.Cast<Button>().Sum(b => b.DesiredSize.Width);
+            Grid.SetColumnSpan(card, stack ? 2 : 1);
+            Grid.SetColumn(actions, stack ? 0 : 1);
+            Grid.SetColumnSpan(actions, stack ? 2 : 1);
+            Grid.SetRow(actions, stack ? 1 : 0);
+            actions.HorizontalAlignment = stack ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        }
+        row.SizeChanged += (_, _) => Fit();
+        actions.SizeChanged += (_, _) => Fit();
+        panel.Children.Add(new Border
+        {
+            Tag = group, BorderBrush = Themed("Border.Divider"),
+            BorderThickness = new Thickness(0, detail || panel.Children.Count == 0 ? 0 : 1, 0, 0),
+            Padding = new Thickness(detail ? 36 : 18, detail ? 2 : 14, 12, 12), Child = row
         });
     }
 
@@ -207,272 +219,142 @@ public partial class MainWindow
         var dlg = new OpenFolderDialog
         {
             Title = Localizer.T(title),
-            InitialDirectory = Directory.Exists(current) ? current : ""
+            InitialDirectory = GetFolderDialogInitialDirectory(current)
         };
         if (dlg.ShowDialog() != true || string.IsNullOrWhiteSpace(dlg.FolderName)) return null;
         return dlg.FolderName;
     }
 
-    /// <summary>Moves one runner exe (darner.exe, victory.exe) to a folder the user picks. Other game files stay where they are.</summary>
+    private void AddReleaseFolder(string id, string title, string folder, string exe)
+    {
+        var darner = id == RunnerCache.Darner;
+        void Assign(string target)
+        {
+            if (darner) _config.NvidiaFolder = target;
+            else _config.ReVIctoryFolder = target;
+        }
+        void Select(bool reset)
+        {
+            var target = reset ? "" : PickFolder("Choose the folder with your game files and exe",
+                string.IsNullOrEmpty(folder) ? _config.GameFolder : folder);
+            if (target == null || SameFolder(folder, target)) return;
+            var oldTag = darner ? _config.NvidiaTag : _config.ReVIctoryTag;
+            if (ApplyLocation(title, folder, target, [], () =>
+            {
+                SaveLocation(folder, target, path =>
+                {
+                    Assign(path);
+                    var tag = SameFolder(path, folder) ? oldTag : "";
+                    if (darner) _config.NvidiaTag = tag;
+                    else _config.ReVIctoryTag = tag;
+                });
+            })) SyncPageRunnerStates();
+        }
+        AddFolderSection(id, title, folder, exe, () => Select(false),
+            File.Exists(Path.Combine(folder, exe)) && folder.Length > 0 ? () => MoveRunnerExe(folder, exe, Assign) : null,
+            folder.Length > 0 ? () => Select(true) : null);
+    }
+
+    // These executables live alongside the game. A move must never move the game itself.
     private void MoveRunnerExe(string source, string exeName, Action<string> setFolder)
     {
-        if (string.IsNullOrWhiteSpace(source) || !Directory.Exists(source)) return;
+        if (!CanChangeLocation()) return;
         var target = PickFolder("Choose the new folder", source);
-        if (target == null || string.Equals(target.TrimEnd('\\'), source.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return;
+        if (target == null || SameFolder(source, target)) return;
         var from = Path.Combine(source, exeName);
         var to = Path.Combine(target, exeName);
-        try
-        {
-            if (File.Exists(from))
-            {
-                if (File.Exists(to))
-                {
-                    LocBox.Show($"{exeName} already exists in that folder. Remove it or pick another folder.", "Folders", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
-                File.Move(from, to);
-            }
-        }
-        catch (Exception ex)
-        {
-            LocBox.Show("Could not move the file: " + ex.Message, "Folders", MessageBoxButton.OK, MessageBoxImage.Error);
-            return;
-        }
-        setFolder(target);
-        _configService.Save(_config);
-        UpdateNvidiaState();
-        UpdateReVIctoryState();
-        RefreshFoldersPage();
+        if (!CanDeleteRunnerExe(from) || !CanDeleteRunnerExe(to)) return;
+        if (ApplyLocation(exeName, source, target, [new(from, to, true)], () => SaveLocation(source, target, setFolder)))
+            SyncPageRunnerStates();
     }
 
-    /// <summary>Vodka's pipeline / shader cache: the cache folder inside the Vodka folder.</summary>
-    private static string VodkaCacheDir() => Path.Combine(RunnerService.VodkaRootDirectory, "cache");
-
-    /// <summary>What the Vodka folder holds: the pipeline / shader cache, the data (saves) and the mods.</summary>
-    private static readonly string[] VodkaFolderParts = { "cache", "data", "mods" };
-
-    private bool _vodkaMoving;
-
-    private bool CanChangeVodkaFolder()
+    private void ValidateRunnerTarget(string source, string target)
     {
-        if (!_vodkaMoving && _launchCts == null && !Progress.IsIndeterminate && !_autoSaveBusy && !_wsBusy && !_mfgBusy) return true;
-        LocBox.Show("Wait for the current operation or game to finish before changing the folder.", "Folders",
-            MessageBoxButton.OK, MessageBoxImage.Information);
-        return false;
+        FolderMigration.Full(target);
+        if (FolderMigration.Overlap(source, target) || ProtectedStoragePath(target)
+            || Locations().Any(l => l.Kind != FolderKind.Runners && FolderMigration.Overlap(l.Folder, target))
+            || new[] { FoxHoundRoot, RunnerService.VodkaRootDirectory, CnfOriginalFolder, CnfCommunityFolder,
+                CnfAmdFolder, CnfGimzzyFolder, DarnerFolders.DefaultHome, ReVIctoryLocalFolder }
+                .Any(parent => FolderMigration.Overlap(parent, target)))
+            throw new IOException("Choose a dedicated folder outside your game, saves and settings.");
     }
+
+    private void MoveFoxHoundFolder() => SetFoxHoundLocation(true);
+
+    private void SetFoxHoundLocation(bool move, bool reset = false)
+    {
+        if (!CanChangeLocation()) return;
+        var source = FoxHoundRoot;
+        var standard = Path.Combine(Paths.Root, "foxhound");
+        var target = reset ? standard : PickFolder("Choose the folder for FoxHound", source);
+        if (target == null || SameFolder(target, source)) return;
+        if (!reset) ValidateRunnerTarget(source, target);
+        if (move && (ProtectedStoragePath(source) || !FoxHoundInstalled))
+            throw new IOException("Choose a dedicated folder outside your game, saves and settings.");
+        if (!reset && !move && Directory.EnumerateFileSystemEntries(target).Any() && !File.Exists(Path.Combine(target, "Foxhound.exe")))
+            throw new IOException("Choose an empty folder or the folder containing Foxhound.exe.");
+        var previous = _config.FoxHoundFolder;
+        var tag = _config.FoxHoundTag;
+        if (ApplyLocation("FoxHound", source, target, move ? [new(source, target)] : [], () =>
+        {
+            SaveLocation(previous, SameFolder(target, standard) ? "" : target, path =>
+            {
+                _config.FoxHoundFolder = path;
+                _config.FoxHoundTag = move || path == previous ? tag : "";
+            });
+            FoxHoundFolderOverride = _config.FoxHoundFolder;
+        })) UpdateFoxHoundState();
+    }
+
+    private bool _vodkaMoving => _changingLocation;
+    private static readonly string[] VodkaFolderParts = { "cache", "data", "mods" };
 
     private void AddVodkaFolder()
     {
-        if (!CanChangeVodkaFolder()) return;
         var folder = PickFolder("Choose the Vodka folder containing data, cache or mods", RunnerService.VodkaRootDirectory);
         if (folder == null) return;
         if (new DirectoryInfo(folder).Parent == null || !VodkaFolderParts.Any(part => Directory.Exists(Path.Combine(folder, part))))
         {
-            LocBox.Show("Choose the parent folder of Vodka's data, cache or mods folder.", "Folders",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
+            LocationError("Choose the parent folder of Vodka's data, cache or mods folder.");
             return;
         }
         ConfirmVodkaFolder(folder);
     }
 
-    private void ResetVodkaFolder() => ConfirmVodkaFolder(RunnerService.DefaultVodkaRoot);
+    private void ConfirmVodkaFolder(string folder) => ChangeVodkaFolder(folder, false);
 
-    private void ConfirmVodkaFolder(string folder)
+    private void MoveVodkaFolder()
     {
-        if (!CanChangeVodkaFolder()) return;
-        var current = RunnerService.VodkaRootDirectory;
-        if (LocBox.Show($"Use this folder for Vodka's saves, cache and mods?\n\n{folder}\n\n" +
-                $"The current folder will stay where it is. No files will be moved or deleted.\n\n{current}",
-                "Vodka", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes && CanChangeVodkaFolder())
-            SetVodkaFolder(folder);
+        if (!CanChangeLocation()) return;
+        var picked = PickFolder("Choose the new folder", RunnerService.VodkaRootDirectory);
+        if (picked != null) ChangeVodkaFolder(picked, true);
     }
 
-    private void SetVodkaFolder(string folder)
+    private void ChangeVodkaFolder(string folder, bool move)
     {
-        var path = Path.TrimEndingDirectorySeparator(folder);
-        _config.VodkaRoot = RunnerService.VodkaRoot = path.Equals(RunnerService.DefaultVodkaRoot, StringComparison.OrdinalIgnoreCase)
-            ? "" : path;
-        _configService.Save(_config);
+        var current = RunnerService.VodkaRootDirectory;
+        if (SameFolder(current, folder)) return;
+        var standard = SameFolder(folder, RunnerService.DefaultVodkaRoot);
+        if (!standard || move) ValidateRunnerTarget(current, folder);
+        var separate = _config.RunnerCacheFolders.ContainsKey("vodka")
+            || _launchStore.Get("vodka")?.Env.ContainsKey("LARP_CACHE_DIR") == true;
+        var parts = new List<FolderMigration.Part>();
+        if (move)
+        {
+            foreach (var part in VodkaFolderParts)
+            {
+                if (part == "cache" && separate) continue;
+                var source = Path.Combine(current, part);
+                if (Directory.Exists(source)) parts.Add(new(source, Path.Combine(folder, part)));
+            }
+        }
+        if (!ApplyLocation("Vodka", current, folder, parts, () =>
+        {
+            SaveLocation(_config.VodkaRoot, standard ? "" : folder, path => _config.VodkaRoot = path);
+            RunnerService.VodkaRoot = _config.VodkaRoot;
+        })) return;
         RefreshVodkaSavePage();
         RefreshModsPage();
         UpdateAutoSaveButtons();
-        RefreshFoldersPage();
-    }
-
-    /// <summary>
-    /// Moves the Vodka folder's cache, data (saves) and mods to a folder the user picks and makes that folder the
-    /// Vodka folder; Vodka then starts from there (LARP_CACHE_DIR / LARP_DATA_DIR). The new folder may be on another
-    /// drive. The Vodka folder changes only when every part has arrived: after a failure the parts that had already
-    /// moved are put back. Installed Vodka stays where it is.
-    /// </summary>
-    private async void MoveVodkaFolder()
-    {
-        if (!CanChangeVodkaFolder()) return;
-        // Full paths without a closing backslash, except a drive root: "D:\" stays, since "D:" would mean the
-        // current folder of drive D.
-        static string Clean(string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
-        string root, picked;
-        List<string> parts;
-        try
-        {
-            root = Clean(RunnerService.VodkaRootDirectory);
-            var chosen = PickFolder("Choose the new folder for Vodka's cache, saves and mods", root);
-            if (chosen == null) return;
-            picked = Clean(chosen);
-            if (string.Equals(picked, root, StringComparison.OrdinalIgnoreCase)) return;
-            if (picked.StartsWith(root.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase))
-            {
-                LocBox.Show("Pick a place outside the Vodka folder.", "Folders", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-            parts = VodkaFolderParts.Where(name => Directory.Exists(Path.Combine(root, name))).ToList();
-            // Nothing moves into a folder that already has files: a cache or saves of another install stay untouched.
-            var taken = parts.FirstOrDefault(name =>
-            {
-                var target = Path.Combine(picked, name);
-                return File.Exists(target) || (Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any());
-            });
-            if (taken != null)
-            {
-                LocBox.Show($"The {taken} folder in that location is not empty. Pick another folder.", "Folders", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-        {
-            LocBox.Show("Could not move the Vodka folder: " + ex.Message, "Folders", MessageBoxButton.OK, MessageBoxImage.Error);
-            return;
-        }
-
-        // Progress window: a percentage line and a bar that fills while the folders move (as for the CNF folder).
-        // It is modal and stays until the move has ended, so nothing else (a launch, closing the launcher) can
-        // start while the saves are half way.
-        var label = Txt(Localizer.T("Preparing the move..."), 13, "Text.Heading");
-        var bar = new ProgressBar { Minimum = 0, Maximum = 100, Height = 18, Margin = new Thickness(0, 4, 0, 0) };
-        var win = NewDialog(Localizer.T("Move Vodka folder"), 460, 150);
-        win.ResizeMode = ResizeMode.NoResize;
-        win.Content = DialogLayout(new UIElement[] { label, bar });
-        var template = Localizer.T("Moving Vodka: {0}% ({1} of {2})");
-        IProgress<(long Done, long Total)> progress = new Progress<(long Done, long Total)>(p =>
-        {
-            var pct = p.Total <= 0 ? 100 : (int)Math.Min(100, p.Done * 100 / p.Total);
-            bar.Value = pct;
-            label.Text = string.Format(template, pct, RunnerService.FormatBytes(p.Done), RunnerService.FormatBytes(p.Total));
-        });
-
-        string? error = null;
-        var leftovers = new List<string>();   // what the transfer reported about old folders it copied but could not fully remove
-        var inNewPlace = new List<string>();  // parts whose copy in the new place is complete
-        var keepThere = new HashSet<string>();   // of those, the ones whose old folder is still partly there
-
-        async Task MoveAllAsync()
-        {
-            await Task.Yield();   // the window is on screen before the work starts
-            string? current = null;
-            try
-            {
-                var sizes = await Task.Run(() => parts.ToDictionary(name => name, name => FolderTransfer.Measure(Path.Combine(root, name))));
-                var total = sizes.Values.Sum();
-                long before = 0;
-                Directory.CreateDirectory(picked);
-                foreach (var name in parts)
-                {
-                    current = name;
-                    var from = Path.Combine(root, name);
-                    var to = Path.Combine(picked, name);
-                    var offset = before;
-                    var partProgress = new Progress<(long Done, long Total)>(p => progress.Report((offset + p.Done, total)));
-                    try { await Task.Run(() => FolderTransfer.Move(from, to, partProgress, sizes[name], allowEmpty: true)); }
-                    catch (FolderTransfer.LeftoverException ex)
-                    {
-                        leftovers.Add(ex.Message);
-                        keepThere.Add(name);
-                    }
-                    inNewPlace.Add(name);
-                    current = null;
-                    before += sizes[name];
-                }
-            }
-            catch (Exception ex)
-            {
-                error = ex.Message;
-                // Half a move would leave the saves in one place and the cache in another: put back what had moved.
-                // A part whose old folder is still partly there is not put back: copying over that folder could
-                // fail on the same file and take the old folder with it. It stays in the new place and is named.
-                var stuck = inNewPlace.Where(keepThere.Contains).Select(name => Path.Combine(picked, name)).ToList();
-                foreach (var name in inNewPlace.Where(name => !keepThere.Contains(name)).Reverse())
-                {
-                    try
-                    {
-                        var from = Path.Combine(picked, name);
-                        var to = Path.Combine(root, name);
-                        await Task.Run(() => FolderTransfer.Move(from, to, new Progress<(long Done, long Total)>(), 0));
-                    }
-                    catch (Exception) { stuck.Add(Path.Combine(picked, name)); }
-                }
-                if (stuck.Count > 0)
-                    error += "\n\n" + "These folders are complete in the new place and were not put back. Vodka still uses " + root + ": move them back by hand. " + string.Join(", ", stuck);
-                if (leftovers.Count > 0) error += "\n\n" + string.Join(" ", leftovers);
-                if (current != null && Directory.Exists(Path.Combine(picked, current)))
-                    error += "\n\n" + "A copy of the " + current + " folder may be left in " + Path.Combine(picked, current) + ".";
-            }
-        }
-
-        _vodkaMoving = true;
-        var finished = false;
-        win.Closing += (_, e) => { if (!finished) e.Cancel = true; };
-        try
-        {
-            var work = MoveAllAsync().ContinueWith(_ =>
-            {
-                finished = true;
-                win.Close();
-            }, TaskScheduler.FromCurrentSynchronizationContext());
-            win.ShowDialog();
-            await work;
-        }
-        finally
-        {
-            _vodkaMoving = false;
-        }
-
-        if (error != null)
-        {
-            LocBox.Show("Could not move the Vodka folder: " + error, "Folders", MessageBoxButton.OK, MessageBoxImage.Error);
-            RefreshFoldersPage();
-            return;
-        }
-        SetVodkaFolder(picked);
-        if (leftovers.Count > 0)
-            LocBox.Show("Vodka now uses " + picked + ". " + string.Join(" ", leftovers), "Folders", MessageBoxButton.OK, MessageBoxImage.Warning);
-        else
-            LocBox.Show("The Vodka folder was moved to: " + picked, "Folders", MessageBoxButton.OK, MessageBoxImage.Information);
-    }
-
-    /// <summary>Moves everything in FoxHound's folder (its exe and files) to a folder the user picks.</summary>
-    private void MoveFoxHoundFolder()
-    {
-        if (_foxBusy) return;
-        var source = FoxHoundRoot;
-        if (!Directory.Exists(source)) return;
-        var target = PickFolder("Choose the new folder for FoxHound", source);
-        if (target == null || string.Equals(target.TrimEnd('\\'), source.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return;
-        try
-        {
-            foreach (var file in Directory.GetFiles(source))
-                File.Move(file, Path.Combine(target, Path.GetFileName(file)));
-            foreach (var dir in Directory.GetDirectories(source))
-                Directory.Move(dir, Path.Combine(target, Path.GetFileName(dir)));
-        }
-        catch (Exception ex)
-        {
-            LocBox.Show("Could not move everything: " + ex.Message, "Folders", MessageBoxButton.OK, MessageBoxImage.Error);
-            return;
-        }
-        FoxHoundFolderOverride = target;
-        _config.FoxHoundFolder = target;
-        _configService.Save(_config);
-        UpdateFoxHoundState();
-        RefreshFoldersPage();
     }
 }

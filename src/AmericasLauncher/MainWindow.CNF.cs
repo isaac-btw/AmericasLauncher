@@ -634,32 +634,31 @@ public partial class MainWindow
         win.ShowDialog();
     }
 
-    /// <summary>Remembers the folder of the runner that is shown (its default folder is stored as empty) and refreshes everything that uses it.</summary>
-    private void CnfSetFolder(string folder)
+    private void SaveCnfFolder(string folder, bool keepTag)
     {
-        var value = string.Equals(folder.TrimEnd('\\'), CnfActiveDefaultFolder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) ? "" : folder;
-        switch (CnfActive)
+        var previous = SameFolder(CnfFolderPath, CnfActiveDefaultFolder) ? "" : CnfFolderPath;
+        var oldTag = CnfActiveTag;
+        var value = SameFolder(folder, CnfActiveDefaultFolder) ? "" : folder;
+        SaveLocation(previous, value, path =>
         {
-            case CnfRunner.Community:
-                CnfCommunityFolderOverride = value;
-                _config.CnfCommunityFolder = value;
-                break;
-            case CnfRunner.Amd:
-                CnfAmdFolderOverride = value;
-                _config.CnfAmdFolder = value;
-                break;
-            case CnfRunner.Gimzzy:
-                break;   // Gimzzy has one fixed folder
-            default:
-                CnfFolderOverride = value;
-                _config.CnfFolder = value;
-                break;
-        }
-        _configService.Save(_config);
+            if (!keepTag) CnfActiveTag = SameFolder(path, previous) ? oldTag : "";
+            switch (CnfActive)
+            {
+                case CnfRunner.Community: _config.CnfCommunityFolder = path; break;
+                case CnfRunner.Amd: _config.CnfAmdFolder = path; break;
+                case CnfRunner.Original: _config.CnfFolder = path; break;
+            }
+        });
+        CnfCommunityFolderOverride = _config.CnfCommunityFolder;
+        CnfAmdFolderOverride = _config.CnfAmdFolder;
+        CnfFolderOverride = _config.CnfFolder;
+    }
+
+    private void RefreshCnfLocation()
+    {
         RefreshCnfPaths();
         UpdateCnfState();
         LoadCnfSettings();
-        _ = RefreshStorageAsync();
         RefreshFoldersPage();
     }
 
@@ -711,8 +710,13 @@ public partial class MainWindow
             }
             folder = renamed;
         }
-        if (!folder.Equals(CnfFolderPath, StringComparison.OrdinalIgnoreCase)) CnfActiveTag = "";
-        CnfSetFolder(folder);
+        try
+        {
+            if (!SameFolder(folder, CnfFolderPath)) ValidateRunnerTarget(CnfFolderPath, folder);
+            SaveCnfFolder(folder, keepTag: SameFolder(folder, CnfFolderPath));
+            RefreshCnfLocation();
+        }
+        catch (Exception ex) { LocationError(ex.Message); return; }
         // A folder added by hand counts as a first install: Play needs a tag, and configure.cmd runs in the log.
         if (string.IsNullOrEmpty(CnfActiveTag))
         {
@@ -754,85 +758,26 @@ public partial class MainWindow
         return m.Value;
     }
 
-    private async void CnfMoveFolder_Click(object sender, RoutedEventArgs e)
+    private void CnfMoveFolder_Click(object sender, RoutedEventArgs e)
     {
-        if (CnfActive == CnfRunner.Gimzzy || !CanChangeCnfFolder()) return;
-        var source = Path.TrimEndingDirectorySeparator(CnfFolderPath);
-        if (!Directory.Exists(source))
-        {
-            LocBox.Show("CNF is not installed here, so there is nothing to move.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        if (LocBox.Show("The CNF-Larp folder will be moved to a new place. Moving it can break system settings that point to the old folder, for example shortcuts or links. Continue carefully?",
-                "CNF", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
-
-        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = "Choose where to move CNF-Larp" };
-        if (dlg.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dlg.FolderName)) return;
-
-        var parent = Path.TrimEndingDirectorySeparator(dlg.FolderName);
-        if (string.Equals(parent, source, StringComparison.OrdinalIgnoreCase)
-            || parent.StartsWith(source + "\\", StringComparison.OrdinalIgnoreCase))
-        {
-            LocBox.Show("Pick a place outside the CNF-Larp folder.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
+        if (CnfActive == CnfRunner.Gimzzy || !CanChangeLocation()) return;
+        var source = CnfFolderPath;
+        var parent = PickFolder("Choose where to move CNF-Larp", source);
+        if (parent == null) return;
         var target = Path.Combine(parent, CnfActiveFolderName);
-        if (Directory.Exists(target) || File.Exists(target))
-        {
-            LocBox.Show($"A folder named {CnfActiveFolderName} already exists in {parent}. Pick another place.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        // Progress window: a percentage line and a bar that fills while the folder moves.
-        var label = Txt(Localizer.T("Preparing the move..."), 13, "Text.Heading");
-        var bar = new ProgressBar { Minimum = 0, Maximum = 100, Height = 18, Margin = new Thickness(0, 4, 0, 0) };
-        var win = NewDialog(Localizer.T("Move CNF folder"), 460, 150);
-        win.ResizeMode = ResizeMode.NoResize;
-        win.Content = DialogLayout(new UIElement[] { label, bar });
-        var template = Localizer.T("Moving CNF-Larp: {0}% ({1} of {2})");
-        var progress = new Progress<(long Done, long Total)>(p =>
-        {
-            var pct = p.Total <= 0 ? 100 : (int)Math.Min(100, p.Done * 100 / p.Total);
-            bar.Value = pct;
-            label.Text = string.Format(template, pct, RunnerService.FormatBytes(p.Done), RunnerService.FormatBytes(p.Total));
-        });
-
-        _cnfBusy = true;
-        string? error = null;
-        string? leftover = null;
+        if (SameFolder(target, source)) return;
         try
         {
-            win.Show();
-            var total = await System.Threading.Tasks.Task.Run(() => FolderTransfer.Measure(source));
-            await System.Threading.Tasks.Task.Run(() => FolderTransfer.Move(source, target, progress, total));
+            ValidateRunnerTarget(source, target);
+            if (Directory.Exists(source) && ProtectedStoragePath(source))
+                throw new IOException("Choose a dedicated folder outside your game, saves and settings.");
+            if (Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any())
+                throw new IOException("The destination is already in use: " + target);
+            var exists = Directory.Exists(source);
+            if (ApplyLocation(CnfDisplayName(CnfActive), source, target, exists ? [new(source, target)] : [],
+                () => SaveCnfFolder(target, keepTag: exists))) RefreshCnfLocation();
         }
-        catch (FolderTransfer.LeftoverException ex)
-        {
-            leftover = ex.Message;
-        }
-        catch (Exception ex)
-        {
-            error = ex.Message;
-        }
-        finally
-        {
-            _cnfBusy = false;
-            win.Close();
-        }
-
-        if (error != null)
-        {
-            LocBox.Show("Could not move CNF-Larp: " + error, "CNF", MessageBoxButton.OK, MessageBoxImage.Error);
-            return;
-        }
-        // The copy in the new place is complete, so the new place is the active CNF folder either way.
-        CnfSetFolder(target);
-        if (leftover != null)
-        {
-            LocBox.Show("CNF-Larp was copied to " + target + ", and CNF now uses that folder. " + leftover, "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        LocBox.Show($"CNF-Larp was moved to: {target}", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+        catch (Exception ex) { LocationError(ex.Message); }
     }
 
     private bool CanChangeCnfFolder()
@@ -850,8 +795,8 @@ public partial class MainWindow
                 $"All files, including saves and mods, will stay in the old folder.\n\n{CnfFolderOf(runner)}",
                 "Folders", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes || !CanChangeCnfFolder()) return;
         ShowCnfRunner(runner);
-        CnfActiveTag = "";
-        CnfSetFolder(target);
+        SaveCnfFolder(target, keepTag: false);
+        RefreshCnfLocation();
     }
 
     private void CnfGitHub_Click(object sender, RoutedEventArgs e) =>

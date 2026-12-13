@@ -10,10 +10,12 @@ internal static class FolderTransfer
 
     private sealed record Entry(string RelativePath, bool Directory, long Length, DateTime Modified);
 
-    private static void CheckPath(string path)
+    internal static void CheckPath(string path)
     {
         if (!Path.IsPathFullyQualified(path) || Directory.GetParent(Path.TrimEndingDirectorySeparator(path)) == null)
             throw new IOException("Choose a folder below the drive root.");
+        if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+            throw new IOException("Cannot move a linked file or folder: " + path);
         for (var dir = new DirectoryInfo(path); dir != null; dir = dir.Parent)
             if (dir.LinkTarget != null || (dir.Exists && (dir.Attributes & FileAttributes.ReparsePoint) != 0))
                 throw new IOException("Cannot move a linked folder: " + dir.FullName);

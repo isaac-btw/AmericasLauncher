@@ -14,6 +14,8 @@ public sealed class RunnerService
 
     public static string CustomRunnersRoot { get; set; } = "";
     public static string CustomCacheRoot { get; set; } = "";
+    // Replace the snapshot after saving. Background version checks can still be reading the previous one.
+    internal static IReadOnlyDictionary<string, string> SourceFolders { get; set; } = new Dictionary<string, string>();
 
     /// <summary>Vodka's folder: the chosen one, or %LOCALAPPDATA%\larp. Its cache is root\cache, its data root\data.</summary>
     public static string VodkaRoot { get; set; } = "";
@@ -26,7 +28,9 @@ public sealed class RunnerService
     public static string EffectiveRunnersRoot =>
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;
 
-    public static string SourceDir(RunnerProfile p) => Path.Combine(EffectiveRunnersRoot, "sources", p.Id);
+    internal static string DefaultSourceDir(RunnerProfile p) => Path.Combine(EffectiveRunnersRoot, "sources", p.Id);
+
+    public static string SourceDir(RunnerProfile p) => SourceFolders.GetValueOrDefault(p.Id) ?? DefaultSourceDir(p);
     /// <summary>
     /// The runner's exe. A build that produced a different file name (larp.exe, a custom name) is remembered in a
     /// small marker file in the source folder, so the name is found again on the next start.

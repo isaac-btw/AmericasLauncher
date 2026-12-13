@@ -61,7 +61,7 @@ public partial class MainWindow
         var dir = new DirectoryInfo(folder);
         if (dir.Parent == null) return true;
         for (var part = dir; part != null; part = part.Parent)
-            if ((part.Attributes & FileAttributes.ReparsePoint) != 0) return true;
+            if (part.LinkTarget != null || (part.Exists && (part.Attributes & FileAttributes.ReparsePoint) != 0)) return true;
         var root = Path.TrimEndingDirectorySeparator(dir.FullName);
         if (AtOrUnder(root, MiniXsService.Dir) || AtOrUnder(MiniXsService.Dir, root) || OverlapsDarnerFiles(root)) return true;
         if (VodkaDataHome() is { } data && (AtOrUnder(data, root) || AtOrUnder(root, data))) return true;
@@ -133,8 +133,12 @@ public partial class MainWindow
         return false;
     }
 
+    private bool CustomLocationOverlap(string folder) =>
+        Locations().Any(l => (l.IsCustom || l.Note == "Launch Options") && FolderMigration.Overlap(folder, l.Folder));
+
     private bool SharedRunnerPath(string folder)
     {
+        if (CustomLocationOverlap(folder)) return true;
         if (AtOrUnder(RunnerService.CustomCacheRoot, folder) || AtOrUnder(RunnerService.CustomRunnersRoot, folder)) return true;
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         var paths = new[] { CnfOriginalFolder, CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder, FoxHoundRoot,

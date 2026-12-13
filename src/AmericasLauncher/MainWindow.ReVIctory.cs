@@ -244,7 +244,7 @@ public partial class MainWindow
             var code = await ProcessRunner.RunInteractiveAsync(
                 exe, args, Path.GetDirectoryName(exe), ReVIctoryLog,
                 send => { _reviSend = send; },
-                cts.Token);
+                cts.Token, RunnerCache.ForRelease(_config, RunnerCache.ReVIctory));
             _reviNote = $"victory.exe exited with code {code}.";
             ReVIctoryLog(_reviNote);
         }

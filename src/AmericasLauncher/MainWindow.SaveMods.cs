@@ -238,7 +238,7 @@ public partial class MainWindow
             RunnerService.CustomCacheRoot, RunnerService.CustomRunnersRoot,
             Environment.GetEnvironmentVariable("VICTORY_DATA_DIR"), Environment.GetEnvironmentVariable("DARNER_DATA_DIR"),
             Environment.GetEnvironmentVariable("LARP_DATA_DIR"), Environment.GetEnvironmentVariable("LARP_MNK_BINDINGS") };
-        return ModsFolder.IsDedicated(folder, roots, protectedPaths.Concat(
+        return !CustomLocationOverlap(folder) && ModsFolder.IsDedicated(folder, roots, protectedPaths.Concat(
                 _profiles.Where(p => !p.IsPageRunner).Select(RunnerService.SourceDir)));
     }
 

@@ -2917,21 +2917,103 @@
                     </StackPanel>
                 </ScrollViewer>
                 <ScrollViewer x:Name="FoldersView" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Resources>
+                        <DataTemplate x:Key="StorageItemTemplate">
+                            <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
+                                    CornerRadius="8"
+                                    Padding="12,12"
+                                    Margin="0,0,0,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap"
+                                                   FontSize="{StaticResource Type.Body}"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Text.Heading}"/>
+                                        <TextBlock Text="{Binding Location}" FlowDirection="LeftToRight" TextWrapping="Wrap"
+                                                   FontSize="{StaticResource Type.Caption}"
+                                                   Foreground="{DynamicResource Text.Muted}"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding SizeText}"
+                                               FontSize="{StaticResource Type.Body}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Text.BodyMuted}"
+                                               VerticalAlignment="Center"
+                                               Margin="16,0"/>
+                                    <Button Grid.Column="2"
+                                            Style="{StaticResource DangerButton}"
+                                            Content="{Binding ActionText}"
+                                            Padding="12,8"
+                                            IsEnabled="{Binding CanDelete}"
+                                            Tag="{Binding}"
+                                            Click="StorageItem_Click"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ScrollViewer.Resources>
                     <StackPanel Margin="0,0,0,16">
-                        <Grid Margin="0,0,0,24">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Folders" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
-                            <Button x:Name="FoldersRefreshButton" Grid.Column="1" Style="{StaticResource SubPageGearButton}"
+                        <DockPanel Margin="0,0,0,14">
+                            <Button x:Name="FoldersRefreshButton" DockPanel.Dock="Right" Style="{StaticResource SubPageGearButton}"
                                     ToolTip="Refresh" Click="FoldersRefresh_Click">
                                 <TextBlock Text="&#xE72C;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"/>
                             </Button>
-                        </Grid>
-                        <!-- One row per runner: name, build and folder on the left, its actions on the right (built in AddFolderSection) -->
+                            <Button DockPanel.Dock="Right" Content="Storage &amp; Cache" Style="{StaticResource SecondaryButton}"
+                                    Padding="14,6" Margin="0,0,10,0" Click="ShowStorage_Click"/>
+                            <TextBlock Text="Folders" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock Text="Custom Directories" Style="{StaticResource SettingsGroupHeading}" Margin="4,0,0,8"/>
+                        <Border Style="{StaticResource FolderListCard}">
+                            <StackPanel x:Name="DefaultFoldersPanel"/>
+                        </Border>
+                        <DockPanel Margin="4,18,0,8">
+                            <ComboBox x:Name="FolderRunnerFilter" DockPanel.Dock="Right" Style="{StaticResource ModernComboBox}"
+                                      Width="256" SelectedValuePath="Tag" AutomationProperties.Name="Runners"
+                                      SelectionChanged="FolderRunnerFilter_SelectionChanged"/>
+                            <TextBlock Text="Runners" Style="{StaticResource SettingsGroupHeading}" Margin="0" VerticalAlignment="Center"/>
+                        </DockPanel>
                         <Border Style="{StaticResource FolderListCard}">
                             <StackPanel x:Name="FoldersPanel"/>
+                        </Border>
+                        <Border Style="{StaticResource FolderListCard}" Margin="0,16,0,0" Padding="12">
+                            <Expander x:Name="StorageExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False" Expanded="Storage_Expanded">
+                                <Expander.Header>
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Left" Style="{StaticResource SettingsIconTile}"><TextBlock Text="&#xEDA2;" Style="{StaticResource SettingsIconGlyph}"/></Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Storage &amp; Cache" Style="{StaticResource SettingsRowTitle}"/>
+                                            <TextBlock Text="Cool Start removes default builds and caches. Saves, mods and custom folders are kept." Style="{StaticResource SettingsRowNote}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Expander.Header>
+                                <StackPanel>
+                                <WrapPanel Margin="0,0,0,12">
+                                    <Button Style="{StaticResource DangerButton}"
+                                            Content="Cool Start (Reset)"
+                                            Padding="12,8"
+                                            Margin="0,0,8,0"
+                                            ToolTip="Review default builds and caches before deleting them"
+                                            Click="CoolStart_Click"/>
+                                    <Button Style="{StaticResource SecondaryButton}"
+                                            Content="Refresh Sizes"
+                                            Padding="12,8"
+                                            Click="RefreshStorage_Click"/>
+                                </WrapPanel>
+                                <ItemsControl x:Name="CacheStorageList" ItemTemplate="{StaticResource StorageItemTemplate}" Margin="0,0,0,12"/>
+                                <!-- Installed Runners List -->
+                                <TextBlock Text="Installed Runners"
+                                           FontSize="{StaticResource Type.Body}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Text.BodyMuted}"
+                                           Margin="0,0,0,0"/>
+                                <TextBlock x:Name="RunnerStorageLoadingText" Text="Loading..." FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}" Margin="0,0,0,8"/>
+                                <ItemsControl x:Name="RunnerStorageList" ItemTemplate="{StaticResource StorageItemTemplate}"/>
+                                </StackPanel>
+                            </Expander>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
@@ -3606,313 +3688,18 @@
                                     </Expander>
                                 </Border>
 
-                                <!-- Storage: Runners & Pipeline Cache (collapsed until clicked) -->
                                 <Border Style="{StaticResource SettingsGroupRow}" BorderThickness="0">
-                                    <Expander x:Name="StorageExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
-                                        <Expander.Header>
-                                            <DockPanel>
-                                                <Border DockPanel.Dock="Left" Style="{StaticResource SettingsIconTile}"><TextBlock Text="&#xEDA2;" Style="{StaticResource SettingsIconGlyph}"/></Border>
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Text="Storage &amp; Cache" Style="{StaticResource SettingsRowTitle}"/>
-                                                    <TextBlock Text="Cool Start removes default builds and caches. Saves, mods and custom folders are kept." Style="{StaticResource SettingsRowNote}"/>
-                                                </StackPanel>
-                                            </DockPanel>
-                                        </Expander.Header>
-                                        <StackPanel>
-                                        <WrapPanel Margin="0,0,0,12">
-                                            <Button Style="{StaticResource DangerButton}"
-                                                    Content="Cool Start (Reset)"
-                                                    Padding="12,8"
-                                                    Margin="0,0,8,0"
-                                                    ToolTip="Review default builds and caches before deleting them"
-                                                    Click="CoolStart_Click"/>
-                                            <Button Style="{StaticResource SecondaryButton}"
-                                                    Content="Refresh Sizes"
-                                                    Padding="12,8"
-                                                    Click="RefreshStorage_Click"/>
-                                        </WrapPanel>
-
-                                        <!-- Custom Directories -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
-                                                CornerRadius="8"
-                                                Padding="12,12"
-                                                Margin="0,0,0,12">
-                                            <StackPanel>
-                                                <TextBlock Text="Custom Directories" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" Margin="0,0,0,8"/>
-                                                <Grid Margin="0,0,0,8">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="130"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Grid.Column="0" Text="Runners Folder" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
-                                                    <TextBox x:Name="CustomRunnersDirBox" FlowDirection="LeftToRight" Grid.Column="1" Style="{StaticResource ModernTextBox}" IsReadOnly="True" FontSize="{StaticResource Type.Body}" Padding="12,8" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
-                                                    <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Browse..." Padding="12,4" Margin="0,0,8,0" Click="BrowseCustomRunnersDir_Click"/>
-                                                    <Button Grid.Column="3" Style="{StaticResource SecondaryButton}" Content="Reset" Padding="12,4" Click="ResetCustomRunnersDir_Click"/>
-                                                </Grid>
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="130"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Grid.Column="0" Text="Pipeline Cache" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
-                                                    <TextBox x:Name="CustomCacheDirBox" FlowDirection="LeftToRight" Grid.Column="1" Style="{StaticResource ModernTextBox}" IsReadOnly="True" FontSize="{StaticResource Type.Body}" Padding="12,8" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
-                                                    <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Browse..." Padding="12,4" Margin="0,0,8,0" Click="BrowseCustomCacheDir_Click"/>
-                                                    <Button Grid.Column="3" Style="{StaticResource SecondaryButton}" Content="Reset" Padding="12,4" Click="ResetCustomCacheDir_Click"/>
-                                                </Grid>
-                                            </StackPanel>
+                                    <DockPanel>
+                                        <Button x:Name="ManageFoldersButton" DockPanel.Dock="Right" Content="Folders"
+                                                Style="{StaticResource SecondaryButton}" Padding="16,8" Click="ManageFolders_Click"/>
+                                        <Border DockPanel.Dock="Left" Style="{StaticResource SettingsIconTile}">
+                                            <TextBlock Text="&#xEDA2;" Style="{StaticResource SettingsIconGlyph}"/>
                                         </Border>
-
-                                        <!-- Pipeline Cache Row -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
-                                                CornerRadius="8"
-                                                Padding="12,12"
-                                                Margin="0,0,0,12">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                                    <TextBlock Text="Pipeline / Shader Cache" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
-                                                    <TextBlock x:Name="PipelineCachePathText" Text="%LocalAppData%\darner\cache" FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}"/>
-                                                    <TextBlock x:Name="PipelineCacheLoadingText" Text="Loading..." FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}"/>
-                                                </StackPanel>
-                                                <TextBlock x:Name="PipelineCacheSizeText"
-                                                           Grid.Column="1"
-                                                           Text="0 B"
-                                                           FontSize="{StaticResource Type.Body}"
-                                                           FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource Text.BodyMuted}"
-                                                           VerticalAlignment="Center"
-                                                           Margin="16,0"/>
-                                                <Button x:Name="DeletePipelineCacheButton"
-                                                        Grid.Column="2"
-                                                        Style="{StaticResource DangerButton}"
-                                                        Content="Delete Cache"
-                                                        Padding="12,8"
-                                                        Click="DeletePipelineCache_Click"/>
-                                            </Grid>
-                                        </Border>
-
-                                        <!-- Vodka Pipeline / Shared Cache Row: %LOCALAPPDATA%\larp\cache (or the folder Vodka was moved to) -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
-                                                CornerRadius="8"
-                                                Padding="12,12"
-                                                Margin="0,0,0,12">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                                    <TextBlock Text="Pipeline / shared cache for Vodka" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
-                                                    <TextBlock x:Name="VodkaCachePathText" Text="%LocalAppData%\larp\cache" FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}"/>
-                                                </StackPanel>
-                                                <TextBlock x:Name="VodkaCacheSizeText"
-                                                           Grid.Column="1"
-                                                           Text="0 B"
-                                                           FontSize="{StaticResource Type.Body}"
-                                                           FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource Text.BodyMuted}"
-                                                           VerticalAlignment="Center"
-                                                           Margin="16,0"/>
-                                                <Button x:Name="DeleteVodkaCacheButton"
-                                                        Grid.Column="2"
-                                                        Style="{StaticResource DangerButton}"
-                                                        Content="Delete Cache"
-                                                        Padding="12,8"
-                                                        Click="DeleteVodkaCache_Click"/>
-                                            </Grid>
-                                        </Border>
-
-                                        <!-- Darner Cache Row -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
-                                                CornerRadius="8"
-                                                Padding="12,12"
-                                                Margin="0,0,0,12">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                                    <TextBlock Text="Pipeline / shared cache for Darner" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
-                                                    <TextBlock x:Name="DarnerCachePathText" Text="%LocalAppData%\darner\cache" FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}"/>
-                                                    <TextBlock x:Name="DarnerCacheLoadingText" Text="Loading..." FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}"/>
-                                                </StackPanel>
-                                                <TextBlock x:Name="DarnerCacheSizeText"
-                                                           Grid.Column="1"
-                                                           Text="0 B"
-                                                           FontSize="{StaticResource Type.Body}"
-                                                           FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource Text.BodyMuted}"
-                                                           VerticalAlignment="Center"
-                                                           Margin="16,0"/>
-                                                <Button x:Name="DeleteDarnerCacheButton"
-                                                        Grid.Column="2"
-                                                        Style="{StaticResource DangerButton}"
-                                                        Content="Delete Cache"
-                                                        Padding="12,8"
-                                                        Click="DeleteDarnerCache_Click"/>
-                                            </Grid>
-                                        </Border>
-
-                                        <!-- Original CNF cache: CNF folder\cache -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
-                                                CornerRadius="8"
-                                                Padding="12,12"
-                                                Margin="0,0,0,12">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                                    <TextBlock Text="Pipeline / shared cache for Original CNF" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
-                                                    <TextBlock x:Name="CnfOriginalCachePathText" Text="" FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}"/>
-                                                    <TextBlock x:Name="CnfOriginalCacheLoadingText" Text="Loading..." FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}"/>
-                                                </StackPanel>
-                                                <TextBlock x:Name="CnfOriginalCacheSizeText"
-                                                           Grid.Column="1"
-                                                           Text="0 B"
-                                                           FontSize="{StaticResource Type.Body}"
-                                                           FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource Text.BodyMuted}"
-                                                           VerticalAlignment="Center"
-                                                           Margin="16,0"/>
-                                                <Button x:Name="DeleteCnfOriginalCacheButton"
-                                                        Grid.Column="2"
-                                                        Style="{StaticResource DangerButton}"
-                                                        Content="Delete Cache"
-                                                        Padding="12,8"
-                                                        Click="DeleteCnfOriginalCache_Click"/>
-                                            </Grid>
-                                        </Border>
-
-                                        <!-- Larpcity (Community) cache: CNF-Larp-Community\cache -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
-                                                CornerRadius="8"
-                                                Padding="12,12"
-                                                Margin="0,0,0,12">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                                    <TextBlock Text="Pipeline / shared cache for Larpcity" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
-                                                    <TextBlock x:Name="CnfCachePathText" Text="" FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}"/>
-                                                    <TextBlock x:Name="CnfCacheLoadingText" Text="Loading..." FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}"/>
-                                                </StackPanel>
-                                                <TextBlock x:Name="CnfCacheSizeText"
-                                                           Grid.Column="1"
-                                                           Text="0 B"
-                                                           FontSize="{StaticResource Type.Body}"
-                                                           FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource Text.BodyMuted}"
-                                                           VerticalAlignment="Center"
-                                                           Margin="16,0"/>
-                                                <Button x:Name="DeleteCnfCacheButton"
-                                                        Grid.Column="2"
-                                                        Style="{StaticResource DangerButton}"
-                                                        Content="Delete Cache"
-                                                        Padding="12,8"
-                                                        Click="DeleteCnfCache_Click"/>
-                                            </Grid>
-                                        </Border>
-
-                                        <!-- Larp-AMD cache: CNF-Larp-AMD\cache -->
-                                        <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
-                                                CornerRadius="8"
-                                                Padding="12,12"
-                                                Margin="0,0,0,12">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                                    <TextBlock Text="Pipeline / shared cache for Larp-AMD" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
-                                                    <TextBlock x:Name="CnfAmdCachePathText" Text="" FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}"/>
-                                                    <TextBlock x:Name="CnfAmdCacheLoadingText" Text="Loading..." FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}"/>
-                                                </StackPanel>
-                                                <TextBlock x:Name="CnfAmdCacheSizeText"
-                                                           Grid.Column="1"
-                                                           Text="0 B"
-                                                           FontSize="{StaticResource Type.Body}"
-                                                           FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource Text.BodyMuted}"
-                                                           VerticalAlignment="Center"
-                                                           Margin="16,0"/>
-                                                <Button x:Name="DeleteCnfAmdCacheButton"
-                                                        Grid.Column="2"
-                                                        Style="{StaticResource DangerButton}"
-                                                        Content="Delete Cache"
-                                                        Padding="12,8"
-                                                        Click="DeleteCnfAmdCache_Click"/>
-                                            </Grid>
-                                        </Border>
-
-                                        <!-- Installed Runners List -->
-                                        <TextBlock Text="Installed Runners"
-                                                   FontSize="{StaticResource Type.Body}"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource Text.BodyMuted}"
-                                                   Margin="0,0,0,0"/>
-                                        <TextBlock x:Name="RunnerStorageLoadingText" Text="Loading..." FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}" Margin="0,0,0,8"/>
-                                        <ItemsControl x:Name="RunnerStorageList">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Border Background="{DynamicResource Surface.Tile}" BorderThickness="0"
-                                                            CornerRadius="8"
-                                                            Padding="12,12"
-                                                            Margin="0,0,0,8">
-                                                        <Grid>
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="*"/>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                            </Grid.ColumnDefinitions>
-                                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                                                <TextBlock Text="{Binding Name}"
-                                                                           FontSize="{StaticResource Type.Body}"
-                                                                           FontWeight="SemiBold"
-                                                                           Foreground="{DynamicResource Text.Heading}"/>
-                                                                <TextBlock Text="{Binding Location}"
-                                                                           FontSize="{StaticResource Type.Caption}"
-                                                                           Foreground="{DynamicResource Text.Muted}"/>
-                                                            </StackPanel>
-                                                            <TextBlock Grid.Column="1"
-                                                                       Text="{Binding SizeText}"
-                                                                       FontSize="{StaticResource Type.Body}"
-                                                                       FontWeight="SemiBold"
-                                                                       Foreground="{DynamicResource Text.BodyMuted}"
-                                                                       VerticalAlignment="Center"
-                                                                       Margin="16,0"/>
-                                                            <Button Grid.Column="2"
-                                                                    Style="{StaticResource DangerButton}"
-                                                                    Content="Delete"
-                                                                    Padding="12,8"
-                                                                    IsEnabled="{Binding CanDelete}"
-                                                                    Tag="{Binding}"
-                                                                    Click="DeleteRunner_Click"/>
-                                                        </Grid>
-                                                    </Border>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Storage &amp; Cache" Style="{StaticResource SettingsRowTitle}"/>
+                                            <TextBlock Text="Custom Directories" Style="{StaticResource SettingsRowNote}"/>
                                         </StackPanel>
-                                    </Expander>
+                                    </DockPanel>
                                 </Border>
                             </StackPanel>
                                 </Border>

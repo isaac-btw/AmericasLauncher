@@ -30,6 +30,7 @@ public partial class MainWindow
         {
             foreach (var profile in _profiles.Where(p => !p.IsPageRunner))
             {
+                if (RunnerService.SourceFolders.ContainsKey(profile.Id)) continue;
                 if (string.IsNullOrWhiteSpace(profile.Id) || profile.Id is "." or ".."
                     || profile.Id.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) continue;
                 Add(RunnerService.SourceDir(profile), () => _config.InstalledVersions.Remove(profile.Id));
@@ -48,13 +49,15 @@ public partial class MainWindow
         var defaults = Paths.IsPortable ? new[] { "victory" } : new[] { "darner", "victory", "xcl", "revictory" };
         foreach (var name in defaults)
             Add(Path.Combine(Paths.DataHome, name, "cache"), () => { });
-        if (string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) Add(VodkaCacheDir(), () => { });
+        if (string.IsNullOrWhiteSpace(RunnerService.VodkaRoot) && !_config.RunnerCacheFolders.ContainsKey("vodka"))
+            Add(Path.Combine(RunnerService.VodkaRootDirectory, "cache"), () => { });
         return targets;
     }
 
     private bool CanResetDirectory(string path)
     {
         if (!Directory.Exists(path) || !AtOrUnder(path, Paths.DataHome) || ProtectedStoragePath(path)) return false;
+        if (CustomLocationOverlap(path)) return false;
         foreach (var other in new[] { _config.GameFolder, _config.GameExe, _config.NvidiaFolder, _config.ReVIctoryFolder,
                      RunnerService.CustomCacheRoot, RunnerService.CustomRunnersRoot, RunnerService.VodkaRoot, FoxHoundFolderOverride,
                      CnfFolderOverride, CnfCommunityFolderOverride, CnfAmdFolderOverride })

@@ -84,6 +84,8 @@ public partial class MainWindow : Window
         ApplyCustomRunnerNames();
         RunnerService.CustomRunnersRoot = _config.CustomRunnersDir;
         RunnerService.CustomCacheRoot = _config.CustomCacheDir;
+        RunnerService.SourceFolders = new Dictionary<string, string>(_config.RunnerSourceFolders ??= new(), StringComparer.OrdinalIgnoreCase);
+        _config.RunnerCacheFolders ??= new();
         RunnerService.VodkaRoot = _config.VodkaRoot;
 
         MigrateAddedCustomRunners();
@@ -120,7 +122,6 @@ public partial class MainWindow : Window
         ApplyControllerNav();
         InitControllerNavigation();
         UpdateMissingPathsBanner();
-        UpdateCustomDirBoxes();
         EnsureLogTimer();
 
 
@@ -348,13 +349,6 @@ public partial class MainWindow : Window
         return true;
     }
 
-    private void UpdateCustomDirBoxes()
-    {
-        if (CustomRunnersDirBox != null)
-            CustomRunnersDirBox.Text = string.IsNullOrWhiteSpace(_config.CustomRunnersDir) ? Paths.Root : _config.CustomRunnersDir;
-        if (CustomCacheDirBox != null)
-            CustomCacheDirBox.Text = string.IsNullOrWhiteSpace(_config.CustomCacheDir) ? RunnerService.PipelineCacheDir : _config.CustomCacheDir;
-    }
 
     private static string GetFolderDialogInitialDirectory(string? candidate)
     {
@@ -376,61 +370,6 @@ public partial class MainWindow : Window
 
         var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         return Directory.Exists(userProfile) ? userProfile : AppContext.BaseDirectory;
-    }
-    private void BrowseCustomRunnersDir_Click(object sender, RoutedEventArgs e)
-    {
-        var dlg = new OpenFolderDialog
-        {
-            Title = Localizer.T("Select Custom Runners Directory"),
-            InitialDirectory = GetFolderDialogInitialDirectory(CustomRunnersDirBox?.Text)
-        };
-        if (dlg.ShowDialog() == true)
-        {
-            _config.CustomRunnersDir = dlg.FolderName;
-            RunnerService.CustomRunnersRoot = dlg.FolderName;
-            _configService.Save(_config);
-            UpdateCustomDirBoxes();
-            RefreshStorage_Click(this, new RoutedEventArgs());
-            _ = CheckAllRunnersHealthAsync();
-            _ = RefreshVersionAsync();
-        }
-    }
-
-    private void ResetCustomRunnersDir_Click(object sender, RoutedEventArgs e)
-    {
-        _config.CustomRunnersDir = "";
-        RunnerService.CustomRunnersRoot = "";
-        _configService.Save(_config);
-        UpdateCustomDirBoxes();
-        RefreshStorage_Click(this, new RoutedEventArgs());
-        _ = CheckAllRunnersHealthAsync();
-        _ = RefreshVersionAsync();
-    }
-
-    private void BrowseCustomCacheDir_Click(object sender, RoutedEventArgs e)
-    {
-        var dlg = new OpenFolderDialog
-        {
-            Title = Localizer.T("Select Custom Pipeline / Shader Cache Directory"),
-            InitialDirectory = GetFolderDialogInitialDirectory(CustomCacheDirBox?.Text)
-        };
-        if (dlg.ShowDialog() == true)
-        {
-            _config.CustomCacheDir = dlg.FolderName;
-            RunnerService.CustomCacheRoot = dlg.FolderName;
-            _configService.Save(_config);
-            UpdateCustomDirBoxes();
-            RefreshStorage_Click(this, new RoutedEventArgs());
-        }
-    }
-
-    private void ResetCustomCacheDir_Click(object sender, RoutedEventArgs e)
-    {
-        _config.CustomCacheDir = "";
-        RunnerService.CustomCacheRoot = "";
-        _configService.Save(_config);
-        UpdateCustomDirBoxes();
-        RefreshStorage_Click(this, new RoutedEventArgs());
     }
 
     private static void DeleteKeepingSavesAndMods(string dir) => RunnerCleanup.RemoveBuild(dir);
@@ -988,12 +927,11 @@ public partial class MainWindow : Window
         }
         try
         {
+            var environment = RunnerCache.ForRelease(_config, RunnerCache.Darner);
+            if (preload) environment["DARNER_PRELOAD"] = environment["VICTORY_PRELOAD"] = "1";
             var code = await ProcessRunner.RunInteractiveAsync(
                 exe, "", Path.GetDirectoryName(exe), NvidiaLog,
-                send => { _nvidiaSend = send; },
-                cts.Token,
-                // Current Darner uses DARNER_PRELOAD. Keep the older name for Install old.
-                preload ? new Dictionary<string, string?> { ["DARNER_PRELOAD"] = "1", ["VICTORY_PRELOAD"] = "1" } : null);
+                send => { _nvidiaSend = send; }, cts.Token, environment);
             NvidiaLog($"darner.exe exited with code {code}.");
         }
         catch (OperationCanceledException)
@@ -1490,7 +1428,6 @@ public partial class MainWindow : Window
             UpdateMissingPathsBanner();
             UpdateGameSetupIndicators();
             LoadLaunchOptionsEditor();
-            await RefreshStorageAsync();
         }
     }
 
@@ -1812,57 +1749,78 @@ public partial class MainWindow : Window
         LaunchOptionsStatusText.Foreground = color;
     }
 
-    private sealed record RunnerStorageItem(RunnerProfile? Profile, string Name, string SizeText, bool CanDelete, string Location = "");
+    private sealed record RunnerStorageItem(RunnerProfile? Profile, string Name, string SizeText, bool CanDelete, string Location = "")
+    {
+        public bool Cache { get; init; }
+        public string ActionText => Localizer.T(Cache ? "Delete Cache" : "Delete");
+    }
 
+    private int _storageRefresh;
     private async void RefreshStorage_Click(object sender, RoutedEventArgs e) => await RefreshStorageAsync();
+    private async void Storage_Expanded(object sender, RoutedEventArgs e) => await RefreshStorageAsync();
+
+    private string CacheTitle(Location location)
+    {
+        var title = location.Group switch
+        {
+            "" => "VIctory",
+            RunnerCache.Darner => "Darner",
+            RunnerCache.MiniXs => "MiniXS",
+            RunnerCache.ReVIctory => "ReVIctory",
+            _ => Enum.TryParse<CnfRunner>(location.Group, out var runner) && Enum.IsDefined(runner)
+                ? CnfDisplayName(runner) : _profiles.FirstOrDefault(p => p.Id == location.Group)?.Name ?? location.Group
+        };
+        return title + " · " + Localizer.T(location.Label);
+    }
 
     private async Task RefreshStorageAsync()
     {
-        var cacheDir = RunnerService.PipelineCacheDir;
-        PipelineCachePathText.Text = cacheDir;
-        PipelineCacheLoadingText.Visibility = Visibility.Visible;
-        DarnerCacheLoadingText.Visibility = Visibility.Visible;
-        CnfOriginalCacheLoadingText.Visibility = Visibility.Visible;
-        CnfCacheLoadingText.Visibility = Visibility.Visible;
-        CnfAmdCacheLoadingText.Visibility = Visibility.Visible;
+        var request = ++_storageRefresh;
         RunnerStorageLoadingText.Visibility = Visibility.Visible;
-
-        var (cacheBytes, items) = await Task.Run(() =>
+        CacheStorageList.ItemsSource = null;
+        RunnerStorageList.ItemsSource = null;
+        var locations = Locations();
+        var caches = locations.Where(l => l.IsCache && Path.IsPathFullyQualified(l.Folder))
+            .DistinctBy(l => l.Folder, StringComparer.OrdinalIgnoreCase).ToList();
+        var sources = SourceProfiles.Where(p => !p.IsCustom || !string.IsNullOrWhiteSpace(p.GitUrl)).ToList();
+        var cnf = Enum.GetValues<CnfRunner>().Select(r => (Name: CnfDisplayName(r), Folder: CnfFolderOf(r))).ToList();
+        var (cacheItems, items) = await Task.Run(() =>
         {
-            var cBytes = RunnerService.GetDirectorySize(cacheDir);
-            // Built-in runners first, then the three CNF runners, then Custom Runners that have a GitHub link (last).
-            // A Custom Runner without a link is not shown here.
-            var list = _profiles.Where(p => !p.IsCustom).Select(StorageItemFor).ToList();
-            list.Add(CnfStorageItem(CnfDisplayName(CnfRunner.Original), CnfOriginalFolder));
-            list.Add(CnfStorageItem(CnfDisplayName(CnfRunner.Community), CnfCommunityFolder));
-            list.Add(CnfStorageItem(CnfDisplayName(CnfRunner.Amd), CnfAmdFolder));
-            list.Add(CnfStorageItem(CnfDisplayName(CnfRunner.Gimzzy), CnfGimzzyFolder));
-            list.AddRange(_profiles.Where(p => p.IsCustom && !string.IsNullOrWhiteSpace(p.GitUrl)).Select(StorageItemFor));
-            return (cBytes, list);
+            var cacheItems = caches.Select(c =>
+            {
+                var exists = Directory.Exists(c.Folder);
+                // A custom directory can contain unrelated files. Keep it visible, never add a new
+                // recursive delete action just because someone chose it in the folder picker.
+                var removable = c.Kind == FolderKind.SharedCache || (c.Kind == FolderKind.Cache && !c.IsCustom
+                    && c.Note != "Launch Options" && c.Group is not (RunnerCache.MiniXs or RunnerCache.ReVIctory)
+                    && c.Group != CnfRunner.Gimzzy.ToString());
+                return new RunnerStorageItem(null, CacheTitle(c), RunnerService.FormatBytes(RunnerService.GetDirectorySize(c.Folder)),
+                    exists && removable, c.Folder) { Cache = true };
+            }).ToList();
+            var items = sources.Where(p => !p.IsCustom).Select(StorageItemFor).ToList();
+            items.AddRange(cnf.Select(c => CnfStorageItem(c.Name, c.Folder)));
+            items.AddRange(sources.Where(p => p.IsCustom).Select(StorageItemFor));
+            return (cacheItems, items);
         });
-
-        PipelineCacheSizeText.Text = Directory.Exists(cacheDir) ? RunnerService.FormatBytes(cacheBytes) : "0 B";
-        DeletePipelineCacheButton.IsEnabled = Directory.Exists(cacheDir);
-        PipelineCacheLoadingText.Visibility = Visibility.Collapsed;
-
-        var vodkaCache = VodkaCacheDir();
-        var vodkaCacheBytes = await Task.Run(() => RunnerService.GetDirectorySize(vodkaCache));
-        VodkaCachePathText.Text = vodkaCache;
-        VodkaCacheSizeText.Text = Directory.Exists(vodkaCache) ? RunnerService.FormatBytes(vodkaCacheBytes) : "0 B";
-        DeleteVodkaCacheButton.IsEnabled = Directory.Exists(vodkaCache);
+        if (request != _storageRefresh) return;
+        CacheStorageList.ItemsSource = cacheItems;
         RunnerStorageList.ItemsSource = items;
         RunnerStorageLoadingText.Visibility = Visibility.Collapsed;
+    }
 
-        var darnerCache = DarnerCacheDir;
-        var darnerBytes = await Task.Run(() => RunnerService.GetDirectorySize(darnerCache));
-        DarnerCachePathText.Text = darnerCache;
-        DarnerCacheSizeText.Text = Directory.Exists(darnerCache) ? RunnerService.FormatBytes(darnerBytes) : "0 B";
-        DeleteDarnerCacheButton.IsEnabled = Directory.Exists(darnerCache);
-        DarnerCacheLoadingText.Visibility = Visibility.Collapsed;
-
-        await RefreshCacheRowAsync(CnfOriginalFolder, CnfOriginalCachePathText, CnfOriginalCacheSizeText, DeleteCnfOriginalCacheButton, CnfOriginalCacheLoadingText);
-        await RefreshCacheRowAsync(CnfCommunityFolder, CnfCachePathText, CnfCacheSizeText, DeleteCnfCacheButton, CnfCacheLoadingText);
-        await RefreshCacheRowAsync(CnfAmdFolder, CnfAmdCachePathText, CnfAmdCacheSizeText, DeleteCnfAmdCacheButton, CnfAmdCacheLoadingText);
+    private async void StorageItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button { Tag: RunnerStorageItem item } || !item.CanDelete) return;
+        if (!item.Cache) { DeleteRunner_Click(sender, e); return; }
+        // Do not act on a retired row while a new measurement is outstanding.
+        if (!CacheStorageList.Items.Cast<RunnerStorageItem>().Any(i => ReferenceEquals(i, item))
+            || !Locations().Any(l => l.IsCache && SameFolder(l.Folder, item.Location) && CacheTitle(l) == item.Name))
+        {
+            await RefreshStorageAsync();
+            return;
+        }
+        await DeleteCacheAsync(item.Location, item.Name);
+        RefreshFoldersPage();
     }
 
     private static RunnerStorageItem StorageItemFor(RunnerProfile p)
@@ -1882,33 +1840,6 @@ public partial class MainWindow : Window
             exists, folder);
     }
 
-    /// <summary>Shows one shared cache row: the cache folder inside a CNF runner's folder.</summary>
-    private static async Task RefreshCacheRowAsync(string folder, System.Windows.Controls.TextBlock pathText, System.Windows.Controls.TextBlock sizeText, System.Windows.Controls.Button deleteButton, System.Windows.Controls.TextBlock loadingText)
-    {
-        var cache = Path.Combine(folder, "cache");
-        var bytes = await Task.Run(() => RunnerService.GetDirectorySize(cache));
-        pathText.Text = cache;
-        sizeText.Text = Directory.Exists(cache) ? RunnerService.FormatBytes(bytes) : "0 B";
-        deleteButton.IsEnabled = Directory.Exists(cache);
-        loadingText.Visibility = Visibility.Collapsed;
-    }
-
-    private async void DeleteCnfCache_Click(object sender, RoutedEventArgs e) => await DeleteCnfCacheAsync(CnfCommunityFolder, CnfDisplayName(CnfRunner.Community));
-    private async void DeleteCnfOriginalCache_Click(object sender, RoutedEventArgs e) => await DeleteCnfCacheAsync(CnfOriginalFolder, CnfDisplayName(CnfRunner.Original));
-    private async void DeleteCnfAmdCache_Click(object sender, RoutedEventArgs e) => await DeleteCnfCacheAsync(CnfAmdFolder, CnfDisplayName(CnfRunner.Amd));
-
-    private Task DeleteCnfCacheAsync(string folder, string name) => DeleteCacheAsync(Path.Combine(folder, "cache"), name);
-
-    /// <summary>%LOCALAPPDATA%\darner\cache: the shared cache folder inside the Darner folder.</summary>
-    private static string DarnerCacheDir =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "darner", "cache");
-
-    private async void DeleteDarnerCache_Click(object sender, RoutedEventArgs e) => await DeleteCacheAsync(DarnerCacheDir, "Darner");
-
-    private async void DeleteVodkaCache_Click(object sender, RoutedEventArgs e) => await DeleteCacheAsync(VodkaCacheDir(), "Vodka");
-
-    private async void DeletePipelineCache_Click(object sender, RoutedEventArgs e) =>
-        await DeleteCacheAsync(RunnerService.PipelineCacheDir, "pipeline / shader");
 
     private async void DeleteRunner_Click(object sender, RoutedEventArgs e)
     {
@@ -2157,7 +2088,7 @@ public partial class MainWindow : Window
         || _cnfBusy || _cnfRunning
         || _reviBusy || _reviRunning
         || _mxBusy || _mxRunning || _menyooBusy || _vodkaMoving
-        || _storageDeleting || _runtimeDownloads > 0
+        || _storageDeleting || _changingLocation || _runtimeDownloads > 0
         || _foxBusy || _wsBusy || _mfgBusy || _autoSaveBusy;
 
     /// <summary>
@@ -3114,7 +3045,8 @@ public partial class MainWindow : Window
                 consoleMode: ConsoleModeFor(profile),
                 resolution: ResolutionFor(profile),
                 gpu: SelectedGpu,
-                useRecommended: _config.UseRecommended);
+                useRecommended: _config.UseRecommended,
+                cacheFolder: _config.RunnerCacheFolders.GetValueOrDefault(profile.Id));
 
             // Stop was clicked just as the game process was being started: close it right away.
             if (!ReferenceEquals(_launchCts, cts))

@@ -7,6 +7,9 @@ namespace AmericasLauncher.Services;
 /// <summary>Read Darner's F1 choices without applying a move or changing the process environment.</summary>
 internal sealed record DarnerFolders(string? Data, string? ChosenHome, string? PreviousHome)
 {
+    internal string? Cache { get; init; }
+    internal bool MovePending { get; init; }
+
     internal static string DefaultHome => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "darner");
 
@@ -53,7 +56,14 @@ internal sealed record DarnerFolders(string? Data, string? ChosenHome, string? P
             }
             if (previous == null || string.Equals(previous, home, StringComparison.OrdinalIgnoreCase))
                 data ??= Path.Combine(home, "data");
-            return new(data, home, previous);
+            var cache = Resolve(Outside("DARNER_CACHE_DIR"));
+            var choices = cache == null ? ReadChoices(Path.Combine(original, "folders.txt")) : null;
+            return new(data, home, previous)
+            {
+                Cache = cache ?? Resolve(choices?.GetValueOrDefault("DARNER_CACHE_DIR")),
+                MovePending = (previous != null && !string.Equals(previous, home, StringComparison.OrdinalIgnoreCase))
+                    || !string.IsNullOrWhiteSpace(choices?.GetValueOrDefault("MOVE_CACHE_FROM"))
+            };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
@@ -76,7 +86,8 @@ internal sealed record DarnerFolders(string? Data, string? ChosenHome, string? P
                 var index = line.IndexOf('=');
                 if (index < 1) continue;
                 var key = line[..index].Trim();
-                if (key is "DARNER_HOME" or "MOVE_HOME_FROM") choices[key] = line[(index + 1)..].Trim();
+                if (key is "DARNER_HOME" or "MOVE_HOME_FROM" or "DARNER_CACHE_DIR" or "MOVE_CACHE_FROM")
+                    choices[key] = line[(index + 1)..].Trim();
             }
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { }

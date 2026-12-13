@@ -102,13 +102,7 @@ public partial class MainWindow
         Log($"MiniXS: play {MiniXsGameExe} ({(state.SeriesS ? "Series S" : "Series X")})");
         try
         {
-            // MiniXS keeps its logs, saves and cache in its own folder, not in %LocalAppData%\victory.
-            var env = new Dictionary<string, string?>
-            {
-                ["VICTORY_HOME"] = MiniXsService.Dir,
-                ["VICTORY_DATA_DIR"] = Path.Combine(MiniXsService.Dir, "data"),
-                ["VICTORY_CACHE_DIR"] = Path.Combine(MiniXsService.Dir, "cache"),
-            };
+            var env = RunnerCache.ForRelease(_config, RunnerCache.MiniXs);
             await ProcessRunner.RunAsync(MiniXsService.Exe, MiniXsService.PlayArguments(MiniXsGameExe, state.SeriesS), MiniXsService.Dir,
                 line => Log(line), CancellationToken.None, environment: env);
         }
@@ -263,45 +257,32 @@ public partial class MainWindow
         if (IsMiniXs(Selected)) ShowMiniXsRuntimeDialog();
     }
 
-    /// <summary>Folders: Move folder. The minixs folder (MiniXS.exe, its runtimes and logs) moves into the folder picked.</summary>
-    private void MoveMiniXsFolder()
+    private void MoveMiniXsFolder() => SetMiniXsLocation(true);
+
+    private void SetMiniXsLocation(bool move, bool reset = false)
     {
-        if (_mxBusy || _mxRunning)
-        {
-            LocBox.Show("Wait until MiniXS has finished.", "Folders", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        var current = string.IsNullOrWhiteSpace(MiniXsService.BaseFolder)
-            ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
-            : MiniXsService.BaseFolder;
-        var picked = PickFolder("Choose the folder for MiniXS (a minixs folder is created inside it)", current);
+        if (!CanChangeLocation()) return;
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var previous = MiniXsService.BaseFolder;
+        var current = MiniXsService.Dir;
+        var picked = reset ? local : PickFolder("Choose the folder for MiniXS (a minixs folder is created inside it)",
+            string.IsNullOrWhiteSpace(previous) ? local : previous);
         if (picked == null) return;
         var target = Path.Combine(picked, "minixs");
-        if (string.Equals(Path.GetFullPath(target).TrimEnd('\\'), Path.GetFullPath(MiniXsService.Dir).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return;
+        if (SameFolder(target, current)) return;
         try
         {
-            if (Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any())
+            if (!reset) ValidateRunnerTarget(current, target);
+            if (!move && !reset && Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any()
+                && !File.Exists(Path.Combine(target, "MiniXS.exe")))
+                throw new IOException("The minixs folder in that location is not empty. Pick another folder.");
+            if (ApplyLocation("MiniXS", current, target, move && Directory.Exists(current) ? [new(current, target)] : [], () =>
             {
-                LocBox.Show("The minixs folder in that location is not empty. Pick another folder.", "Folders", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-            if (Directory.Exists(MiniXsService.Dir))
-            {
-                Directory.CreateDirectory(picked);
-                if (Directory.Exists(target)) Directory.Delete(target);
-                Directory.Move(MiniXsService.Dir, target);
-            }
+                SaveLocation(previous, SameFolder(picked, local) ? "" : picked, path => _config.MiniXsFolder = path);
+                MiniXsService.BaseFolder = _config.MiniXsFolder;
+            })) SyncPageRunnerStates();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-        {
-            LocBox.Show("Could not move the MiniXS folder: " + ex.Message, "Folders", MessageBoxButton.OK, MessageBoxImage.Error);
-            return;
-        }
-        MiniXsService.BaseFolder = picked;
-        _config.MiniXsFolder = picked;
-        try { _configService.Save(_config); } catch { }
-        RefreshFoldersPage();
-        SyncPageRunnerStates();
+        catch (Exception ex) { LocationError(ex.Message); }
     }
 
     /// <summary>Downloads the given runtime components straight into the MiniXS folder, with Vodka's runtime script.</summary>
