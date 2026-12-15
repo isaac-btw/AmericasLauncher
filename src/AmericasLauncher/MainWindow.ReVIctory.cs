@@ -352,15 +352,19 @@ public partial class MainWindow
         if (_reviBusy || _reviRunning) { LocBox.Show("Stop the game before deleting victory.exe.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information); return; }
         var exe = ReVIctoryExe;
         if (exe == "" || !File.Exists(exe)) { LocBox.Show("There is no victory.exe to delete yet. Install the runner first.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+        var cache = UsableCacheTarget(Path.Combine(ReVIctoryLocalFolder, "cache"), shared: false)
+            ?? UsableCacheTarget(RunnerService.PipelineCacheDir, shared: true);
         if (RefusePlayerCopy(exe, "ReVIctory") || !StorageIdle()
-            || !ConfirmRemoval("Delete only victory.exe? Other files are kept.", exe)
+            || !ConfirmRemoval("Delete only victory.exe? Other files are kept.", exe, null, cache, out var clearCache)
             || !StorageIdle() || exe != ReVIctoryExe || !CanDeleteRunnerExe(exe)) return;
         try
         {
             File.Delete(exe);
+            DeleteExternalUninstallCache(cache, clearCache);
             _config.ReVIctoryTag = "";
             _config.LauncherInstalledReVIctoryExe = "";
             _configService.Save(_config);
+            _ = RefreshStorageAsync();
         }
         catch (Exception ex) { LocBox.Show("Could not delete victory.exe: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
         UpdateReVIctoryState();
@@ -377,15 +381,20 @@ public partial class MainWindow
         try
         {
             bool MayDelete() => exe.Length == 0 || !IsPlayerRunnerPath(exe);
-            if (RefusePlayerCopy(exe, "ReVIctory") || !ConfirmRunnerRemoval("ReVIctory", exe, local, out var preserve)
+            var cache = UsableCacheTarget(Path.Combine(local, "cache"), shared: false, insideInstallFolder: true)
+                ?? UsableCacheTarget(RunnerService.PipelineCacheDir, shared: true);
+            if (RefusePlayerCopy(exe, "ReVIctory")
+                || !ConfirmRunnerRemoval("ReVIctory", exe, local, out var preserve, out var clearCache, cache)
                 || exe != ReVIctoryExe || !MayDelete()) return;
             if (exe != "" && File.Exists(exe)) File.Delete(exe);
-            if (preserve && Directory.Exists(local)) DeleteKeepingSavesAndMods(local);
+            if (preserve && Directory.Exists(local)) DeleteKeepingSavesAndMods(local, keepCache: !clearCache);
             else RunnerService.DeleteDirectorySafe(local);
+            DeleteExternalUninstallCache(cache, clearCache);
             _config.ReVIctoryTag = "";
             _config.ReVIctoryFolder = "";
             _config.LauncherInstalledReVIctoryExe = "";
             _configService.Save(_config);
+            _ = RefreshStorageAsync();
         }
         catch (Exception ex) { LocBox.Show("Could not delete everything about ReVIctory: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
         UpdateReVIctoryState();

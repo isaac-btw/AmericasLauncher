@@ -58,7 +58,7 @@ internal static class RunnerCleanup
 
     // Some runners store player files beside the compiled executable. A folder without
     // a top-level data directory can still contain saves, mods or a failed restore.
-    internal static void RemoveBuild(string path)
+    internal static void RemoveBuild(string path, bool keepCache = false)
     {
         if (!Path.IsPathFullyQualified(path)) throw new IOException("Expected a full runner path.");
         var root = new DirectoryInfo(path);
@@ -66,15 +66,52 @@ internal static class RunnerCleanup
         for (var part = root; part != null; part = part.Parent)
             if ((part.Attributes & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("Cannot remove a build through a linked folder: " + part.FullName);
-        RemoveFiles(root);
+        RemoveFiles(root, keepCache);
     }
 
-    private static bool RemoveFiles(DirectoryInfo folder)
+    /// <summary>
+    /// True when <paramref name="path"/> does not exist as a file and either does not exist or holds only
+    /// player files/folders preserved by <see cref="RemoveBuild"/> (and no links).
+    /// </summary>
+    internal static bool ContainsOnlyRetainedEntries(string path)
+    {
+        if (File.Exists(path)) return false;
+        if (!Directory.Exists(path)) return true;
+        try
+        {
+            return ContainsOnlyRetainedEntries(new DirectoryInfo(path));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private static bool ContainsOnlyRetainedEntries(DirectoryInfo folder, bool insideKeptDirectory = false)
+    {
+        if ((folder.Attributes & FileAttributes.ReparsePoint) != 0) return false;
+        foreach (var entry in folder.GetFileSystemInfos())
+        {
+            if ((entry.Attributes & FileAttributes.ReparsePoint) != 0) return false;
+            if (entry is DirectoryInfo child)
+            {
+                var kept = insideKeptDirectory || Keep(child, keepCache: true);
+                if (!ContainsOnlyRetainedEntries(child, kept)) return false;
+            }
+            else if (!insideKeptDirectory && !Keep(entry, keepCache: true))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static bool RemoveFiles(DirectoryInfo folder, bool keepCache)
     {
         var retained = false;
         foreach (var entry in folder.GetFileSystemInfos())
         {
-            if ((entry.Attributes & FileAttributes.ReparsePoint) != 0 || Keep(entry))
+            if ((entry.Attributes & FileAttributes.ReparsePoint) != 0 || Keep(entry, keepCache))
             {
                 retained = true;
                 continue;
@@ -83,7 +120,7 @@ internal static class RunnerCleanup
             {
                 if ((File.GetAttributes(child.FullName) & FileAttributes.ReparsePoint) != 0)
                     throw new IOException("A folder changed during cleanup: " + child.FullName);
-                retained |= RemoveFiles(child);
+                retained |= RemoveFiles(child, keepCache);
             }
             else
             {
@@ -97,11 +134,12 @@ internal static class RunnerCleanup
         return retained;
     }
 
-    private static bool Keep(FileSystemInfo entry)
+    private static bool Keep(FileSystemInfo entry, bool keepCache = false)
     {
         var name = entry.Name.ToLowerInvariant();
         if (entry is DirectoryInfo)
             return name is "data" or "mods" or "saves" or "backup" or "backups" or "settings"
+                || (keepCache && name == "cache")
                 || name.StartsWith("saves.", StringComparison.Ordinal);
         return name is "options.ini" or "last-choice.txt"
             || name.EndsWith(".sav", StringComparison.Ordinal) || name.EndsWith(".bak", StringComparison.Ordinal)

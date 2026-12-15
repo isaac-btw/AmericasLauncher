@@ -156,6 +156,21 @@ try
         Check(head.Trim().Length == 40, "A checkout with another owner was refused");
     }
     finally { Environment.SetEnvironmentVariable("GIT_TEST_ASSUME_DIFFERENT_OWNER", null); }
+    // Reinstalling after uninstalling with kept mods/cache (issue #943) restores the checkout and keeps those files.
+    File.Delete(unrelated);
+    var keptMod = Path.Combine(vodka, "target", "release", "mods", "plugin.dll");
+    var keptCache = Path.Combine(vodka, "cache", "shader.bin");
+    Directory.CreateDirectory(Path.GetDirectoryName(keptMod)!);
+    Directory.CreateDirectory(Path.GetDirectoryName(keptCache)!);
+    File.WriteAllText(keptMod, "mod");
+    File.WriteAllText(keptCache, "shader");
+    RunnerCleanup.RemoveBuild(vodka, keepCache: true);
+    Check(!RunnerService.HasSource(runner) && File.ReadAllText(keptMod) == "mod" && File.ReadAllText(keptCache) == "shader",
+        "Uninstall did not leave retained files without .git");
+    Check(await Version("v3") && RunnerService.HasSource(runner)
+        && File.ReadAllText(keptMod) == "mod" && File.ReadAllText(keptCache) == "shader"
+        && File.ReadAllText(local) == "float4 third;\n",
+        "Reinstalling over retained files failed: " + string.Join("\n", log));
     Console.WriteLine("Occupied, failed, retried, edited, updated, new checkout, ownership and Vodka shader checks passed.");
 }
 finally

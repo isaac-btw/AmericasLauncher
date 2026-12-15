@@ -666,12 +666,8 @@ public sealed class RunnerService
         var dir = SourceDir(p);
         if (!HasSource(p))
         {
-            try
-            {
-                if (!File.Exists(dir) && (!Directory.Exists(dir) || !Directory.EnumerateFileSystemEntries(dir).Any()))
-                    return null;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            if (RunnerCleanup.ContainsOnlyRetainedEntries(dir))
+                return null;
             return "This Custom Runner folder is occupied and has no usable Git checkout. " +
                 "Keep your files by renaming the folder before using Update Source: " + dir;
         }
@@ -715,7 +711,7 @@ public sealed class RunnerService
             return false;
         }
         if (!File.Exists(dir) && (!Directory.Exists(dir) || Directory.Exists(Path.Combine(dir, ".git"))
-            || !Directory.EnumerateFileSystemEntries(dir).Any()))
+            || !Directory.EnumerateFileSystemEntries(dir).Any() || RunnerCleanup.ContainsOnlyRetainedEntries(dir)))
             return true;
         log("[!!] The source location is already in use and has no Git checkout. Your files are unchanged. " +
             "Move or rename it before trying again: " + dir);
@@ -772,7 +768,6 @@ public sealed class RunnerService
     {
         // A missing .git is not proof that a folder was left behind by an earlier download.
         // Stage beside the destination so a failed or cancelled clone never needs to clean it.
-        var wasEmpty = Directory.Exists(dir);
         var staging = dir + "." + Guid.NewGuid().ToString("N") + ".partial";
         Directory.CreateDirectory(Path.GetDirectoryName(dir)!);
         try
@@ -785,8 +780,38 @@ public sealed class RunnerService
             }
             ct.ThrowIfCancellationRequested();
             if (!CanUpdateSource(p, dir, log)) return false;
-            if (wasEmpty && Directory.Exists(dir)) Directory.Delete(dir);  // never recursive
-            Directory.Move(staging, dir);
+            string? retainedBackup = null;
+            if (Directory.Exists(dir))
+            {
+                if (!Directory.EnumerateFileSystemEntries(dir).Any())
+                {
+                    Directory.Delete(dir);  // never recursive
+                }
+                else
+                {
+                    // Retained saves, mods, or cache from an earlier uninstall: preserve across the fresh clone.
+                    retainedBackup = dir + "." + Guid.NewGuid().ToString("N") + ".retained";
+                    Directory.Move(dir, retainedBackup);
+                }
+            }
+            try
+            {
+                Directory.Move(staging, dir);
+            }
+            catch
+            {
+                if (retainedBackup != null && Directory.Exists(retainedBackup) && !Directory.Exists(dir))
+                {
+                    try { Directory.Move(retainedBackup, dir); } catch { }
+                }
+                throw;
+            }
+            if (retainedBackup != null)
+            {
+                MergeRetainedEntries(retainedBackup, dir);
+                if (Directory.Exists(retainedBackup))
+                    log("[!] Kept existing files that overlap with the repository in: " + retainedBackup);
+            }
             return true;
         }
         finally
@@ -795,6 +820,26 @@ public sealed class RunnerService
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             { log("[!] Could not remove the partial download: " + staging); }
         }
+    }
+
+    private static void MergeRetainedEntries(string sourceDir, string targetDir)
+    {
+        foreach (var entry in new DirectoryInfo(sourceDir).GetFileSystemInfos())
+        {
+            var dest = Path.Combine(targetDir, entry.Name);
+            if (entry is DirectoryInfo child)
+            {
+                if (File.Exists(dest)) continue;
+                Directory.CreateDirectory(dest);
+                MergeRetainedEntries(child.FullName, dest);
+            }
+            else if (!File.Exists(dest) && !Directory.Exists(dest))
+            {
+                File.Move(entry.FullName, dest);
+            }
+        }
+        if (!Directory.EnumerateFileSystemEntries(sourceDir).Any())
+            Directory.Delete(sourceDir);
     }
 
     /// <summary>Short git revision of the downloaded source, or "" if there is none.</summary>

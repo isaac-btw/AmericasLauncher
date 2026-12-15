@@ -461,7 +461,8 @@ public partial class MainWindow : Window
         RefreshStorage_Click(this, new RoutedEventArgs());
     }
 
-    private static void DeleteKeepingSavesAndMods(string dir) => RunnerCleanup.RemoveBuild(dir);
+    private static void DeleteKeepingSavesAndMods(string dir, bool keepCache = false) =>
+        RunnerCleanup.RemoveBuild(dir, keepCache);
 
     private async void CoolStart_Click(object sender, RoutedEventArgs e)
     {
@@ -691,15 +692,18 @@ public partial class MainWindow : Window
             LocBox.Show("There is no darner.exe to delete yet. Install the runner first.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
+        var cache = UsableCacheTarget(DarnerCacheDir, shared: false);
         if (RefusePlayerCopy(exe, "Darner") || !StorageIdle()
-            || !ConfirmRemoval("Delete only darner.exe? Other files are kept.", exe)
+            || !ConfirmRemoval("Delete only darner.exe? Other files are kept.", exe, null, cache, out var clearCache)
             || !StorageIdle() || exe != NvidiaExe || !CanDeleteRunnerExe(exe)) return;
         try
         {
             File.Delete(exe);
+            DeleteExternalUninstallCache(cache, clearCache);
             _config.NvidiaTag = "";
             _config.LauncherInstalledDarnerExe = "";
             _configService.Save(_config);
+            _ = RefreshStorageAsync();
         }
         catch (Exception ex)
         {
@@ -727,17 +731,21 @@ public partial class MainWindow : Window
         try
         {
             bool MayDelete() => exe.Length == 0 || !IsPlayerRunnerPath(exe);
-            if (RefusePlayerCopy(exe, "Darner") || !ConfirmRunnerRemoval("Darner", exe, localDarner, out var preserve)
+            var cache = UsableCacheTarget(Path.Combine(localDarner, "cache"), shared: false, insideInstallFolder: true);
+            if (RefusePlayerCopy(exe, "Darner")
+                || !ConfirmRunnerRemoval("Darner", exe, localDarner, out var preserve, out var clearCache, cache)
                 || exe != NvidiaExe || !MayDelete()) return;
             if (exe != "" && File.Exists(exe)) File.Delete(exe);
-            if (preserve && Directory.Exists(localDarner)) DeleteKeepingSavesAndMods(localDarner);
+            if (preserve && Directory.Exists(localDarner)) DeleteKeepingSavesAndMods(localDarner, keepCache: !clearCache);
             else RunnerService.DeleteDirectorySafe(localDarner);
+            DeleteExternalUninstallCache(cache, clearCache);
             _config.NvidiaTag = "";
             _config.NvidiaFolder = "";
             _config.LauncherInstalledDarnerExe = "";
             if (!preserve) _config.AutoSaveInstalled.Remove(AutoSaveDarner);
             _configService.Save(_config);
             RebuildAutoSaveList();
+            _ = RefreshStorageAsync();
         }
         catch (Exception ex)
         {
@@ -1969,6 +1977,20 @@ public partial class MainWindow : Window
         await DeleteManagedBuildAsync(item.Profile, item.Location);
     }
 
+    private UninstallCacheTarget? CacheTargetFor(RunnerProfile profile)
+    {
+        if (IsVodka(profile))
+            return UsableCacheTarget(Path.Combine(RunnerService.VodkaRootFor(profile), "cache"), shared: false);
+        if (IsNvidiaProfile(profile))
+            return UsableCacheTarget(DarnerCacheDir, shared: false);
+        if (IsReVIctory(profile))
+            return UsableCacheTarget(Path.Combine(ReVIctoryLocalFolder, "cache"), shared: false)
+                ?? UsableCacheTarget(RunnerService.PipelineCacheDir, shared: true);
+        if (IsFoxHound(profile))
+            return UsableCacheTarget(Path.Combine(FoxHoundRoot, "cache"), shared: false, insideInstallFolder: true);
+        return UsableCacheTarget(RunnerService.PipelineCacheDir, shared: true);
+    }
+
     private async Task DeleteManagedBuildAsync(RunnerProfile profile, string? displayedPath = null)
     {
         if (RunnerService.LinkedExe(profile) != null) return;
@@ -1984,16 +2006,18 @@ public partial class MainWindow : Window
             bool StillOwned(string path, Func<RunnerProfile, string> getPath) =>
                 RunnerService.LinkedExe(profile) == null && path.Equals(getPath(profile), StringComparison.OrdinalIgnoreCase)
                 && !IsPlayerRunnerPath(path);
+            var cache = CacheTargetFor(profile);
             var removed = false;
             if (Directory.Exists(dir) && StillOwned(dir, RunnerService.SourceDir))
                 removed |= await RemoveStorageFolderAsync(dir,
                     $"Delete {profile.Name}'s source and builds? Clearing the checkbox also removes saves, backups and mods.",
-                    offerKeep: true, stillOwned: () => StillOwned(dir, RunnerService.SourceDir));
+                    offerKeep: true, stillOwned: () => StillOwned(dir, RunnerService.SourceDir), uninstallCache: cache);
             // A Custom Runner's release from GitHub (releases\<id>) is its own folder.
             if (Directory.Exists(release) && StillOwned(release, RunnerService.ReleaseDir))
                 removed |= await RemoveStorageFolderAsync(release,
                     $"Delete {profile.Name}'s installed release? Clearing the checkbox also removes saves, backups and mods.",
-                    offerKeep: true, stillOwned: () => StillOwned(release, RunnerService.ReleaseDir));
+                    offerKeep: true, stillOwned: () => StillOwned(release, RunnerService.ReleaseDir),
+                    uninstallCache: removed ? null : cache);
             if (!removed) return;
             _config.InstalledVersions.Remove(profile.Id);
             _configService.Save(_config);
@@ -2034,7 +2058,8 @@ public partial class MainWindow : Window
         {
             if (!StillOwned() || !await RemoveStorageFolderAsync(folder,
                     $"Delete {item.Name}? Clearing the checkbox also deletes saves, settings and mods in this folder.",
-                    offerKeep: true, stillOwned: StillOwned)) return;
+                    offerKeep: true, stillOwned: StillOwned,
+                    uninstallCache: UsableCacheTarget(Path.Combine(folder, "cache"), shared: false, insideInstallFolder: true))) return;
             ForgetCnfInstall(folder);
             _configService.Save(_config);
             await RefreshStorageAsync();
@@ -2067,7 +2092,8 @@ public partial class MainWindow : Window
         try
         {
             if (!await RemoveStorageFolderAsync(folder, "Delete FoxHound's installed files?",
-                    offerKeep: true, stillOwned: StillOwned)) return;
+                    offerKeep: true, stillOwned: StillOwned,
+                    uninstallCache: UsableCacheTarget(Path.Combine(folder, "cache"), shared: false, insideInstallFolder: true))) return;
             _config.FoxHoundTag = "";
             _configService.Save(_config);
             UpdateFoxHoundState();

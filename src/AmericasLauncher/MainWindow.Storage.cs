@@ -19,9 +19,22 @@ public partial class MainWindow
         return false;
     }
 
-    // Closing the window, pressing Escape or just pressing Enter must never confirm a deletion.
-    private bool ConfirmRemoval(string detail, string path, CheckBox? keep = null)
+    private sealed record UninstallCacheTarget(string Folder, bool Shared, bool InsideInstallFolder = false);
+
+    private UninstallCacheTarget? UsableCacheTarget(string? folder, bool shared, bool insideInstallFolder = false)
     {
+        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) return null;
+        if (insideInstallFolder ? ProtectedStoragePath(folder) : ProtectedCachePath(folder)) return null;
+        return new UninstallCacheTarget(folder, shared, insideInstallFolder);
+    }
+
+    // Closing the window, pressing Escape or just pressing Enter must never confirm a deletion.
+    private bool ConfirmRemoval(string detail, string path, CheckBox? keep = null) =>
+        ConfirmRemoval(detail, path, keep, null, out _);
+
+    private bool ConfirmRemoval(string detail, string path, CheckBox? keep, UninstallCacheTarget? cache, out bool clearCache)
+    {
+        clearCache = false;
         var win = NewDialog("Delete", 520, 250);
         win.SizeToContent = SizeToContent.Height;
         win.ResizeMode = ResizeMode.NoResize;
@@ -35,9 +48,48 @@ public partial class MainWindow
         var content = new List<UIElement> { Txt(detail, 14, "Text.Heading"),
             new ScrollViewer { Content = location, MaxHeight = 140, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };
         if (keep != null) content.Add(keep);
+        CheckBox? clearCacheBox = null;
+        if (cache != null)
+        {
+            clearCacheBox = new CheckBox
+            {
+                Content = cache.Shared ? "Clear shared shader / pipeline cache" : "Clear shader / pipeline cache",
+                IsChecked = false,
+                Foreground = Themed("Text.Heading"),
+                Margin = new Thickness(0, 8, 0, 4)
+            };
+            var cacheNote = Txt(cache.Shared
+                ? "Check this to free disk space or fix graphics/shader issues. Leave it unchecked if you plan to reinstall soon or if other Victory-based runners still share this cache."
+                : "Check this to free all disk space or fix graphics/shader issues. Leave it unchecked if you plan to reinstall soon and want to skip recompiling shaders.",
+                12, "Text.BodyMuted");
+            cacheNote.Margin = new Thickness(24, 0, 0, 4);
+            var cachePath = Txt(cache.Folder, 12, "Text.Secondary");
+            cachePath.FlowDirection = FlowDirection.LeftToRight;
+            cachePath.Margin = new Thickness(24, 0, 0, 4);
+            content.Add(clearCacheBox);
+            content.Add(cacheNote);
+            content.Add(cachePath);
+            if (keep != null && cache.InsideInstallFolder)
+            {
+                var priorClear = false;
+                keep.Unchecked += (_, _) =>
+                {
+                    priorClear = clearCacheBox.IsChecked == true;
+                    clearCacheBox.IsChecked = true;
+                    clearCacheBox.IsEnabled = false;
+                };
+                keep.Checked += (_, _) =>
+                {
+                    clearCacheBox.IsEnabled = true;
+                    clearCacheBox.IsChecked = priorClear;
+                };
+            }
+        }
         win.Content = DialogLayout(content, delete, cancel);
         win.Loaded += (_, _) => cancel.Focus();
-        return win.ShowDialog() == true;
+        if (win.ShowDialog() != true) return false;
+        clearCache = clearCacheBox?.IsChecked == true;
+        return true;
     }
 
     // A pending F1 move can leave two valid homes. Windows overrides postpone the
@@ -146,7 +198,8 @@ public partial class MainWindow
             || AtOrUnder(folder, Path.Combine(RunnerService.EffectiveRunnersRoot, "sources"))) return true;
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         foreach (var path in new[] { CnfOriginalFolder, CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder,
-                     RunnerService.VodkaRootDirectory, FoxHoundRoot, ReVIctoryLocalFolder,
+                     RunnerService.VodkaRootDirectory, RunnerService.VodkaRdnaRoot, RunnerService.KovakRoot,
+                     FoxHoundRoot, ReVIctoryLocalFolder,
                      Path.Combine(local, "darner"), Path.Combine(local, "victory"), Path.Combine(local, "xcl"),
                      Path.Combine(Paths.DataHome, "victory") })
         {
@@ -215,27 +268,40 @@ public partial class MainWindow
         return true;
     }
 
-    private bool ConfirmRunnerRemoval(string runner, string exe, string local, out bool preserve)
+    private bool ConfirmRunnerRemoval(string runner, string exe, string local, out bool preserve, out bool clearCache,
+        UninstallCacheTarget? cache = null)
     {
         preserve = true;
+        clearCache = false;
         if (!StorageIdle() || !CanDeleteRunnerExe(exe) || (Directory.Exists(local) && !CanRemoveDirectory(local))) return false;
         var keep = Directory.Exists(local) ? KeepPlayerFiles() : null;
         var paths = string.Join("\n", new[] { exe, local }.Where(p => !string.IsNullOrWhiteSpace(p)));
         var detail = $"Remove {runner} and its local files? The game folder is kept.";
         if (keep != null) detail += "\nClear this box to also delete saves, data and mods.";
-        if (!ConfirmRemoval(detail, paths, keep) || !StorageIdle() || !CanDeleteRunnerExe(exe)
+        if (!ConfirmRemoval(detail, paths, keep, cache, out clearCache) || !StorageIdle() || !CanDeleteRunnerExe(exe)
             || Directory.Exists(local) != (keep != null) || (keep != null && !CanRemoveDirectory(local))) return false;
+        if (clearCache && cache is { InsideInstallFolder: false } && Directory.Exists(cache.Folder)
+            && !CanRemoveDirectory(cache.Folder, cache: true)) return false;
         preserve = keep?.IsChecked != false;
         return true;
     }
 
+    private void DeleteExternalUninstallCache(UninstallCacheTarget? cache, bool clearCache)
+    {
+        if (!clearCache || cache is null or { InsideInstallFolder: true } || !Directory.Exists(cache.Folder)) return;
+        if (CanRemoveDirectory(cache.Folder, cache: true))
+            RunnerService.DeleteDirectorySafe(cache.Folder);
+    }
+
     private async Task<bool> RemoveStorageFolderAsync(string folder, string detail, bool offerKeep = false, bool cache = false,
-        Func<bool>? stillOwned = null)
+        Func<bool>? stillOwned = null, UninstallCacheTarget? uninstallCache = null)
     {
         bool CanRemove() => StorageIdle() && stillOwned?.Invoke() != false && CanRemoveDirectory(folder, cache);
         if (!CanRemove()) return false;
         var keep = offerKeep ? KeepPlayerFiles() : null;
-        if (!ConfirmRemoval(detail, folder, keep) || !CanRemove()) return false;
+        if (!ConfirmRemoval(detail, folder, keep, uninstallCache, out var clearCache) || !CanRemove()) return false;
+        if (clearCache && uninstallCache is { InsideInstallFolder: false } && Directory.Exists(uninstallCache.Folder)
+            && !CanRemoveDirectory(uninstallCache.Folder, cache: true)) return false;
         var preserve = keep?.IsChecked == true;
         _storageDeleting = true;
         IsEnabled = false;
@@ -243,8 +309,10 @@ public partial class MainWindow
         {
             await Task.Run(() =>
             {
-                if (preserve) DeleteKeepingSavesAndMods(folder);
+                if (preserve) DeleteKeepingSavesAndMods(folder, keepCache: !clearCache);
                 else RunnerService.DeleteDirectorySafe(folder);
+                if (clearCache && uninstallCache is { InsideInstallFolder: false } && Directory.Exists(uninstallCache.Folder))
+                    RunnerService.DeleteDirectorySafe(uninstallCache.Folder);
             });
             return true;
         }

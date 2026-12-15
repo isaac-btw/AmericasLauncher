@@ -56,6 +56,19 @@ try
     File.WriteAllText(Path.Combine(empty, "build.exe"), "build");
     RunnerCleanup.RemoveBuild(empty);
     if (Directory.Exists(empty)) throw new Exception("Empty build folder was kept.");
+    var cachedBuild = Directory.CreateDirectory(Path.Combine(root, "cached")).FullName;
+    Directory.CreateDirectory(Path.Combine(cachedBuild, "cache"));
+    File.WriteAllText(Path.Combine(cachedBuild, "cache", "shader.bin"), "shader");
+    File.WriteAllText(Path.Combine(cachedBuild, "runner.exe"), "exe");
+    RunnerCleanup.RemoveBuild(cachedBuild, keepCache: true);
+    if (File.Exists(Path.Combine(cachedBuild, "runner.exe"))
+        || File.ReadAllText(Path.Combine(cachedBuild, "cache", "shader.bin")) != "shader")
+        throw new Exception("keepCache did not preserve cache.");
+    if (!RunnerCleanup.ContainsOnlyRetainedEntries(build) || !RunnerCleanup.ContainsOnlyRetainedEntries(cachedBuild))
+        throw new Exception("Retained-only directory was rejected.");
+    File.WriteAllText(Path.Combine(cachedBuild, "personal.txt"), "user");
+    if (RunnerCleanup.ContainsOnlyRetainedEntries(cachedBuild))
+        throw new Exception("Unrelated file was treated as retained.");
     Console.WriteLine("Runner cleanup checks passed.");
 }
 finally
