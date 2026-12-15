@@ -12,7 +12,7 @@ namespace AmericasLauncher.Services;
 /// cache (the cache lives outside the build folder and is keyed by the translator).
 /// Rules, following VODKA's own release script (scripts/build-release.ps1):
 ///  - allowlist: only <16 hex>.<compute|pixel|vertex|mesh>.<dxil|views|interface|cbvs|srvs|tsrvs|tuavs> is copied;
-///  - shaders listed in RETIRED (crates\larp-gpu\src\retired_shaders.rs) are not copied;
+///  - shaders listed in RETIRED (standalone or inline) are not copied;
 ///  - nvidia-od\191ecaed66eea3b1.compute.dxil (the Blackwell shadow variant) is always copied; the game reads it only on RTX 50;
 ///  - a .vodka-build folder marks the pack as a build-tree pack, as VODKA's own build does;
 ///  - every copy is checked against the SHA-256 of its source before the pack is switched;
@@ -35,7 +35,7 @@ internal static class VodkaShaderPack
     /// Copies <paramref name="sourceDir"/> into <paramref name="outputDir"/>\shader-replace. Returns false (and keeps
     /// the previous pack in place) when anything fails. <paramref name="repoDir"/> is the VODKA checkout (for the RETIRED list).
     /// </summary>
-    internal static bool Install(string sourceDir, string outputDir, string repoDir, Action<string> log)
+    internal static bool Install(string sourceDir, string outputDir, string repoDir, Action<string> log, bool allowMissingList = false)
     {
         if (!Directory.Exists(sourceDir))
         {
@@ -44,18 +44,24 @@ internal static class VodkaShaderPack
         }
 
         HashSet<string> retired;
-        var retiredFile = Path.Combine(repoDir, RetiredFile);
-        if (!File.Exists(retiredFile))
-        {
-            // Older sources (for example Vodka-RDNA) predate the retired list: nothing is retired there, so every
-            // replacement shader the build wrote is copied, as those sources always did.
-            retired = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            log("[..] This source has no retired shader list; all replacement shaders are copied.");
-        }
-        else
         try
         {
-            retired = RetiredStems(retiredFile);
+            var path = Path.Combine(repoDir, RetiredFile);
+            try
+            {
+                retired = RetiredStems(path);
+            }
+            catch (FileNotFoundException)
+            {
+                // Some RDNA releases still define RETIRED inline.
+                retired = RetiredStems(Path.Combine(Path.GetDirectoryName(path)!, "shader_replace.rs"), allowMissingList);
+            }
+        }
+        catch (Exception ex) when (allowMissingList && ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            // Legacy local builds can predate both lists. Downloads require a known exclusion list.
+            retired = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            log("[..] This source has no retired shader list; all replacement shaders are copied.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -190,12 +196,14 @@ internal static class VodkaShaderPack
     /// <summary>The "hash.stage" part of a shader file name, e.g. "adc5c689b0552cc2.mesh".</summary>
     private static string Stem(string fileName) => string.Join('.', fileName.Split('.').Take(2)).ToLowerInvariant();
 
-    /// <summary>The RETIRED list of retired_shaders.rs as "hash.stage" names. Throws when the list is not found.</summary>
-    private static HashSet<string> RetiredStems(string file)
+    /// <summary>The RETIRED list from the selected source as "hash.stage" names. Throws when the list is not found.</summary>
+    private static HashSet<string> RetiredStems(string file, bool allowMissingList = false)
     {
         var text = Regex.Replace(File.ReadAllText(file), @"//.*$", "", RegexOptions.Multiline);
         var block = Regex.Match(text, @"const RETIRED:\s*&\[&str\]\s*=\s*&\[(.*?)\];", RegexOptions.Singleline);
-        if (!block.Success) throw new IOException("RETIRED list not found in retired_shaders.rs.");
+        if (allowMissingList && !Regex.IsMatch(text, @"\bRETIRED\b"))
+            return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (!block.Success) throw new IOException($"RETIRED list not found in {Path.GetFileName(file)}.");
         return Regex.Matches(block.Groups[1].Value, "\"([0-9a-f]{16}\\.(?:compute|pixel|vertex|mesh))\"")
             .Select(m => m.Groups[1].Value.ToLowerInvariant())
             .ToHashSet(StringComparer.OrdinalIgnoreCase);

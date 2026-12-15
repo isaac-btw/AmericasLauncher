@@ -1077,10 +1077,15 @@ public sealed class RunnerService
             }
         }
 
-        if (p.Id is "vodka" or "vodka-rdna")
+        if (p.Id == "vodka-rdna" && File.Exists(Path.Combine(dir, "scripts", "get-runtimes.ps1")))
+        {
+            // RDNA builds only a partial pack locally. Follow its play.ps1 shader sync.
+            if (!await InstallRdnaShadersAsync(dir, log, ct)) return false;
+        }
+        else if (p.Id is "vodka" or "vodka-rdna")
         {
             // The runners.json build no longer copies the pack: install it here, checked against its hashes.
-            if (!VodkaShaderPack.Install(Path.Combine(dir, "target", "shader-replace"), Path.Combine(dir, "target", "release"), dir, log))
+            if (!VodkaShaderPack.Install(Path.Combine(dir, "target", "shader-replace"), Path.Combine(dir, "target", "release"), dir, log, allowMissingList: true))
                 return false;
         }
 
@@ -1138,6 +1143,35 @@ public sealed class RunnerService
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             log("[!!] Could not switch from the installed release to the build: " + ex.Message);
+        }
+    }
+
+    private static async Task<bool> InstallRdnaShadersAsync(string dir, Action<string> log, CancellationToken ct)
+    {
+        var stage = Directory.CreateTempSubdirectory("Americas-RDNA-");
+        try
+        {
+            var shell = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
+            var args = $@"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts\get-runtimes.ps1 -Destination ""{stage.FullName}"" -Components Shaders";
+            // Avoid loading incompatible PowerShell 7 modules in Windows PowerShell.
+            var env = new Dictionary<string, string?> { ["PSModulePath"] = Path.Combine(Path.GetDirectoryName(shell)!, "Modules") };
+            var code = await ProcessRunner.RunAsync(shell, args, dir, log, ct, env);
+            ct.ThrowIfCancellationRequested();
+            var source = Path.Combine(stage.FullName, "shader-replace");
+            if (code != 0 || !Directory.Exists(source) || !Directory.EnumerateFiles(source, "*.dxil").Any())
+            {
+                log("[!!] RDNA shader download failed or contained no compiled shaders. Keeping the previous pack.");
+                return false;
+            }
+            return VodkaShaderPack.Install(source, Path.Combine(dir, "target", "release"), dir, log);
+        }
+        finally
+        {
+            try { stage.Delete(true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                log("Could not clean up the temporary shader folder: " + ex.Message);
+            }
         }
     }
 
