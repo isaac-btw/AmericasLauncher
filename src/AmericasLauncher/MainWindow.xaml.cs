@@ -3264,9 +3264,35 @@ public partial class MainWindow : Window
                 var playScript = Path.Combine(sourceDir, "scripts", "PLAY_AMD.ps1");
                 if (File.Exists(playScript))
                 {
+                    var bogdyExe = RunnerService.ExePath(profile);
+                    var exeDir = Path.GetDirectoryName(bogdyExe);
+                    var depsScript = Path.Combine(sourceDir, "scripts", "CHECK_DEPS_AMD.ps1");
+                    if (!string.IsNullOrWhiteSpace(exeDir)
+                        && !string.Equals(
+                            Path.TrimEndingDirectorySeparator(Path.GetFullPath(exeDir)),
+                            Path.TrimEndingDirectorySeparator(Path.GetFullPath(sourceDir)),
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        // Mirror any runtimes already in sourceDir into the artifact folder first, then run
+                        // CHECK_DEPS_AMD.ps1 against the artifact folder so D3D12Core/FSR/SDL3 sit beside the exe.
+                        BogdyBuild.MirrorLaunchFiles(sourceDir, bogdyExe);
+                        if (File.Exists(depsScript))
+                        {
+                            var depsCode = await ProcessRunner.RunAsync(
+                                "pwsh.exe", BogdyBuild.CheckDepsArguments(depsScript, exeDir),
+                                sourceDir, Log, cts.Token);
+                            if (depsCode != 0)
+                            {
+                                Log($"CHECK_DEPS_AMD.ps1 exited with code {depsCode}.");
+                                EndLaunch(cts);
+                                return;
+                            }
+                        }
+                        BogdyBuild.MirrorLaunchFiles(sourceDir, bogdyExe);
+                    }
                     Log("=== Running scripts\\PLAY_AMD.ps1 ===");
                     var code = await ProcessRunner.RunAsync(
-                        "pwsh.exe", BogdyBuild.PlayArguments(playScript, RunnerService.ExePath(profile), exe),
+                        "pwsh.exe", BogdyBuild.PlayArguments(playScript, bogdyExe, exe),
                         sourceDir, Log, cts.Token);
                     Log($"PLAY_AMD.ps1 exited with code {code}.");
                     ShowRunProblem(new RunDiagnosis(exe).Finish(code), Log);

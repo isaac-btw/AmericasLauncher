@@ -34,6 +34,15 @@ try
     var argsLine = BogdyBuild.PlayArguments(Path.Combine(source, "PLAY_AMD.ps1"), exe, Path.Combine(game, "game_scarlett_master.exe"));
     Check(argsLine.Contains($"-Executable \"{exe}\"") && argsLine.Contains($"-GameDirectory \"{Path.Combine(game, ".")}\""),
         "Play script does not receive both paths");
+    var depsArgs = BogdyBuild.CheckDepsArguments(Path.Combine(source, "CHECK_DEPS_AMD.ps1"), first);
+    Check(depsArgs.Contains($"-Root \"{first}\""), "Deps script does not receive artifact folder");
+    Directory.CreateDirectory(Path.Combine(first, "D3D12"));
+    File.WriteAllText(Path.Combine(first, "D3D12", "D3D12Core.dll"), "agility");
+    File.WriteAllText(Path.Combine(source, "SDL3.dll"), "sdl3");
+    BogdyBuild.MirrorLaunchFiles(source, exe);
+    Check(File.Exists(Path.Combine(source, "victory-amd.exe")), "victory-amd.exe not staged to source root");
+    Check(File.Exists(Path.Combine(source, "D3D12", "D3D12Core.dll")), "D3D12Core.dll not mirrored to source root");
+    Check(File.Exists(Path.Combine(first, "SDL3.dll")), "SDL3.dll not mirrored to artifact folder");
     Console.WriteLine("Bogdy build checks passed.");
 }
 finally
