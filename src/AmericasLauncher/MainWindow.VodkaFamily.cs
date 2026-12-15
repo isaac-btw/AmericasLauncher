@@ -13,6 +13,52 @@ public partial class MainWindow
     /// <summary>The Vodka family card the panel shows: "vodka" or "vodka-rdna".</summary>
     private string _vodkaFamilyId = "vodka";
 
+    /// <summary>
+    /// The Vodka family card the Larp Based page opens on: the card shown last, else a card that is installed (a PC
+    /// with only Vodka-RDNA opens its card), else Vodka.
+    /// </summary>
+    private string InitialVodkaFamily()
+    {
+        if (_config.VodkaFamilyId is "vodka" or "vodka-rdna") return _config.VodkaFamilyId;
+        var rdna = RuntimeRdnaProfile();
+        var vodka = RuntimeVodkaProfile();
+        return rdna != null && _runners.IsInstalled(rdna) && (vodka == null || !_runners.IsInstalled(vodka))
+            ? "vodka-rdna" : "vodka";
+    }
+
+    /// <summary>Stores the Vodka family card that is shown, so the page and the next start open on it.</summary>
+    private void RememberVodkaFamily(string id)
+    {
+        if (_config.VodkaFamilyId == id) return;
+        _config.VodkaFamilyId = id;
+        _configService.Save(_config);
+    }
+
+    /// <summary>
+    /// Shows one Vodka family card on the Larp Based page (its panel and the runner list's selected card) and remembers
+    /// it. Returns true when the runner list is on that card's runner.
+    /// </summary>
+    private bool ShowVodkaFamily(string id)
+    {
+        if (id is not ("vodka" or "vodka-rdna")) return false;
+        if (!_vodkaOnCnf || _vodkaFamilyId != id)
+        {
+            _vodkaFamilyId = id;
+            RememberVodkaFamily(id);
+            if (_vodkaOnCnf)
+            {
+                // Already on the page: the other Vodka card takes over the panel.
+                RebuildLaunchList(id);
+                ApplyVodkaFamilyTexts();
+                UpdateRunnerLegendAndButtons(Selected);
+                UpdateCnfCards();
+                _ = RefreshVersionAsync();
+            }
+            else SetVodkaOnCnf(true);
+        }
+        return SameId(Selected?.Id, id);
+    }
+
     private const string VodkaRdnaFirstLaunchText =
         "First launch only: Vodka-RDNA compiles shaders on your AMD card. It can take about 10 to 25 minutes, and loads are slow, so don't close it. " +
         "Press A (or Enter) at the start screen. If the game closes during the first start, start it again: what was compiled is kept, and later starts take under a minute. " +

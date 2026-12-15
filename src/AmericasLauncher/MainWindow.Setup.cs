@@ -794,7 +794,7 @@ public partial class MainWindow
         {
             if (_cnfBusy || _cnfRunning || _vodkaMoving) return false;
             CnfNavButton.IsChecked = true;
-            SetVodkaOnCnf(true);
+            if (!ShowVodkaFamily(profile.Id)) return false;   // that runner's card, also for --play and Quick Play
         }
         else
         {

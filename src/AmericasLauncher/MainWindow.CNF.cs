@@ -372,17 +372,7 @@ public partial class MainWindow
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        _vodkaFamilyId = id;
-        if (_vodkaOnCnf)
-        {
-            // Already on the page: the other Vodka card takes over the panel.
-            RebuildLaunchList(id);
-            ApplyVodkaFamilyTexts();
-            UpdateRunnerLegendAndButtons(Selected);
-            UpdateCnfCards();
-            _ = RefreshVersionAsync();
-        }
-        else SetVodkaOnCnf(true);
+        ShowVodkaFamily(id);
         VersionOpened();
     }
 
@@ -486,7 +476,7 @@ public partial class MainWindow
         CnfNavButton.IsChecked = true;
         switch (runner)
         {
-            case "vodka": CnfCardVodka_Click(sender, e); break;
+            case "vodka": OpenVodkaFamily(InitialVodkaFamily(), sender, e); break;
             case "vodka-rdna": CnfCardVodkaRdna_Click(sender, e); break;
             case "community": CnfCardCommunity_Click(sender, e); break;
             case "original": CnfSelectRunner(CnfRunner.Original); break;
@@ -607,7 +597,8 @@ public partial class MainWindow
     /// version it works on). False when that version is already shown.</summary>
     private bool EnsureCnfShown()
     {
-        // A CNF version that is still working stays on the page. Otherwise the page opens on its top card, Vodka.
+        // A CNF version that is still working stays on the page. Otherwise the page opens on the Vodka family card
+        // shown last (Vodka-RDNA when only that card is installed), else Vodka.
         if (CnfHoldsPage)
         {
             if (_cnfExpanded) return false;
@@ -615,7 +606,8 @@ public partial class MainWindow
             return true;
         }
         if (_vodkaOnCnf) return false;
-        _vodkaFamilyId = "vodka";
+        _vodkaFamilyId = InitialVodkaFamily();
+        RememberVodkaFamily(_vodkaFamilyId);
         SetVodkaOnCnf(true);
         return true;
     }
