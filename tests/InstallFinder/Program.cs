@@ -6,7 +6,7 @@ var repositories = new Dictionary<string, string>
     ["vodka"] = "https://github.com/skuza-oss/vodka",
     ["vodka-rdna"] = "https://github.com/VGLALALA/vodka-rdna",
     ["sandbar"] = "https://github.com/SandBar-developer/VIctory-SandBar.git",
-    ["victory-bogdy"] = "https://github.com/ByBogdy/victory-bogdy.git",
+    ["victory-bogdy"] = "https://git.gtahub.st/ByBogdy/victory-bogdy.git",
 };
 
 var root = Directory.CreateTempSubdirectory("launcher-installs-");

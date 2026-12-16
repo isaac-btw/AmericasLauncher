@@ -217,7 +217,7 @@ The Home screen lists the runners recommended for each graphics card:
 | Larp-AMD | [github.com/iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd) |
 | Vodka | [github.com/skuza-oss/vodka](https://github.com/skuza-oss/vodka) |
 | VIctory - SandBar | [github.com/SandBar-developer/VIctory-SandBar](https://github.com/SandBar-developer/VIctory-SandBar) |
-| VIctory-bogdy | [github.com/ByBogdy/victory-bogdy](https://github.com/ByBogdy/victory-bogdy) |
+| VIctory-bogdy | [git.gtahub.st/ByBogdy/victory-bogdy](https://git.gtahub.st/ByBogdy/victory-bogdy) |
 | Custom Runner 1, 2, 3 | The GitHub address you enter in Settings > Custom Runners |
 
 </details>

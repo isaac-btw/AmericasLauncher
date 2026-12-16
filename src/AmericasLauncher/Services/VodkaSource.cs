@@ -6,7 +6,8 @@ using System.Text.RegularExpressions;
 namespace AmericasLauncher.Services;
 
 /// <summary>
-/// Vodka's source channels. Stable is the commit of the release GitHub marks as Latest; Experimental is main.
+/// Vodka's source channels. Stable is the commit of the release GitHub marks as Latest (on git.gtahub.st, the newest
+/// full release); Experimental is main.
 /// The channel and the commit that was built are kept in a small file next to the source (not tracked by git).
 /// </summary>
 public static class VodkaSource
@@ -42,6 +43,8 @@ public static class VodkaSource
     /// <summary>Tag of the release GitHub marks as Latest. Null when there is none. Throws on network errors.</summary>
     public static async Task<string?> LatestReleaseTagAsync(string gitUrl, CancellationToken ct = default)
     {
+        if (GiteaApi(gitUrl) is { } gitea)
+            return (await GiteaReleaseTagsAsync(gitea, ct)).FirstOrDefault(r => !r.PreRelease)?.Tag;
         var repo = RepoPath(gitUrl);
         if (repo == null) return null;
         // Only the tag is needed, and the release page's own link gives it without spending one of the API's 60
@@ -62,16 +65,41 @@ public static class VodkaSource
     /// <summary>Every published release (pre-releases included), newest first. Drafts are left out.</summary>
     public static async Task<IReadOnlyList<ReleaseTag>> ReleaseTagsAsync(string gitUrl, CancellationToken ct = default)
     {
+        if (GiteaApi(gitUrl) is { } gitea) return await GiteaReleaseTagsAsync(gitea, ct);
         var repo = RepoPath(gitUrl);
         if (repo == null) return Array.Empty<ReleaseTag>();
         var json = await Http.GetStringAsync($"https://api.github.com/repos/{repo}/releases?per_page=50", ct);
+        return ParseReleases(json, _ => true);
+    }
+
+    /// <summary>
+    /// "https://git.gtahub.st/api/v1/repos/owner/repo" for a repository on git.gtahub.st (a Gitea server), or null.
+    /// VIctory-bogdy moved there after GitHub took its repository down.
+    /// </summary>
+    public static string? GiteaApi(string gitUrl)
+    {
+        var m = Regex.Match(gitUrl ?? "", @"^https://git\.gtahub\.st/([^/\s]+)/([^/\s]+?)(\.git)?/?$", RegexOptions.IgnoreCase);
+        return m.Success ? $"https://git.gtahub.st/api/v1/repos/{m.Groups[1].Value}/{m.Groups[2].Value}" : null;
+    }
+
+    // Gitea lists releases newest first, like GitHub, but has no "Latest" mark: the newest full release is the latest.
+    // VIctory-bogdy also publishes its own Windows launcher there as launcher-v* releases. They are not engine
+    // versions, so they are left out.
+    private static async Task<IReadOnlyList<ReleaseTag>> GiteaReleaseTagsAsync(string api, CancellationToken ct)
+    {
+        var json = await Http.GetStringAsync($"{api}/releases?limit=50", ct);
+        return ParseReleases(json, tag => !tag.StartsWith("launcher-", StringComparison.OrdinalIgnoreCase));
+    }
+
+    internal static IReadOnlyList<ReleaseTag> ParseReleases(string json, Func<string, bool> keep)
+    {
         using var doc = JsonDocument.Parse(json);
         var list = new List<ReleaseTag>();
         foreach (var r in doc.RootElement.EnumerateArray())
         {
             if (r.TryGetProperty("draft", out var draft) && draft.GetBoolean()) continue;
             var tag = r.TryGetProperty("tag_name", out var t) ? t.GetString() : null;
-            if (string.IsNullOrEmpty(tag)) continue;
+            if (string.IsNullOrEmpty(tag) || !keep(tag)) continue;
             var pre = r.TryGetProperty("prerelease", out var p) && p.GetBoolean();
             list.Add(new ReleaseTag(tag, pre));
         }

@@ -611,6 +611,7 @@ public sealed class RunnerService
         var before = HasSource(p) ? await GetHeadAsync(dir, ct, full: true) : "";
         if (HasSource(p))
         {
+            if (!await FollowMovedRepositoryAsync(p, dir, log, ct)) return false;
             if (await ProcessRunner.RunAsync("git", "fetch --tags --force --prune origin", dir, log, ct) != 0)
             {
                 log("[!!] git fetch failed.");
@@ -684,6 +685,26 @@ public sealed class RunnerService
         if (SameRepository(url, origin)) return null;
         return "This Custom Runner's Git origin differs from the URL in Settings. Restore the previous URL or " +
             "rename the folder to keep it, then use Update Source to download a fresh copy: " + dir;
+    }
+
+    /// <summary>
+    /// A built-in runner whose repository moved (VIctory-bogdy went from GitHub to git.gtahub.st) has checkouts whose
+    /// origin is the old address. Point origin at the address in runners.json and fetch its branch from there. Custom
+    /// runners never get here: <see cref="CustomSourceProblemAsync"/> refuses a checkout with another origin.
+    /// </summary>
+    private static async Task<bool> FollowMovedRepositoryAsync(RunnerProfile p, string dir, Action<string> log, CancellationToken ct)
+    {
+        if (p.IsCustom || string.IsNullOrWhiteSpace(p.GitUrl)) return true;
+        var origin = (await ProcessRunner.RunAndCaptureAsync("git", "remote get-url origin", dir, ct)).Trim();
+        if (origin.Length == 0 || origin.Contains('\n') || SameRepository(p.GitUrl, origin)) return true;
+        log($"=== {p.Name} moved to {p.GitUrl}: downloading from there from now on ===");
+        // A clone of one branch fetches only that branch. The old branch may not exist at the new address.
+        var branches = string.IsNullOrWhiteSpace(p.Branch) ? "\"*\"" : $"\"{p.Branch}\"";
+        if (await ProcessRunner.RunAsync("git", $"remote set-url origin \"{p.GitUrl}\"", dir, log, ct) == 0
+            && await ProcessRunner.RunAsync("git", $"remote set-branches origin {branches}", dir, log, ct) == 0)
+            return true;
+        log("[!!] Could not change the download address of the source in " + dir);
+        return false;
     }
 
     private static bool SameRepository(string configured, string origin)
@@ -874,6 +895,7 @@ public sealed class RunnerService
         {
             before = await GetHeadAsync(dir, ct, full: true);
             log(reviewStep ? "=== Updating source (download only, nothing is built) ===" : "=== Updating source ===");
+            if (!await FollowMovedRepositoryAsync(p, dir, log, ct)) return false;
             // Do not overwrite local work when the new revision changes the same files.
             if (await ProcessRunner.RunAsync("git", "fetch --prune origin", dir, log, ct) != 0)
             {

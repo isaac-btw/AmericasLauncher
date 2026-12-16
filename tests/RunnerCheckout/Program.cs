@@ -81,6 +81,25 @@ try
         link.Delete();
         Console.WriteLine("Linked checkout check passed.");
     }
+    // A built-in runner whose repository moved: the checkout (one branch, cloned from the old address) follows
+    // the address and branch in runners.json.
+    var moved = Path.Combine(root.FullName, "moved");
+    runner.Id = "moving";
+    Check(await Update(), "Could not download the runner before it moved");
+    Git("clone", "-q", origin, moved);
+    Git("-C", moved, "branch", "-m", "main", "trunk");
+    File.WriteAllText(Path.Combine(moved, "example.txt"), "moved");
+    Git("-C", moved, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qam", "moved");
+    runner.GitUrl = new Uri(moved).AbsoluteUri;
+    runner.Branch = "trunk";
+    Check(await service.UpdateVodkaSourceAsync(runner, VodkaSource.Experimental, log.Enqueue)
+        && File.ReadAllText(Path.Combine(RunnerService.SourceDir(runner), "example.txt")) == "moved",
+        "Did not follow the moved repository: " + string.Join("\n", log));
+    var movedOrigin = await ProcessRunner.RunAndCaptureAsync("git", "remote get-url origin", RunnerService.SourceDir(runner));
+    Check(movedOrigin.Trim() == runner.GitUrl, "Origin still names the old address");
+    runner.GitUrl = new Uri(origin).AbsoluteUri;
+    runner.Branch = "main";
+
     runner.Id = "retry";
     Check(await Update() && File.ReadAllText(Path.Combine(RunnerService.SourceDir(runner), "example.txt")) == "second",
         "A new checkout did not complete");
