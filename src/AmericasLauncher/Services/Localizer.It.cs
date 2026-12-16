@@ -74,7 +74,7 @@ Not installed ||| Non installato
 Checking for updates... ||| Ricerca aggiornamenti...
 Source newer than build ||| Sorgenti più recenti della compilazione
 Source older than build ||| Sorgenti meno recenti della compilazione
-Source differs from build ||| Sorgenti diverse dalla compilazione
+Source differs from build ||| Sorgenti diversi dalla compilazione
 Up to date ||| Aggiornato
 New update available ||| Nuovo aggiornamento disponibile
 Could not check for updates ||| Impossibile verificare gli aggiornamenti
