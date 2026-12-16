@@ -95,7 +95,73 @@ public static class VodkaSource
         return script;
     }
 
-    public sealed record State(string Channel, string Tag, string StableSeen, string Head, string Built);
+    /// <summary>
+    /// <paramref name="BuiltTag"/> is the release tag the source had when it was last built ("" for Experimental, and for
+    /// a build made before the launcher kept it).
+    /// </summary>
+    public sealed record State(string Channel, string Tag, string StableSeen, string Head, string Built, string BuiltTag = "");
+
+    /// <summary>How the downloaded source compares with the one that was last built.</summary>
+    public enum BuildDifference
+    {
+        /// <summary>Nothing to build: no source yet, or the source is the one that was built.</summary>
+        None,
+        /// <summary>The source is a later release than the build.</summary>
+        Newer,
+        /// <summary>The source is an earlier release than the build, e.g. one picked with Select Version.</summary>
+        Older,
+        /// <summary>The source is another commit, and which one is later is not known (Experimental, or no tags).</summary>
+        Different,
+    }
+
+    /// <summary>Compares the downloaded source with the build by their release tags; commits alone have no order.</summary>
+    public static BuildDifference Compare(State state)
+    {
+        if (state.Head == "" || string.Equals(state.Head, state.Built, StringComparison.OrdinalIgnoreCase))
+            return BuildDifference.None;
+        if (state.Tag == "" || state.BuiltTag == "") return BuildDifference.Different;
+        return CompareTags(state.Tag, state.BuiltTag) switch
+        {
+            > 0 => BuildDifference.Newer,
+            < 0 => BuildDifference.Older,
+            _ => BuildDifference.Different,
+        };
+    }
+
+    /// <summary>
+    /// Orders release tags: positive when <paramref name="a"/> is later. A release is later than its pre-releases
+    /// (v1.2.4 after v1.2.4-rc.1), and rc.10 after rc.9. 0 when the order is not known.
+    /// </summary>
+    public static int CompareTags(string a, string b)
+    {
+        static (int[] Parts, string Pre)? Parse(string tag)
+        {
+            var m = Regex.Match(tag.Trim(), @"^[vV]?(\d+(?:\.\d+)*)(?:[-.]?(.*))?$");
+            if (!m.Success) return null;
+            var parts = m.Groups[1].Value.Split('.').Select(x => int.TryParse(x, out var n) ? n : 0).ToArray();
+            return (parts, m.Groups[2].Value.Split('+')[0]);
+        }
+        if (Parse(a) is not { } x || Parse(b) is not { } y) return 0;
+        for (var i = 0; i < Math.Max(x.Parts.Length, y.Parts.Length); i++)
+        {
+            var p = i < x.Parts.Length ? x.Parts[i] : 0;
+            var q = i < y.Parts.Length ? y.Parts[i] : 0;
+            if (p != q) return p.CompareTo(q);
+        }
+        if (x.Pre == y.Pre) return 0;
+        if (x.Pre == "") return 1;
+        if (y.Pre == "") return -1;
+        // Pre-release labels: compare dot-separated pieces, numbers by value (rc.10 after rc.9).
+        var xs = x.Pre.Split('.');
+        var ys = y.Pre.Split('.');
+        for (var i = 0; i < Math.Min(xs.Length, ys.Length); i++)
+        {
+            var c = int.TryParse(xs[i], out var m) && int.TryParse(ys[i], out var n)
+                ? m.CompareTo(n) : string.Compare(xs[i], ys[i], StringComparison.OrdinalIgnoreCase);
+            if (c != 0) return c;
+        }
+        return xs.Length.CompareTo(ys.Length);
+    }
 
     public static State ReadState(string dir)
     {
@@ -110,7 +176,7 @@ public static class VodkaSource
             }
         }
         string Get(string key) => values.TryGetValue(key, out var v) ? v : "";
-        return new State(Get("channel"), Get("tag"), Get("stableSeen"), Get("head"), Get("built"));
+        return new State(Get("channel"), Get("tag"), Get("stableSeen"), Get("head"), Get("built"), Get("builtTag"));
     }
 
     public static void WriteState(string dir, State state) =>
@@ -121,12 +187,13 @@ public static class VodkaSource
             $"stableSeen={state.StableSeen}",
             $"head={state.Head}",
             $"built={state.Built}",
+            $"builtTag={state.BuiltTag}",
         });
 
-    /// <summary>Marks the source at its current head as built.</summary>
+    /// <summary>Marks the source at its current head (and release tag) as built.</summary>
     public static void MarkBuilt(string dir)
     {
         var state = ReadState(dir);
-        WriteState(dir, state with { Built = state.Head });
+        WriteState(dir, state with { Built = state.Head, BuiltTag = state.Tag });
     }
 }

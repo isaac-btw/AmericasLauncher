@@ -73,6 +73,8 @@ Downloaded, not built ||| Pobrano, nie zbudowano
 Not installed ||| Nie zainstalowano
 Checking for updates... ||| Sprawdzanie aktualizacji...
 Source newer than build ||| Źródła nowsze niż zbudowana wersja
+Source older than build ||| Źródła starsze niż zbudowana wersja
+Source differs from build ||| Źródła różnią się od zbudowanej wersji
 Up to date ||| Aktualne
 New update available ||| Dostępna nowa aktualizacja
 Could not check for updates ||| Nie udało się sprawdzić aktualizacji
@@ -88,6 +90,7 @@ Prebuilt: Install last or Install old downloads leila.exe. Nothing is built. |||
 Green: Runner is installed and up to date. ||| Zielony: runner jest zainstalowany i aktualny.
 Red: Runner repository was deleted or is no longer working. ||| Czerwony: repozytorium runnera zostało usunięte lub już nie działa.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Żółty: nowe źródła w repozytorium (Aktualizuj źródła) lub pobrane, ale jeszcze nie zbudowane (Zbuduj).
+Yellow: An older version is downloaded but not built yet (Build). ||| Żółty: Pobrano starszą wersję, ale jeszcze jej nie zbudowano (Build).
 Yellow: Runner is installed, but an update is available. ||| Żółty: runner jest zainstalowany, ale dostępna jest aktualizacja.
 Black: Runner is not built yet. ||| Czarny: runner nie został jeszcze zbudowany.
 Black: Runner is not installed yet. ||| Czarny: runner nie został jeszcze zainstalowany.
@@ -1389,6 +1392,7 @@ Select Version ||| Wybierz wersję
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| Wybierz dowolne wydanie z GitHuba, także wersje wstępne. Jego commit zostanie pobrany i zbudowany.
 Checks whether a newer release or commit is available. ||| Sprawdza, czy jest nowsze wydanie lub commit.
 New source is downloaded. Build it to get vodka.exe. ||| Pobrano nowy kod źródłowy. Zbuduj go, aby otrzymać vodka.exe.
+An older version is downloaded. Build it to switch to that version. ||| Pobrano starszą wersję. Zbuduj ją, aby przełączyć się na tę wersję.
 First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| Tylko przy pierwszym uruchomieniu: Vodka kompiluje shadery — może to potrwać kilkadziesiąt minut (około 30–40 min na karcie 16 GB); wczytywanie jest wolne, nie zamykaj gry. Jeśli po kompilacji ekran pozostaje szary lub bezczynny, naciśnij raz Enter w oknie gry.
 Larpcity in Larp Based ||| Larpcity w Larp Based
 Original CNF in Larp Based ||| Oryginalny CNF w Larp Based

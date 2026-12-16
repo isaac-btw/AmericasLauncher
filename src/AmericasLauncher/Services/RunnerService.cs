@@ -632,7 +632,8 @@ public sealed class RunnerService
             Tag: tag ?? "",
             StableSeen: latest ?? "",
             Head: after,
-            Built: previous.Built));
+            Built: previous.Built,
+            BuiltTag: previous.BuiltTag));
 
         var shortAfter = after.Length > 7 ? after[..7] : after;
         log(string.Equals(before, after, StringComparison.OrdinalIgnoreCase)
