@@ -46,6 +46,8 @@ Check(VodkaSource.Compare(Source("v0.7.3", "v0.7.5")) == VodkaSource.BuildDiffer
 Check(VodkaSource.Compare(Source("v0.7.5", "v0.7.3")) == VodkaSource.BuildDifference.Newer, "An update was not newer");
 Check(VodkaSource.Compare(Source("v0.7.5", "v0.7.5-rc.2")) == VodkaSource.BuildDifference.Newer, "A release was not newer than its rc");
 Check(VodkaSource.Compare(Source("v0.7.5-rc.9", "v0.7.5-rc.10")) == VodkaSource.BuildDifference.Older, "rc.9 was not older than rc.10");
+Check(VodkaSource.Compare(Source("v0.7.5-rc.2", "v0.7.5-rc.1a")) == VodkaSource.BuildDifference.Older, "A number was not before a label with letters");
+Check(VodkaSource.Compare(Source("v0.7.5-rc.1a", "v0.7.5-rc.2")) == VodkaSource.BuildDifference.Newer, "A label with letters was not after a number");
 Check(VodkaSource.Compare(Source("", "v0.7.5")) == VodkaSource.BuildDifference.Different, "Experimental source was given an order");
 Check(VodkaSource.Compare(Source("v0.7.5", "")) == VodkaSource.BuildDifference.Different, "A build without a tag was given an order");
 Check(VodkaSource.Compare(Source("v0.7.5", "v0.7.5")) == VodkaSource.BuildDifference.Different, "A retagged commit was given an order");

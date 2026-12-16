@@ -151,13 +151,14 @@ public static class VodkaSource
         if (x.Pre == y.Pre) return 0;
         if (x.Pre == "") return 1;
         if (y.Pre == "") return -1;
-        // Pre-release labels: compare dot-separated pieces, numbers by value (rc.10 after rc.9).
+        // Pre-release labels, as SemVer orders them (and MiniXsService.ComparePreReleaseId): dot-separated pieces,
+        // numbers by value (rc.10 after rc.9), and a number before a piece with letters (rc.2 before rc.1a).
         var xs = x.Pre.Split('.');
         var ys = y.Pre.Split('.');
         for (var i = 0; i < Math.Min(xs.Length, ys.Length); i++)
         {
-            var c = int.TryParse(xs[i], out var m) && int.TryParse(ys[i], out var n)
-                ? m.CompareTo(n) : string.Compare(xs[i], ys[i], StringComparison.OrdinalIgnoreCase);
+            bool nx = int.TryParse(xs[i], out var m), ny = int.TryParse(ys[i], out var n);
+            var c = nx && ny ? m.CompareTo(n) : nx ? -1 : ny ? 1 : string.CompareOrdinal(xs[i], ys[i]);
             if (c != 0) return c;
         }
         return xs.Length.CompareTo(ys.Length);
