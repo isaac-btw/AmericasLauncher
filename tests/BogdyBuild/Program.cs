@@ -34,6 +34,11 @@ try
     var argsLine = BogdyBuild.PlayArguments(Path.Combine(source, "PLAY_AMD.ps1"), exe, Path.Combine(game, "game_scarlett_master.exe"));
     Check(argsLine.Contains($"-Executable \"{exe}\"") && argsLine.Contains($"-GameDirectory \"{Path.Combine(game, ".")}\""),
         "Play script does not receive both paths");
+    // v2.4.0's PLAY_AMD.ps1 fetches D3D12\D3D12Core.dll and the other files beside the source root, but the exe runs
+    // from build\artifacts\<build> and loads .\D3D12\ relative to itself: they must go beside the exe.
+    var depsLine = BogdyBuild.DepsArguments(Path.Combine(source, "scripts", "CHECK_DEPS_AMD.ps1"), exe);
+    Check(depsLine.Contains($"-Root \"{Path.Combine(first, ".")}\"") && depsLine.Contains("-File \""),
+        "Dependency check does not target the exe's folder: " + depsLine);
     Console.WriteLine("Bogdy build checks passed.");
 }
 finally

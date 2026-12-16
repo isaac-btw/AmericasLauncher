@@ -36,6 +36,15 @@ internal static class BogdyBuild
         }
     }
 
+    /// <summary>
+    /// scripts\CHECK_DEPS_AMD.ps1 (v2.4.0) fetches D3D12\D3D12Core.dll, fsr\ and SDL3.dll into -Root. PLAY_AMD.ps1 gives it
+    /// the source folder, but the built exe runs from build\artifacts\&lt;build&gt; and loads .\D3D12\ beside itself, so
+    /// without these files there it stops with "The D3D12 SDK version configuration of the host exe is invalid".
+    /// </summary>
+    public static string DepsArguments(string script, string executable) =>
+        $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{script}\" " +
+        $"-Root \"{Path.Combine(Path.GetDirectoryName(executable)!, ".")}\"";
+
     public static string PlayArguments(string script, string executable, string gameExe) =>
         $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{script}\" -Executable \"{executable}\" " +
         $"-GameDirectory \"{Path.Combine(Path.GetDirectoryName(gameExe)!, ".")}\"";

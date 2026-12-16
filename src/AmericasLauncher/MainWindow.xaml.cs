@@ -3226,6 +3226,20 @@ public partial class MainWindow : Window
                 var playScript = Path.Combine(sourceDir, "scripts", "PLAY_AMD.ps1");
                 if (File.Exists(playScript))
                 {
+                    var depsScript = Path.Combine(sourceDir, "scripts", "CHECK_DEPS_AMD.ps1");
+                    if (File.Exists(depsScript))
+                    {
+                        Log("=== Running scripts\\CHECK_DEPS_AMD.ps1 for the built exe ===");
+                        var depsCode = await ProcessRunner.RunAsync(
+                            "pwsh.exe", BogdyBuild.DepsArguments(depsScript, RunnerService.ExePath(profile)),
+                            sourceDir, Log, cts.Token);
+                        if (depsCode != 0)
+                        {
+                            Log($"[!!] CHECK_DEPS_AMD.ps1 exited with code {depsCode}. The game was not started.");
+                            EndLaunch(cts);
+                            return;
+                        }
+                    }
                     Log("=== Running scripts\\PLAY_AMD.ps1 ===");
                     var code = await ProcessRunner.RunAsync(
                         "pwsh.exe", BogdyBuild.PlayArguments(playScript, RunnerService.ExePath(profile), exe),
