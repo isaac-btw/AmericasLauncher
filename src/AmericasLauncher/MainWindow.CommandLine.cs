@@ -11,7 +11,7 @@ namespace AmericasLauncher;
 //   AmericasLauncher.exe --play cnf-community --console x --exit-on-close
 //
 //   --play <runner>    cnf-original, cnf-community (larpcity), cnf-amd (larp-amd), cnf-gimzzy (gimzzy), quickplay (the
-//                      runner set up in Home's Quick Play), or the id of a runner on the Launch list: vodka, sandbar,
+//                      runner set up in Home's Quick Play), or the id of a runner on the Launch list: vodka, vodka-rdna, sandbar,
 //                      victory-bogdy, custom, custom2, custom3, nvidia (darner), foxhound, revictory.
 //   --console s|x      Series S or Series X, for CNF and Vodka. Only this start: the saved choice stays as it is.
 //   --exit-on-close    Close the launcher when the game has exited, so Steam sees the session end (CNF and the

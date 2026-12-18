@@ -37,6 +37,8 @@ public sealed class AppConfig
     public string CnfAmdFolder { get; set; } = "";
     /// <summary>The CNF version the CNF page showed last (Original, Community or Amd); empty = Community.</summary>
     public string CnfSelected { get; set; } = "";
+    /// <summary>The Vodka family card the Larp Based page showed last ("vodka" or "vodka-rdna"); empty = not chosen yet.</summary>
+    public string VodkaFamilyId { get; set; } = "";
 
     /// <summary>Sidebar shown as an icon rail instead of the full menu.</summary>
     public bool SidebarCollapsed { get; set; }
