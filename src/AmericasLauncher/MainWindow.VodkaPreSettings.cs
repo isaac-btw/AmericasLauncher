@@ -111,6 +111,7 @@ public partial class MainWindow
             var values = PreSettingsGameValues(nvidia);
             var path = VodkaSettingsFile(profile, pending: true);
             var redirected = RedirectedVodkaRoot(profile);
+            var named = path != null && SharedSaves.NamedProfileHome(SaveProfileRoot, path) != null;
             bool Confirmed(bool pending) =>
                 string.Equals(redirected, RedirectedVodkaRoot(profile), StringComparison.OrdinalIgnoreCase)
                 && string.Equals(path, VodkaSettingsFile(profile, pending), StringComparison.OrdinalIgnoreCase);
@@ -119,7 +120,12 @@ public partial class MainWindow
                 status.Text = "Could not find the Vodka data folder. Check LARP_DATA_DIR in Launch Options.";
                 return;
             }
-            if (File.Exists(path))
+            if (named)
+            {
+                StartPreSettingsWait(profile, path, values, Confirmed, log, named: true);
+                status.Text = Localizer.T("Graphics settings queued for this profile. They will be applied when its settings file exists and the game is idle.");
+            }
+            else if (File.Exists(path))
             {
                 if (!Confirmed(false)) throw new IOException("The selected Vodka settings file changed.");
                 WriteWithVodkaLease(profile, path, () => Confirmed(false), () => WritePreSettingsValues(path, values));
@@ -187,20 +193,29 @@ public partial class MainWindow
         return values;
     }
 
-    private static void WritePreSettingsValues(string path, Dictionary<string, string> values)
+    private static void WritePreSettingsValues(string path, Dictionary<string, string> values, Func<bool, bool> confirmed, bool named)
     {
+        if (named)
+        {
+            _sharedSaves.ApplyNamedSettings(path, () => confirmed(false), () =>
+            {
+                foreach (var (key, value) in values) WriteGameValue(path, key, value, leaseHeld: true);
+            });
+            return;
+        }
+        if (!confirmed(false)) throw new IOException("The selected Vodka settings file changed.");
         foreach (var (key, value) in values) WriteGameValue(path, key, value);
     }
 
-    private void StartPreSettingsWait(RunnerProfile profile, string path, Dictionary<string, string> values, Func<bool, bool> confirmed, Action<string> log)
+    private void StartPreSettingsWait(RunnerProfile profile, string path, Dictionary<string, string> values, Func<bool, bool> confirmed, Action<string> log, bool named = false)
     {
         _preSettingsWait?.Cancel();
         var cts = new System.Threading.CancellationTokenSource();
         _preSettingsWait = cts;
-        _ = WaitForPreSettingsFileAsync(profile, path, values, confirmed, log, cts.Token);
+        _ = WaitForPreSettingsFileAsync(profile, path, values, confirmed, log, named, cts.Token);
     }
 
-    private async Task WaitForPreSettingsFileAsync(RunnerProfile profile, string path, Dictionary<string, string> values, Func<bool, bool> confirmed, Action<string> log, System.Threading.CancellationToken token)
+    private async Task WaitForPreSettingsFileAsync(RunnerProfile profile, string path, Dictionary<string, string> values, Func<bool, bool> confirmed, Action<string> log, bool named, System.Threading.CancellationToken token)
     {
         try
         {
@@ -211,16 +226,21 @@ public partial class MainWindow
             }
             // Give the game a moment to finish writing its first file, then change the values.
             await Task.Delay(3000, token);
-            for (var attempt = 1; ; attempt++)
+            for (var attempt = 1; ;)
             {
                 if (!confirmed(false)) throw new IOException("The selected Vodka settings file changed.");
                 try
                 {
-                    WriteWithVodkaLease(profile, path, () => confirmed(false), () => WritePreSettingsValues(path, values));
+                    if (named) WritePreSettingsValues(path, values, confirmed, named: true);
+                    else WriteWithVodkaLease(profile, path, () => confirmed(false), () => WritePreSettingsValues(path, values));
                     log("Pre-settings: the graphics settings are written to the game's settings.ini.");
                     return;
                 }
-                catch (IOException) when (attempt < 15)
+                catch (SharedSaves.LeaseBusyException) when (named)
+                {
+                    await Task.Delay(2000, token);
+                }
+                catch (IOException error) when (attempt++ < 15 && error.Message != ProfileWriterSession.Blocked)
                 {
                     // The game may have the file open for a moment: try again shortly.
                     await Task.Delay(2000, token);
