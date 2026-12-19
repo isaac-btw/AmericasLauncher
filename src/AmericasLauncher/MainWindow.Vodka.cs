@@ -637,23 +637,30 @@ public partial class MainWindow
         VodkaConsole3ThumbOffset.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, anim);
     }
 
-    /// <summary>Writes (or, when turning PS5 Pro off, clears) the PS5 Pro settings in VODKA's settings.ini.</summary>
-    private void ApplyVodkaProSettings(RunnerProfile profile, bool on)
+    private void ApplyDefaultVodkaProSettings(RunnerProfile profile, string mode, bool leaseHeld, bool legacyReset = false)
     {
         var log = _runnerLogs.WriterFor(profile.Id);
         var path = VodkaSettingsFile(profile);
+        bool on = mode == "pro";
+        if (!on && !legacyReset && (path == null || !File.Exists(path + ".al-ps5-pro"))) return;
         if (path == null || !File.Exists(path))
         {
             log("PS5 Pro: settings.ini is missing. Start the game once, then choose PS5 Pro again.");
             return;
         }
+        using var gate = leaseHeld ? null : _sharedSaves.BeginPrivateMutation();
+        if (!string.Equals(path, VodkaSettingsFile(profile), StringComparison.OrdinalIgnoreCase)
+            || TryNamedVodkaTarget(profile, out _)
+            || SharedSaves.NamedProfileHome(SaveProfileRoot, RunnerCleanup.ResolveFolderAliases(path)) != null)
+            throw new IOException("The selected Vodka settings file changed.");
+        gate?.VerifyTarget(path);
         var continued = profile.Definition.Id == RunnerIds.VodkaContinued;
         var nvidia = continued && HardwareDetect.Current.Gpu.Family == HardwareDetect.GpuFamily.Nvidia;
         // Vodka Continued's launcher also sets Ray Reconstruction and Reflex with PS5 Pro, by graphics card.
         (string Key, string Value)[] settings = continued
             ? [.. VodkaContinuedProSettings, ("ray_reconstruction", nvidia ? "on" : "default"), ("reflex", nvidia ? "boost" : "default")]
             : VodkaProSettings;
-        WriteWithVodkaLease(profile, path, () => string.Equals(path, VodkaSettingsFile(profile), StringComparison.OrdinalIgnoreCase), () =>
+        if (continued)
         {
             var text = File.ReadAllText(path);
             // As in its launcher, leaving PS5 Pro keeps Reflex on when DLSS is the upscaler.
@@ -663,7 +670,8 @@ public partial class MainWindow
                 if (on) WriteGameValue(path, key, pro);
                 else if (ReadGameValue(text, key) == pro) WriteGameValue(path, key, key == "reflex" && dlss ? "on" : "default");
             }
-        });
+        }
+        else VodkaConsolePreset.Apply(path, VodkaProSettings, mode, legacyReset);
         log(on ? "PS5 Pro: its settings are set in settings.ini. They apply from this start." : "PS5 Pro settings set back to default.");
     }
 
@@ -671,20 +679,22 @@ public partial class MainWindow
     private void VodkaConsole3_Click(object sender, RoutedEventArgs e)
     {
         if (SelectedProfile is not { } profile || !profile.Supports(RunnerCapability.ProPreset)) return;
+        var log = _runnerLogs.WriterFor(profile.Id);
         var mode = (sender as FrameworkElement)?.Tag as string ?? "s";
         var previous = SavedVodkaConsole(profile);
+        if (previous == "pro" && mode != "pro" && !TryNamedVodkaTarget(profile, out _))
+        {
+            try { ApplyDefaultVodkaProSettings(profile, mode, leaseHeld: false, legacyReset: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                log($"PS5 Pro: {ex.Message}");
+                return;
+            }
+        }
         _config.ConsoleMode[profile.Definition.Id] = mode;
         _configService.Save(_config);
         ApplyVodkaConsole3(mode);
-        if (previous == "pro" && mode != "pro")
-        {
-            try { ApplyVodkaProSettings(profile, on: false); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                _runnerLogs.Get(profile.Id).Write("PS5 Pro: " + ex.Message);
-            }
-        }
-        _runnerLogs.Get(profile.Id).Write($"Console: {(mode == "pro" ? "PS5 Pro (Series X with the PS5 Pro settings)" : mode == "x" ? "Xbox Series X" : "Xbox Series S")}. It applies from the next launch.");
+        log($"Vodka console: {(mode == "pro" ? "PS5 Pro (Series X with the PS5 Pro settings)" : mode == "x" ? "Xbox Series X" : "Xbox Series S")}. It applies from the next launch.");
     }
 
     /// <summary>Remembers the console Vodka starts with. Series S is the default.</summary>
