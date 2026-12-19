@@ -370,7 +370,7 @@ public partial class MainWindow
 
     private void MenyooGitHub_Click(object sender, RoutedEventArgs e)
     {
-        try { AmericasLauncher.Services.ExternalLink.Open("https://github.com/joeplenty/menyoo-dx12"); }
+        try { AmericasLauncher.Services.ExternalLink.Open("https://github.com/trustbendover/menyoo-dx12"); }
         catch (System.ComponentModel.Win32Exception) { }
     }
 }

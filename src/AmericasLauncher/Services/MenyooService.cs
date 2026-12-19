@@ -8,16 +8,16 @@ using System.Text.RegularExpressions;
 namespace AmericasLauncher.Services;
 
 /// <summary>
-/// Menyoo DX12 (joeplenty/menyoo-dx12). The newest release's Windows x64 zip is downloaded and extracted; the
+/// Menyoo DX12 (trustbendover/menyoo-dx12). The newest release's Windows x64 zip is downloaded and extracted; the
 /// Install-Menyoo.cmd in it does the install (and Update, Delete and Allow Co-Op run the cmd files it leaves behind).
 /// The version in the file name changes each release, so the zip is found by its pattern, not by a fixed name.
 /// </summary>
 public static class MenyooService
 {
-    public const string RepoUrl = "https://github.com/joeplenty/menyoo-dx12";
-    public const string ReleasesUrl = "https://github.com/joeplenty/menyoo-dx12/releases";
-    private const string LatestApi = "https://api.github.com/repos/joeplenty/menyoo-dx12/releases/latest";
-    private const string DownloadPrefix = "https://github.com/joeplenty/menyoo-dx12/releases/download/";
+    public const string RepoUrl = "https://github.com/trustbendover/menyoo-dx12";
+    public const string ReleasesUrl = "https://github.com/trustbendover/menyoo-dx12/releases";
+    private const string LatestApi = "https://api.github.com/repos/trustbendover/menyoo-dx12/releases/latest";
+    private const string DownloadPrefix = "https://github.com/trustbendover/menyoo-dx12/releases/download/";
     private static readonly Regex ZipName = new(@"^Menyoo-DX12-v[\d.]+-Windows-x64\.zip$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static readonly HttpClient Http = CreateClient();

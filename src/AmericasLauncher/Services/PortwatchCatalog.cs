@@ -21,6 +21,7 @@ internal sealed record PortwatchMod(string Id, string Name, string Repo, string 
     public string Author => Repo.Split('/')[0];
     public string? BuiltIn => (Host + "/" + Repo).ToLowerInvariant() switch
     {
+        "github.com/trustbendover/menyoo-dx12" => "Menyoo DX12",
         "github.com/joeplenty/menyoo-dx12" => "Menyoo DX12",
         "github.com/acdevkit/kerosene" => "Kerosene",
         "github.com/sumo1433/sumonoir-achievements" => "SumoNoir Achievements",
