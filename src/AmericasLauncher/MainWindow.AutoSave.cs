@@ -37,8 +37,9 @@ public partial class MainWindow
     ];
 
     // Keep the names used in exported filenames and in the restore dialog.
-    private static string SaveSourceLabel(string sourceId) => sourceId switch
+    private string SaveSourceLabel(string sourceId) => sourceId switch
     {
+        RunnerIds.Vodka => VodkaSaveLabel,
         SaveSourceIds.VictoryBased => "VIctory",
         RunnerIds.CnfOriginal => "CNF",
         RunnerIds.CnfCommunity => "Community CNF-Larp",
@@ -163,8 +164,8 @@ public partial class MainWindow
         var installed = _config.AutoSaveInstalled;
         AutoSaveListBox.ItemsSource = _autoSaveSaves.Concat(LocalSaveItems()).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).Select(save =>
         {
-            var runners = AutoSaveRunners.Where(r => installed.GetValueOrDefault(r.Id) == save.Name)
-                .Select(r => r.Title).ToList();
+            var runners = AutoSaveRunners.Where(r => installed.GetValueOrDefault(AutoSaveTargetKey(r.Id, r.Id == RunnerIds.Vodka ? VodkaSavesFolder() : null)) == save.Name)
+                .Select(r => SaveSourceLabel(r.Id)).ToList();
             return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   Installed: " + string.Join(", ", runners));
         }).ToList();
         FilterSaves();
@@ -191,12 +192,14 @@ public partial class MainWindow
             return;
         }
 
+        var namedSelected = TryNamedVodkaTarget(RuntimeVodkaProfile(), out var named);
+        var vodkaDestination = AutoSaveSavesFolder(RunnerIds.Vodka, forWrite: true);
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         var choices = AutoSaveRunners.Select(runner => (Runner: runner, Box: new CheckBox
         {
-            Content = runner.Title,
-            IsChecked = runner.Id == RunnerIds.Darner,
+            Content = SaveSourceLabel(runner.Id),
+            IsChecked = runner.Id == RunnerIds.Darner && !namedSelected || runner.Id == RunnerIds.Vodka && named != null && vodkaDestination != null,
             Margin = new Thickness(0, 0, 0, 8),
             FontSize = 13,
             Foreground = ThemeBrushes.Get("Text.Primary")
@@ -219,9 +222,15 @@ public partial class MainWindow
         if (!picked) return;
 
         var destinations = choices.Where(c => c.Box.IsChecked == true)
-            .Select(c => (c.Runner, Saves: AutoSaveSavesFolder(c.Runner.Id, forWrite: true),
+            .Select(c => (c.Runner, Saves: c.Runner.Id == RunnerIds.Vodka ? vodkaDestination : AutoSaveSavesFolder(c.Runner.Id, forWrite: true),
                 Redirected: IsRedirectedSaveTarget(c.Runner.Id))).ToList();
         var isShared = _sharedSaves.Protection();
+        if (destinations.Any(t => t.Runner.Id == RunnerIds.Vodka
+            && !string.Equals(t.Saves, VodkaSavesFolder(forWrite: true), StringComparison.OrdinalIgnoreCase)))
+        {
+            LocBox.Show("The selected saves folder changed. Choose the destination again.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
         if (destinations.Any(t => t.Saves is { } path && isShared(path)))
         {
             LocBox.Show("Auto Save cannot replace a shared saves folder.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -284,8 +293,8 @@ public partial class MainWindow
                     ReplaceSavesFolder(mutation, zipPath, saves, () => Dispatcher.Invoke(Confirmed));
                 });
                 _saveBackupSeen.TryRemove(saves, out _);
-                _config.AutoSaveInstalled[runner.Id] = save.Name;
-                done.Add(runner.Title);
+                _config.AutoSaveInstalled[AutoSaveTargetKey(runner.Id, saves)] = save.Name;
+                done.Add(SaveSourceLabel(runner.Id));
             }
             if (disappeared.Count > 0)
                 LocBox.Show("Skipped " + string.Join(", ", disappeared) + " because its saves folder is no longer available.",
@@ -296,7 +305,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            LocBox.Show("Install failed: " + ex.Message, "Auto Save", MessageBoxButton.OK, MessageBoxImage.Error);
+            LocBox.Show("Install failed: " + Localizer.T(ex.Message), "Auto Save", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -334,6 +343,12 @@ public partial class MainWindow
         win.Content = DialogLayout(new UIElement[] { Txt("Which runner's saves do you want to bring back?", 14, "Text.Heading"), stack }, close);
         win.ShowDialog();
         return result;
+    }
+
+    private static string AutoSaveTargetKey(string label, string? saves)
+    {
+        var home = saves == null ? null : SharedSaves.NamedProfileHome(SaveProfileRoot, saves);
+        return home == null ? label : label + ":" + Path.GetFileName(home);
     }
 
     private bool IsRedirectedSaveTarget(string sourceId) => sourceId == RunnerIds.Vodka &&
@@ -375,7 +390,7 @@ public partial class MainWindow
         var oldest = backups.Min(b => Directory.GetLastWriteTime(b.Backup));
         if (LocBox.Show(Localizer.T($"Restore the original saves for {names}?")
                 + "\n" + Localizer.T($"The oldest backup is from {oldest:g}.")
-                + "\n\n" + Localizer.T("Your current saves will move to saves.replaced and replace any previous copy there."),
+                + "\n\n" + Localizer.T("Your current saves will be kept in a replacement recovery folder."),
                 "Re-Save", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes
             || !CanModifyAutoSaves("Re-Save"))
             return;
@@ -400,7 +415,7 @@ public partial class MainWindow
                     mutation.Replace(b.Backup, b.Saves, AutoSaveReplacedSuffix);
                 });
                 _saveBackupSeen.TryRemove(b.Saves, out _);
-                _config.AutoSaveInstalled.Remove(b.SourceId);
+                _config.AutoSaveInstalled.Remove(AutoSaveTargetKey(b.SourceId, b.Saves));
                 done.Add(SaveSourceLabel(b.SourceId));
             }
             AutoSaveInfoText.Text = "Re-Saved: " + string.Join(", ", done) + ".";
@@ -444,9 +459,5 @@ public partial class MainWindow
     /// beside it first, so a broken zip leaves the current saves folder as it was.
     /// </summary>
     private static void ReplaceSavesFolder(SharedSaves.PrivateMutation mutation, string zipPath, string saves, Func<bool> confirmed) =>
-        VerifiedZip.WithSaves(zipPath, saves, staging =>
-        {
-            if (!confirmed()) throw new IOException("The selected saves folder changed.");
-            mutation.Replace(staging, saves, AutoSaveReplacedSuffix);
-        });
+        mutation.ReplaceFromZip(zipPath, saves, AutoSaveReplacedSuffix, confirmed);
 }
