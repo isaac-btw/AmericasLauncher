@@ -39,6 +39,23 @@ Check(VodkaBuild.CargoEnvironment(agility, true, "-C opt-level=2", null)?[key] =
 Check(VodkaBuild.CargoEnvironment(agility, true, "ignored", "custom")?[key] == "custom\u001f" + link,
     "Encoded flags should take precedence");
 
+// Select Version can download an older release than the one built: the status must not call it newer.
+static VodkaSource.State Source(string tag, string builtTag, string head = "b", string built = "a") =>
+    new(VodkaSource.Version, tag, "", head, built, builtTag);
+Check(VodkaSource.Compare(Source("v0.7.3", "v0.7.5")) == VodkaSource.BuildDifference.Older, "A downgrade was not older");
+Check(VodkaSource.Compare(Source("v0.7.5", "v0.7.3")) == VodkaSource.BuildDifference.Newer, "An update was not newer");
+Check(VodkaSource.Compare(Source("v0.7.5", "v0.7.5-rc.2")) == VodkaSource.BuildDifference.Newer, "A release was not newer than its rc");
+Check(VodkaSource.Compare(Source("v0.7.5-rc.9", "v0.7.5-rc.10")) == VodkaSource.BuildDifference.Older, "rc.9 was not older than rc.10");
+Check(VodkaSource.Compare(Source("v0.7.5-rc.2", "v0.7.5-rc.1a")) == VodkaSource.BuildDifference.Older, "A number was not before a label with letters");
+Check(VodkaSource.Compare(Source("v0.7.5-rc.1a", "v0.7.5-rc.2")) == VodkaSource.BuildDifference.Newer, "A label with letters was not after a number");
+Check(VodkaSource.Compare(Source("", "v0.7.5")) == VodkaSource.BuildDifference.Different, "Experimental source was given an order");
+Check(VodkaSource.Compare(Source("v0.7.5", "")) == VodkaSource.BuildDifference.Different, "A build without a tag was given an order");
+Check(VodkaSource.Compare(Source("v0.7.5", "v0.7.5")) == VodkaSource.BuildDifference.Different, "A retagged commit was given an order");
+Check(VodkaSource.Compare(Source("v0.7.3", "v0.7.5", "a", "A")) == VodkaSource.BuildDifference.None, "The built source still needed a build");
+Check(VodkaSource.Compare(Source("v0.7.3", "v0.7.5", "", "a")) == VodkaSource.BuildDifference.None, "No source still needed a build");
+Check(VodkaSource.CompareTags("v1.10.0", "v1.9.9") > 0 && VodkaSource.CompareTags("1.2", "v1.2.0") == 0
+    && VodkaSource.CompareTags("main", "v1.0.0") == 0, "Wrong tag order");
+
 // Run the bundled command in a fresh shell with a stub Cargo. Never build or download a runner.
 var root = Directory.CreateTempSubdirectory("Vodka build ");
 try
