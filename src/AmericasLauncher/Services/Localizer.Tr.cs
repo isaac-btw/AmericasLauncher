@@ -77,6 +77,8 @@ Downloaded, not built ||| İndirildi, derlenmedi
 Not installed ||| Kurulu değil
 Checking for updates... ||| Güncellemeler kontrol ediliyor...
 Source newer than build ||| Kaynak, derlemeden daha yeni
+Source older than build ||| Kaynak, derlemeden daha eski
+Source differs from build ||| Kaynak, derlemeden farklı
 Up to date ||| Güncel
 New update available ||| Yeni güncelleme var
 Could not check for updates ||| Güncellemeler kontrol edilemedi
@@ -88,6 +90,7 @@ Custom GitHub Repository ||| Özel GitHub deposu
 Green: Runner is installed and up to date. ||| Yeşil: Runner kurulu ve güncel.
 Red: Runner repository was deleted or is no longer working. ||| Kırmızı: Runner deposu silinmiş veya artık çalışmıyor.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Sarı: Üst akışta yeni kaynak var (Kaynağı güncelle) ya da indirildi ama henüz derlenmedi (Derle).
+Yellow: An older version is downloaded but not built yet (Build). ||| Sarı: Daha eski bir sürüm indirildi ancak henüz derlenmedi (Build).
 Yellow: Runner is installed, but an update is available. ||| Sarı: Runner kurulu, ama bir güncelleme var.
 Black: Runner is not built yet. ||| Siyah: Runner henüz derlenmedi.
 Black: Runner is not installed yet. ||| Siyah: Runner henüz kurulu değil.
@@ -1385,6 +1388,7 @@ Select Version ||| Sürüm seç
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| Ön sürümler dahil herhangi bir GitHub sürümünü seçin. Commit'i indirilip derlenir.
 Checks whether a newer release or commit is available. ||| Daha yeni bir sürüm ya da commit olup olmadığını kontrol eder.
 New source is downloaded. Build it to get vodka.exe. ||| Yeni kaynak kod indirildi. vodka.exe'yi almak için derleyin.
+An older version is downloaded. Build it to switch to that version. ||| Daha eski bir sürüm indirildi. O sürüme geçmek için derleyin.
 First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| Yalnızca ilk açılışta: Vodka shader'ları derler — bu onlarca dakika sürebilir (16 GB'lık bir kartta yaklaşık 30–40 dk bildirildi); yüklemeler yavaştır, kapatmayın. Derlemeden sonra ekran gri ya da hareketsiz kalırsa oyun penceresinde bir kez Enter'a basın.
 Larpcity in Larp Based ||| Larp Based içinde Larpcity
 Original CNF in Larp Based ||| Larp Based içinde orijinal CNF

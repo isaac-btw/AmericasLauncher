@@ -80,6 +80,8 @@ Downloaded, not built ||| دریافت شده، ساخته نشده
 Not installed ||| نصب نشده
 Checking for updates... ||| در حال بررسی به‌روزرسانی‌ها...
 Source newer than build ||| کد منبع از نسخهٔ ساخته‌شده جدیدتر است
+Source older than build ||| کد منبع از نسخهٔ ساخته‌شده قدیمی‌تر است
+Source differs from build ||| کد منبع با نسخهٔ ساخته‌شده فرق دارد
 Up to date ||| به‌روز است
 New update available ||| به‌روزرسانی جدید در دسترس است
 Could not check for updates ||| بررسی به‌روزرسانی‌ها ممکن نشد
@@ -91,6 +93,7 @@ Custom GitHub Repository ||| مخزن دلخواه GitHub
 Green: Runner is installed and up to date. ||| سبز: اجراکننده نصب و به‌روز است.
 Red: Runner repository was deleted or is no longer working. ||| قرمز: مخزن اجراکننده حذف شده یا دیگر کار نمی‌کند.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| زرد: کد منبع جدیدی منتشر شده است (به‌روزرسانی کد منبع) یا کد دریافت شده اما هنوز ساخته نشده است (ساخت).
+Yellow: An older version is downloaded but not built yet (Build). ||| زرد: نسخهٔ قدیمی‌تری دانلود شده ولی هنوز ساخته نشده است (Build).
 Yellow: Runner is installed, but an update is available. ||| زرد: اجراکننده نصب شده، اما به‌روزرسانی دارد.
 Black: Runner is not built yet. ||| سیاه: اجراکننده هنوز ساخته نشده است.
 Black: Runner is not installed yet. ||| سیاه: اجراکننده هنوز نصب نشده است.
@@ -1390,6 +1393,7 @@ Select Version ||| انتخاب نسخه
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| هر نسخه‌ای از GitHub، از جمله پیش‌نسخه‌ها، را انتخاب کنید. کامیت آن دریافت و ساخته می‌شود.
 Checks whether a newer release or commit is available. ||| بررسی می‌کند که نسخه یا کامیت جدیدتری هست یا نه.
 New source is downloaded. Build it to get vodka.exe. ||| کد جدید دریافت شد. آن را بسازید تا vodka.exe به دست آید.
+An older version is downloaded. Build it to switch to that version. ||| نسخهٔ قدیمی‌تری دانلود شده است. برای رفتن به آن نسخه، آن را بسازید.
 First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| فقط در اجرای اول: Vodka شیدرها را کامپایل می‌کند — این کار ممکن است ده‌ها دقیقه طول بکشد (حدود ۳۰ تا ۴۰ دقیقه روی کارت ۱۶ گیگابایتی)؛ بارگذاری کند است، آن را نبندید. اگر بعد از کامپایل صفحه خاکستری یا بی‌حرکت ماند، یک بار در پنجرهٔ بازی Enter را بزنید.
 Larpcity in Larp Based ||| Larpcity در Larp Based
 Original CNF in Larp Based ||| CNF اصلی در Larp Based

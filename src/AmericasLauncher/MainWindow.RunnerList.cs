@@ -715,7 +715,7 @@ public partial class MainWindow
             profile.HealthState = newer || VodkaBuildPending(profile) ? RunnerHealthState.UpdateAvailable
                 : RunnerInstalled(profile) ? RunnerHealthState.UpToDate : RunnerHealthState.NotInstalled;
             if (newer) SetStatus("New update available", "Status.WarningVivid");
-            else if (VodkaBuildPending(profile)) SetStatus("Source newer than build", "Status.WarningVivid");
+            else if (VodkaBuildPending(profile)) SetStatus(SourceVsBuildStatus(profile), "Status.WarningVivid");
             else SetStatus("Up to date", "Status.SuccessVivid");
             log(newer ? "A newer version is available. Use Update Source to update."
                 : "Up to date.");

@@ -78,6 +78,8 @@ Downloaded, not built ||| Gedownload, niet gebouwd
 Not installed ||| Niet geïnstalleerd
 Checking for updates... ||| Controleren op updates...
 Source newer than build ||| Bron nieuwer dan build
+Source older than build ||| Bron ouder dan build
+Source differs from build ||| Bron wijkt af van build
 Up to date ||| Up-to-date
 New update available ||| Nieuwe update beschikbaar
 Could not check for updates ||| Kon niet controleren op updates
@@ -89,6 +91,7 @@ Custom GitHub Repository ||| Aangepaste GitHub-repository
 Green: Runner is installed and up to date. ||| Groen: runner is geïnstalleerd en up-to-date.
 Red: Runner repository was deleted or is no longer working. ||| Rood: runner-repository is verwijderd of werkt niet meer.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Geel: nieuwe bron upstream (Bron bijwerken), of gedownload maar nog niet gebouwd (Bouwen).
+Yellow: An older version is downloaded but not built yet (Build). ||| Geel: Een oudere versie is gedownload maar nog niet gebouwd (Build).
 Yellow: Runner is installed, but an update is available. ||| Geel: runner is geïnstalleerd, maar er is een update beschikbaar.
 Black: Runner is not built yet. ||| Zwart: runner is nog niet gebouwd.
 Black: Runner is not installed yet. ||| Zwart: runner is nog niet geïnstalleerd.
@@ -1277,6 +1280,7 @@ Select Version ||| Versie kiezen
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| Kies een GitHub-release, ook pre-releases. De commit ervan wordt gedownload en gebouwd.
 Checks whether a newer release or commit is available. ||| Controleert of er een nieuwere release of commit is.
 New source is downloaded. Build it to get vodka.exe. ||| Nieuwe broncode is gedownload. Bouw die om vodka.exe te krijgen.
+An older version is downloaded. Build it to switch to that version. ||| Een oudere versie is gedownload. Bouw deze om naar die versie over te schakelen.
 First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| Alleen bij de eerste start: Vodka compileert shaders — dit kan tientallen minuten duren (ongeveer 30–40 min gemeld op een kaart met 16 GB); laden gaat traag, sluit het niet. Blijft het scherm na het compileren grijs of stil, druk dan één keer op Enter in het spelvenster.
 Larpcity in Larp Based ||| Larpcity in Larp Based
 Original CNF in Larp Based ||| Originele CNF in Larp Based

@@ -77,6 +77,8 @@ Downloaded, not built ||| 已下載，未建置
 Not installed ||| 未安裝
 Checking for updates... ||| 正在檢查更新...
 Source newer than build ||| 原始碼比建置版本新
+Source older than build ||| 原始碼比建置版本舊
+Source differs from build ||| 原始碼與建置版本不同
 Up to date ||| 已是最新
 New update available ||| 有新版本可用
 Could not check for updates ||| 無法檢查更新
@@ -88,6 +90,7 @@ Custom GitHub Repository ||| 自訂 GitHub 存放庫
 Green: Runner is installed and up to date. ||| 綠色：執行器已安裝且為最新。
 Red: Runner repository was deleted or is no longer working. ||| 紅色：執行器存放庫已被刪除或已失效。
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| 黃色：上游有新原始碼（更新原始碼），或已下載但尚未建置（建置）。
+Yellow: An older version is downloaded but not built yet (Build). ||| 黃色：已下載較舊的版本，但尚未建置（Build）。
 Yellow: Runner is installed, but an update is available. ||| 黃色：執行器已安裝，但有可用更新。
 Black: Runner is not built yet. ||| 黑色：執行器尚未建置。
 Black: Runner is not installed yet. ||| 黑色：執行器尚未安裝。
@@ -1391,6 +1394,7 @@ Select Version ||| 選擇版本
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| 選擇任意 GitHub 版本，包括預先發行版。會下載並建置其提交。
 Checks whether a newer release or commit is available. ||| 檢查是否有更新的版本或提交。
 New source is downloaded. Build it to get vodka.exe. ||| 已下載新的原始碼。建置它以取得 vodka.exe。
+An older version is downloaded. Build it to switch to that version. ||| 已下載較舊的版本。建置它以切換到該版本。
 First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| 僅限首次啟動：Vodka 會編譯著色器——可能需要數十分鐘（16 GB 顯示卡上約 30–40 分鐘）；載入較慢，請勿關閉。若編譯後畫面一直灰屏或無回應，請在遊戲視窗中按一次 Enter。
 Larpcity in Larp Based ||| Larp Based 中的 Larpcity
 Original CNF in Larp Based ||| Larp Based 中的原版 CNF

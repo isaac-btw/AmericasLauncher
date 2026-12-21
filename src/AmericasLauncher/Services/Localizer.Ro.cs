@@ -58,6 +58,8 @@ Downloaded, not built ||| Descărcat, necompilat
 Not installed ||| Neinstalat
 Checking for updates... ||| Se verifică actualizările...
 Source newer than build ||| Sursa este mai nouă decât compilarea
+Source older than build ||| Sursa este mai veche decât compilarea
+Source differs from build ||| Sursa diferă de compilare
 Up to date ||| La zi
 New update available ||| Este disponibilă o actualizare nouă
 Could not check for updates ||| Nu s-au putut verifica actualizările
@@ -69,6 +71,7 @@ Custom GitHub Repository ||| Depozit GitHub personalizat
 Green: Runner is installed and up to date. ||| Verde: runnerul este instalat și la zi.
 Red: Runner repository was deleted or is no longer working. ||| Roșu: depozitul runnerului a fost șters sau nu mai funcționează.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Galben: există o sursă nouă (Actualizează sursa) sau a fost descărcat, dar nu este compilat încă (Compilează).
+Yellow: An older version is downloaded but not built yet (Build). ||| Galben: O versiune mai veche este descărcată, dar încă nu este compilată (Build).
 Yellow: Runner is installed, but an update is available. ||| Galben: runnerul este instalat, dar este disponibilă o actualizare.
 Black: Runner is not built yet. ||| Negru: runnerul nu este compilat încă.
 Black: Runner is not installed yet. ||| Negru: runnerul nu este instalat încă.
@@ -1633,6 +1636,7 @@ Select Version ||| Alegeți versiunea
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| Alegeți orice versiune GitHub, inclusiv pre-lansări. Commit-ul ei este descărcat și compilat.
 Checks whether a newer release or commit is available. ||| Verifică dacă există o versiune sau un commit mai nou.
 New source is downloaded. Build it to get vodka.exe. ||| S-a descărcat cod nou. Compilați-l pentru a obține vodka.exe.
+An older version is downloaded. Build it to switch to that version. ||| O versiune mai veche este descărcată. Compileaz-o pentru a trece la acea versiune.
 First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| Doar la prima pornire: Vodka compilează shaderele — poate dura zeci de minute (circa 30–40 min raportate pe o placă de 16 GB); încărcările sunt lente, nu-l închideți. Dacă ecranul rămâne gri sau inactiv după compilare, apăsați o dată Enter în fereastra jocului.
 Larpcity in Larp Based ||| Larpcity în Larp Based
 Original CNF in Larp Based ||| CNF original în Larp Based

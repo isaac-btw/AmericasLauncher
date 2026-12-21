@@ -60,6 +60,8 @@ Downloaded, not built ||| تم التنزيل، لم يُبنَ بعد
 Not installed ||| غير مثبّت
 Checking for updates... ||| جارٍ البحث عن تحديثات...
 Source newer than build ||| المصدر أحدث من النسخة المبنية
+Source older than build ||| المصدر أقدم من النسخة المبنية
+Source differs from build ||| المصدر يختلف عن النسخة المبنية
 Up to date ||| محدَّث
 New update available ||| يتوفر تحديث جديد
 Could not check for updates ||| تعذّر البحث عن تحديثات
@@ -71,6 +73,7 @@ Custom GitHub Repository ||| مستودع GitHub مخصص
 Green: Runner is installed and up to date. ||| الأخضر: المشغّل مثبّت ومحدَّث.
 Red: Runner repository was deleted or is no longer working. ||| الأحمر: مستودع المشغّل محذوف أو لم يعد يعمل.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| الأصفر: يوجد كود مصدري جديد (تحديث الكود المصدري)، أو تم التنزيل ولم يُبنَ بعد (بناء).
+Yellow: An older version is downloaded but not built yet (Build). ||| أصفر: تم تنزيل إصدار أقدم ولم يُبنَ بعد (Build).
 Yellow: Runner is installed, but an update is available. ||| الأصفر: المشغّل مثبّت، لكن يتوفر تحديث.
 Black: Runner is not built yet. ||| الأسود: المشغّل لم يُبنَ بعد.
 Black: Runner is not installed yet. ||| الأسود: المشغّل غير مثبّت بعد.
@@ -1639,6 +1642,7 @@ Select Version ||| اختيار الإصدار
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| اختر أي إصدار على GitHub، بما فيها الإصدارات التجريبية. يُنزَّل الكومِت الخاص به ويُبنى.
 Checks whether a newer release or commit is available. ||| يتحقق مما إذا كان هناك إصدار أو كومِت أحدث.
 New source is downloaded. Build it to get vodka.exe. ||| تم تنزيل كود جديد. ابنِه للحصول على vodka.exe.
+An older version is downloaded. Build it to switch to that version. ||| تم تنزيل إصدار أقدم. ابنِه للتبديل إلى ذلك الإصدار.
 First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| عند التشغيل الأول فقط: يبني Vodka الشيدرات — قد يستغرق ذلك عشرات الدقائق (نحو 30–40 دقيقة على كرت بذاكرة 16 GB)؛ التحميل بطيء، فلا تغلقه. إذا بقيت الشاشة رمادية أو متوقفة بعد البناء، فاضغط Enter مرة واحدة في نافذة اللعبة.
 Larpcity in Larp Based ||| Larpcity في Larp Based
 Original CNF in Larp Based ||| CNF الأصلي في Larp Based

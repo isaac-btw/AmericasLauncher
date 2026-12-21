@@ -77,6 +77,8 @@ Downloaded, not built ||| ดาวน์โหลดแล้ว แต่ย�
 Not installed ||| ยังไม่ได้ติดตั้ง
 Checking for updates... ||| กำลังตรวจสอบอัปเดต...
 Source newer than build ||| ซอร์สโค้ดใหม่กว่าเวอร์ชันที่คอมไพล์ไว้
+Source older than build ||| ซอร์สโค้ดเก่ากว่าเวอร์ชันที่คอมไพล์ไว้
+Source differs from build ||| ซอร์สโค้ดไม่ตรงกับเวอร์ชันที่คอมไพล์ไว้
 Up to date ||| เป็นเวอร์ชันล่าสุด
 New update available ||| มีอัปเดตใหม่
 Could not check for updates ||| ไม่สามารถตรวจสอบอัปเดตได้
@@ -88,6 +90,7 @@ Custom GitHub Repository ||| คลังซอร์สโค้ด GitHub แ�
 Green: Runner is installed and up to date. ||| สีเขียว: ติดตั้ง Runner แล้วและเป็นเวอร์ชันล่าสุด
 Red: Runner repository was deleted or is no longer working. ||| สีแดง: คลังซอร์สโค้ดของ Runner ถูกลบหรือใช้งานไม่ได้แล้ว
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| สีเหลือง: มีซอร์สโค้ดใหม่ (อัปเดตซอร์สโค้ด) หรือดาวน์โหลดแล้วแต่ยังไม่ได้คอมไพล์ (คอมไพล์)
+Yellow: An older version is downloaded but not built yet (Build). ||| เหลือง: ดาวน์โหลดเวอร์ชันที่เก่ากว่าแล้ว แต่ยังไม่ได้คอมไพล์ (Build)
 Yellow: Runner is installed, but an update is available. ||| สีเหลือง: ติดตั้ง Runner แล้ว แต่มีอัปเดตใหม่
 Black: Runner is not built yet. ||| สีดำ: ยังไม่ได้คอมไพล์ Runner
 Black: Runner is not installed yet. ||| สีดำ: ยังไม่ได้ติดตั้ง Runner
@@ -1386,6 +1389,7 @@ Select Version ||| เลือกเวอร์ชัน
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| เลือกเวอร์ชันใดก็ได้บน GitHub รวมถึงรุ่นก่อนเผยแพร่ ระบบจะดาวน์โหลดคอมมิตนั้นแล้วบิลด์
 Checks whether a newer release or commit is available. ||| ตรวจสอบว่ามีเวอร์ชันหรือคอมมิตที่ใหม่กว่าหรือไม่
 New source is downloaded. Build it to get vodka.exe. ||| ดาวน์โหลดซอร์สใหม่แล้ว บิลด์เพื่อให้ได้ vodka.exe
+An older version is downloaded. Build it to switch to that version. ||| ดาวน์โหลดเวอร์ชันที่เก่ากว่าแล้ว คอมไพล์เพื่อเปลี่ยนไปใช้เวอร์ชันนั้น
 First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| เฉพาะการเปิดครั้งแรก: Vodka จะคอมไพล์เชเดอร์ — อาจใช้เวลาหลายสิบนาที (มีรายงานประมาณ 30–40 นาทีบนการ์ด 16 GB) การโหลดจะช้า อย่าปิด หากหน้าจอยังเป็นสีเทาหรือนิ่งหลังคอมไพล์ ให้กด Enter หนึ่งครั้งในหน้าต่างเกม
 Larpcity in Larp Based ||| Larpcity ใน Larp Based
 Original CNF in Larp Based ||| CNF ต้นฉบับใน Larp Based

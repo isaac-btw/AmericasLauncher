@@ -60,6 +60,8 @@ Downloaded, not built ||| Завантажено, не зібрано
 Not installed ||| Не встановлено
 Checking for updates... ||| Перевірка оновлень...
 Source newer than build ||| Код новіший за збірку
+Source older than build ||| Код старіший за збірку
+Source differs from build ||| Код відрізняється від збірки
 Up to date ||| Актуальна версія
 New update available ||| Доступне нове оновлення
 Could not check for updates ||| Не вдалося перевірити оновлення
@@ -71,6 +73,7 @@ Custom GitHub Repository ||| Власний репозиторій GitHub
 Green: Runner is installed and up to date. ||| Зелений: ранер встановлено, і він актуальний.
 Red: Runner repository was deleted or is no longer working. ||| Червоний: репозиторій ранера видалено або він більше не працює.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Жовтий: у джерелі є новий код («Оновити код») або код завантажено, але ще не зібрано («Зібрати»).
+Yellow: An older version is downloaded but not built yet (Build). ||| Жовтий: завантажено старішу версію, але її ще не зібрано (Build).
 Yellow: Runner is installed, but an update is available. ||| Жовтий: ранер встановлено, але доступне оновлення.
 Black: Runner is not built yet. ||| Чорний: ранер ще не зібрано.
 Black: Runner is not installed yet. ||| Чорний: ранер ще не встановлено.
@@ -1640,6 +1643,7 @@ Select Version ||| Вибрати версію
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| Виберіть будь-який реліз на GitHub, зокрема попередні. Його коміт буде завантажено й зібрано.
 Checks whether a newer release or commit is available. ||| Перевіряє, чи є новіший реліз або коміт.
 New source is downloaded. Build it to get vodka.exe. ||| Завантажено новий код. Зберіть його, щоб отримати vodka.exe.
+An older version is downloaded. Build it to switch to that version. ||| Завантажено старішу версію. Зберіть її, щоб перейти на цю версію.
 First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once. ||| Лише під час першого запуску: Vodka компілює шейдери — це може тривати десятки хвилин (близько 30–40 хв на карті з 16 ГБ); завантаження повільне, не закривайте. Якщо після компіляції екран залишається сірим або нічого не відбувається, натисніть один раз Enter у вікні гри.
 Larpcity in Larp Based ||| Larpcity у Larp Based
 Original CNF in Larp Based ||| Оригінальний CNF у Larp Based

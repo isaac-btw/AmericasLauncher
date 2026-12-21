@@ -133,7 +133,7 @@ public partial class MainWindow
         SyncCardInstallState(profile, installed: true, updateAvailable: hasUpdate || needsBuild, checkedUpstream: true);
         if (IsVodka(profile)) UpdateProfileCard(profile.Id);
         if (Selected == profile && _launchCts == null && !Progress.IsIndeterminate)
-            ShowRunnerUpdateStatus(hasUpdate, needsBuild);
+            ShowRunnerUpdateStatus(profile, hasUpdate, needsBuild);
 
         return status;
     }
@@ -150,10 +150,10 @@ public partial class MainWindow
     }
 
     /// <summary>Shows the selected runner's status, giving an upstream update priority over a pending local build.</summary>
-    private void ShowRunnerUpdateStatus(bool hasUpdate, bool needsBuild)
+    private void ShowRunnerUpdateStatus(RunnerProfile profile, bool hasUpdate, bool needsBuild)
     {
         if (hasUpdate) SetStatus("New update available", "Status.WarningVivid");
-        else if (needsBuild) SetStatus("Source newer than build", "Status.WarningVivid");
+        else if (needsBuild) SetStatus(SourceVsBuildStatus(profile), "Status.WarningVivid");
         else SetStatus("Up to date", "Status.SuccessVivid");
     }
 

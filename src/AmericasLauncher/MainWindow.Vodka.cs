@@ -136,6 +136,7 @@ public partial class MainWindow
         var state = VodkaSource.ReadState(dir);
         // Also pending when the source is there but the exe is not (failed or deleted build): Install_Click builds then too.
         var pending = VodkaBuildPending(profile) || (has && !_runners.IsInstalled(profile));
+        var older = VodkaSource.Compare(state) == VodkaSource.BuildDifference.Older;
 
         UpdateSourceButton.Visibility = Visibility.Visible;
         UpdateSourceButton.Content = has ? "Update Source ▾" : "Install Source ▾";
@@ -151,7 +152,11 @@ public partial class MainWindow
         InstallButton.Content = "⚙  Build";
         InstallButton.Tag = "\uE90F";   // the wrench: a page runner selected before leaves its download icon here
         VodkaBuildDot.Visibility = pending ? Visibility.Visible : Visibility.Collapsed;
+        VodkaBuildDot.ToolTip = older
+            ? "An older version is downloaded. Build it to switch to that version."
+            : "New source is downloaded. Build it to get vodka.exe.";
         InstallButton.ToolTip = !has ? "Install the source first."
+            : pending && older ? "An older version is downloaded. Build it to switch to that version."
             : pending ? (IsVodka(profile) ? "New source is downloaded. Build it to get vodka.exe." : "New source is downloaded. Click Build.")
             : "Already built. Update the source to build a newer version.";
         InstallButton.Opacity = pending ? 1 : 0.6;
@@ -288,6 +293,21 @@ public partial class MainWindow
         if (firstInstall && RunnerService.UsesRelease(profile) && profile.Id == "vodka")
             _ = Dispatcher.BeginInvoke(new Action(() => ShowVodkaPreSettings(profile)),
                 System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+    }
+
+    /// <summary>
+    /// Status for a source that is not the one built. A version picked with Select Version can be older than the build,
+    /// so the commits alone do not say "newer": the release tags decide, and without them it only differs.
+    /// </summary>
+    private static string SourceVsBuildStatus(RunnerProfile profile)
+    {
+        if (!RunnerService.IsChannelRunner(profile)) return "Source newer than build";
+        return VodkaSource.Compare(VodkaSource.ReadState(RunnerService.SourceDir(profile))) switch
+        {
+            VodkaSource.BuildDifference.Newer => "Source newer than build",
+            VodkaSource.BuildDifference.Older => "Source older than build",
+            _ => "Source differs from build",
+        };
     }
 
     /// <summary>True when the downloaded Vodka source has not been built yet.</summary>

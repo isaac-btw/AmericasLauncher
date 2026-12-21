@@ -2740,7 +2740,7 @@ public partial class MainWindow : Window
                     break;
                 case UpdateStatus.NotChecked:
                 case UpdateStatus.UpToDate when needsBuild:
-                    SetStatus("Source newer than build", "Status.WarningVivid");
+                    SetStatus(SourceVsBuildStatus(profile), "Status.WarningVivid");
                     break;
                 case UpdateStatus.UpToDate:
                     SetStatus("Up to date", "Status.SuccessVivid");
@@ -2990,6 +2990,10 @@ public partial class MainWindow : Window
                 ? "Black: Not installed. Install Release, or Update Source then Build."
                 : "Black: Not installed. Install Release, or Install / Update to build it.",
             RunnerHealthState.Broken => "Red: Runner repository was deleted or is no longer working.",
+            // A version picked with Select Version can be older than the build: not an update, only a build to do.
+            RunnerHealthState.UpdateAvailable when RunnerService.IsChannelRunner(profile) && VodkaBuildPending(profile)
+                && VodkaSource.Compare(VodkaSource.ReadState(RunnerService.SourceDir(profile))) == VodkaSource.BuildDifference.Older
+                => "Yellow: An older version is downloaded but not built yet (Build).",
             RunnerHealthState.UpdateAvailable => review
                 ? "Yellow: New source upstream (Update Source), or downloaded but not built yet (Build)."
                 : "Yellow: Runner is installed, but an update is available.",
