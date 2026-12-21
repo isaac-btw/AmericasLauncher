@@ -124,6 +124,7 @@ public partial class MainWindow
         RefreshKerosenePanel();
         RefreshViceXPanel();
         RefreshX3GpsPanel();
+        RefreshX3ConsolePanel();
         RefreshAchievementsPanel();
         RefreshRadioPanel();
         RefreshModmeeState();
