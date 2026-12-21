@@ -93,7 +93,7 @@ Custom GitHub Repository ||| مخزن دلخواه GitHub
 Green: Runner is installed and up to date. ||| سبز: اجراکننده نصب و به‌روز است.
 Red: Runner repository was deleted or is no longer working. ||| قرمز: مخزن اجراکننده حذف شده یا دیگر کار نمی‌کند.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| زرد: کد منبع جدیدی منتشر شده است (به‌روزرسانی کد منبع) یا کد دریافت شده اما هنوز ساخته نشده است (ساخت).
-Yellow: An older version is downloaded but not built yet (Build). ||| زرد: نسخهٔ قدیمی‌تری دانلود شده ولی هنوز ساخته نشده است (Build).
+Yellow: An older version is downloaded but not built yet (Build). ||| زرد: نسخهٔ قدیمی‌تری دانلود شده ولی هنوز ساخته نشده است (ساخت).
 Yellow: Runner is installed, but an update is available. ||| زرد: اجراکننده نصب شده، اما به‌روزرسانی دارد.
 Black: Runner is not built yet. ||| سیاه: اجراکننده هنوز ساخته نشده است.
 Black: Runner is not installed yet. ||| سیاه: اجراکننده هنوز نصب نشده است.

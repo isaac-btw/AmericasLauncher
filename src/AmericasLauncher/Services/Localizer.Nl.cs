@@ -91,7 +91,7 @@ Custom GitHub Repository ||| Aangepaste GitHub-repository
 Green: Runner is installed and up to date. ||| Groen: runner is geïnstalleerd en up-to-date.
 Red: Runner repository was deleted or is no longer working. ||| Rood: runner-repository is verwijderd of werkt niet meer.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Geel: nieuwe bron upstream (Bron bijwerken), of gedownload maar nog niet gebouwd (Bouwen).
-Yellow: An older version is downloaded but not built yet (Build). ||| Geel: Een oudere versie is gedownload maar nog niet gebouwd (Build).
+Yellow: An older version is downloaded but not built yet (Build). ||| Geel: Een oudere versie is gedownload maar nog niet gebouwd (Bouwen).
 Yellow: Runner is installed, but an update is available. ||| Geel: runner is geïnstalleerd, maar er is een update beschikbaar.
 Black: Runner is not built yet. ||| Zwart: runner is nog niet gebouwd.
 Black: Runner is not installed yet. ||| Zwart: runner is nog niet geïnstalleerd.

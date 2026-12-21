@@ -2991,7 +2991,8 @@ public partial class MainWindow : Window
                 : "Black: Not installed. Install Release, or Install / Update to build it.",
             RunnerHealthState.Broken => "Red: Runner repository was deleted or is no longer working.",
             // A version picked with Select Version can be older than the build: not an update, only a build to do.
-            RunnerHealthState.UpdateAvailable when RunnerService.IsChannelRunner(profile) && VodkaBuildPending(profile)
+            // Only with Review Before Build on: off, there is no Build button (one Install / Update instead).
+            RunnerHealthState.UpdateAvailable when review && RunnerService.IsChannelRunner(profile) && VodkaBuildPending(profile)
                 && VodkaSource.Compare(VodkaSource.ReadState(RunnerService.SourceDir(profile))) == VodkaSource.BuildDifference.Older
                 => "Yellow: An older version is downloaded but not built yet (Build).",
             RunnerHealthState.UpdateAvailable => review

@@ -90,7 +90,7 @@ Custom GitHub Repository ||| 自定义 GitHub 仓库
 Green: Runner is installed and up to date. ||| 绿色：运行器已安装且为最新。
 Red: Runner repository was deleted or is no longer working. ||| 红色：运行器仓库已被删除或已失效。
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| 黄色：上游有新源码（更新源码），或已下载但尚未构建（构建）。
-Yellow: An older version is downloaded but not built yet (Build). ||| 黄色：已下载较旧的版本，但尚未构建（Build）。
+Yellow: An older version is downloaded but not built yet (Build). ||| 黄色：已下载较旧的版本，但尚未构建（构建）。
 Yellow: Runner is installed, but an update is available. ||| 黄色：运行器已安装，但有可用更新。
 Black: Runner is not built yet. ||| 黑色：运行器尚未构建。
 Black: Runner is not installed yet. ||| 黑色：运行器尚未安装。

@@ -71,7 +71,7 @@ Custom GitHub Repository ||| Depozit GitHub personalizat
 Green: Runner is installed and up to date. ||| Verde: runnerul este instalat și la zi.
 Red: Runner repository was deleted or is no longer working. ||| Roșu: depozitul runnerului a fost șters sau nu mai funcționează.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Galben: există o sursă nouă (Actualizează sursa) sau a fost descărcat, dar nu este compilat încă (Compilează).
-Yellow: An older version is downloaded but not built yet (Build). ||| Galben: O versiune mai veche este descărcată, dar încă nu este compilată (Build).
+Yellow: An older version is downloaded but not built yet (Build). ||| Galben: O versiune mai veche este descărcată, dar încă nu este compilată (Compilează).
 Yellow: Runner is installed, but an update is available. ||| Galben: runnerul este instalat, dar este disponibilă o actualizare.
 Black: Runner is not built yet. ||| Negru: runnerul nu este compilat încă.
 Black: Runner is not installed yet. ||| Negru: runnerul nu este instalat încă.

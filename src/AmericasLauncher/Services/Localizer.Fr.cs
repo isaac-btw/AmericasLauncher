@@ -92,7 +92,7 @@ Custom GitHub Repository ||| Dépôt GitHub personnalisé
 Green: Runner is installed and up to date. ||| Vert : le runner est installé et à jour.
 Red: Runner repository was deleted or is no longer working. ||| Rouge : le dépôt du runner a été supprimé ou ne fonctionne plus.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Jaune : nouveau code disponible sur le dépôt (Mettre à jour le code) ou téléchargé mais pas encore compilé (Compiler).
-Yellow: An older version is downloaded but not built yet (Build). ||| Jaune : une version plus ancienne est téléchargée mais pas encore compilée (Build).
+Yellow: An older version is downloaded but not built yet (Build). ||| Jaune : une version plus ancienne est téléchargée mais pas encore compilée (Compiler).
 Yellow: Runner is installed, but an update is available. ||| Jaune : le runner est installé, mais une mise à jour est disponible.
 Black: Runner is not built yet. ||| Noir : le runner n'est pas encore compilé.
 Black: Runner is not installed yet. ||| Noir : le runner n'est pas encore installé.

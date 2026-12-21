@@ -73,7 +73,7 @@ Custom GitHub Repository ||| Власний репозиторій GitHub
 Green: Runner is installed and up to date. ||| Зелений: ранер встановлено, і він актуальний.
 Red: Runner repository was deleted or is no longer working. ||| Червоний: репозиторій ранера видалено або він більше не працює.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Жовтий: у джерелі є новий код («Оновити код») або код завантажено, але ще не зібрано («Зібрати»).
-Yellow: An older version is downloaded but not built yet (Build). ||| Жовтий: завантажено старішу версію, але її ще не зібрано (Build).
+Yellow: An older version is downloaded but not built yet (Build). ||| Жовтий: завантажено старішу версію, але її ще не зібрано (Зібрати).
 Yellow: Runner is installed, but an update is available. ||| Жовтий: ранер встановлено, але доступне оновлення.
 Black: Runner is not built yet. ||| Чорний: ранер ще не зібрано.
 Black: Runner is not installed yet. ||| Чорний: ранер ще не встановлено.

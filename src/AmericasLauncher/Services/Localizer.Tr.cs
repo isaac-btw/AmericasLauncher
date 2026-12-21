@@ -90,7 +90,7 @@ Custom GitHub Repository ||| Özel GitHub deposu
 Green: Runner is installed and up to date. ||| Yeşil: Runner kurulu ve güncel.
 Red: Runner repository was deleted or is no longer working. ||| Kırmızı: Runner deposu silinmiş veya artık çalışmıyor.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Sarı: Üst akışta yeni kaynak var (Kaynağı güncelle) ya da indirildi ama henüz derlenmedi (Derle).
-Yellow: An older version is downloaded but not built yet (Build). ||| Sarı: Daha eski bir sürüm indirildi ancak henüz derlenmedi (Build).
+Yellow: An older version is downloaded but not built yet (Build). ||| Sarı: Daha eski bir sürüm indirildi ancak henüz derlenmedi (Derle).
 Yellow: Runner is installed, but an update is available. ||| Sarı: Runner kurulu, ama bir güncelleme var.
 Black: Runner is not built yet. ||| Siyah: Runner henüz derlenmedi.
 Black: Runner is not installed yet. ||| Siyah: Runner henüz kurulu değil.

@@ -90,7 +90,7 @@ Custom GitHub Repository ||| Repositori de GitHub personalitzat
 Green: Runner is installed and up to date. ||| Verd: l’executor està instal·lat i al dia.
 Red: Runner repository was deleted or is no longer working. ||| Rojo: el repositori de l’executor va ser eliminat o ja no funciona.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Groc: hi ha codi nou en el repositori (Actualitzar codi) o està descarregat però sense compilar (Compilar).
-Yellow: An older version is downloaded but not built yet (Build). ||| Groc: S'ha baixat una versió més antiga però encara no s'ha compilat (Build).
+Yellow: An older version is downloaded but not built yet (Build). ||| Groc: S'ha baixat una versió més antiga però encara no s'ha compilat (Compilar).
 Yellow: Runner is installed, but an update is available. ||| Groc: l’executor està instal·lat, però hi ha una actualització disponible.
 Black: Runner is not built yet. ||| Negre: l’executor encara no està compilat.
 Black: Runner is not installed yet. ||| Negre: l’executor encara no està instal·lat.

@@ -96,7 +96,7 @@ Prebuilt: Install last or Install old downloads leila.exe. Nothing is built. |||
 Green: Runner is installed and up to date. ||| Zielony: runner jest zainstalowany i aktualny.
 Red: Runner repository was deleted or is no longer working. ||| Czerwony: repozytorium runnera zostało usunięte lub już nie działa.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| Żółty: nowe źródła w repozytorium (Aktualizuj źródła) lub pobrane, ale jeszcze nie zbudowane (Zbuduj).
-Yellow: An older version is downloaded but not built yet (Build). ||| Żółty: Pobrano starszą wersję, ale jeszcze jej nie zbudowano (Build).
+Yellow: An older version is downloaded but not built yet (Build). ||| Żółty: Pobrano starszą wersję, ale jeszcze jej nie zbudowano (Zbuduj).
 Yellow: Runner is installed, but an update is available. ||| Żółty: runner jest zainstalowany, ale dostępna jest aktualizacja.
 Black: Runner is not built yet. ||| Czarny: runner nie został jeszcze zbudowany.
 Black: Runner is not installed yet. ||| Czarny: runner nie został jeszcze zainstalowany.

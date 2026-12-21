@@ -90,7 +90,7 @@ Custom GitHub Repository ||| 自訂 GitHub 存放庫
 Green: Runner is installed and up to date. ||| 綠色：執行器已安裝且為最新。
 Red: Runner repository was deleted or is no longer working. ||| 紅色：執行器存放庫已被刪除或已失效。
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| 黃色：上游有新原始碼（更新原始碼），或已下載但尚未建置（建置）。
-Yellow: An older version is downloaded but not built yet (Build). ||| 黃色：已下載較舊的版本，但尚未建置（Build）。
+Yellow: An older version is downloaded but not built yet (Build). ||| 黃色：已下載較舊的版本，但尚未建置（建置）。
 Yellow: Runner is installed, but an update is available. ||| 黃色：執行器已安裝，但有可用更新。
 Black: Runner is not built yet. ||| 黑色：執行器尚未建置。
 Black: Runner is not installed yet. ||| 黑色：執行器尚未安裝。

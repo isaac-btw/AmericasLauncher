@@ -73,7 +73,7 @@ Custom GitHub Repository ||| مستودع GitHub مخصص
 Green: Runner is installed and up to date. ||| الأخضر: المشغّل مثبّت ومحدَّث.
 Red: Runner repository was deleted or is no longer working. ||| الأحمر: مستودع المشغّل محذوف أو لم يعد يعمل.
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| الأصفر: يوجد كود مصدري جديد (تحديث الكود المصدري)، أو تم التنزيل ولم يُبنَ بعد (بناء).
-Yellow: An older version is downloaded but not built yet (Build). ||| أصفر: تم تنزيل إصدار أقدم ولم يُبنَ بعد (Build).
+Yellow: An older version is downloaded but not built yet (Build). ||| أصفر: تم تنزيل إصدار أقدم ولم يُبنَ بعد (بناء).
 Yellow: Runner is installed, but an update is available. ||| الأصفر: المشغّل مثبّت، لكن يتوفر تحديث.
 Black: Runner is not built yet. ||| الأسود: المشغّل لم يُبنَ بعد.
 Black: Runner is not installed yet. ||| الأسود: المشغّل غير مثبّت بعد.

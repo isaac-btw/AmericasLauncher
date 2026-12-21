@@ -90,7 +90,7 @@ Custom GitHub Repository ||| คลังซอร์สโค้ด GitHub แ�
 Green: Runner is installed and up to date. ||| สีเขียว: ติดตั้ง Runner แล้วและเป็นเวอร์ชันล่าสุด
 Red: Runner repository was deleted or is no longer working. ||| สีแดง: คลังซอร์สโค้ดของ Runner ถูกลบหรือใช้งานไม่ได้แล้ว
 Yellow: New source upstream (Update Source), or downloaded but not built yet (Build). ||| สีเหลือง: มีซอร์สโค้ดใหม่ (อัปเดตซอร์สโค้ด) หรือดาวน์โหลดแล้วแต่ยังไม่ได้คอมไพล์ (คอมไพล์)
-Yellow: An older version is downloaded but not built yet (Build). ||| เหลือง: ดาวน์โหลดเวอร์ชันที่เก่ากว่าแล้ว แต่ยังไม่ได้คอมไพล์ (Build)
+Yellow: An older version is downloaded but not built yet (Build). ||| เหลือง: ดาวน์โหลดเวอร์ชันที่เก่ากว่าแล้ว แต่ยังไม่ได้คอมไพล์ (คอมไพล์)
 Yellow: Runner is installed, but an update is available. ||| สีเหลือง: ติดตั้ง Runner แล้ว แต่มีอัปเดตใหม่
 Black: Runner is not built yet. ||| สีดำ: ยังไม่ได้คอมไพล์ Runner
 Black: Runner is not installed yet. ||| สีดำ: ยังไม่ได้ติดตั้ง Runner
