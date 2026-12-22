@@ -3,7 +3,7 @@ using AmericasLauncher.Services;
 
 var repositories = new Dictionary<string, string>
 {
-    ["vodka"] = "https://git.gtahub.st/skuza/vodka",
+    ["vodka"] = "https://git.vodka.build/skuza/vodka",
     ["vodka-rdna"] = "https://github.com/VGLALALA/vodka-rdna",
     ["sandbar"] = "https://github.com/SandBar-developer/VIctory-SandBar.git",
     ["victory-bogdy"] = "https://github.com/ByBogdy/victory-bogdy.git",

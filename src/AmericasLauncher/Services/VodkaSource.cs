@@ -32,20 +32,23 @@ public static class VodkaSource
         return client;
     }
 
-    /// <summary>git.gtahub.st runs Gitea: same release JSON as GitHub, but other API and raw-file addresses. The host must match exactly, so a mirror whose path merely contains the name is not taken for it.</summary>
-    internal static bool IsGitea(string gitUrl) => Parse(gitUrl)?.Host == "git.gtahub.st";
+    /// <summary>Vodka lives on Gitea (git.vodka.build, earlier git.gtahub.st): same release JSON as GitHub, but other API and raw-file addresses. The host must match exactly, so a mirror whose path merely contains the name is not taken for it.</summary>
+    internal static bool IsGitea(string gitUrl) => Parse(gitUrl) is { Host: not "github.com" };
+
+    /// <summary>"https://host" of a Gitea repository address.</summary>
+    private static string GiteaBase(string gitUrl) => "https://" + Parse(gitUrl)!.Value.Host;
 
     /// <summary>The release list API address (50 is Gitea's maximum page size) of a GitHub or Gitea repository.</summary>
     internal static string ReleasesApi(string gitUrl, string repo) => IsGitea(gitUrl)
-        ? $"https://git.gtahub.st/api/v1/repos/{repo}/releases?limit=50"
+        ? $"{GiteaBase(gitUrl)}/api/v1/repos/{repo}/releases?limit=50"
         : $"https://api.github.com/repos/{repo}/releases?per_page=50";
 
-    /// <summary>"owner/repo" from a GitHub or git.gtahub.st URL, or null.</summary>
+    /// <summary>"owner/repo" from a GitHub, git.vodka.build or git.gtahub.st URL, or null.</summary>
     public static string? RepoPath(string gitUrl) => Parse(gitUrl) is { } p ? p.Repo : null;
 
     private static (string Host, string Repo)? Parse(string gitUrl)
     {
-        var m = Regex.Match(gitUrl ?? "", @"^\s*(?:(?:https?|ssh|git)://)?(?:[^/@\s]+@)?(github\.com|git\.gtahub\.st)[/:]([^/]+)/([^/\s]+?)(\.git)?/?\s*$", RegexOptions.IgnoreCase);
+        var m = Regex.Match(gitUrl ?? "", @"^\s*(?:(?:https?|ssh|git)://)?(?:[^/@\s]+@)?(github\.com|git\.vodka\.build|git\.gtahub\.st)[/:]([^/]+)/([^/\s]+?)(\.git)?/?\s*$", RegexOptions.IgnoreCase);
         return m.Success ? (m.Groups[1].Value.ToLowerInvariant(), $"{m.Groups[2].Value}/{m.Groups[3].Value}") : null;
     }
 
@@ -72,7 +75,7 @@ public static class VodkaSource
         {
         }
         var json = await Http.GetStringAsync(
-            IsGitea(gitUrl) ? $"https://git.gtahub.st/api/v1/repos/{repo}/releases/latest" : $"https://api.github.com/repos/{repo}/releases/latest", ct);
+            IsGitea(gitUrl) ? $"{GiteaBase(gitUrl)}/api/v1/repos/{repo}/releases/latest" : $"https://api.github.com/repos/{repo}/releases/latest", ct);
         using var doc = JsonDocument.Parse(json);
         return doc.RootElement.TryGetProperty("tag_name", out var tag) ? tag.GetString() : null;
     }
@@ -128,7 +131,7 @@ public static class VodkaSource
         var repo = RepoPath(gitUrl) ?? throw new IOException("Not a GitHub repository: " + gitUrl);
         var tag = await LatestReleaseTagAsync(gitUrl, ct) ?? throw new IOException("Vodka has no published release.");
         var raw = IsGitea(gitUrl)
-            ? $"https://git.gtahub.st/{repo}/raw/tag/{Uri.EscapeDataString(tag)}/scripts/get-runtimes.ps1"
+            ? $"{GiteaBase(gitUrl)}/{repo}/raw/tag/{Uri.EscapeDataString(tag)}/scripts/get-runtimes.ps1"
             : $"https://raw.githubusercontent.com/{repo}/{Uri.EscapeDataString(tag)}/scripts/get-runtimes.ps1";
         var bytes = await Http.GetByteArrayAsync(raw, ct);
         Directory.CreateDirectory(folder);
