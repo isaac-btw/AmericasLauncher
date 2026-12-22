@@ -9,7 +9,7 @@ namespace AmericasLauncher;
 
 public partial class MainWindow
 {
-    private bool ModInstallBusy => LauncherBusy || _keroseneBusy || _achBusy || _radioBusy;
+    private bool ModInstallBusy => LauncherBusy || _keroseneBusy || _achBusy || _radioBusy || _gtaKaunasBusy;
 
     private async void BrowsePortwatch_Click(object sender, RoutedEventArgs e)
     {
@@ -56,6 +56,7 @@ public partial class MainWindow
             case "World Smith": WorldSmithInstallLatest_Click(sender, e); break;
             case "SumoNoir Achievements": AchievementsInstallLatest_Click(sender, e); break;
             case "Custom Radio": RadioInstallLatest_Click(sender, e); break;
+            case "GTA Kaunas 2": GtaKaunasInstall_Click(sender, e); break;
         }
 
         PortwatchRunner? CheckRunner(string build)

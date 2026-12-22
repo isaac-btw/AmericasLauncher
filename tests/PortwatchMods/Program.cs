@@ -52,6 +52,7 @@ Check(!catalog.Mods[1].CanCheckRelease, "Launcher offered as a mod.");
 Check((mod with { Name = "Kerosene" }).BuiltIn == null, "A display name selected a built-in command.");
 Check((mod with { Repo = "Sumo1433/SumoNoir-Achievements" }).BuiltIn == "SumoNoir Achievements", "Achievements should use its own installer.");
 Check((mod with { Repo = "kunaiss/GTA-6-Custom-Radio-Station" }).BuiltIn == "Custom Radio", "Radio should use its own installer.");
+Check((mod with { Repo = "pauliusmed/gta-kaunas-2" }).BuiltIn == "GTA Kaunas 2", "GTA Kaunas 2 should use its own installer.");
 Check(!(mod with { Host = "gitlab.com" }).CanCheckRelease, "Unrecognized forge treated as GitHub.");
 Check(PortwatchCatalog.Parse(file, default) is { SnapshotOnly: true, Mods.Count: 2 }, "Snapshot fallback.");
 Check(PortwatchCatalog.Parse(default, live).Mods.Count == 4, "Live-only feed.");
@@ -202,6 +203,84 @@ try
     Check(File.ReadAllText(lateCopy) == "user copy" && !Directory.Exists(Path.Combine(runner.Mods!, "Plugin"))
         && !Directory.EnumerateFiles(runner.Mods!, "*.tmp").Any(), "Collision did not preserve player files and roll back staging.");
 
+    // GTA Kaunas 2 built-in installer: the release zip also holds an installer script, artwork and source.
+    // Only mods/lt_hook.dll and packs/lt_ui.bin are taken, and a newer release may replace those two files.
+    var gkZip = "zip fixture"u8.ToArray();
+    var gkDigest = Convert.ToHexString(SHA256.HashData(gkZip));
+    var gkRelease = $$"""
+        {"tag_name":"v0.4.23","assets":[
+          {"name":"lt_ui.bin","size":16,"state":"uploaded","digest":"sha256:{{gkDigest}}"},
+          {"name":"gta-kaunas-2-v0.4.23.zip","size":{{gkZip.Length}},"state":"uploaded","digest":"sha256:{{gkDigest}}"}]}
+        """;
+    using var gkHttp = new HttpClient(new FakeHandler(uri => uri.AbsoluteUri switch
+    {
+        "https://api.github.com/repos/pauliusmed/gta-kaunas-2/releases/latest" => new() { Content = new StringContent(gkRelease) },
+        _ => throw new Exception("Unexpected request " + uri)
+    }));
+    var gkAsset = await GtaKaunasPackage.LatestAsync(new PortwatchClient(gkHttp), default);
+    Check(gkAsset.Name == "gta-kaunas-2-v0.4.23.zip" && gkAsset.Tag == "v0.4.23" && gkAsset.Sha256 == gkDigest,
+        "GTA Kaunas 2 zip asset not selected.");
+
+    static byte[] Lar1(uint count = 0)
+    {
+        var header = new byte[16];
+        "LAR1"u8.CopyTo(header);
+        BitConverter.GetBytes(1u).CopyTo(header, 4);
+        BitConverter.GetBytes(count).CopyTo(header, 8);
+        return header;
+    }
+    var gkRoot = Directory.CreateDirectory(Path.Combine(temp.FullName, "kaunas")).FullName;
+    var gkMods = Path.Combine(gkRoot, "mods");
+    var gkPacks = Path.Combine(gkRoot, "packs");
+    using (var releaseZip = Archive(("assets/banner.png", script), ("mods/lt_hook.dll", library),
+        ("packs/lt_ui.bin", Lar1()), ("GTA KAUNAS 2.cmd", script), ("hook/src/lib.rs", script)))
+    using (var gk = GtaKaunasPackage.Prepare(releaseZip, "gta-kaunas-2-v0.4.23.zip", gkMods, default))
+    {
+        Check(gk.Paths.Count() == 2 && gk.Paths.Contains(Path.Combine(gkMods, "lt_hook.dll")) &&
+            gk.Paths.Contains(Path.Combine(gkPacks, "lt_ui.bin")), "GTA Kaunas 2 paths wrong.");
+        Check(!Directory.Exists(gkPacks), "GTA Kaunas 2 preview changed folders.");
+        Reject(() => gk.Install(() => gkMods + "-other", default), "GTA Kaunas 2 accepted a changed runner.");
+        var first = gk.Install(() => gkMods, default);
+        Check(first.Changed == 2 && first.Unchanged == 0 &&
+            File.ReadAllBytes(Path.Combine(gkMods, "lt_hook.dll")).SequenceEqual(library) &&
+            File.ReadAllBytes(Path.Combine(gkPacks, "lt_ui.bin")).SequenceEqual(Lar1()), "GTA Kaunas 2 files not installed.");
+        Check(!File.Exists(Path.Combine(gkRoot, "GTA KAUNAS 2.cmd")), "GTA Kaunas 2 installer script was copied.");
+        var again = gk.Install(() => gkMods, default);
+        Check(again.Changed == 0 && again.Unchanged == 2, "GTA Kaunas 2 up-to-date check failed.");
+    }
+    using (var updatedZip = Archive(("mods/lt_hook.dll", library), ("packs/lt_ui.bin", [.. Lar1(), 0])))
+    using (var updated = GtaKaunasPackage.Prepare(updatedZip, "gta-kaunas-2-v0.4.24.zip", gkMods, default))
+    {
+        var update = updated.Install(() => gkMods, default);
+        Check(update.Changed == 1 && update.Unchanged == 1 &&
+            File.ReadAllBytes(Path.Combine(gkPacks, "lt_ui.bin")).Length == 17, "GTA Kaunas 2 update did not replace its pack.");
+        Check(!Directory.EnumerateFiles(gkMods, "*.tmp").Any() && !Directory.EnumerateFiles(gkPacks, "*.tmp").Any(),
+            "GTA Kaunas 2 update left temporary files.");
+    }
+    using (var missing = Archive(("mods/lt_hook.dll", library)))
+        Reject(() => GtaKaunasPackage.Prepare(missing, "gta-kaunas-2-v0.4.24.zip", gkMods, default).Dispose(),
+            "GTA Kaunas 2 accepted a release without its pack.");
+    using (var wrongPack = Archive(("mods/lt_hook.dll", library), ("packs/lt_ui.bin", script)))
+        Reject(() => GtaKaunasPackage.Prepare(wrongPack, "gta-kaunas-2-v0.4.24.zip", gkMods, default).Dispose(),
+            "GTA Kaunas 2 accepted a non-LAR1 pack.");
+    using (var wrongDll = Archive(("mods/lt_hook.dll", x86), ("packs/lt_ui.bin", Lar1())))
+        Reject(() => GtaKaunasPackage.Prepare(wrongDll, "gta-kaunas-2-v0.4.24.zip", gkMods, default).Dispose(),
+            "GTA Kaunas 2 accepted a 32-bit hook.");
+    Reject(() => GtaKaunasPackage.Prepare(new MemoryStream(library), "lt_hook.dll", gkMods, default).Dispose(),
+        "GTA Kaunas 2 accepted a non-zip release file.");
+
+    if (args.Contains("--kaunas-live"))
+    {
+        var real = new PortwatchClient();
+        var liveAsset = await GtaKaunasPackage.LatestAsync(real, default);
+        using var download = await real.DownloadAsync(liveAsset, null, default);
+        var liveRoot = Directory.CreateDirectory(Path.Combine(temp.FullName, "kaunas-live")).FullName;
+        using var preview = GtaKaunasPackage.Prepare(download, liveAsset.Name, Path.Combine(liveRoot, "mods"), default);
+        Check(preview.Paths.All(p => p.StartsWith(liveRoot + Path.DirectorySeparatorChar) && !File.Exists(p)),
+            "Live GTA Kaunas 2 preview touched files.");
+        Console.WriteLine($"Checked pauliusmed/gta-kaunas-2 {liveAsset.Tag} · SHA256 {liveAsset.Sha256} · preview only: " +
+            $"{preview.Paths.Count()} files, {string.Join(", ", preview.Paths.Select(Path.GetFileName))}");
+    }
     if (args.Contains("--live"))
     {
         var real = new PortwatchClient();

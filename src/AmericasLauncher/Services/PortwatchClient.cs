@@ -63,10 +63,15 @@ internal sealed class PortwatchClient
     }
 
     // Only the creator's stable GitHub release can supply a package. Never follow a URL from a mod description.
-    internal async Task<IReadOnlyList<PortwatchAsset>> ReleasesAsync(PortwatchMod mod, CancellationToken token)
+    internal async Task<IReadOnlyList<PortwatchAsset>> ReleasesAsync(PortwatchMod mod, CancellationToken token) =>
+        mod.CanCheckRelease && Repository.IsMatch(mod.Repo)
+            ? await LatestAssetsAsync(mod.Repo, token).ConfigureAwait(false) : [];
+
+    // The supported release files of a repository's latest stable release, for built-in installers too.
+    internal async Task<IReadOnlyList<PortwatchAsset>> LatestAssetsAsync(string repo, CancellationToken token)
     {
-        if (!mod.CanCheckRelease || !Repository.IsMatch(mod.Repo)) return [];
-        var release = await JsonAsync($"https://api.github.com/repos/{mod.Repo}/releases/latest", token).ConfigureAwait(false);
+        if (!Repository.IsMatch(repo)) return [];
+        var release = await JsonAsync($"https://api.github.com/repos/{repo}/releases/latest", token).ConfigureAwait(false);
         var tag = Text(release, "tag_name", 128);
         if (Flag(release, "draft") || Flag(release, "prerelease") || !SafeSegment(tag)) return [];
         var result = new List<PortwatchAsset>();
@@ -76,7 +81,7 @@ internal sealed class PortwatchClient
             if (Text(asset, "state") != "uploaded" || !SupportedName(name) || !ValidDigest(digest) ||
                 Field(asset, "size") is not { ValueKind: JsonValueKind.Number } size ||
                 !size.TryGetInt64(out long length) || length is <= 0 or > MaxBytes) continue;
-            result.Add(new(mod.Repo, tag, name, length, digest[7..]));
+            result.Add(new(repo, tag, name, length, digest[7..]));
         }
         return result;
     }

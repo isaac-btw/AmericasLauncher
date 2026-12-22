@@ -25,6 +25,7 @@ internal sealed record PortwatchMod(string Id, string Name, string Repo, string 
         "github.com/acdevkit/kerosene" => "Kerosene",
         "github.com/sumo1433/sumonoir-achievements" => "SumoNoir Achievements",
         "github.com/kunaiss/gta-6-custom-radio-station" => "Custom Radio",
+        "github.com/pauliusmed/gta-kaunas-2" => "GTA Kaunas 2",
         "gitlab.com/worldsmithvi/worldsmithtrainervi" => "World Smith",
         "github.com/dashdogy/mfg-unlocker" => "MFG Unlocker",
         _ => null
