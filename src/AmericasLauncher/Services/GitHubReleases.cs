@@ -23,7 +23,7 @@ public static class GitHubReleases
         var repo = VodkaSource.RepoPath(gitUrl);
         if (repo == null) return Array.Empty<Release>();
         var repoName = repo[(repo.IndexOf('/') + 1)..];
-        var json = await VodkaSource.Http.GetStringAsync($"https://api.github.com/repos/{repo}/releases?per_page=50", ct);
+        var json = await VodkaSource.Http.GetStringAsync(VodkaSource.ReleasesApi(gitUrl, repo), ct);
         using var doc = JsonDocument.Parse(json);
         var list = new List<Release>();
         if (doc.RootElement.ValueKind != JsonValueKind.Array) return list;

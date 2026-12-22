@@ -12,7 +12,7 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Vodka (github.com/skuza-oss/vodka): built from source, then run as vodka.exe with the launcher.
+/// Vodka (git.gtahub.st/skuza/vodka): built from source, then run as vodka.exe with the launcher.
 /// Its runtime files (D3D12, DLSS, Streamline, MFG, ...) are downloaded next to vodka.exe with the
 /// repository's own scripts/get-runtimes.ps1, which checks every file's SHA-256 before it is kept.
 /// </summary>

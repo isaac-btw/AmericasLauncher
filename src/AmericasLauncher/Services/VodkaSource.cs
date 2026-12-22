@@ -32,10 +32,18 @@ public static class VodkaSource
         return client;
     }
 
-    /// <summary>"owner/repo" from a GitHub URL, or null.</summary>
+    /// <summary>git.gtahub.st runs Gitea: same release JSON as GitHub, but other API and raw-file addresses.</summary>
+    internal static bool IsGitea(string gitUrl) => (gitUrl ?? "").Contains("git.gtahub.st", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The release list API address (50 is Gitea's maximum page size) of a GitHub or Gitea repository.</summary>
+    internal static string ReleasesApi(string gitUrl, string repo) => IsGitea(gitUrl)
+        ? $"https://git.gtahub.st/api/v1/repos/{repo}/releases?limit=50"
+        : $"https://api.github.com/repos/{repo}/releases?per_page=50";
+
+    /// <summary>"owner/repo" from a GitHub or git.gtahub.st URL, or null.</summary>
     public static string? RepoPath(string gitUrl)
     {
-        var m = Regex.Match(gitUrl ?? "", @"github\.com[/:]([^/]+)/([^/\s]+?)(\.git)?/?$", RegexOptions.IgnoreCase);
+        var m = Regex.Match(gitUrl ?? "", @"(?:github\.com|git\.gtahub\.st)[/:]([^/]+)/([^/\s]+?)(\.git)?/?$", RegexOptions.IgnoreCase);
         return m.Success ? $"{m.Groups[1].Value}/{m.Groups[2].Value}" : null;
     }
 
@@ -46,7 +54,7 @@ public static class VodkaSource
         if (repo == null) return (await GitTagsAsync(gitUrl, ct)).FirstOrDefault();
         // Only the tag is needed, and the release page's own link gives it without spending one of the API's 60
         // requests an hour. The API is asked when that link gives no clear answer, and reports what is wrong.
-        try
+        if (!IsGitea(gitUrl)) try
         {
             var (answered, latest) = await GitHubReleasePages.LatestTagAsync(Http.SendAsync, repo, ct);
             if (answered) return latest;
@@ -54,7 +62,8 @@ public static class VodkaSource
         catch (Exception ex) when (ex is HttpRequestException || (ex is OperationCanceledException && !ct.IsCancellationRequested))
         {
         }
-        var json = await Http.GetStringAsync($"https://api.github.com/repos/{repo}/releases/latest", ct);
+        var json = await Http.GetStringAsync(
+            IsGitea(gitUrl) ? $"https://git.gtahub.st/api/v1/repos/{repo}/releases/latest" : $"https://api.github.com/repos/{repo}/releases/latest", ct);
         using var doc = JsonDocument.Parse(json);
         return doc.RootElement.TryGetProperty("tag_name", out var tag) ? tag.GetString() : null;
     }
@@ -86,7 +95,7 @@ public static class VodkaSource
     {
         var repo = RepoPath(gitUrl);
         if (repo == null) return (await GitTagsAsync(gitUrl, ct)).Select(t => new ReleaseTag(t, false)).ToList();
-        var json = await Http.GetStringAsync($"https://api.github.com/repos/{repo}/releases?per_page=50", ct);
+        var json = await Http.GetStringAsync(ReleasesApi(gitUrl, repo), ct);
         using var doc = JsonDocument.Parse(json);
         var list = new List<ReleaseTag>();
         foreach (var r in doc.RootElement.EnumerateArray())
@@ -109,8 +118,10 @@ public static class VodkaSource
     {
         var repo = RepoPath(gitUrl) ?? throw new IOException("Not a GitHub repository: " + gitUrl);
         var tag = await LatestReleaseTagAsync(gitUrl, ct) ?? throw new IOException("Vodka has no published release.");
-        var bytes = await Http.GetByteArrayAsync(
-            $"https://raw.githubusercontent.com/{repo}/{Uri.EscapeDataString(tag)}/scripts/get-runtimes.ps1", ct);
+        var raw = IsGitea(gitUrl)
+            ? $"https://git.gtahub.st/{repo}/raw/tag/{Uri.EscapeDataString(tag)}/scripts/get-runtimes.ps1"
+            : $"https://raw.githubusercontent.com/{repo}/{Uri.EscapeDataString(tag)}/scripts/get-runtimes.ps1";
+        var bytes = await Http.GetByteArrayAsync(raw, ct);
         Directory.CreateDirectory(folder);
         var script = Path.Combine(folder, "get-runtimes.ps1");
         await File.WriteAllBytesAsync(script, bytes, ct);

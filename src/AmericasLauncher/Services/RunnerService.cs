@@ -662,6 +662,8 @@ public sealed class RunnerService
         var before = HasSource(p) ? await GetHeadAsync(dir, ct, full: true) : "";
         if (HasSource(p))
         {
+            // A checkout made while Vodka lived on GitHub still has that address as origin; follow the current one.
+            await ProcessRunner.RunAsync("git", $"remote set-url origin \"{p.GitUrl}\"", dir, _ => { }, ct);
             if (await ProcessRunner.RunAsync("git", "fetch --tags --force --prune origin", dir, log, ct) != 0)
             {
                 log("[!!] git fetch failed.");

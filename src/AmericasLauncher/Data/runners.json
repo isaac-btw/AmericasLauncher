@@ -150,7 +150,7 @@
   {
     "id": "vodka",
     "name": "Vodka",
-    "gitUrl": "https://github.com/skuza-oss/vodka",
+    "gitUrl": "https://git.gtahub.st/skuza/vodka",
     "dependencies": [
       {
         "name": "Git",
