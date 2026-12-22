@@ -21,7 +21,7 @@ public static class VodkaSource
     private const string StateFile = ".launcher-source";
 
     /// <summary>GitHub API answers (also used by <see cref="GitHubReleases"/>).</summary>
-    internal static readonly HttpClient Http = CreateClient();
+    internal static HttpClient Http = CreateClient();   // not readonly: tests swap in a fake handler
 
     private static HttpClient CreateClient()
     {
@@ -32,8 +32,8 @@ public static class VodkaSource
         return client;
     }
 
-    /// <summary>git.gtahub.st runs Gitea: same release JSON as GitHub, but other API and raw-file addresses.</summary>
-    internal static bool IsGitea(string gitUrl) => (gitUrl ?? "").Contains("git.gtahub.st", StringComparison.OrdinalIgnoreCase);
+    /// <summary>git.gtahub.st runs Gitea: same release JSON as GitHub, but other API and raw-file addresses. The host must match exactly, so a mirror whose path merely contains the name is not taken for it.</summary>
+    internal static bool IsGitea(string gitUrl) => Parse(gitUrl)?.Host == "git.gtahub.st";
 
     /// <summary>The release list API address (50 is Gitea's maximum page size) of a GitHub or Gitea repository.</summary>
     internal static string ReleasesApi(string gitUrl, string repo) => IsGitea(gitUrl)
@@ -41,10 +41,19 @@ public static class VodkaSource
         : $"https://api.github.com/repos/{repo}/releases?per_page=50";
 
     /// <summary>"owner/repo" from a GitHub or git.gtahub.st URL, or null.</summary>
-    public static string? RepoPath(string gitUrl)
+    public static string? RepoPath(string gitUrl) => Parse(gitUrl) is { } p ? p.Repo : null;
+
+    private static (string Host, string Repo)? Parse(string gitUrl)
     {
-        var m = Regex.Match(gitUrl ?? "", @"(?:github\.com|git\.gtahub\.st)[/:]([^/]+)/([^/\s]+?)(\.git)?/?$", RegexOptions.IgnoreCase);
-        return m.Success ? $"{m.Groups[1].Value}/{m.Groups[2].Value}" : null;
+        var m = Regex.Match(gitUrl ?? "", @"^\s*(?:(?:https?|ssh|git)://)?(?:[^/@\s]+@)?(github\.com|git\.gtahub\.st)[/:]([^/]+)/([^/\s]+?)(\.git)?/?\s*$", RegexOptions.IgnoreCase);
+        return m.Success ? (m.Groups[1].Value.ToLowerInvariant(), $"{m.Groups[2].Value}/{m.Groups[3].Value}") : null;
+    }
+
+    /// <summary>The repository identity of an address, with the address Vodka had on GitHub counting as its current one.</summary>
+    internal static string Identity(string gitUrl)
+    {
+        var id = RepoPath(gitUrl) ?? gitUrl;
+        return string.Equals(id, "skuza-oss/vodka", StringComparison.OrdinalIgnoreCase) ? "skuza/vodka" : id;
     }
 
     /// <summary>Tag of the release GitHub marks as Latest. Null when there is none. Throws on network errors.</summary>

@@ -96,6 +96,11 @@ try
     runner.Id = "vodka";
     Task<bool> Version(string tag) => service.UpdateVodkaSourceAsync(runner, VodkaSource.Version, log.Enqueue, version: tag);
     Check(await Version("v1"), "Could not check out the old release");
+    // A checkout made while Vodka lived on GitHub (a dead address) follows the address in the profile.
+    Git("-C", RunnerService.SourceDir(runner), "remote", "set-url", "origin", "https://github.com/skuza-oss/vodka");
+    Check(await Version("v1"), "An update with a dead origin address did not use the profile address");
+    var originNow = Process.Start(new ProcessStartInfo("git", $"-C \"{RunnerService.SourceDir(runner)}\" remote get-url origin") { RedirectStandardOutput = true, UseShellExecute = false })!;
+    Check(originNow.StandardOutput.ReadToEnd().Trim() == runner.GitUrl, "The old origin address was kept");
     var vodka = RunnerService.SourceDir(runner);
     var local = Path.Combine(vodka, shader);
     var downloaded = File.ReadAllBytes(local);

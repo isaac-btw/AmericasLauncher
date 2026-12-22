@@ -208,7 +208,7 @@ public sealed class RunnerService
             if (Get("exe").Length == 0) return null;
             var url = Get("url");
             // A Custom Runner slot that was pointed at another repository: the old repository's release is not this runner.
-            if (url.Length > 0 && !string.Equals(VodkaSource.RepoPath(url) ?? url, VodkaSource.RepoPath(p.GitUrl) ?? p.GitUrl,
+            if (url.Length > 0 && !string.Equals(VodkaSource.Identity(url), VodkaSource.Identity(p.GitUrl),
                     StringComparison.OrdinalIgnoreCase))
                 return null;
             return new ReleaseState(Get("tag"), Get("exe"), Get("asset"), Get("prerelease") == "1", Get("active") != "0", url);
