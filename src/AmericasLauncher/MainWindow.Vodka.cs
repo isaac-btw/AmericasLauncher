@@ -636,6 +636,7 @@ public partial class MainWindow
             || TryNamedVodkaTarget(profile, out _)
             || SharedSaves.NamedProfileHome(SaveProfileRoot, RunnerCleanup.ResolveFolderAliases(path)) != null)
             throw new IOException("The selected Vodka settings file changed.");
+        gate?.VerifyTarget(path);
         VodkaConsolePreset.Apply(path, VodkaProSettings, mode, legacyReset);
         log(on ? "PS5 Pro: its settings are set in settings.ini. They apply from this start." : "PS5 Pro settings set back to default.");
     }

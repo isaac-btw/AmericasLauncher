@@ -3188,7 +3188,7 @@ public partial class MainWindow : Window
         Guid? requestedSaveProfile = null;
         try
         {
-            if (IsVodkaOnly(profile)) requestedSaveProfile = ReadSaveProfiles().Selected;
+            if (profile.Definition.Id == RunnerIds.Vodka) requestedSaveProfile = ReadSaveProfiles().Selected;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {

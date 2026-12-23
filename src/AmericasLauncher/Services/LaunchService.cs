@@ -192,8 +192,22 @@ public sealed class LaunchService
         environment["LARP_MNK_BINDINGS"] = Path.Combine(root, "bindings.ini");
     }
 
-    internal static bool NamedVodkaArgumentsAllowed(string? args) =>
-        string.IsNullOrWhiteSpace(args) || args.Trim() == "-skipToIIS";
+    internal static bool NamedVodkaArgumentsAllowed(string? args)
+    {
+        var tokens = (args ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (int i = 0; i < tokens.Length; i++)
+        {
+            var flag = tokens[i];
+            if (!seen.Add(flag)) return false;
+            if (flag == "-skipToIIS") continue;
+            if (flag is not ("--stream-budget" or "--card-budget") || ++i == tokens.Length
+                || !ulong.TryParse(tokens[i], System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out var budget) || budget == 0)
+                return false;
+        }
+        return true;
+    }
 
     internal static void CheckProfileShellArguments(string args)
     {

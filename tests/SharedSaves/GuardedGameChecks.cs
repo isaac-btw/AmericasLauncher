@@ -74,7 +74,7 @@ internal static class GuardedGameChecks
             finally { if (!process.HasExited) process.Kill(entireProcessTree: true); }
         }
 
-        ProcessStartInfo StartInfo(string file) => new(file, "/d /c wrapper.cmd")
+        ProcessStartInfo StartInfo(string file) => new(file, "/d /c .\\wrapper.cmd")
         {
             WorkingDirectory = fixture,
             UseShellExecute = false,
@@ -303,6 +303,11 @@ internal static class GuardedGameChecks
         }
         finally { SaveJunction.Remove(alias, privateData); }
         if (!LaunchService.NamedVodkaArgumentsAllowed("-skipToIIS")
+            || !LaunchService.NamedVodkaArgumentsAllowed("--stream-budget 3400 --card-budget 8192 -skipToIIS")
+            || LaunchService.NamedVodkaArgumentsAllowed("--stream-budget 3400 --stream-budget 8192")
+            || LaunchService.NamedVodkaArgumentsAllowed("--card-budget 1&whoami")
+            || LaunchService.NamedVodkaArgumentsAllowed("--stream-budget -1")
+            || LaunchService.NamedVodkaArgumentsAllowed("--stream-budget")
             || LaunchService.NamedVodkaArgumentsAllowed("-skipToIIS --data other")
             || !LaunchService.NamedVodkaArgumentsAllowed(null))
             throw new Exception("Named play does not preserve the built-in argument allowlist.");
@@ -658,7 +663,7 @@ internal static class GuardedGameChecks
     {
         using var lease = new SharedSaves(Path.Combine(fixture, "shared-saves")).BeginPrivateMutation();
         using var job = new GuardedGameJob(token);
-        using var wrapper = job.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/d /c run.cmd")
+        using var wrapper = job.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/d /c .\\run.cmd")
         {
             WorkingDirectory = fixture, CreateNoWindow = true, UseShellExecute = false
         });

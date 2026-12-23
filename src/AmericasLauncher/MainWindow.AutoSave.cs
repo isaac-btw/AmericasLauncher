@@ -162,9 +162,13 @@ public partial class MainWindow
         if (AutoSaveListBox == null) return;
         var selected = AutoSaveListBox.SelectedItem as AutoSaveItem;
         var installed = _config.AutoSaveInstalled;
+        var namedVodka = TryNamedVodkaTarget(RuntimeVodkaProfile(), out var named);
+        var vodkaKey = namedVodka && named == null ? null : AutoSaveTargetKey(RunnerIds.Vodka, named?.Saves);
         AutoSaveListBox.ItemsSource = _autoSaveSaves.Concat(LocalSaveItems()).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).Select(save =>
         {
-            var runners = AutoSaveRunners.Where(r => installed.GetValueOrDefault(AutoSaveTargetKey(r.Id, r.Id == RunnerIds.Vodka ? VodkaSavesFolder() : null)) == save.Name)
+            var runners = AutoSaveRunners
+                .Where(r => (r.Id == RunnerIds.Vodka ? vodkaKey : r.Id) is { } key
+                    && installed.GetValueOrDefault(key) == save.Name)
                 .Select(r => SaveSourceLabel(r.Id)).ToList();
             return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   Installed: " + string.Join(", ", runners));
         }).ToList();
@@ -354,9 +358,9 @@ public partial class MainWindow
     private bool IsRedirectedSaveTarget(string sourceId) => sourceId == RunnerIds.Vodka &&
         RedirectedVodkaRoot(RuntimeVodkaProfile()) != null;
 
-    private bool ConfirmSaveTarget(string sourceId, string? saves, bool redirected) => saves != null
+    private bool ConfirmSaveTarget(string sourceId, string? saves, bool redirected, bool useNamed = true) => saves != null
         && redirected == IsRedirectedSaveTarget(sourceId)
-        && string.Equals(saves, AutoSaveSavesFolder(sourceId, forWrite: true), StringComparison.OrdinalIgnoreCase);
+        && string.Equals(saves, sourceId == RunnerIds.Vodka ? VodkaSavesFolder(forWrite: true, useNamed: useNamed) : AutoSaveSavesFolder(sourceId, forWrite: true), StringComparison.OrdinalIgnoreCase);
 
     private async void AutoSaveReSave_Click(object sender, RoutedEventArgs e)
     {

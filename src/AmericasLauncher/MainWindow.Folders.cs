@@ -202,6 +202,9 @@ public partial class MainWindow
                 mutation = _sharedSaves.BeginPrivateMutation();
                 if (VodkaReleaseSwap.IsPending(root) || VodkaReleaseSwap.IsPending(picked))
                     throw new IOException("Finish the interrupted Vodka update before moving its folder.");
+                if (RunnerCleanup.OverlapsPlayerCopy(RunnerCleanup.ResolveFolderAliases(root), [SaveProfileRoot])
+                    || RunnerCleanup.OverlapsPlayerCopy(RunnerCleanup.ResolveFolderAliases(picked), [SaveProfileRoot]))
+                    throw new IOException("The Vodka folder overlaps launcher-owned save profiles.");
                 mutation.VerifyTarget(root);
                 mutation.VerifyTarget(picked);
                 var sizes = await Task.Run(() => parts.ToDictionary(name => name, name => EntrySize(Path.Combine(root, name))));

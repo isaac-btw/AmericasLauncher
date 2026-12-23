@@ -34,11 +34,13 @@ public partial class MainWindow
 
     private NamedSaveTarget? NamedVodkaTarget(RunnerProfile profile, string gameExe)
     {
-        if (!IsVodkaOnly(profile)) return null;
+        if (profile.Definition.Id != RunnerIds.Vodka) return null;
         var catalog = ReadSaveProfiles();
         if (catalog.Selected is not { } id) return null;
         var player = catalog.Profiles.SingleOrDefault(entry => entry.Id == id)
             ?? throw new IOException("The selected save profile is missing. Select another profile explicitly.");
+        if (VodkaReleaseSwap.IsPending(RunnerService.VodkaReleaseDir))
+            throw new IOException("Finish the interrupted Vodka update before managing save profiles.");
         var defaultRoot = GuardedVodkaRoot(profile)
             ?? throw new IOException("Named save profiles require Vodka's ordinary launcher storage.");
         var root = _saveProfiles.DataRoot(id);
@@ -57,7 +59,7 @@ public partial class MainWindow
     private bool TryNamedVodkaTarget(RunnerProfile? runner, out NamedSaveTarget? target)
     {
         target = null;
-        if (runner == null || !IsVodkaOnly(runner)) return false;
+        if (runner == null || runner.Definition.Id != RunnerIds.Vodka) return false;
         try
         {
             target = NamedVodkaTarget(runner, _config.GameExe);
@@ -69,7 +71,7 @@ public partial class MainWindow
         }
     }
 
-    private string VodkaSaveLabel => TryNamedVodkaTarget(_profiles.FirstOrDefault(IsVodkaOnly), out var target)
+    private string VodkaSaveLabel => TryNamedVodkaTarget(RuntimeVodkaProfile(), out var target)
         ? string.Format(Localizer.T("Vodka ({0})"), target?.Profile.Name ?? Localizer.T("Unavailable"))
         : "Vodka";
 
@@ -127,7 +129,7 @@ public partial class MainWindow
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                Log(Localizer.T(error.Message));
+                _runnerLogs.Get(RunnerIds.Vodka).Write(Localizer.T(error.Message));
             }
         }
         _namedWriterId = null;
@@ -138,7 +140,7 @@ public partial class MainWindow
     private void UpdateSaveProfileButton(RunnerProfile? runner)
     {
         if (SaveProfileButton == null) return;
-        SaveProfileButton.Visibility = runner != null && IsVodkaOnly(runner) ? Visibility.Visible : Visibility.Collapsed;
+        SaveProfileButton.Visibility = runner?.Definition.Id == RunnerIds.Vodka ? Visibility.Visible : Visibility.Collapsed;
         if (SaveProfileButton.Visibility != Visibility.Visible) return;
         SaveProfileButton.IsEnabled = _launchCts == null;
         try
@@ -162,7 +164,7 @@ public partial class MainWindow
 
     private void SaveProfileButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_launchCts != null || Selected is not { } runner || !IsVodkaOnly(runner)) return;
+        if (_launchCts != null || SelectedProfile is not { } runner || runner.Definition.Id != RunnerIds.Vodka) return;
         try
         {
             var catalog = ReadSaveProfiles();
@@ -215,6 +217,8 @@ public partial class MainWindow
             });
             AddButton("Create", () =>
             {
+                if (VodkaReleaseSwap.IsPending(RunnerService.VodkaReleaseDir))
+                    throw new IOException("Finish the interrupted Vodka update before managing save profiles.");
                 using var verified = VerifyNamedRunner(runner);
                 var ordinary = GuardedVodkaRoot(runner) ?? throw new IOException("Named save profiles require Vodka's ordinary launcher storage.");
                 var title = VodkaDefaultSaves.TitleFolder(ordinary, _config.GameExe);

@@ -7,6 +7,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 using Microsoft.Win32;
 
@@ -111,7 +112,7 @@ public partial class MainWindow
         string? chosen = null;
         // Height follows the number of runners: every button is listed, nothing is cut off.
         var win = NewDialog("Export Save", 420, double.NaN);
-        var vodkaSource = AutoSaveSavesFolder(AutoSaveVodka);
+        var vodkaSource = AutoSaveSavesFolder(RunnerIds.Vodka);
         win.SizeToContent = SizeToContent.Height;
         var stack = new StackPanel();
         stack.Children.Add(Txt("Choose the runner whose save you want to export."));
@@ -134,8 +135,8 @@ public partial class MainWindow
         win.ShowDialog();
         if (chosen == null || !CanModifyAutoSaves("Export Save")) return;
 
-        var saves = chosen == AutoSaveVodka ? vodkaSource : AutoSaveSavesFolder(chosen);
-        if (chosen == AutoSaveVodka && !string.Equals(saves, AutoSaveSavesFolder(chosen), StringComparison.OrdinalIgnoreCase))
+        var saves = chosen == RunnerIds.Vodka ? vodkaSource : AutoSaveSavesFolder(chosen);
+        if (chosen == RunnerIds.Vodka && !string.Equals(saves, AutoSaveSavesFolder(chosen), StringComparison.OrdinalIgnoreCase))
         {
             LocBox.Show("The selected saves folder changed. Choose the source again.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;

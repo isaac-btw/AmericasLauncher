@@ -128,7 +128,7 @@ public partial class MainWindow
             else if (File.Exists(path))
             {
                 if (!Confirmed(false)) throw new IOException("The selected Vodka settings file changed.");
-                WriteWithVodkaLease(profile, path, () => Confirmed(false), () => WritePreSettingsValues(path, values));
+                WriteWithVodkaLease(profile, path, () => Confirmed(false), () => WritePreSettingsValues(path, values, Confirmed, named: false));
                 status.Text = "Setup complete. You can start the game now.";
             }
             else
@@ -232,7 +232,7 @@ public partial class MainWindow
                 try
                 {
                     if (named) WritePreSettingsValues(path, values, confirmed, named: true);
-                    else WriteWithVodkaLease(profile, path, () => confirmed(false), () => WritePreSettingsValues(path, values));
+                    else WriteWithVodkaLease(profile, path, () => confirmed(false), () => WritePreSettingsValues(path, values, confirmed, named: false));
                     log("Pre-settings: the graphics settings are written to the game's settings.ini.");
                     return;
                 }
