@@ -100,16 +100,15 @@ public partial class MainWindow
         FolderTransfer.Measure(target.Root);
     }
 
-    private static FileStream VerifyNamedRunner(RunnerProfile profile)
+    private static FileStream VerifyNamedRunner(RunnerProfile profile, out string version)
     {
         var executable = RunnerService.ExePath(profile);
         FolderTransfer.CheckPath(executable);
         var lease = new FileStream(executable, FileMode.Open, FileAccess.Read, FileShare.Read);
         try
         {
-            const string verified = "185F9C0A669D08FD0C0A15D0C1CEE5BC3661D1EEAE5AAADB870FB01C43A14185";
-            if (Convert.ToHexString(SHA256.HashData(lease)) != verified)
-                throw new IOException("Named save profiles require the verified official Vodka v0.7.7 Windows executable. Select Default to use this runner.");
+            version = SaveProfiles.VerifiedVodkaVersion(Convert.ToHexString(SHA256.HashData(lease)))
+                ?? throw new IOException("Named save profiles require the verified official Vodka v0.7.7 or v0.9.1 Windows executable. Select Default to use this runner.");
             return lease;
         }
         catch
@@ -219,7 +218,7 @@ public partial class MainWindow
             {
                 if (VodkaReleaseSwap.IsPending(RunnerService.VodkaReleaseDir))
                     throw new IOException("Finish the interrupted Vodka update before managing save profiles.");
-                using var verified = VerifyNamedRunner(runner);
+                using var verified = VerifyNamedRunner(runner, out _);
                 var ordinary = GuardedVodkaRoot(runner) ?? throw new IOException("Named save profiles require Vodka's ordinary launcher storage.");
                 var title = VodkaDefaultSaves.TitleFolder(ordinary, _config.GameExe);
                 if (title == null || Path.GetFileName(title) != "7952987A")
