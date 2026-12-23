@@ -172,7 +172,7 @@ public partial class MainWindow
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
             {
-                Log($"Game settings: {ex.Message}");
+                log($"Game settings: {ex.Message}");
                 return false;
             }
         }
@@ -181,7 +181,7 @@ public partial class MainWindow
         try { Confirm(); text = File.ReadAllText(path); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            Log($"Game settings: {ex.Message}");
+            log($"Game settings: {ex.Message}");
             return;
         }
         var ready = false;
@@ -234,7 +234,7 @@ public partial class MainWindow
             resolution.SelectionChanged += (_, _) =>
             {
                 if (!ready || resolution.SelectedItem is not ComboBoxItem item || item.Tag is not string value || !Confirmed()) return;
-                if (_config.Resolution.GetValueOrDefault(settingsKey, "default") == value || !Confirmed()) return;
+                if (_config.Resolution.GetValueOrDefault(settingsKey, "default") == value) return;
                 _config.Resolution[settingsKey] = value;
                 _configService.Save(_config);
                 log($"Resolution: {(value == "default" ? "the game's saved setting" : value)}. It applies from the next launch.");
@@ -248,8 +248,6 @@ public partial class MainWindow
         // Its resolution is left out: the launcher's Resolution above is passed at launch (LARP_RESOLUTION) and wins over it.
         var annotated = CnfIni.Rows(text).Where(r => r.Setting != null && r.Key != "resolution")
             .GroupBy(r => (r.Section, r.Key)).Select(g => g.Last()).ToList();
-        bool Confirmed() => string.Equals(path, VodkaGameSettingsPath, StringComparison.OrdinalIgnoreCase)
-            && string.Equals(redirected, RedirectedVodkaRoot(profile), StringComparison.OrdinalIgnoreCase);
         if (annotated.Count > 0)
         {
             if (!annotated.Any(r => r.Key == "display_mode")) AddResolution();

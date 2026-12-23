@@ -396,7 +396,7 @@ public partial class MainWindow
     {
         var source = _runningSaveProfile is { } target
             ? new BackupSource(string.Format(Localizer.T("Vodka ({0})"), target.Profile.Name),
-                target.Saves, target.Root, false, AutoSaveVodka, RunnerId: "vodka")
+                target.Saves, target.Root, false, SaveSourceId: RunnerIds.Vodka)
             : null;
         ScheduleSaveBackupSoon(SaveBackupAfterGameDelay, "game closed", source, useNamed: source != null);
     }
@@ -417,7 +417,7 @@ public partial class MainWindow
         if (SaveBackupPanel == null || SaveBackupSlotsPanel == null || SaveSourcesPanel == null) return;
         if (_saveBackupGate.CurrentCount > 0 && !SaveBackupFolderConflict)   // not while a backup or save/folder op runs: avoid reading headers mid-swap
             _saveBackupScanned = await ScanSourcesAsync(SaveBackupSources());
-        var namedSelected = TryNamedVodkaTarget(_profiles.FirstOrDefault(IsVodkaOnly), out var named);
+        var namedSelected = TryNamedVodkaTarget(RuntimeVodkaProfile(), out var named);
         var history = named != null
             ? new SaveBackupStore(Path.Combine(Path.GetDirectoryName(named.Root)!, "backups"))
             : null;
@@ -454,7 +454,7 @@ public partial class MainWindow
     }
 
     internal static List<SaveBackupStore.Entry> IndependentHistory(List<SaveBackupStore.Entry> backups, bool namedSelected) =>
-        namedSelected ? backups.Where(entry => !string.Equals(entry.Source, AutoSaveVodka, StringComparison.OrdinalIgnoreCase)).ToList() : backups;
+        namedSelected ? backups.Where(entry => !string.Equals(entry.Source, BuiltInRunners.Vodka.Title, StringComparison.OrdinalIgnoreCase)).ToList() : backups;
 
     private Border Card(UIElement content, double bottom = 20) => new()
     {
@@ -847,7 +847,7 @@ public partial class MainWindow
         var targets = SaveBackupSources(forRestore: true)
             .Select(s => s.Saves != null && (Directory.Exists(s.Saves)
                     || SharedSaves.NamedProfileHome(SaveProfileRoot, s.Saves) != null && ProfileSaveReplacement.CanOffer(s.Saves)) ? s
-                : s.RunnerId == RunnerIds.Vodka ? null
+                : s.SaveSourceId == RunnerIds.Vodka ? null
                 : Directory.Exists(s.Hint) ? s with { Saves = Path.Combine(s.Hint, "7952987A", "saves") } : null)
             .OfType<BackupSource>().ToList();
         var isShared = _sharedSaves.Protection();
