@@ -82,6 +82,9 @@ static async Task CheckShaderInstallationAsync(DirectoryInfo root)
 {
     // Exercise both Build paths with an existing exe and no Cargo commands or SDK downloads.
     RunnerService.CustomRunnersRoot = root.FullName;
+    // Vodka's release folder does not follow CustomRunnersRoot. Without this a build here marks the Vodka that is
+    // really installed on this PC as inactive, and the launcher then shows it as not installed.
+    RunnerService.VodkaInstallDir = root.CreateSubdirectory("installed vodka").FullName;
     Environment.SetEnvironmentVariable("AMERICAS_AGILITY", "0");
     Environment.SetEnvironmentVariable("DXC", "unused");
     var runner = new RunnerService();
@@ -148,9 +151,12 @@ static async Task CheckShaderInstallationAsync(DirectoryInfo root)
     await CheckLegacyRdnaAsync(repo, script, BuildRdna);
 
     var vodka = PrepareBuild("vodka");
+    var releaseState = Path.Combine(RunnerService.VodkaInstallDir, ".al-release.txt");
+    File.WriteAllLines(releaseState, ["tag=v1", "exe=vodka.exe", "active=1", "url=" + VodkaSource.GitUrl]);
     var vodkaPack = Path.Combine(RunnerService.SourceDir(vodka), "target", "release", "shader-replace");
     Check(await runner.BuildAsync(vodka, config, log.Enqueue) && File.ReadAllText(Path.Combine(vodkaPack, shader)) == "local",
         "Regular Vodka should still install the local pack without a runtime script");
+    Check(File.ReadAllLines(releaseState).Contains("active=0"), "A build did not take over from the installed release");
     File.WriteAllText(Path.Combine(vodkaPack, "removed.dxil"), "old");
     Check(await runner.BuildAsync(vodka, config, log.Enqueue), "Regular Vodka failed to replace its pack");
     CheckQuarantine(Directory.GetParent(vodkaPack)!.FullName, "removed.dxil");
