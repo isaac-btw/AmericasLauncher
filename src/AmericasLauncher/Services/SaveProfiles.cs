@@ -8,6 +8,13 @@ namespace AmericasLauncher.Services;
 // Catalog changes are serialized by the caller's Shared Saves lease.
 internal sealed class SaveProfiles(string root)
 {
+    internal static string? VerifiedVodkaVersion(string sha256) => sha256 switch
+    {
+        "185F9C0A669D08FD0C0A15D0C1CEE5BC3661D1EEAE5AAADB870FB01C43A14185" => "0.7.7",
+        "B9DF5FB8354F0C940C2549E86C330996F026F0B571927F3E58C8B7A2148AA346" => "0.9.1",
+        _ => null
+    };
+
     internal sealed record Profile(Guid Id, string Name);
     internal sealed record Catalog(Guid? Selected, Profile[] Profiles);
 

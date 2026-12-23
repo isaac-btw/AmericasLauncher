@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using AmericasLauncher.Services;
 
+Require(SaveProfiles.VerifiedVodkaVersion("185F9C0A669D08FD0C0A15D0C1CEE5BC3661D1EEAE5AAADB870FB01C43A14185") == "0.7.7", "Verified v0.7.7 remains supported");
+Require(SaveProfiles.VerifiedVodkaVersion("B9DF5FB8354F0C940C2549E86C330996F026F0B571927F3E58C8B7A2148AA346") == "0.9.1", "Verified v0.9.1 is supported");
+Require(SaveProfiles.VerifiedVodkaVersion("F48D913F99A127C7F398F8F8F375A77FC6ED1D9192754C05B188052CDEFDA0A5") == null
+    && SaveProfiles.VerifiedVodkaVersion(new string('0', 64)) == null, "Other executables remain unsupported");
+
 string root = Path.Combine(Path.GetTempPath(), "al-save-profiles-" + Guid.NewGuid().ToString("N"));
 var store = new SaveProfiles(root);
 Require(store.Read().Selected == null, "Default on first use");

@@ -3220,13 +3220,13 @@ public partial class MainWindow : Window
             if (named != null)
             {
                 var boot = WindowsBootSession.Read() ?? throw new IOException("Cannot verify the Windows boot session.");
-                _namedRunnerLease = VerifyNamedRunner(profile);
+                _namedRunnerLease = VerifyNamedRunner(profile, out var vodkaVersion);
                 named.Writer.Recover(boot, GuardedGameJob.QueryEmpty, () => RecoverNamedSaveTarget(named), leaseHeld: true);
                 RecoverNamedSaveTarget(named);
                 // The verified play lease is already held. Prepare this exact
                 // profile before publishing the writer record or starting Vodka.
                 var mode = CommandLineConsoleFor(profile) == "s" ? "s" : SavedVodkaConsole(profile);
-                VodkaConsolePreset.Apply(named.Settings, VodkaProSettings, mode);
+                VodkaConsolePreset.ApplyNamed(named.Settings, VodkaProSettings, vodkaVersion, mode);
                 _namedWriterId = named.Writer.Begin(boot);
                 _runningSaveProfile = named;
             }
