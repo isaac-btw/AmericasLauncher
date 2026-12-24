@@ -445,7 +445,7 @@
                      layout on tall windows, while a short sidebar can be scrolled instead.
                      Padding lives inside the ScrollViewer so focus rings (Margin="-2") are never clipped by
                      ScrollContentPresenter and the scrollbar stays outside the tiles. -->
-                <ScrollViewer x:Name="SidebarScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer x:Name="SidebarScrollViewer" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <Border Padding="10,16"
                             MinHeight="{Binding RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}, Path=ViewportHeight}">
                     <Grid x:Name="SidebarContent">
@@ -4157,7 +4157,7 @@
                         <RadioButton x:Name="SettingsSteamRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xE768;" Content="Steam" Checked="SettingsRail_Checked"/>
                         <RadioButton x:Name="SettingsGeneralRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xE713;" Content="General" Checked="SettingsRail_Checked"/>
                     </StackPanel>
-                    <ScrollViewer x:Name="SettingsScroller" Grid.Column="2" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0">
+                    <ScrollViewer x:Name="SettingsScroller" Grid.Column="2" PanningMode="VerticalOnly" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0">
                     <Grid Margin="0,0,0,16" MaxWidth="980" HorizontalAlignment="Stretch">
                         <StackPanel>
                             <StackPanel x:Name="SettingsUpdatesPanel">
