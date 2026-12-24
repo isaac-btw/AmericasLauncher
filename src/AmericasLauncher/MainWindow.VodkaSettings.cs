@@ -147,11 +147,11 @@ public partial class MainWindow
             ShowVodkaContinuedGameSettings(profile, path, log);
             return;
         }
-        bool named = TryNamedVodkaTarget(profile, out var target);
+        bool named = TryNamedVodkaTarget(profile, out var namedTarget);
         bool Confirmed() => ReferenceEquals(SelectedProfile, profile)
             && GamePaths.SameExecutableSelection(gameExe, _config.GameExe)
             && named == TryNamedVodkaTarget(profile, out var current)
-            && (!named || target != null && current?.Profile.Id == target.Profile.Id)
+            && (!named || namedTarget != null && current == namedTarget)
             && string.Equals(path, VodkaGameSettingsPath, StringComparison.OrdinalIgnoreCase)
             && string.Equals(redirected, RedirectedVodkaRoot(profile), StringComparison.OrdinalIgnoreCase)
             && VodkaDefaultSaves.CanWrite(path, directory: false)

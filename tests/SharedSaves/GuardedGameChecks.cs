@@ -289,6 +289,16 @@ internal static class GuardedGameChecks
         using (store.BeginPrivateMutation())
             ProfileLaunchPaths.Verify(environment, fixture, catalog, privateData, token);
         ProfileLaunchPaths.Verify(defaults, fixture, catalog);
+        // Tequila and the CNF script use ProcessRunner rather than LaunchService.
+        // Their effective child environment must be checked before any process starts.
+        var launchOverrides = new Dictionary<string, string?> { ["LARP_DATA_DIR"] = privateData };
+        void VerifyAlternateStart(ProcessStartInfo start) =>
+            ProfileLaunchPaths.Verify(start.Environment, start.WorkingDirectory, catalog);
+        var missingProgram = Path.Combine(fixture, "must-not-start.exe");
+        Reject(() => ProcessRunner.RunAsync(missingProgram, "", fixture, _ => { },
+            environment: launchOverrides, validateStart: VerifyAlternateStart).GetAwaiter().GetResult());
+        Reject(() => ProcessRunner.RunInteractiveAsync(missingProgram, "", fixture, _ => { }, _ => { },
+            environment: launchOverrides, validateStart: VerifyAlternateStart).GetAwaiter().GetResult());
         var alias = Path.Combine(fixture, "alias");
         SaveJunction.Create(alias, privateData);
         try

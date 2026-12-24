@@ -237,7 +237,8 @@ public partial class MainWindow
             TequilaLog($"Launching Tequila ({(state.SeriesS ? "Series S" : "Series X")}{(state.Native ? ", native" : "")}) for {gameFolder}");
             HideRunProblem();
             var code = await ProcessRunner.RunAsync(TequilaService.EngineExe, arguments,
-                TequilaService.Dir, line => TequilaLog(line), _tqCts.Token, environment);
+                TequilaService.Dir, line => TequilaLog(line), _tqCts.Token, environment,
+                validateStart: start => ProfileLaunchPaths.Verify(start.Environment, start.WorkingDirectory, SaveProfileRoot));
             TequilaLog($"tequila.exe exited with code {code}.");
         }
         catch (Exception ex)
