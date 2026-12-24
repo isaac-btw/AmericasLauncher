@@ -139,7 +139,7 @@ public static class ProcessRunner
     public static async Task<int> RunAsync(
         string fileName, string arguments, string? workingDirectory,
         Action<string> log, CancellationToken ct = default,
-        IReadOnlyDictionary<string, string?>? environment = null)
+        IReadOnlyDictionary<string, string?>? environment = null, Action<ProcessStartInfo>? validateStart = null)
     {
         if (GitInstallation.IsGit(fileName))
         {
@@ -164,6 +164,7 @@ public static class ProcessRunner
         if (environment != null) LaunchOptionsService.Apply(psi.Environment, environment);
         NoGitPrompts(psi.Environment, workingDirectory);
         CleanPath(psi.Environment);   // last, so a PATH passed in or set by launch options is cleaned too
+        validateStart?.Invoke(psi);
 
         using var process = new Process { StartInfo = psi };
         process.OutputDataReceived += (_, e) => { if (e.Data != null) log(e.Data); };
@@ -242,7 +243,7 @@ public static class ProcessRunner
         CancellationToken ct = default,
         IReadOnlyDictionary<string, string?>? environment = null,
         bool closeInput = false,
-        Action<string>? partial = null)
+        Action<string>? partial = null, Action<ProcessStartInfo>? validateStart = null)
     {
         var psi = new ProcessStartInfo
         {
@@ -258,6 +259,7 @@ public static class ProcessRunner
         if (environment != null) LaunchOptionsService.Apply(psi.Environment, environment);
         NoGitPrompts(psi.Environment, workingDirectory);
         CleanPath(psi.Environment);   // last, so a PATH passed in or set by launch options is cleaned too
+        validateStart?.Invoke(psi);
 
         using var process = new Process { StartInfo = psi };
         process.Start();
