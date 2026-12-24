@@ -91,6 +91,7 @@ public partial class MainWindow
         UpdateRuntimeButtonColor(profile);
         RuntimeButton.Visibility = profile?.Supports(RunnerCapability.DirectRuntime) == true
             ? Visibility.Visible : Visibility.Collapsed;
+        SetupCheckButton.Visibility = OffersSetupCheck(profile) ? Visibility.Visible : Visibility.Collapsed;
         VodkaNoteBorder.Visibility = Visibility.Collapsed;
         VodkaSslNote.Visibility = Visibility.Collapsed;
         VodkaFirstLaunchCard.Visibility = profile != null && profile.Supports(RunnerCapability.FirstLaunchNotice)

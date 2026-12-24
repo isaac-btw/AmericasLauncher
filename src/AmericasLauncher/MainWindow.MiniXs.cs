@@ -55,6 +55,7 @@ public partial class MainWindow
         // MiniXS's own rows (Runtime, Install, Check for updates) sit under Play; the shared dock and Runtime button stay hidden.
         LaunchActionDock.Visibility = Visibility.Collapsed;
         RuntimeButton.Visibility = Visibility.Collapsed;
+        SetupCheckButton.Visibility = Visibility.Collapsed;
         MiniXsCardRows.Visibility = Visibility.Visible;
         MiniXsNotesCard.Visibility = FirstLaunchNoticeShown(RunnerIds.MiniXs) ? Visibility.Visible : Visibility.Collapsed;
         MiniXsLaunchRuntimeDot.Visibility = _mxReady ? Visibility.Collapsed : Visibility.Visible;

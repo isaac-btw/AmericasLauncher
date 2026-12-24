@@ -1,0 +1,2 @@
+CreateFileW
+FILE_ACCESS_RIGHTS

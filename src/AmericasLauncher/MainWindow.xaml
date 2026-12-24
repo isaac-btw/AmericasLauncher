@@ -1275,6 +1275,9 @@
                                             <Button x:Name="RuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE70F;" Content="Runtime" Margin="0,0,10,8"
                                                     Visibility="Collapsed" ToolTip="Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe."
                                                     Click="Runtime_Click"/>
+                                            <Button x:Name="SetupCheckButton" Style="{StaticResource DockButton}" Tag="&#xE9D5;" Content="Check setup" Margin="0,0,10,8"
+                                                    Visibility="Collapsed" ToolTip="Look at the runner, the game paths and the save folder before Play. Nothing is changed."
+                                                    Click="SetupCheck_Click"/>
                                                                                         <!-- Secondary actions share one dock; what shows depends on the runner (MainWindow.RunnerList.cs) -->
                                             <Border x:Name="LaunchActionDock" Style="{StaticResource ActionDock}" Margin="0,0,10,8">
                                                 <!-- Wraps: in a narrow window (or a long language) the last buttons go to a second line instead of being cut off -->
