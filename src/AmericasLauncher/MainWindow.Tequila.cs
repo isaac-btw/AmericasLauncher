@@ -217,6 +217,7 @@ public partial class MainWindow
         {
             // Starts the play-time count and the session screen (MainWindow.Session.cs), as for the other runners.
             PlayTimeStart(BuiltInRunners.Tequila);
+            VerifyTequilaProfilePaths();
             TequilaTryWriteGameDir(gameFolder);
             var state = TequilaService.LoadState();
             TequilaLog($"Launching Tequila ({(state.SeriesS ? "Series S" : "Series X")}) for {gameFolder}");
@@ -241,6 +242,11 @@ public partial class MainWindow
             UpdatePageRunnerUi();
         }
     }
+
+    private static void VerifyTequilaProfilePaths() =>
+        ProfileLaunchPaths.VerifyOutsideProfiles(SaveProfileRoot, TequilaService.RunnerDir,
+            TequilaService.GameDirFile, TequilaSettings.OptionsPath, TequilaSettings.SettingsPath,
+            Path.Combine(Path.GetDirectoryName(TequilaSettings.SettingsPath)!, "saves"));
 
     private CancellationTokenSource? _tqCts;
 

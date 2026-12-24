@@ -64,6 +64,21 @@ internal static class ProfileLaunchPaths
         return true;
     }
 
+    internal static void VerifyOutsideProfiles(string catalog, params string[] paths)
+    {
+        try { File.GetAttributes(catalog); }
+        catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException) { return; }
+        FolderTransfer.CheckPath(catalog);
+        string reserved = Identity(catalog);
+        foreach (string path in paths)
+        {
+            FolderTransfer.CheckPath(path);
+            string destination = Identity(path);
+            if (Under(destination, reserved) || Under(reserved, destination))
+                throw new IOException("This Tequila path overlaps launcher-owned save profiles.");
+        }
+    }
+
     private static bool Under(string path, string root) =>
         path.Equals(root, StringComparison.OrdinalIgnoreCase)
         || path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);

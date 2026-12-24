@@ -307,6 +307,7 @@ internal static class GuardedGameChecks
             var child = new ProcessStartInfo { WorkingDirectory = fixture, UseShellExecute = false };
             child.Environment.Clear();
             child.Environment["LARP_DATA_DIR"] = "alias"; // Effective inherited/merged child environment.
+            Reject(() => ProfileLaunchPaths.VerifyOutsideProfiles(catalog, Path.Combine(alias, "7952987A", "settings.ini")));
             Reject(() => ProfileLaunchPaths.Verify(child.Environment, fixture, catalog));
             child.Environment["LARP_DATA_DIR"] = Path.Combine(alias, "not-created-yet");
             Reject(() => ProfileLaunchPaths.Verify(child.Environment, fixture, catalog));
