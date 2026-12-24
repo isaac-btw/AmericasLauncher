@@ -256,6 +256,8 @@ public partial class MainWindow
             {
                 try
                 {
+                    VerifyTequilaProfilePaths();
+                    ProfileLaunchPaths.VerifyOutsideProfiles(SaveProfileRoot, path);
                     var next = TequilaService.LoadState();
                     next.SeriesS = SelectedComboTag(consoleBox) == "series-s";
                     next.Resolution = SelectedComboTag(resBox);
