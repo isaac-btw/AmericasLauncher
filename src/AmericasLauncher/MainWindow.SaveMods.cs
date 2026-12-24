@@ -410,9 +410,12 @@ public partial class MainWindow
             () => VodkaDataHome(profile));
     }
 
-    private string? VodkaSavesFolder(bool forWrite = false)
+    private string? VodkaSavesFolder(bool forWrite = false, bool useNamed = true)
     {
         if (VodkaReleaseSwap.IsPending(RunnerService.VodkaReleaseDir)) return null;
+        if (useNamed && TryNamedVodkaTarget(RuntimeVodkaProfile(), out var target))
+            return target != null && (forWrite ? ProfileSaveReplacement.CanOffer(target.Saves)
+                : Directory.Exists(target.Saves)) ? target.Saves : null;
         if (RedirectedVodkaRoot(RuntimeVodkaProfile()) is not { } root)
             return FindSavesFolderIn(VodkaDataHome());
         if (VodkaDefaultSaves.TitleFolder(root, _config.GameExe) is not { } title) return null;
@@ -424,6 +427,9 @@ public partial class MainWindow
     {
         if ((profile == null || profile.Definition.Id == RunnerIds.Vodka) && VodkaReleaseSwap.IsPending(RunnerService.VodkaReleaseDir)) return null;
         profile ??= RuntimeVodkaProfile();
+        if (TryNamedVodkaTarget(profile, out var target))
+            return target != null && (pending ? VodkaDefaultSaves.CanWaitForSettings(target.Settings)
+                : VodkaDefaultSaves.CanWrite(target.Settings, directory: false)) ? target.Settings : null;
         if (RedirectedVodkaRoot(profile) is not { } root)
             return VodkaDataHome(profile) is { } data ? Path.Combine(data, "7952987A", "settings.ini") : null;
         if (VodkaDefaultSaves.TitleFolder(root, _config.GameExe) is not { } title) return null;
@@ -436,7 +442,8 @@ public partial class MainWindow
     private void RefreshVodkaSavePage()
     {
         if (SaveVodkaPathBox == null) return;
-        var data = RedirectedVodkaRoot(RuntimeVodkaProfile()) ?? VodkaDataHome();
+        var data = TryNamedVodkaTarget(RuntimeVodkaProfile(), out var named)
+            ? named?.Root : RedirectedVodkaRoot(RuntimeVodkaProfile()) ?? VodkaDataHome();
         _vodkaSavesFolder = VodkaSavesFolder();
         SaveVodkaOpenButton.IsEnabled = _vodkaSavesFolder != null;
         if (data == null)

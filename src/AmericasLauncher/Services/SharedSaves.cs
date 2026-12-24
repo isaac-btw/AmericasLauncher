@@ -155,6 +155,40 @@ internal sealed partial class SharedSaves(string root)
     // runner can name the same folder, and another launcher can use different options.
     internal PrivateMutation BeginPrivateMutation() => new(this, Lock());
 
+    internal sealed class LeaseBusyException(IOException cause)
+        : IOException("Shared saves are in use. Close the other game or wait for the switch to finish.", cause);
+
+    internal T UseBackupHistory<T>(SaveBackupStore history, Func<T> action, bool leaseHeld = false)
+    {
+        var catalog = Path.Combine(Path.GetDirectoryName(root)!, "save-profiles");
+        var relative = Path.GetRelativePath(catalog, history.Root).Split(Path.DirectorySeparatorChar);
+        if (relative.Length != 2 || !Guid.TryParseExact(relative[0], "N", out _)
+            || !relative[1].Equals("backups", StringComparison.OrdinalIgnoreCase))
+            return action();
+        using var lease = leaseHeld ? null : BeginPrivateMutation();
+        FolderTransfer.CheckPath(history.Root);
+        if (Directory.Exists(history.Root)) FolderTransfer.Measure(history.Root);
+        return action();
+    }
+
+    internal void ApplyNamedSettings(string path, Func<bool> confirmed, Action write)
+    {
+        using var lease = BeginPrivateMutation();
+        if (!confirmed() || !VodkaDefaultSaves.CanWrite(path, directory: false))
+            throw new IOException("The selected Vodka settings file changed.");
+        lease.VerifyTarget(path);
+        write();
+    }
+
+    internal static string? NamedProfileHome(string catalogRoot, string path)
+    {
+        string relative = Path.GetRelativePath(catalogRoot, path);
+        string[] parts = relative.Split(Path.DirectorySeparatorChar);
+        return parts.Length >= 2 && Guid.TryParseExact(parts[0], "N", out _)
+            && parts[1].Equals("data", StringComparison.OrdinalIgnoreCase)
+            ? Path.Combine(catalogRoot, parts[0]) : null;
+    }
+
     internal sealed class PrivateMutation(SharedSaves store, FileStream gate) : IDisposable
     {
         internal void VerifyVodkaMigration()
@@ -164,25 +198,61 @@ internal sealed partial class SharedSaves(string root)
                 throw new IOException("Turn Shared Saves off and finish any pending recovery before moving Vodka saves.");
         }
 
+        private string CatalogRoot => Path.Combine(Path.GetDirectoryName(store.Root)!, "save-profiles");
+
         internal void VerifyTarget(string target)
         {
             ObjectDisposedException.ThrowIf(!gate.CanRead, this);
             var protects = store.Protection();
-            if (protects(target) || protects(RunnerCleanup.ResolveFolderAliases(target)))
+            if (protects(target))
                 throw new IOException("Cannot replace a shared saves folder. " + target);
+            string resolved = RunnerCleanup.ResolveFolderAliases(target);
+            if (protects(resolved))
+                throw new IOException("Cannot replace a shared saves folder. " + target);
+            if (NamedProfileHome(CatalogRoot, resolved) is { } profile)
+            {
+                FolderTransfer.CheckPath(target);
+                var saves = Path.Combine(profile, "data", "7952987A", "saves");
+                var pending = Path.Combine(profile, "writer.json");
+                FolderTransfer.CheckPath(pending);
+                void RecoverSaves()
+                {
+                    ProfileSaveReplacement.Recover(saves);
+                    if (!Directory.Exists(saves))
+                        throw new IOException("The named profile saves folder is missing. Keep all recovery copies.");
+                }
+                new ProfileWriterSession(pending).Recover(
+                    File.Exists(pending) ? WindowsBootSession.Read() : null, GuardedGameJob.QueryEmpty, RecoverSaves, leaseHeld: true);
+                RecoverSaves();
+            }
         }
 
         internal void Replace(string ready, string target, string asideSuffix)
         {
             VerifyTarget(target);
             VerifyTarget(target + asideSuffix);
-            FolderSwap.Replace(ready, target, asideSuffix, keepAside: true);
+            if (NamedProfileHome(CatalogRoot, target) != null)
+                ProfileSaveReplacement.Replace(ready, target);
+            else
+                FolderSwap.Replace(ready, target, asideSuffix, keepAside: true);
+        }
+
+        internal void ReplaceFromZip(string zip, string target, string asideSuffix, Func<bool> confirmed)
+        {
+            if (!confirmed()) throw new IOException("The selected saves folder changed.");
+            VerifyTarget(target);
+            VerifiedZip.WithSaves(zip, target, staging =>
+            {
+                if (!confirmed()) throw new IOException("The selected saves folder changed.");
+                Replace(staging, target, asideSuffix);
+            });
         }
 
         public void Dispose() => gate.Dispose();
     }
 
     // Runner junctions always point here. Only this one path changes when moving the data.
+    private string Root => root;
     internal string Folder => Path.Combine(root, "saves");
     internal string DataFolder(State? state) => state?.Location ?? Folder;
     private string Index => Path.Combine(root, "sharing.json");
@@ -195,9 +265,11 @@ internal sealed partial class SharedSaves(string root)
     internal FileStream Lock()
     {
         FolderTransfer.CheckPath(root);
+        var leasePath = root + ".lock";
+        FolderTransfer.CheckPath(leasePath);
         Directory.CreateDirectory(Path.GetDirectoryName(root)!);
-        try { return File.Open(root + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
-        catch (IOException ex) { throw new IOException("Shared saves are in use. Close the other game or wait for the switch to finish.", ex); }
+        try { return File.Open(leasePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+        catch (IOException ex) when ((ex.HResult & 0xffff) is 32 or 33) { throw new LeaseBusyException(ex); }
     }
 
     internal State? Read()
@@ -529,8 +601,17 @@ internal sealed partial class SharedSaves(string root)
         return _active = new PlaySession(this, gate, state, before, new Source(runnerId, name));
     }
 
+    // The lock-file handle behind a play lease from BeginVerifiedPlay, for GuardedGameJob to hand to the game.
+    internal static Microsoft.Win32.SafeHandles.SafeFileHandle LeaseOf(IDisposable play) => play switch
+    {
+        FileStream gate => gate.SafeFileHandle,
+        PlaySession session => session.Lease,
+        _ => throw new ArgumentException("Not a Shared Saves play lease.", nameof(play))
+    };
+
     private sealed class PlaySession(SharedSaves store, FileStream gate, State state, HashSet<string> before, Source source) : IDisposable
     {
+        internal Microsoft.Win32.SafeHandles.SafeFileHandle Lease => gate.SafeFileHandle;
         internal Source? NewSave(SaveScanner.SaveSlot slot) => before.Contains(slot.Identity) ? null : source;
 
         public void Dispose()

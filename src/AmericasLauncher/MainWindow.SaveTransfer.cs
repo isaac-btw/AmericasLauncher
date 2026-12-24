@@ -7,6 +7,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 using Microsoft.Win32;
 
@@ -111,6 +112,7 @@ public partial class MainWindow
         string? chosen = null;
         // Height follows the number of runners: every button is listed, nothing is cut off.
         var win = NewDialog("Export Save", 420, double.NaN);
+        var vodkaSource = AutoSaveSavesFolder(RunnerIds.Vodka);
         win.SizeToContent = SizeToContent.Height;
         var stack = new StackPanel();
         stack.Children.Add(Txt("Choose the runner whose save you want to export."));
@@ -133,7 +135,12 @@ public partial class MainWindow
         win.ShowDialog();
         if (chosen == null || !CanModifyAutoSaves("Export Save")) return;
 
-        var saves = AutoSaveSavesFolder(chosen);
+        var saves = chosen == RunnerIds.Vodka ? vodkaSource : AutoSaveSavesFolder(chosen);
+        if (chosen == RunnerIds.Vodka && !string.Equals(saves, AutoSaveSavesFolder(chosen), StringComparison.OrdinalIgnoreCase))
+        {
+            LocBox.Show("The selected saves folder changed. Choose the source again.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
         if (saves == null || !Directory.Exists(saves))
         {
             LocBox.Show("That runner no longer has a saves folder.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -153,6 +160,9 @@ public partial class MainWindow
             {
                 LocalSaveArchive.CheckLibrary(LocalSavesRoot);
                 Directory.CreateDirectory(LocalSavesRoot);
+                using var gate = SharedSaves.NamedProfileHome(SaveProfileRoot, RunnerCleanup.ResolveFolderAliases(saves)) != null
+                    ? _sharedSaves.BeginPrivateMutation() : null;
+                gate?.VerifyTarget(saves);
                 WriteSaveZip(saves, zipPath);
             });
             AutoSaveInfoText.Text = string.Format(Localizer.T("Exported {0}."), Path.GetFileNameWithoutExtension(zipPath)[LocalSavePrefix.Length..]);

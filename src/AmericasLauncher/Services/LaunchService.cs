@@ -39,12 +39,12 @@ public sealed class LaunchService
         RunnerProfile profile, string gameFolder, string gameExe, Action<string> log,
         Action? onExited = null, CancellationToken ct = default,
         RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true,
-        string resolution = "default", Action<RunProblem>? onProblem = null, GuardedGameJob? guarded = null)
+        string resolution = "default", Action<RunProblem>? onProblem = null, GuardedGameJob? guarded = null, string? namedDataRoot = null, string? verifiedExecutable = null)
     {
         // A Custom Runner that runs its installed release does not use its source folder.
         if (!RunnerService.UsesRelease(profile) && await RunnerService.CustomSourceProblemAsync(profile, ct) is { } problem)
             throw new InvalidOperationException(problem);
-        var exe = RunnerService.ExePath(profile);
+        var exe = verifiedExecutable ?? RunnerService.ExePath(profile);
         if (!File.Exists(exe)) throw new FileNotFoundException($"{profile.DisplayName} is not installed yet.", exe);
         if (!Directory.Exists(gameFolder)) throw new DirectoryNotFoundException("Game folder not found: " + gameFolder);
         if (!File.Exists(gameExe)) throw new FileNotFoundException("Game exe not found.", gameExe);
@@ -109,6 +109,14 @@ public sealed class LaunchService
                 UseLocalVodkaShaders(workDir, env, log);
             }
         }
+        if (namedDataRoot != null)
+        {
+            if (profile.Id != "vodka" || guarded == null || verifiedExecutable == null)
+                throw new IOException("Cannot route the named save profile safely.");
+            if (profile.LaunchArgs != "run \"{gameExe}\" --execute" || !NamedVodkaArgumentsAllowed(options.ExtraArgs))
+                throw new IOException("Select Default or remove custom launch arguments to use a named Vodka profile.");
+            ApplyNamedVodkaDataRoot(env, namedDataRoot);
+        }
         if ((Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.CustomCacheRoot)) && !env.ContainsKey("VICTORY_CACHE_DIR"))
             env["VICTORY_CACHE_DIR"] = RunnerService.PipelineCacheDir;
         if (preset != null)
@@ -160,6 +168,12 @@ public sealed class LaunchService
         psi.Environment["AL_ARGS"] = args;
         psi.Environment["AL_LOG"] = GameLogPath;
         if (envConsole != null) psi.Environment["XCL_DEVICE_TYPE"] = envConsole;
+        if (ProfileLaunchPaths.Verify(psi.Environment, workDir, Path.Combine(Paths.Root, "save-profiles"), namedDataRoot, guarded?.SessionId))
+        {
+            CheckProfileShellArguments(args);
+            psi.FileName = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+            psi.Arguments = "/v:off " + psi.Arguments;
+        }
 
         if (guarded != null) ct.ThrowIfCancellationRequested();
         var process = guarded?.Start(psi) ?? StartProcess(psi);
@@ -168,6 +182,45 @@ public sealed class LaunchService
         var diagnosis = new RunDiagnosis(gameExe);
         _ = Task.Run(() => FollowGameAsync(process, diagnosis, log, onExited, onProblem, ct, guarded));
         return process;
+    }
+
+    internal static void ApplyNamedVodkaDataRoot(Dictionary<string, string?> environment, string root)
+    {
+        if (!Path.IsPathFullyQualified(root))
+            throw new IOException("The named save profile requires an absolute data path.");
+        environment["LARP_DATA_DIR"] = root;
+        environment["LARP_MNK_BINDINGS"] = Path.Combine(root, "bindings.ini");
+    }
+
+    internal static bool NamedVodkaArgumentsAllowed(string? args)
+    {
+        var tokens = (args ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (int i = 0; i < tokens.Length; i++)
+        {
+            var flag = tokens[i];
+            if (!seen.Add(flag)) return false;
+            if (flag == "-skipToIIS") continue;
+            if (flag is not ("--stream-budget" or "--card-budget") || ++i == tokens.Length
+                || !ulong.TryParse(tokens[i], System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out var budget) || budget == 0)
+                return false;
+        }
+        return true;
+    }
+
+    internal static void CheckProfileShellArguments(string args)
+    {
+        // The wrapper expands AL_ARGS in cmd. A second command could replace the
+        // checked environment, even on a launch that claims to be Default.
+        bool quoted = false;
+        foreach (char c in args)
+        {
+            if (c == '"') quoted = !quoted;
+            else if (c is '\r' or '\n' || !quoted && c is '&' or '|' or '<' or '>' or '^' or '(' or ')')
+                throw new IOException("Launch arguments cannot contain shell commands while save profiles are configured.");
+        }
+        if (quoted) throw new IOException("Launch arguments contain an unmatched quote.");
     }
 
     private static Process StartProcess(ProcessStartInfo psi)

@@ -82,6 +82,7 @@ public partial class MainWindow
                 f => f.Id, f => f.Choices[combos[f.Id].SelectedIndex].Value, StringComparer.OrdinalIgnoreCase);
             try
             {
+                VerifyTequilaProfilePaths();
                 // "Disable safeguards" checked means safeguards off.
                 TequilaSettings.Save(chosen, safeguardsOn: safeguards.IsChecked != true, fourK: fourK.IsChecked == true);
                 status.Text = "Saved. The new settings apply the next time the game starts.";

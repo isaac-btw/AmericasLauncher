@@ -10,6 +10,33 @@ using Runner = AmericasLauncher.Services.SharedSaves.Runner;
 
 if (args is ["--private-mutation", var mutationRoot, var mutationReady, var target, var mode])
     return await GuardedGameChecks.MutateAsync(mutationRoot, mutationReady, target, mode);
+if (args is ["--named-writer-owner", var writerFixture, var writerToken])
+{
+    await GuardedGameChecks.RunNamedOwnerAsync(writerFixture, Guid.Parse(writerToken));
+    return 0;
+}
+if (args is ["--lease-owner", var leaseFixture, var leaseRun])
+{
+    await GuardedGameChecks.RunLeaseOwnerAsync(leaseFixture, leaseRun);
+    return 0;
+}
+if (args is ["--lease-runner", var runnerFixture, var runnerRun, var runnerRole])
+{
+    await GuardedGameChecks.RunLeaseRunnerAsync(runnerFixture, runnerRun, runnerRole);
+    return 0;
+}
+if (args is ["--lease-handover"])
+{
+    await GuardedGameChecks.RunLeaseHandoverAsync(
+        Path.Combine(Path.GetTempPath(), "al-lease-handover-" + Guid.NewGuid().ToString("N")));
+    return 0;
+}
+if (args is ["--named-recovery"])
+{
+    await GuardedGameChecks.RunNamedRecoveryAsync(
+        Path.Combine(Path.GetTempPath(), "al-named-recovery-" + Guid.NewGuid().ToString("N")));
+    return 0;
+}
 
 static void Check(bool condition, string message)
 {
@@ -122,6 +149,30 @@ try
 
     var root = Path.Combine(temp.FullName, "shared-saves");
     var store = new SharedSaves(root);
+    var folderA = Directory.CreateDirectory(Path.Combine(temp.FullName, "preset-A")).FullName;
+    var folderB = Directory.CreateDirectory(Path.Combine(temp.FullName, "preset-B")).FullName;
+    var aSettings = Path.Combine(folderA, "settings.ini");
+    var bSettings = Path.Combine(folderB, "settings.ini");
+    const string baseline = "[picture]\nreflection_quality = low\nvrs_enabled = on\n";
+    File.WriteAllText(aSettings, baseline);
+    File.WriteAllText(bSettings, baseline);
+    (string Key, string Value)[] previousPreset = [("reflection_quality", "high"), ("vrs_enabled", "on")];
+    VodkaConsolePreset.ApplyNamed(aSettings, previousPreset, "0.7.7", "pro");
+    Check(File.ReadAllText(aSettings).Contains("reflection_quality = high"), "v0.7.7 preset retained");
+    VodkaConsolePreset.ApplyNamed(aSettings, previousPreset, "0.9.1", "pro");
+    Check(File.ReadAllText(aSettings).Contains("reflection_quality = ultra") && File.ReadAllText(aSettings).Contains("full_reflections = on")
+        && File.ReadAllText(aSettings).Contains("vrs_enabled = off"), "v0.9.1 Pro deltas applied");
+    File.WriteAllText(aSettings, File.ReadAllText(aSettings).Replace("reflection_quality = ultra", "reflection_quality = medium"));
+    VodkaConsolePreset.ApplyNamed(aSettings, previousPreset, "0.9.1", "pro");
+    VodkaConsolePreset.ApplyNamed(aSettings, previousPreset, "0.9.1", "x");
+    Check(File.ReadAllText(aSettings).Contains("reflection_quality = medium") && File.ReadAllText(aSettings).Contains("vrs_enabled = on")
+        && !File.ReadAllText(aSettings).Contains("full_reflections"), "cleanup restores manual baseline and removes absent keys");
+    VodkaConsolePreset.ApplyNamed(aSettings, previousPreset, "0.9.1", "pro");
+    VodkaConsolePreset.ApplyNamed(aSettings, previousPreset, "0.7.7", "pro");
+    Check(File.ReadAllText(aSettings).Contains("reflection_quality = high") && !File.ReadAllText(aSettings).Contains("full_reflections"), "downgrade retires v0.9.1 overrides");
+    Check(File.ReadAllText(bSettings) == baseline, "Other profile settings unchanged");
+
+
     var a = Make("vodka", "Vodka");
     var b = Make("cnf-community", "Larpcity (Community)");
     var c = Make("minixs", "MiniXS");
@@ -704,6 +755,7 @@ try
 
     await GuardedGameChecks.RunAsync(guarded, new SharedSaves(guardedRoot), vodka, peer,
         Path.Combine(temp.FullName, "synthetic-writer"));
+    await GuardedGameChecks.RunLeaseHandoverAsync(Path.Combine(temp.FullName, "lease-handover"));
 
     var defaultData = Path.Combine(temp.FullName, "default-data");
     var inherited = Path.Combine(temp.FullName, "inherited-data");
