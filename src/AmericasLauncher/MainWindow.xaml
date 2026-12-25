@@ -2439,11 +2439,12 @@
                 </Grid>
 
                 <!-- VIEW 2: PORT STATUS (the top 10 of "The race" on portwatch-vi.xyz) -->
-                <Grid x:Name="PortStatusView" Visibility="Collapsed" Margin="0,0,24,0">
+                <ScrollViewer x:Name="PortStatusView" Visibility="Collapsed" Margin="0,0,24,0" Style="{StaticResource PageScroller}" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
+                    <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="0,0,0,20">
@@ -2519,7 +2520,7 @@
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <!-- Size the header to the list viewport so a vertical scrollbar never offsets the columns. -->
                             <Border Width="{Binding ActualWidth, ElementName=PortRaceList}" HorizontalAlignment="Left" Padding="20,14,14,12">
@@ -2615,7 +2616,8 @@
                             </ScrollViewer>
                         </Grid>
                     </Border>
-                </Grid>
+                    </Grid>
+                </ScrollViewer>
 
                 <!-- VIEW: SAVE (Darner & Victory Based Runners in one page) -->
                 <ScrollViewer x:Name="SaveView" Visibility="Collapsed" Margin="8,8,14,4" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
