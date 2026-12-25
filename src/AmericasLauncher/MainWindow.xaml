@@ -734,7 +734,7 @@
                     <controls:RunnerUpdates x:Name="LaunchGameUpdates" Grid.Row="1" Button.Click="CheckLaunchGameUpdates_Click"/>
 
                     <!-- Runner library -->
-                    <ScrollViewer x:Name="OtherRunnersLibrary" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer x:Name="OtherRunnersLibrary" Grid.Column="0" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <ListBox x:Name="OtherRunnersBox"
                                  Style="{StaticResource RunnerListStyle}"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -972,7 +972,7 @@
                     </ScrollViewer>
 
                     <!-- The registry supplies the same ordered cards for this list and Check for all updates. -->
-                    <ScrollViewer x:Name="LaunchGameLibrary" Visibility="Collapsed" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer x:Name="LaunchGameLibrary" Visibility="Collapsed" Grid.Column="0" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel x:Name="LaunchGameCardList"/>
                     </ScrollViewer>
 
@@ -984,7 +984,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- Let long translations and the first-launch notice scroll without taking the log with them. -->
-                        <ScrollViewer x:Name="LaunchSummary" Style="{StaticResource OverlayScroller}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ScrollViewer x:Name="LaunchSummary" Style="{StaticResource OverlayScroller}" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
