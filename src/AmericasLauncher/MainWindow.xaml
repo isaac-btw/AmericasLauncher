@@ -2937,7 +2937,7 @@
                 </ScrollViewer>
 
 <!-- VIEW: MODS (Darner & Victory Based Runners in one page) -->
-                <ScrollViewer x:Name="RuntimeView" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="RuntimeView" Visibility="Collapsed" Style="{StaticResource PageScroller}" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,0,16">
                         <Grid Margin="0,0,0,24">
                             <Grid.ColumnDefinitions>
