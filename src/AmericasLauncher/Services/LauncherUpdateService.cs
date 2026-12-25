@@ -43,7 +43,7 @@ public sealed class LauncherUpdateService
     }
 
     private const string Repo = "isaac-btw/AmericasLauncher";
-    private const string MainActionsApi = $"https://api.github.com/repos/{Repo}/actions/runs?branch=main&status=success&per_page=1";
+    private const string MainActionsApi = $"https://api.github.com/repos/{Repo}/actions/workflows/build.yml/runs?branch=main&status=success&per_page=1";
     private const string NightlyPrefix = $"https://nightly.link/{Repo}/";
     private const string DevArtifactZipUrl = $"https://nightly.link/{Repo}/workflows/build/main/AmericasLauncher-win-x64.zip";
     private static string DevCommitFilePath => Path.Combine(DataDir, "dev-commit.txt");
