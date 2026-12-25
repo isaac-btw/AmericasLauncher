@@ -2618,12 +2618,12 @@
                 </Grid>
 
                 <!-- VIEW: SAVE (Darner & Victory Based Runners in one page) -->
-                <ScrollViewer x:Name="SaveView" Visibility="Collapsed" Margin="8,8,14,4" VerticalScrollBarVisibility="Disabled">
+                <ScrollViewer x:Name="SaveView" Visibility="Collapsed" Margin="8,8,14,4" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
                     <!-- Three tabs instead of one long page: the backups, the saves to install, the folders -->
                     <Grid Margin="0,0,0,4">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <StackPanel Margin="0,0,18,0">
                             <TextBlock Text="Save" Style="{StaticResource PageTitle}"/>
@@ -2648,7 +2648,7 @@
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
                                     <DockPanel Margin="4,2,4,10">
                                         <Border DockPanel.Dock="Right" Style="{StaticResource CountPill}" VerticalAlignment="Center">
@@ -2698,10 +2698,10 @@
                                     </Border>
                                 </Grid>
                             </Border>
-                            <Border Grid.Column="2" Style="{StaticResource FolderListCard}" Padding="20,18">
+                            <Border Grid.Column="2" Style="{StaticResource FolderListCard}" Padding="20,18" VerticalAlignment="Top">
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Bottom" Text="All Victory-based runners support this page." Style="{StaticResource PanelNote}" Margin="0,12,0,0"/>
-                                    <ScrollViewer PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
                                         <StackPanel>
                                             <TextBlock Text="Selected save" Style="{StaticResource PanelNote}" Margin="0"/>
                                             <TextBlock x:Name="SaveSelectedText" Style="{StaticResource PanelTitle}" Text="{Binding SelectedItem.Name, ElementName=AutoSaveListBox, FallbackValue='Pick a save from the list', TargetNullValue='Pick a save from the list'}"
@@ -2737,7 +2737,7 @@
                         <Grid x:Name="SaveBackupView" Grid.Row="1" Margin="0,0,18,0">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <StackPanel x:Name="SaveBackupPanel"/>
                             <Grid Grid.Row="1" Margin="0,14,0,0">
@@ -2746,10 +2746,10 @@
                                     <ColumnDefinition Width="14"/>
                                     <ColumnDefinition Width="5*"/>
                                 </Grid.ColumnDefinitions>
-                                <ScrollViewer PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <StackPanel x:Name="SaveBackupSlotsPanel"/>
                                 </ScrollViewer>
-                                <ScrollViewer PanningMode="VerticalOnly" Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
                                     <StackPanel>
                                         <StackPanel x:Name="SaveSourcesPanel"/>
                                         <!-- Shared saves: the switch and its status, under Saves found -->
@@ -2771,7 +2771,7 @@
                         </Grid>
 
                         <!-- FOLDERS: one card per runner -->
-                        <ScrollViewer x:Name="SaveFoldersPanel" Grid.Row="1" Visibility="Collapsed" PanningMode="VerticalOnly" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0"
+                        <ScrollViewer x:Name="SaveFoldersPanel" Grid.Row="1" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0"
                                       IsVisibleChanged="SaveFoldersPanel_IsVisibleChanged">
                             <Border Style="{StaticResource FolderListCard}" VerticalAlignment="Top">
                                 <StackPanel>

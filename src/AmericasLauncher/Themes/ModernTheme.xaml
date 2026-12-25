@@ -2636,19 +2636,6 @@
         <Setter Property="Foreground" Value="{DynamicResource Text.Body}"/>
         <Setter Property="FontSize" Value="{StaticResource Type.Body}"/>
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
-        <!-- Wlasny szablon: ScrollViewer listy dostaje panning dotykowy (przewijanie palcem) -->
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ListBox">
-                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
-                        <ScrollViewer x:Name="PART_ScrollViewer" PanningMode="VerticalOnly" Focusable="False"
-                                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                            <ItemsPresenter/>
-                        </ScrollViewer>
-                    </Border>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
     </Style>
     <Style x:Key="SaveListItem" TargetType="ListBoxItem">
         <Setter Property="Margin" Value="0,0,0,2"/>
