@@ -35,7 +35,7 @@ static void CheckStoredIds()
 {
     foreach (var id in new[]
     {
-        "vodka", "vodka-rdna", "victory-bogdy", "kovak", "darner", "revictory", "foxhound", "minixs",
+        "vodka", "vodka-rdna", "victory-bogdy", "kovak", "anachronic", "darner", "revictory", "foxhound", "minixs",
         "sandbar", "custom", "custom2", "custom3", "lmb", "cnf-community", "cnf-amd", "cnf-original", "cnf-gimzzy"
     })
     {
@@ -207,7 +207,7 @@ static void CheckRunnerLists()
         CheckOptions(id, canCloseOnStart: true, canCloseOnExit: true);
     foreach (var id in new[] { "cnf-original", "cnf-community", "cnf-amd", "cnf-gimzzy" })
         CheckOptions(id, canCloseOnStart: false, canCloseOnExit: true);
-    foreach (var id in new[] { "darner", "foxhound", "revictory", "minixs" })
+    foreach (var id in new[] { "darner", "foxhound", "anachronic", "revictory", "minixs" })
         CheckOptions(id, canCloseOnStart: false, canCloseOnExit: false);
 
     // A stale or duplicated ID in the added slots must not enqueue another check.

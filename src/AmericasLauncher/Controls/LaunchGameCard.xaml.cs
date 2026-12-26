@@ -26,6 +26,7 @@ public partial class LaunchGameCard : Button
         [RunnerIds.VodkaContinued] = new("Vodka Continued - Nvidia and AMD"),
         [RunnerIds.Bogdy] = new("Best with AMD", PortraitKey: RunnerIds.FoxHound),
         [RunnerIds.Coroq] = new("Direct launch (InternalEXE)", PortraitKey: RunnerIds.ReVictory),
+        [RunnerIds.Anachronic] = new("GeForce RTX - own launcher"),
         [RunnerIds.Lmb] = new(BuiltInRunners.Lmb.Title, PortraitKey: RunnerIds.ReVictory, ShortTitle: "LMB")
     };
 

@@ -55,6 +55,7 @@ public partial class MainWindow
             [RunnerIds.MiniXs] = window => window.MiniXsActions(),
             [RunnerIds.Tequila] = window => window.TequilaActions(),
             [RunnerIds.Coroq] = window => window.CoroqActions(),
+            [RunnerIds.Anachronic] = window => window.AnachronicActions(),
         };
 
     internal static IEnumerable<string> DedicatedReleaseIds => DedicatedReleaseFactories.Keys;

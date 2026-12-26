@@ -147,7 +147,7 @@ public partial class MainWindow
             || AtOrUnder(folder, Path.Combine(RunnerService.EffectiveRunnersRoot, "sources"))) return true;
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         foreach (var path in new[] { CnfOriginalFolder, CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder,
-                     RunnerService.VodkaRootDirectory, RunnerService.VodkaContinuedRoot, FoxHoundRoot, ReVIctoryLocalFolder,
+                     RunnerService.VodkaRootDirectory, RunnerService.VodkaContinuedRoot, FoxHoundRoot, AnachronicRoot, ReVIctoryLocalFolder,
                      CoroqService.Dir, Path.Combine(local, "darner"), Path.Combine(local, "victory"), Path.Combine(local, "xcl"),
                      Path.Combine(Paths.DataHome, "victory") })
         {
@@ -162,7 +162,7 @@ public partial class MainWindow
         if (AtOrUnder(RunnerService.CustomCacheRoot, folder) || AtOrUnder(RunnerService.CustomRunnersRoot, folder)) return true;
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         var paths = new[] { CnfOriginalFolder, CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder, FoxHoundRoot,
-            ReVIctoryLocalFolder, RunnerService.VodkaRootDirectory, CoroqService.Dir, Path.Combine(local, "darner"),
+            AnachronicRoot, ReVIctoryLocalFolder, RunnerService.VodkaRootDirectory, CoroqService.Dir, Path.Combine(local, "darner"),
             Path.Combine(local, "victory"), Path.Combine(local, "xcl") };
         var ownRoot = false;
         foreach (var path in paths.Concat(_runnerRegistry.ProfilesWithSourceFolders.Select(RunnerService.SourceDir)))

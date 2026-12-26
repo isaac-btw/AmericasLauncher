@@ -6,7 +6,7 @@ namespace AmericasLauncher.Services;
 
 internal static class FoxHoundPackage
 {
-    private const string Exe = "Foxhound.exe";
+    private const string FoxHoundExe = "Foxhound.exe";
 
     private static void RequireRealFolder(string path)
     {
@@ -20,20 +20,25 @@ internal static class FoxHoundPackage
 
     // Choose folder can point at a directory containing files the launcher doesn't own.
     // Only replace files shipped in this ZIP. Never swap out the whole directory or reuse .old / .new.
-    internal static void Install(string archive, string target, params string[] protectedPaths)
+    internal static void Install(string archive, string target, params string[] protectedPaths) =>
+        InstallRunner("FoxHound", FoxHoundExe, archive, target, protectedPaths);
+
+    private static bool IsPlayerFolder(string name) => name.ToLowerInvariant() is "saves" or "data" or "data-series-s" or "mods";
+
+    internal static void InstallRunner(string runner, string exe, string archive, string target, params string[] protectedPaths)
     {
         if (!Path.IsPathFullyQualified(target))
-            throw new IOException("Choose a dedicated FoxHound folder.");
+            throw new IOException($"Choose a dedicated {runner} folder.");
         target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(target));
         if (Directory.GetParent(target) == null || protectedPaths.Where(p => !string.IsNullOrWhiteSpace(p))
             .Any(p => (Path.GetFullPath(p).TrimEnd('\\', '/') + Path.DirectorySeparatorChar)
                 .StartsWith(target + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
-            throw new IOException("Choose a dedicated FoxHound folder outside the game and launcher folders.");
+            throw new IOException($"Choose a dedicated {runner} folder outside the game and launcher folders.");
         RequireRealFolder(target);
-        if (Directory.Exists(target) && !File.Exists(Path.Combine(target, Exe)) &&
+        if (Directory.Exists(target) && !File.Exists(Path.Combine(target, exe)) &&
             new DirectoryInfo(target).EnumerateFileSystemInfos().Any(item => item is not DirectoryInfo ||
-                item.Name.ToLowerInvariant() is not ("saves" or "data" or "mods")))
-            throw new IOException("Choose an empty folder or a folder containing Foxhound.exe.");
+                !IsPlayerFolder(item.Name)))
+            throw new IOException($"Choose an empty folder or a folder containing {exe}.");
 
         var work = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
         var incoming = Path.Combine(work, "package");
@@ -43,10 +48,10 @@ internal static class FoxHoundPackage
         try
         {
             ZipFile.ExtractToDirectory(archive, incoming);
-            if (!File.Exists(Path.Combine(incoming, Exe)))
+            if (!File.Exists(Path.Combine(incoming, exe)))
             {
-                var matches = Directory.GetDirectories(incoming).Where(d => File.Exists(Path.Combine(d, Exe))).ToArray();
-                if (matches.Length != 1) throw new InvalidDataException("Expected one Foxhound.exe in the downloaded package.");
+                var matches = Directory.GetDirectories(incoming).Where(d => File.Exists(Path.Combine(d, exe))).ToArray();
+                if (matches.Length != 1) throw new InvalidDataException($"Expected one {exe} in the downloaded package.");
                 incoming = matches[0];
             }
 
@@ -69,7 +74,7 @@ internal static class FoxHoundPackage
                 if (checkedPaths.Add(parent)) RequireRealFolder(parent);
                 if (Directory.Exists(path) || new FileInfo(path).LinkTarget != null)
                     throw new IOException("Cannot replace a linked file or folder: " + path);
-                if (File.Exists(path) && name.Split(Path.DirectorySeparatorChar)[0].ToLowerInvariant() is "saves" or "mods" or "data")
+                if (File.Exists(path) && IsPlayerFolder(name.Split(Path.DirectorySeparatorChar)[0]))
                     throw new IOException("The package would overwrite existing player data: " + path);
             }
 
@@ -99,7 +104,7 @@ internal static class FoxHoundPackage
                 }
                 if (!failed) throw;
                 keepBackup = true;
-                throw new IOException("FoxHound could not be restored completely. Keep the recovery files at " + work, error);
+                throw new IOException($"{runner} could not be restored completely. Keep the recovery files at " + work, error);
             }
         }
         finally
