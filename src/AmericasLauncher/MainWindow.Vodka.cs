@@ -530,19 +530,9 @@ public partial class MainWindow
     private string ResolutionFor(RunnerProfile profile) =>
         profile.Supports(RunnerCapability.VodkaSettings) ? _config.Resolution.GetValueOrDefault(profile.Definition.Id, "default") : "default";
 
-    /// <summary>Slides the Series S / Series X thumb to the console Vodka starts with (same travel as the MiniXS switch).</summary>
-    private void ApplyVodkaConsoleThumb(bool seriesS)
-    {
-        VodkaSeriesSButton.SetResourceReference(Control.ForegroundProperty, seriesS ? "Text.OnAccent" : "Text.Secondary");
-        VodkaSeriesXButton.SetResourceReference(Control.ForegroundProperty, seriesS ? "Text.Secondary" : "Text.OnAccent");
-        double target = seriesS ? 0 : 101;
-        if (Math.Abs(VodkaConsoleThumbOffset.X - target) < 0.5) return;
-        var anim = new System.Windows.Media.Animation.DoubleAnimation(target, TimeSpan.FromMilliseconds(180))
-        {
-            EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
-        };
-        VodkaConsoleThumbOffset.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, anim);
-    }
+    /// <summary>Slides the Series S / Series X thumb to the console Vodka starts with.</summary>
+    private void ApplyVodkaConsoleThumb(bool seriesS) =>
+        Controls.Motion.Choose(VodkaConsoleOptions, VodkaConsoleThumb, seriesS ? 0 : 1);
 
     /// <summary>The saved choice for VODKA: "s", "x" or "pro" (Series S is the default).</summary>
     private string SavedVodkaConsole(RunnerProfile profile)
@@ -608,19 +598,8 @@ public partial class MainWindow
     ];
 
     /// <summary>Slides the three-way VODKA switch to the saved console.</summary>
-    private void ApplyVodkaConsole3(string mode)
-    {
-        VodkaConsole3SeriesSButton.SetResourceReference(Control.ForegroundProperty, mode == "s" ? "Text.OnAccent" : "Text.Secondary");
-        VodkaConsole3SeriesXButton.SetResourceReference(Control.ForegroundProperty, mode == "x" ? "Text.OnAccent" : "Text.Secondary");
-        VodkaConsole3Ps5ProButton.SetResourceReference(Control.ForegroundProperty, mode == "pro" ? "Text.OnAccent" : "Text.Secondary");
-        double target = mode switch { "x" => 80, "pro" => 160, _ => 0 };
-        if (Math.Abs(VodkaConsole3ThumbOffset.X - target) < 0.5) return;
-        var anim = new System.Windows.Media.Animation.DoubleAnimation(target, TimeSpan.FromMilliseconds(180))
-        {
-            EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
-        };
-        VodkaConsole3ThumbOffset.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, anim);
-    }
+    private void ApplyVodkaConsole3(string mode) =>
+        Controls.Motion.Choose(VodkaConsole3Options, VodkaConsole3Thumb, mode switch { "x" => 1, "pro" => 2, _ => 0 });
 
     /// <summary>Writes (or, when turning PS5 Pro off, clears) the PS5 Pro settings in VODKA's settings.ini.</summary>
     private void ApplyVodkaProSettings(RunnerProfile profile, bool on)

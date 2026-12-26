@@ -133,6 +133,7 @@ public partial class MainWindow : Window
         // Interface size: a 4K TV at 300% Windows scaling has less room than the default window needs.
         UiScaleSlider.Value = Math.Clamp(_config.UiScale, 50, 100);
         StartMaximizedToggle.IsChecked = _config.StartMaximized;
+        ShowIntroToggle.IsChecked = _config.ShowIntro;
         ApplyUiScale(UiScaleSlider.Value);
         Loaded += (_, _) => ClampWindowToScreen();
         Localizer.Apply(this);
@@ -203,6 +204,7 @@ public partial class MainWindow : Window
             UpdateWindowCaption();  // the window may not have a handle yet
         }
         ApplyStartWindowState();   // --minimized / --tray (MainWindow.Tray.cs)
+        ShowIntroIfWanted();   // MainWindow.Intro.cs
     }
 
     private void UpdateWindowCaption()

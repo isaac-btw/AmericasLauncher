@@ -51,6 +51,7 @@ public partial class App : Application
         Services.ThemeService.Apply(startup.Config.Theme);
         Exit += (_, _) => Services.ThemeService.Shutdown();
         base.OnStartup(e);
+        Controls.Motion.RevealDialogs();
         new MainWindow(startup, profiles, args).Show();
     }
 

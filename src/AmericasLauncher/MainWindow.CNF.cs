@@ -1008,27 +1008,9 @@ public partial class MainWindow
         ApplyCnfConsoleThumb(animate: true);
     }
 
-    /// <summary>Moves the thumb under the selected label. The track is 200 px; the thumb is 96 px with 3 px margin on the left.</summary>
-    private void ApplyCnfConsoleThumb(bool animate)
-    {
-        if (CnfConsoleThumbOffset is null) return;
-        var isX = CnfSelectedIsX();
-        CnfConsoleSButton.SetResourceReference(Control.ForegroundProperty, isX ? "Text.Secondary" : "Text.OnAccent");
-        CnfConsoleXButton.SetResourceReference(Control.ForegroundProperty, isX ? "Text.OnAccent" : "Text.Secondary");
-        double target = isX ? 101 : 0;
-        if (!animate)
-        {
-            // A held animation would override a direct value, so clear it first.
-            CnfConsoleThumbOffset.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
-            CnfConsoleThumbOffset.X = target;
-            return;
-        }
-        var anim = new System.Windows.Media.Animation.DoubleAnimation(target, TimeSpan.FromMilliseconds(180))
-        {
-            EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
-        };
-        CnfConsoleThumbOffset.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, anim);
-    }
+    /// <summary>Moves the thumb under the selected label.</summary>
+    private void ApplyCnfConsoleThumb(bool animate) =>
+        Controls.Motion.Choose(CnfConsoleOptions, CnfConsoleThumb, CnfSelectedIsX() ? 1 : 0, animate);
 
     private void CnfPlayX_Click(object sender, RoutedEventArgs e) => _ = CnfRunAsync("series-x.cmd");
 

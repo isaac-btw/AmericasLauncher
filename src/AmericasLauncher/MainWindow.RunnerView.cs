@@ -2,7 +2,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
@@ -175,16 +174,7 @@ public partial class MainWindow
         CnfLmbHost.Visibility = card.IsLmb ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private static void RevealBannerText(FrameworkElement text)
-    {
-        if (!SystemParameters.ClientAreaAnimation) return;
-        var shift = new TranslateTransform(0, 10);
-        text.RenderTransform = shift;
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        var time = TimeSpan.FromMilliseconds(220);
-        text.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, time) { EasingFunction = ease });
-        shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(10, 0, time) { EasingFunction = ease });
-    }
+    private static void RevealBannerText(FrameworkElement text) => Controls.Motion.PlayReveal(text, 10);
 
     private void RunnerDetails_SizeChanged(object sender, SizeChangedEventArgs e)
     {
