@@ -41,31 +41,14 @@
                                 <Border x:Name="Track" CornerRadius="11" Background="{DynamicResource Toggle.TrackOff}"/>
                                 <Border x:Name="FocusRing" CornerRadius="13" BorderBrush="{DynamicResource Focus.Brush}"
                                         BorderThickness="2" Margin="-3" Visibility="Collapsed"/>
-                                <Ellipse x:Name="Knob" Width="16" Height="16" Fill="{DynamicResource Text.OnAccent}" HorizontalAlignment="Left" Margin="3,0,0,0">
-                                    <Ellipse.RenderTransform>
-                                        <TranslateTransform x:Name="KnobShift" X="0"/>
-                                    </Ellipse.RenderTransform>
-                                </Ellipse>
+                                <Ellipse x:Name="Knob" Width="16" Height="16" Fill="{DynamicResource Text.OnAccent}" HorizontalAlignment="Left" Margin="3,0,0,0"/>
                             </Grid>
                             <ContentPresenter Margin="12,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                         </StackPanel>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource Accent.Blue}"/>
-                                <Trigger.EnterActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="KnobShift" Storyboard.TargetProperty="X" To="20" Duration="0:0:0.15"/>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.EnterActions>
-                                <Trigger.ExitActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="KnobShift" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.15"/>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </Trigger.ExitActions>
+                                <Setter TargetName="Track" Property="controls:Motion.Fill" Value="{DynamicResource Accent.Blue}"/>
+                                <Setter TargetName="Knob" Property="controls:Motion.Shift" Value="20"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Track" Property="Opacity" Value="0.88"/>
@@ -99,8 +82,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Nav.Hover}"/>
+                                <Setter TargetName="Root" Property="controls:Motion.Fill" Value="{DynamicResource Nav.Hover}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="controls:Motion.Fill" Value="{DynamicResource Nav.Checked}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -130,12 +116,12 @@
                                 <Setter TargetName="CoffeeContent" Property="HorizontalAlignment" Value="Center"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Accent.GoldSoft}"/>
+                                <Setter TargetName="Root" Property="controls:Motion.Fill" Value="{DynamicResource Accent.GoldSoft}"/>
                                 <Setter TargetName="Root" Property="BorderBrush" Value="#59F0C850"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="#40F0C850"/>
+                                <Setter TargetName="Root" Property="controls:Motion.Fill" Value="#40F0C850"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -160,17 +146,18 @@
                             <Border x:Name="Root" Background="Transparent" CornerRadius="7" Margin="32,0,0,0" Padding="12,0" ClipToBounds="True">
                                 <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
                             </Border>
-                            <Border x:Name="Indicator" Width="3" CornerRadius="1.5" Background="Transparent"
+                            <Border x:Name="Indicator" Width="3" CornerRadius="1.5" Background="{DynamicResource Accent.Light}" Opacity="0" controls:Motion.Scale="0.3"
                                     HorizontalAlignment="Left" Margin="21,5,0,5"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Nav.Hover}"/>
+                                <Setter TargetName="Root" Property="controls:Motion.Fill" Value="{DynamicResource Nav.Hover}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Nav.Checked}"/>
-                                <Setter TargetName="Indicator" Property="Background" Value="{DynamicResource Accent.Light}"/>
+                                <Setter TargetName="Root" Property="controls:Motion.Fill" Value="{DynamicResource Nav.Checked}"/>
+                                <Setter TargetName="Indicator" Property="controls:Motion.Opacity" Value="1"/>
+                                <Setter TargetName="Indicator" Property="controls:Motion.Scale" Value="1"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
                             <Trigger Property="Tag" Value="Rail">
@@ -243,25 +230,27 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Root" CornerRadius="16" Padding="9,0" RenderTransformOrigin="0.5,0.5">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#5865F2" Offset="0"/>
-                                    <GradientStop Color="#7A5AF8" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid x:Name="Root">
+                            <Border x:Name="Glow" CornerRadius="16" Background="#5865F2" Opacity="0" IsHitTestVisible="False">
+                                <Border.Effect><BlurEffect Radius="14"/></Border.Effect>
+                            </Border>
+                            <Border CornerRadius="16" Padding="9,0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#5865F2" Offset="0"/>
+                                        <GradientStop Color="#7A5AF8" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="RenderTransform">
-                                    <Setter.Value><ScaleTransform ScaleX="1.05" ScaleY="1.05"/></Setter.Value>
-                                </Setter>
-                                <Setter TargetName="Root" Property="Effect">
-                                    <Setter.Value><DropShadowEffect Color="#5865F2" BlurRadius="14" ShadowDepth="0" Opacity="0.8"/></Setter.Value>
-                                </Setter>
+                                <Setter TargetName="Root" Property="controls:Motion.Scale" Value="1.05"/>
+                                <Setter TargetName="Glow" Property="controls:Motion.Opacity" Value="0.8"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="controls:Motion.Scale" Value="1"/>
                                 <Setter TargetName="Root" Property="Opacity" Value="0.8"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -281,22 +270,23 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Root" Background="Transparent" CornerRadius="8" BorderThickness="1" BorderBrush="Transparent">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <ContentPresenter x:Name="Face" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Nav.Hover}"/>
+                                <Setter TargetName="Root" Property="controls:Motion.Fill" Value="{DynamicResource Nav.Hover}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Nav.Checked}"/>
+                                <Setter TargetName="Face" Property="controls:Motion.Pressed" Value="True"/>
+                                <Setter TargetName="Root" Property="controls:Motion.Fill" Value="{DynamicResource Nav.Checked}"/>
                             </Trigger>
                             <MultiTrigger>
                                 <MultiTrigger.Conditions>
                                     <Condition Property="IsMouseOver" Value="True"/>
                                     <Condition Property="Tag" Value="Danger"/>
                                 </MultiTrigger.Conditions>
-                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Status.DangerSurface}"/>
+                                <Setter TargetName="Root" Property="controls:Motion.Fill" Value="{DynamicResource Status.DangerSurface}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Status.DangerText}"/>
                             </MultiTrigger>
                         </ControlTemplate.Triggers>
@@ -5062,8 +5052,11 @@
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="Face" Property="Background" Value="{DynamicResource Surface.Elevated}"/>
+                                        <Setter TargetName="Face" Property="controls:Motion.Fill" Value="{DynamicResource Surface.Elevated}"/>
                                         <Setter Property="Foreground" Value="{DynamicResource Text.Heading}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="Face" Property="controls:Motion.Fill" Value="{DynamicResource Surface.Pressed}"/>
                                     </Trigger>
                                     <Trigger Property="IsKeyboardFocused" Value="True">
                                         <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Accent.Light}"/>
