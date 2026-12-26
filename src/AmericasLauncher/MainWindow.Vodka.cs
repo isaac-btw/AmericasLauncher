@@ -645,13 +645,21 @@ public partial class MainWindow
             log("PS5 Pro: settings.ini is missing. Start the game once, then choose PS5 Pro again.");
             return;
         }
+        var continued = profile.Definition.Id == RunnerIds.VodkaContinued;
+        var nvidia = continued && HardwareDetect.Current.Gpu.Family == HardwareDetect.GpuFamily.Nvidia;
+        // Vodka Continued's launcher also sets Ray Reconstruction and Reflex with PS5 Pro, by graphics card.
+        (string Key, string Value)[] settings = continued
+            ? [.. VodkaContinuedProSettings, ("ray_reconstruction", nvidia ? "on" : "default"), ("reflex", nvidia ? "boost" : "default")]
+            : VodkaProSettings;
         WriteWithVodkaLease(profile, path, () => string.Equals(path, VodkaSettingsFile(profile), StringComparison.OrdinalIgnoreCase), () =>
         {
             var text = File.ReadAllText(path);
-            foreach (var (key, pro) in profile.Definition.Id == RunnerIds.VodkaContinued ? VodkaContinuedProSettings : VodkaProSettings)
+            // As in its launcher, leaving PS5 Pro keeps Reflex on when DLSS is the upscaler.
+            var dlss = nvidia && ReadGameValue(text, "upscaler") is null or "default" or "dlss";
+            foreach (var (key, pro) in settings)
             {
                 if (on) WriteGameValue(path, key, pro);
-                else if (ReadGameValue(text, key) == pro) WriteGameValue(path, key, "default");
+                else if (ReadGameValue(text, key) == pro) WriteGameValue(path, key, key == "reflex" && dlss ? "on" : "default");
             }
         });
         log(on ? "PS5 Pro: its settings are set in settings.ini. They apply from this start." : "PS5 Pro settings set back to default.");
