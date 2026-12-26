@@ -9,24 +9,20 @@ using System.Windows.Threading;
 
 namespace AmericasLauncher;
 
-// The start intro. Everything runs from left to right, and the launcher's name moves with it: three neon stripes wipe in
-// a sunset over the sea and throw the chrome letters of AMERICAS out behind them, and a spark writes Launcher under them
-// like a neon sign. A second wipe turns the picture dark, lifts the letters in a wave and switches the sign on. The last
-// one sweeps the name away and uncovers the launcher, which has been loading behind it. It takes about five seconds; a
-// click or a key skips it.
-// It is not shown when there is something else to see or do: the first-start welcome, a start with --play, --minimized
-// or --tray, animations turned off in Windows, or Settings > General > Start intro off.
+// The start intro: over a sunset by the sea, the letters of AMERICAS LAUNCHER land one after the other from left to right.
+// Each one flashes and lights up, a shine crosses the finished name, and the picture opens up to the launcher, which has
+// been loading behind it. It takes about four seconds; a click or a key skips it. It is not shown when there is something
+// else to see or do: the first-start welcome, a start with --play, --minimized or --tray, animations turned off in
+// Windows, or Settings > General > Start intro off.
 // The scene is drawn here, on a 1600 x 900 stage that is scaled to the window. There are no picture files.
+// Parts come in by opacity and movement only. A moving Clip that starts outside the picture is never drawn on screen,
+// although a RenderTargetBitmap of it looks right, so check changes in the real window.
 public partial class MainWindow
 {
     private const double StageWidth = 1600, StageHeight = 900, Horizon = 610;
-    private const double Slant = 220;   // how far the top of a wipe is ahead of its foot
-    private const double WipeStart = -Slant - 260, WipeEnd = StageWidth + 40;
-    private const int SunsetTime = 900, NightAt = 2000, NightTime = 850, LeaveTime = 760;
 
     private static readonly Color
-        IntroNight = Color.FromRgb(0x0C, 0x08, 0x1A), IntroViolet = Color.FromRgb(0x7B, 0x3F, 0xF2), IntroPink = Color.FromRgb(0xFF, 0x3D, 0x8B),
-        IntroOrange = Color.FromRgb(0xFF, 0x8A, 0x4C), IntroYellow = Color.FromRgb(0xFF, 0xD0, 0x7A);
+        IntroNight = Color.FromRgb(0x0C, 0x08, 0x1A), IntroPink = Color.FromRgb(0xFF, 0x3D, 0x8B), IntroOrange = Color.FromRgb(0xFF, 0x8A, 0x4C);
 
     private static readonly IEasingFunction
         IntroOut = Frozen(new QuarticEase { EasingMode = EasingMode.EaseOut }), IntroThrough = Frozen(new CubicEase { EasingMode = EasingMode.EaseInOut });
@@ -35,66 +31,64 @@ public partial class MainWindow
     {
         if (!_config.ShowIntro || WelcomePending || _argPlay != null || _argMinimized || _argTray || !SystemParameters.ClientAreaAnimation) return;
 
-        var letters = IntroLetters();
-        var name = Frozen(new GeometryGroup { FillRule = FillRule.Nonzero, Children = new GeometryCollection(letters) });
-        var sign = IntroSign();
-
-        // First picture: the sunset with the name. Each letter has three neon echoes that catch up with it.
         var farPalm = IntroPalm(1330, 810, 0.95, lean: -1);
         var nearPalm = IntroPalm(250, 860, 1.25, lean: 1);
-        var dayLetters = letters.Select(l => IntroLetter(l, name.Bounds)).ToList();
-        foreach (var letter in dayLetters) letter.Opacity = 0;
-        var echoes = new[] { IntroYellow, IntroPink, IntroViolet }
-            .Select(c => letters.Select(l => new Path { Data = l, Fill = Frozen(new SolidColorBrush(c)), Opacity = 0 }).ToList()).ToList();
-        var daySign = IntroStage(IntroTube(sign, 20, Color.FromRgb(0x4A, 0x10, 0x5C)), IntroTube(sign, 5, IntroPink, Brushes.White));
-        var spark = new Ellipse
+        var dusk = new Rectangle
         {
-            Width = 150, Height = 150, Opacity = 0,
-            Fill = Frozen(new RadialGradientBrush([new(Colors.White, 0), new(Color.FromArgb(0xE0, 0xFF, 0xC8, 0xE4), 0.18), new(Color.FromArgb(0, 0xFF, 0x3D, 0x8B), 1)]))
+            Width = StageWidth, Height = StageHeight,   // darkens the picture a little, so the name stands out
+            Fill = Frozen(new RadialGradientBrush(Color.FromArgb(0x48, 0x0C, 0x08, 0x1A), Color.FromArgb(0x10, 0x0C, 0x08, 0x1A)))
         };
-        var sunset = IntroStage(
-            [IntroSky(), IntroSea(), farPalm, nearPalm, .. Enumerable.Reverse(echoes).SelectMany(e => e), .. dayLetters, daySign, spark]);
+        var scene = IntroStage(DrawnOnce(IntroStage(IntroSky(), IntroSea())), DrawnOnce(farPalm), DrawnOnce(nearPalm), dusk);
+        scene.Opacity = 0;
 
-        // Second picture: night. The sunset stays in the letters and flows through the light around them.
-        var flow = new TranslateTransform(-name.Bounds.Width, 0);
-        var colours = new LinearGradientBrush([new(IntroViolet, 0), new(IntroPink, 0.38), new(IntroOrange, 0.72), new(IntroYellow, 1)],
-            name.Bounds.TopLeft, new Point(name.Bounds.Right, name.Bounds.Top + 60))
+        // The name: first word in chrome, second one as a neon sign over its lower right.
+        var shapes = IntroLetters();
+        var name = Frozen(new GeometryGroup { FillRule = FillRule.Nonzero, Children = new GeometryCollection(shapes) });
+        var signShapes = IntroSign();
+        var sign = Frozen(new GeometryGroup { FillRule = FillRule.Nonzero, Children = new GeometryCollection(signShapes) });
+
+        var streak = new Ellipse
         {
-            MappingMode = BrushMappingMode.Absolute, SpreadMethod = GradientSpreadMethod.Reflect, Transform = flow
+            Width = 900, Height = 420, Opacity = 0,
+            Fill = Frozen(new RadialGradientBrush([new(Color.FromArgb(0xE0, 0xFF, 0xF1, 0xD8), 0), new(Color.FromArgb(0x80, 0xFF, 0x8A, 0xB8), 0.35), new(Color.FromArgb(0, 0xFF, 0x3D, 0x8B), 1)]))
         };
-        var glow = new Path { Data = name, Fill = colours, Stroke = colours, StrokeThickness = 26, Effect = new BlurEffect { Radius = 70 }, Opacity = 0.35 };
-        var nightLetters = letters.Select(l => IntroLetter(l, name.Bounds)).ToList();
-        // The sign is a dark tube until it is switched on.
-        var signGlow = IntroTube(sign, 26, IntroPink);
-        signGlow.Effect = new BlurEffect { Radius = 60 };
-        var signLight = IntroStage(signGlow, IntroTube(sign, 5, IntroPink, Brushes.White));
-        signLight.Opacity = 0;
-        var nightSign = IntroStage(IntroTube(sign, 14, IntroNight), IntroTube(sign, 5, Color.FromRgb(0x5E, 0x1B, 0x4C), Frozen(new SolidColorBrush(Color.FromRgb(0x8A, 0x3A, 0x6E)))), signLight);
-        var shine = new TranslateTransform(-1, 0);
+        Canvas.SetTop(streak, 330 - 210);
+        var glow = IntroGlow(name, 24, 70);
+        var signGlow = IntroGlow(sign, 26, 60);
+
+        // Every letter is a look with a white flash over it. They move together, and the flash fades.
+        var looks = shapes.Select(s => IntroLetter(s, name.Bounds)).Concat(signShapes.Select(s => IntroStage(
+            IntroTube(s, 20, Color.FromRgb(0x4A, 0x10, 0x5C)), IntroTube(s, 5, IntroPink, Brushes.White))));
+        var letters = looks.Zip(shapes.Concat(signShapes), (look, s) =>
+            (Look: IntroStage(DrawnOnce(look), DrawnOnce(IntroStage(IntroTube(s, 9, Colors.White)))), Box: s.Bounds)).ToList();
+        foreach (var letter in letters) letter.Look.Opacity = 0;
+
         var clear = Color.FromArgb(0, 255, 255, 255);
+        var shine = new TranslateTransform(-1, 0);
         var glint = new Path
         {
             Data = name,
-            Fill = new LinearGradientBrush([new(clear, 0.35), new(Color.FromArgb(0xD0, 255, 255, 255), 0.5), new(clear, 0.65)], new Point(0, 0), new Point(1, 0.3))
+            Fill = new LinearGradientBrush([new(clear, 0.38), new(Color.FromArgb(0xE0, 255, 255, 255), 0.5), new(clear, 0.62)], new Point(0, 0), new Point(1, 0.3))
             {
                 RelativeTransform = shine
             }
         };
-        var night = IntroStage(
-            [new Rectangle { Width = StageWidth, Height = StageHeight, Fill = Frozen(new SolidColorBrush(IntroNight)) }, glow, .. nightLetters, glint, nightSign]);
-
-        var stripes = IntroStage();
-        var stage = IntroStage(new Rectangle { Width = StageWidth, Height = StageHeight, Fill = Frozen(new SolidColorBrush(IntroNight)) }, sunset, night, stripes);
-        sunset.Clip = night.Clip = Geometry.Empty;
+        // The glint lies on the chrome letters, below the sign.
+        var title = IntroStage([streak, glow, .. letters.Take(shapes.Count).Select(l => l.Look), glint, signGlow, .. letters.Skip(shapes.Count).Select(l => l.Look)]);
 
         var layer = new Grid
         {
-            Background = Brushes.Transparent,   // also takes the clicks where the stage has gone already
+            Background = Frozen(new SolidColorBrush(IntroNight)),
             FlowDirection = FlowDirection.LeftToRight,
             Focusable = true,
             FocusVisualStyle = null,
             ClipToBounds = true,
-            Children = { new Viewbox { Stretch = Stretch.UniformToFill, Child = stage } },
+            Children =
+            {
+                // The scene fills any window; the name always fits in it.
+                new Viewbox { Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = scene },
+                new Viewbox { Child = title },
+            },
         };
         Grid.SetRowSpan(layer, Math.Max(1, RootGrid.RowDefinitions.Count));
         Grid.SetColumnSpan(layer, Math.Max(1, RootGrid.ColumnDefinitions.Count));
@@ -107,13 +101,10 @@ public partial class MainWindow
             if (leaving) return;
             leaving = true;
             layer.IsHitTestVisible = false;
-            // The stripes push the letters along and catch up with them near the edge.
-            glow.BeginAnimation(OpacityProperty, Eased(glow.Opacity, 0, 0, 260, IntroOut));
-            glint.Visibility = Visibility.Collapsed;
-            for (var i = 0; i < letters.Count; i++)
-                Throw(nightLetters[i], letters[i].Bounds, 0, 760, 0, -24, Math.Max(0, WhenPassing(letters[i].Bounds, LeaveTime) - 170), 520, new CubicEase { EasingMode = EasingMode.EaseIn });
-            Throw(nightSign, sign.Bounds, 0, 760, 0, -24, 330, 460, new CubicEase { EasingMode = EasingMode.EaseIn });
-            Wipe(stage, stripes, 0, LeaveTime, uncover: true, () => RootGrid.Children.Remove(layer));
+            Zoom(title, new Point(StageWidth / 2, StageHeight / 2), 1, 1.35, 0, 520, new CubicEase { EasingMode = EasingMode.EaseIn });
+            var fade = Eased(1, 0, 60, 460, IntroThrough);
+            fade.Completed += (_, _) => RootGrid.Children.Remove(layer);
+            layer.BeginAnimation(OpacityProperty, fade);
         }
         layer.MouseDown += (_, e) => { e.Handled = true; Leave(); };
         layer.KeyDown += (_, e) => { e.Handled = true; Leave(); };
@@ -121,44 +112,30 @@ public partial class MainWindow
         void Play()
         {
             layer.Focus();
-            Wipe(sunset, stripes, 0, SunsetTime);
+            Show(scene, 0, 500);
             // The near palm travels further than the far one, which gives the still picture some depth.
-            Slide(farPalm, -40, 0, 0, 2600, IntroOut);
-            Slide(nearPalm, -170, 0, 0, 2600, IntroOut);
-            var land = new BackEase { Amplitude = 0.45, EasingMode = EasingMode.EaseOut };
+            Slide(farPalm, 40, 0, 0, 3600, IntroOut);
+            Slide(nearPalm, -120, 0, 0, 3600, IntroOut);
+
+            const int first = 250, step = 85;
             for (var i = 0; i < letters.Count; i++)
             {
-                var (box, delay) = (letters[i].Bounds, WhenPassing(letters[i].Bounds, SunsetTime));
-                Throw(dayLetters[i], box, -420, 0, -32, 0, delay, 760, land);
-                dayLetters[i].BeginAnimation(OpacityProperty, Eased(0, 1, delay, 160, IntroOut));
-                for (var e = 0; e < echoes.Count; e++)
-                {
-                    var (echo, late) = (echoes[e][i], delay + 45 * (e + 1));
-                    Throw(echo, box, -420 - 60 * (e + 1), 0, -32, 0, late, 760, IntroOut);
-                    var trail = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(late) };
-                    trail.KeyFrames.Add(new LinearDoubleKeyFrame(0.9, TimeSpan.FromMilliseconds(120)));
-                    trail.KeyFrames.Add(new LinearDoubleKeyFrame(0.9, TimeSpan.FromMilliseconds(420)));
-                    trail.KeyFrames.Add(new LinearDoubleKeyFrame(0, TimeSpan.FromMilliseconds(800)));
-                    echo.BeginAnimation(OpacityProperty, trail);
-                }
+                var (delay, box) = (first + i * step, letters[i].Box);
+                Show(letters[i].Look, delay, 110);
+                Land(letters[i].Look, box, delay, 480);
+                letters[i].Look.Children[1].BeginAnimation(OpacityProperty, Eased(1, 0, delay + 130, 420, IntroOut));
             }
-            Write(daySign, sign.Bounds, spark, 1050, 720);
+            var landed = first + letters.Count * step + 300;
 
-            Wipe(night, stripes, NightAt, NightTime);
-            for (var i = 0; i < letters.Count; i++) Hop(nightLetters[i], letters[i].Bounds, NightAt + WhenPassing(letters[i].Bounds, NightTime));
-            // Two false starts, as a neon tube has, then it stays on.
-            var start = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(NightAt + 640) };
-            foreach (var (light, at) in new[] { (0.9, 0), (0.15, 70), (0.75, 170), (0.1, 240), (1.0, 380) })
-                start.KeyFrames.Add(new DiscreteDoubleKeyFrame(light, TimeSpan.FromMilliseconds(at)));
-            signLight.BeginAnimation(OpacityProperty, start);
-            flow.BeginAnimation(TranslateTransform.XProperty, Eased(-name.Bounds.Width, name.Bounds.Width, NightAt, 2300, IntroOut));
-            shine.BeginAnimation(TranslateTransform.XProperty, Eased(-1, 1, 3000, 750, IntroThrough));
-            var flare = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(2700) };
-            flare.KeyFrames.Add(new EasingDoubleKeyFrame(1, TimeSpan.FromMilliseconds(350), IntroOut));
-            flare.KeyFrames.Add(new EasingDoubleKeyFrame(0.6, TimeSpan.FromMilliseconds(800), IntroOut));
-            glow.BeginAnimation(OpacityProperty, flare);
+            // The light runs along with the letters of the first word.
+            Slide(streak, name.Bounds.Left - 700, name.Bounds.Right - 300, first - 150, shapes.Count * step + 500, IntroThrough);
+            Flicker(streak, first - 150, (1, 200), (1, shapes.Count * step + 200), (0, shapes.Count * step + 600));
+            Flicker(glow, first + 200, (0.55, shapes.Count * step), (1, shapes.Count * step + 250), (0.6, shapes.Count * step + 900));
+            // The sign starts like a neon tube: two false starts, then it stays on.
+            Flicker(signGlow, landed - 250, (0.9, 40), (0.1, 110), (0.8, 190), (0.15, 260), (1, 360));
+            shine.BeginAnimation(TranslateTransform.XProperty, Eased(-1, 1, landed + 150, 900, IntroThrough));
 
-            var stay = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(3800) };
+            var stay = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(landed + 1500) };
             stay.Tick += (_, _) => { stay.Stop(); Leave(); };
             stay.Start();
         }
@@ -168,94 +145,41 @@ public partial class MainWindow
 
     // ---- Movement -------------------------------------------------------------------------------------------------
 
-    /// <summary>
-    /// A slanted edge crosses the stage from left to right behind three neon stripes. The picture appears behind the
-    /// edge, or with <paramref name="uncover"/> it is taken away behind it.
-    /// </summary>
-    private static void Wipe(UIElement picture, Canvas stripes, int delay, int time, bool uncover = false, Action? done = null)
-    {
-        var edge = new TranslateTransform(WipeStart, 0);
-        var move = Eased(WipeStart, WipeEnd, delay, time, IntroThrough);
-        if (done != null) move.Completed += (_, _) => done();
-        picture.Clip = new PathGeometry([Slanted(uncover ? 0 : -StageWidth * 2, uncover ? StageWidth * 2 : 0)]) { Transform = edge };
-        edge.BeginAnimation(TranslateTransform.XProperty, move);
-
-        var (at, widths) = (0.0, new[] { 120.0, 70, 26 });
-        foreach (var (width, colour) in widths.Zip([IntroViolet, IntroPink, IntroYellow]))
-        {
-            var stripe = new Path { Data = new PathGeometry([Slanted(at, at + width)]), Fill = Frozen(new SolidColorBrush(colour)) };
-            at += width;
-            stripes.Children.Add(stripe);
-            Slide(stripe, WipeStart, WipeEnd, delay, time, IntroThrough);
-        }
-    }
-
-    /// <summary>When the edge of a wipe that takes <paramref name="time"/> reaches the middle of the letter, in milliseconds.</summary>
-    private static int WhenPassing(Rect letter, int time)
-    {
-        var (x, y) = ((letter.Left + letter.Right) / 2, (letter.Top + letter.Bottom) / 2);
-        var way = (x - Slant * (1 - y / StageHeight) - WipeStart) / (WipeEnd - WipeStart);
-        // The way back through IntroThrough, a cubic ease in and out.
-        return (int)(time * (way < 0.5 ? Math.Cbrt(way / 4) : 1 - Math.Cbrt((1 - way) / 4)));
-    }
-
-    /// <summary>Moves a letter while it leans with its speed and straightens up again, or the other way round.</summary>
-    private static void Throw(UIElement letter, Rect box, double from, double to, double leanFrom, double leanTo, int delay, int time, IEasingFunction ease)
-    {
-        var (lean, shift) = (new SkewTransform(leanFrom, 0, 0, box.Bottom), new TranslateTransform(from, 0));
-        letter.RenderTransform = new TransformGroup { Children = { lean, shift } };
-        lean.BeginAnimation(SkewTransform.AngleXProperty, Eased(leanFrom, leanTo, delay, time, ease));
-        shift.BeginAnimation(TranslateTransform.XProperty, Eased(from, to, delay, time, ease));
-    }
-
-    /// <summary>Lifts a letter and sets it down again. One after the other, the letters make a wave.</summary>
-    private static void Hop(UIElement letter, Rect box, int delay)
-    {
-        var (size, shift) = (new ScaleTransform(1, 1, (box.Left + box.Right) / 2, box.Bottom), new TranslateTransform());
-        letter.RenderTransform = new TransformGroup { Children = { size, shift } };
-        size.BeginAnimation(ScaleTransform.ScaleXProperty, Bounce(1, 1.12));
-        size.BeginAnimation(ScaleTransform.ScaleYProperty, Bounce(1, 1.28));
-        shift.BeginAnimation(TranslateTransform.YProperty, Bounce(0, -34));
-
-        DoubleAnimationUsingKeyFrames Bounce(double rest, double peak) => new()
-        {
-            BeginTime = TimeSpan.FromMilliseconds(delay),
-            KeyFrames =
-            {
-                new EasingDoubleKeyFrame(peak, TimeSpan.FromMilliseconds(170), IntroOut),
-                new EasingDoubleKeyFrame(rest, TimeSpan.FromMilliseconds(620), new BackEase { Amplitude = 0.7, EasingMode = EasingMode.EaseOut }),
-            }
-        };
-    }
-
-    /// <summary>Uncovers the sign from left to right behind a spark that rises with the line of the writing.</summary>
-    private static void Write(UIElement sign, Rect box, Ellipse spark, int delay, int time)
-    {
-        var (pen, start, end) = (new TranslateTransform(), box.Left - 60, box.Right + 40);
-        sign.Clip = new RectangleGeometry(new Rect(-StageWidth, 0, StageWidth, StageHeight)) { Transform = pen };
-        pen.X = start;
-        pen.BeginAnimation(TranslateTransform.XProperty, Eased(start, end, delay, time, IntroThrough));
-
-        var (foot, top) = (box.Bottom - 70 - spark.Height / 2, box.Top + 70 - spark.Height / 2);
-        var move = new TranslateTransform();
-        spark.RenderTransform = move;
-        move.BeginAnimation(TranslateTransform.XProperty, Eased(start - spark.Width / 2, end - spark.Width / 2, delay, time, IntroThrough));
-        move.BeginAnimation(TranslateTransform.YProperty, Eased(foot, top, delay, time, IntroThrough));
-        var light = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(delay) };
-        light.KeyFrames.Add(new LinearDoubleKeyFrame(1, TimeSpan.FromMilliseconds(100)));
-        light.KeyFrames.Add(new LinearDoubleKeyFrame(1, TimeSpan.FromMilliseconds(time - 80)));
-        light.KeyFrames.Add(new LinearDoubleKeyFrame(0, TimeSpan.FromMilliseconds(time + 160)));
-        spark.BeginAnimation(OpacityProperty, light);
-    }
-
-    private static PathFigure Slanted(double left, double right) => new(new Point(left + Slant, 0),
-        [new PolyLineSegment([new(right + Slant, 0), new(right, StageHeight), new(left, StageHeight)], false)], true);
+    private static void Show(UIElement part, int delay, int time) => part.BeginAnimation(OpacityProperty, Eased(0, 1, delay, time, IntroOut));
 
     private static void Slide(UIElement part, double from, double to, int delay, int time, IEasingFunction ease)
     {
         var shift = new TranslateTransform(from, 0);
         part.RenderTransform = shift;
         shift.BeginAnimation(TranslateTransform.XProperty, Eased(from, to, delay, time, ease));
+    }
+
+    /// <summary>A letter comes in from the left and from the front, and settles with a small bounce.</summary>
+    private static void Land(UIElement letter, Rect box, int delay, int time)
+    {
+        var bounce = new BackEase { Amplitude = 0.35, EasingMode = EasingMode.EaseOut };
+        var size = new ScaleTransform(1.9, 1.9, (box.Left + box.Right) / 2, (box.Top + box.Bottom) / 2);
+        var shift = new TranslateTransform(-150, 0);
+        letter.RenderTransform = new TransformGroup { Children = { size, shift } };
+        size.BeginAnimation(ScaleTransform.ScaleXProperty, Eased(1.9, 1, delay, time, bounce));
+        size.BeginAnimation(ScaleTransform.ScaleYProperty, Eased(1.9, 1, delay, time, bounce));
+        shift.BeginAnimation(TranslateTransform.XProperty, Eased(-150, 0, delay, time, IntroOut));
+    }
+
+    private static void Zoom(UIElement part, Point centre, double from, double to, int delay, int time, IEasingFunction ease)
+    {
+        var size = new ScaleTransform(from, from, centre.X, centre.Y);
+        part.RenderTransform = size;
+        size.BeginAnimation(ScaleTransform.ScaleXProperty, Eased(from, to, delay, time, ease));
+        size.BeginAnimation(ScaleTransform.ScaleYProperty, Eased(from, to, delay, time, ease));
+    }
+
+    /// <summary>Takes the light of a part through these levels, each at its time in milliseconds after the delay.</summary>
+    private static void Flicker(UIElement light, int delay, params (double Level, int At)[] levels)
+    {
+        var play = new DoubleAnimationUsingKeyFrames { BeginTime = TimeSpan.FromMilliseconds(delay) };
+        foreach (var (level, at) in levels) play.KeyFrames.Add(new LinearDoubleKeyFrame(level, TimeSpan.FromMilliseconds(at)));
+        light.BeginAnimation(OpacityProperty, play);
     }
 
     private static DoubleAnimation Eased(double from, double to, int delay, int time, IEasingFunction ease) =>
@@ -270,49 +194,60 @@ public partial class MainWindow
         return stage;
     }
 
+    /// <summary>Kept as a picture that is only moved and faded. Drawn anew for every frame, the scene is far too slow.</summary>
+    private static UIElement DrawnOnce(UIElement part, double scale = 2)
+    {
+        part.CacheMode = new BitmapCache(scale);
+        return part;
+    }
+
+    private static UIElement IntroGlow(Geometry shape, double width, double blur)
+    {
+        var light = IntroTube(shape, width, IntroPink);
+        light.Effect = new BlurEffect { Radius = blur };
+        var glow = DrawnOnce(IntroStage(light), 0.5);   // it is soft anyway
+        glow.Opacity = 0;
+        return glow;
+    }
+
     /// <summary>AMERICAS, one shape per letter, large in the middle of the stage.</summary>
-    private static List<Geometry> IntroLetters()
-    {
-        const double width = 880, height = 236, left = 352, top = 212, gap = 9;
-        var glyphs = "AMERICAS".Select(c => IntroText(c.ToString(), "Impact, Segoe UI Black, Segoe UI", FontWeights.Black, FontStyles.Italic)).ToList();
-        var (tall, x) = (glyphs.Max(g => g.Height), 0.0);
-        var own = glyphs.Sum(g => g.WidthIncludingTrailingWhitespace);
-        var shapes = new List<Geometry>();
-        foreach (var glyph in glyphs)
+    private static List<Geometry> IntroLetters() =>
+        IntroWord("AMERICAS", "Impact, Segoe UI Black, Segoe UI", FontWeights.Black, FontStyles.Italic, gap: 14, box =>
         {
+            const double width = 1000, height = 262, left = 290, top = 225;
+            return new Matrix(width / box.Width, 0, 0, height / box.Height, left - box.Left * width / box.Width, top - box.Top * height / box.Height);
+        });
+
+    /// <summary>Launcher in handwriting, rising a little, over the lower right of the first word.</summary>
+    private static List<Geometry> IntroSign() =>
+        IntroWord("Launcher", "Brush Script MT, Segoe Script, Segoe Print", FontWeights.Bold, FontStyles.Normal, gap: 0, box =>
+        {
+            var fit = Matrix.Identity;
+            fit.Translate(-box.Left - box.Width / 2, -box.Top - box.Height / 2);
+            fit.Scale(670 / box.Width, 670 / box.Width);
+            fit.Rotate(-7);
+            fit.Translate(1010, 562);
+            return fit;
+        });
+
+    /// <summary>The outlines of a word, letter by letter. It is fitted by its real size, so any font of the list fills the same place.</summary>
+    private static List<Geometry> IntroWord(string text, string fonts, FontWeight weight, FontStyle style, double gap, Func<Rect, Matrix> place)
+    {
+        var (x, shapes) = (0.0, new List<Geometry>());
+        foreach (var c in text)
+        {
+            var glyph = new FormattedText(c.ToString(), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                new Typeface(new FontFamily(fonts), style, weight, FontStretches.Normal), 200, Brushes.White, 1);
             shapes.Add(glyph.BuildGeometry(new Point(x, 0)));
-            x += glyph.WidthIncludingTrailingWhitespace + gap * own / width;
+            x += glyph.WidthIncludingTrailingWhitespace + gap;
         }
-        // Fitted by its real outline, so another font from the list still fills the same place.
-        var all = new GeometryGroup { Children = new GeometryCollection(shapes) }.Bounds;
-        var fit = new Matrix(width / all.Width, 0, 0, height / all.Height, left - all.Left * width / all.Width, top - all.Top * height / all.Height);
-        return shapes.Select(s => Fitted(s, fit)).ToList();
-    }
-
-    /// <summary>Launcher in handwriting, rising a little, over the lower right of the letters.</summary>
-    private static Geometry IntroSign()
-    {
-        var shape = IntroText("Launcher", "Brush Script MT, Segoe Script, Segoe Print", FontWeights.Bold, FontStyles.Normal).BuildGeometry(new Point());
-        var box = shape.Bounds;
-        var size = 590 / box.Width;
-        var fit = Matrix.Identity;
-        fit.Translate(-box.Left - box.Width / 2, -box.Top - box.Height / 2);
-        fit.Scale(size, size);
-        fit.Rotate(-7);
-        fit.Translate(985, 520);
-        return Fitted(shape, fit);
-    }
-
-    private static FormattedText IntroText(string text, string fonts, FontWeight weight, FontStyle style) =>
-        new(text, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            new Typeface(new FontFamily(fonts), style, weight, FontStretches.Normal), 200, Brushes.White, 1);
-
-    /// <summary>One clean outline: strokes that cross inside a letter would show up in the neon line.</summary>
-    private static Geometry Fitted(Geometry shape, Matrix fit)
-    {
-        var copy = shape.Clone();
-        copy.Transform = new MatrixTransform(fit);
-        return Frozen(copy.GetOutlinedPathGeometry());
+        var fit = new MatrixTransform(place(new GeometryGroup { Children = new GeometryCollection(shapes) }.Bounds));
+        return shapes.Select(shape =>
+        {
+            var copy = shape.Clone();
+            copy.Transform = fit;
+            return (Geometry)Frozen(copy.GetOutlinedPathGeometry());   // strokes that cross inside a letter would show in the neon line
+        }).ToList();
     }
 
     /// <summary>A letter with depth: a violet block behind it, a white edge, and a sunset with a bright horizon as chrome.</summary>
@@ -370,9 +305,7 @@ public partial class MainWindow
             skyline.Children.Add(new RectangleGeometry(new Rect(i * 60, Horizon - heights[i], i % 3 == 0 ? 62 : 48, heights[i])));
         var city = new Path { Data = Frozen(skyline), Fill = Frozen(new SolidColorBrush(Color.FromRgb(0x5A, 0x1D, 0x6E))) };
 
-        var picture = IntroStage(sky, halo, sun, city);
-        picture.Clip = Frozen(new RectangleGeometry(new Rect(0, 0, StageWidth, Horizon)));
-        return picture;
+        return IntroStage(sky, halo, sun, city);   // the sea is drawn over what hangs below the horizon
     }
 
     /// <summary>The sea with the sun's reflection, and the dark beach the palms stand on.</summary>
