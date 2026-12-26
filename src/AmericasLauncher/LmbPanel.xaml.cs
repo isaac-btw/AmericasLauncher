@@ -29,6 +29,25 @@ public partial class LmbPanel : UserControl
 
     public bool IsBusy => _busy;
 
+    private readonly ImageSource? _cover;
+    private Action<ImageSource>? _keyArt;
+
+    /// <summary>The banner's picture: a game's on Launch Games, null for the runner's own.</summary>
+    internal void ShowArt(ImageSource? art)
+    {
+        if ((art ?? _cover) is not { } picture) return;   // no cover and no game picture: the banner stays plain
+        if (_keyArt != null) _keyArt(picture);
+        else _keyArt = MainWindow.AddKeyArt(Banner, BannerText, picture);   // no cover: the game's picture is the first one
+    }
+
+    /// <summary>The banner's name: a game's on Launch Games, null for the runner's own.</summary>
+    internal void ShowName(string? name)
+    {
+        if (name != null) BannerName.Text = name;
+        else if (System.Windows.Data.BindingOperations.GetBinding(BannerName, TextBlock.TextProperty) == null)
+            BannerName.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(BuiltInRunners.Lmb.Title)) { Source = BuiltInRunners.Lmb });
+    }
+
     internal LmbPanel(ImageSource? cover, Func<string> gameFolder, HttpClient http,
         Func<List<LmbService.Release>, LmbService.Package?> pickVersion, RunnerLog log)
     {
@@ -38,7 +57,8 @@ public partial class LmbPanel : UserControl
         _http = http;
         _pickVersion = pickVersion;
 
-        if (cover != null) MainWindow.AddKeyArt(Banner, BannerText, cover);
+        _cover = cover;
+        if (cover != null) _keyArt = MainWindow.AddKeyArt(Banner, BannerText, cover);
 
         _selection = LmbSelection();
         ThumbOffset.X = SlotOffset(_selection);
