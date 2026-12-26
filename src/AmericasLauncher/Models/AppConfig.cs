@@ -165,6 +165,9 @@ public sealed class AppConfig
     public double UiScale { get; set; } = 100;
     public bool StartMaximized { get; set; }
 
+    /// <summary>Play the short intro when the launcher opens (MainWindow.Intro.cs).</summary>
+    public bool ShowIntro { get; set; } = true;
+
     /// <summary>
     /// On (default): "Update Source" only downloads and "Build" only builds, so new runner code can be checked in between.
     /// Off: one "Install / Update" button downloads and builds a runner.

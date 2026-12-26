@@ -143,7 +143,7 @@
                 <ControlTemplate TargetType="{x:Type Button}">
                     <Grid Background="Transparent">
                         <Border x:Name="Glow" Background="{TemplateBinding Background}" CornerRadius="8" Opacity="0" Visibility="Collapsed" IsHitTestVisible="False">
-                            <Border.Effect><BlurEffect Radius="16"/></Border.Effect>
+                            <Border.Effect><BlurEffect Radius="24"/></Border.Effect>
                         </Border>
                         <Grid x:Name="Face" SnapsToDevicePixels="True">
                             <Border x:Name="Bd"
@@ -163,6 +163,7 @@
                                     CornerRadius="8"
                                     Opacity="0"
                                     IsHitTestVisible="False"/>
+                            <Border x:Name="Sheen" CornerRadius="8" IsHitTestVisible="False"/>
                             <Border x:Name="PressedOverlay"
                                     Background="{DynamicResource Button.PressedOverlay}"
                                     CornerRadius="8"
@@ -172,6 +173,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="controls:Motion.Raised" Value="True"/>
                             <Setter TargetName="HoverOverlay" Property="controls:Motion.Opacity" Value="1"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
@@ -186,7 +188,8 @@
                                 <Condition Property="controls:Motion.Glow" Value="True"/>
                                 <Condition Property="IsMouseOver" Value="True"/>
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Glow" Property="controls:Motion.Opacity" Value="0.45"/>
+                            <Setter TargetName="Glow" Property="controls:Motion.Opacity" Value="0.85"/>
+                            <Setter TargetName="Sheen" Property="controls:Motion.Sheen" Value="True"/>
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
@@ -647,6 +650,7 @@
                             <Setter Property="Foreground" Value="{DynamicResource Text.OnAccent}"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="controls:Motion.Raised" Value="True"/>
                             <Setter TargetName="HoverOverlay" Property="controls:Motion.Opacity" Value="1"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
@@ -1206,6 +1210,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="NavContent" Property="controls:Motion.Shift" Value="4"/>
                             <Setter TargetName="Root" Property="controls:Motion.Fill" Value="{DynamicResource Nav.Hover}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                         </Trigger>
@@ -1222,6 +1227,7 @@
                         <Trigger Property="Tag" Value="Rail">
                             <Setter TargetName="Root" Property="Padding" Value="0"/>
                             <Setter TargetName="NavContent" Property="HorizontalAlignment" Value="Center"/>
+                            <Setter TargetName="NavContent" Property="controls:Motion.Shift" Value="0"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1433,6 +1439,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="controls:Motion.Raised" Value="True"/>
                             <Setter TargetName="Bd" Property="controls:Motion.Fill" Value="{DynamicResource Accent.Blue}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Text.OnAccent}"/>
                         </Trigger>
@@ -1478,6 +1485,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="controls:Motion.Raised" Value="True"/>
                             <Setter TargetName="Bd" Property="controls:Motion.Fill" Value="{DynamicResource Accent.Blue}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Text.OnAccent}"/>
                         </Trigger>
@@ -1614,6 +1622,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="controls:Motion.Raised" Value="True"/>
                             <Setter Property="Foreground" Value="{DynamicResource Accent.Gold}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
@@ -1966,6 +1975,7 @@
                             <Setter TargetName="Icon" Property="Margin" Value="0"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Icon" Property="controls:Motion.Raised" Value="True"/>
                             <Setter TargetName="Bd" Property="controls:Motion.Fill" Value="{DynamicResource Surface.DockHover}"/>
                             <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                         </Trigger>
@@ -1995,6 +2005,9 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
+                        <Border x:Name="Glow" Background="{DynamicResource Accent.Blue}" CornerRadius="9" Opacity="0" IsHitTestVisible="False">
+                            <Border.Effect><BlurEffect Radius="24"/></Border.Effect>
+                        </Border>
                         <Grid x:Name="Face" SnapsToDevicePixels="True">
                             <Border x:Name="Bd" Background="{DynamicResource Accent.Blue}" CornerRadius="9" Padding="{TemplateBinding Padding}">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -2006,6 +2019,7 @@
                                 </StackPanel>
                             </Border>
                             <Border x:Name="HoverOverlay" Background="{DynamicResource Button.HoverOverlay}" CornerRadius="9" Opacity="0" IsHitTestVisible="False"/>
+                            <Border x:Name="Sheen" CornerRadius="9" IsHitTestVisible="False"/>
                             <Border x:Name="PressedOverlay" Background="{DynamicResource Button.PressedOverlay}" CornerRadius="9" Opacity="0" IsHitTestVisible="False"/>
                         </Grid>
                     </Grid>
@@ -2014,7 +2028,10 @@
                             <Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="controls:Motion.Raised" Value="True"/>
                             <Setter TargetName="HoverOverlay" Property="controls:Motion.Opacity" Value="1"/>
+                            <Setter TargetName="Glow" Property="controls:Motion.Opacity" Value="0.85"/>
+                            <Setter TargetName="Sheen" Property="controls:Motion.Sheen" Value="True"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Face" Property="controls:Motion.Pressed" Value="True"/>
@@ -2423,6 +2440,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="controls:Motion.Raised" Value="True"/>
                             <Setter TargetName="Bd" Property="controls:Motion.Fill" Value="{DynamicResource Surface.Hover}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                         </Trigger>
@@ -2452,6 +2470,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="controls:Motion.Raised" Value="True"/>
                             <Setter TargetName="Bd" Property="controls:Motion.Fill" Value="{DynamicResource Surface.Hover}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                         </Trigger>

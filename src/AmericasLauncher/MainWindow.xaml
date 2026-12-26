@@ -144,13 +144,14 @@
                     <ControlTemplate TargetType="RadioButton">
                         <Grid Background="Transparent">
                             <Border x:Name="Root" Background="Transparent" CornerRadius="7" Margin="32,0,0,0" Padding="12,0" ClipToBounds="True">
-                                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                                <ContentPresenter x:Name="NavContent" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
                             </Border>
                             <Border x:Name="Indicator" Width="3" CornerRadius="1.5" Background="{DynamicResource Accent.Light}" Opacity="0" controls:Motion.Scale="0.3"
                                     HorizontalAlignment="Left" Margin="21,5,0,5"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavContent" Property="controls:Motion.Shift" Value="4"/>
                                 <Setter TargetName="Root" Property="controls:Motion.Fill" Value="{DynamicResource Nav.Hover}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
@@ -274,6 +275,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="controls:Motion.Raised" Value="True"/>
                                 <Setter TargetName="Root" Property="controls:Motion.Fill" Value="{DynamicResource Nav.Hover}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
@@ -4968,6 +4970,13 @@
                                             <StackPanel>
                                                 <TextBlock Text="Start maximized"/>
                                                 <TextBlock Text="When on, the launcher opens filling the screen every time it starts. Turn it off to open it in a normal window." Style="{StaticResource SettingsRowNote}" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </ToggleButton>
+                                        <ToggleButton x:Name="ShowIntroToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE768;"
+                                                      Checked="ShowIntro_Changed" Unchecked="ShowIntro_Changed">
+                                            <StackPanel>
+                                                <TextBlock Text="Start intro"/>
+                                                <TextBlock Text="When on, a short intro plays when the launcher opens. Click or press a key to skip it. It does not play when a shortcut starts a game." Style="{StaticResource SettingsRowNote}" TextWrapping="Wrap"/>
                                             </StackPanel>
                                         </ToggleButton>
                                         <ToggleButton x:Name="ReviewBeforeBuildToggle"

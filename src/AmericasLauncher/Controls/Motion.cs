@@ -43,7 +43,15 @@ public static class Motion
     /// <summary>The part gives way under a press: about 1.5 px on each side, whether it is a small icon or a wide button.</summary>
     public static readonly DependencyProperty PressedProperty = DependencyProperty.RegisterAttached(
         "Pressed", typeof(bool), typeof(Motion), new PropertyMetadata(false,
-            (d, e) => ApplyScale((UIElement)d, (bool)e.NewValue ? PressedScale(((UIElement)d).RenderSize) : 1)));
+            (d, _) => ApplyTouch((UIElement)d)));
+
+    /// <summary>The part comes forward under the pointer: about 1.5 px on each side. A press wins over it.</summary>
+    public static readonly DependencyProperty RaisedProperty = DependencyProperty.RegisterAttached(
+        "Raised", typeof(bool), typeof(Motion), new PropertyMetadata(false, (d, _) => ApplyTouch((UIElement)d)));
+
+    /// <summary>A band of light crosses the empty <see cref="Border"/> once when this is set.</summary>
+    public static readonly DependencyProperty SheenProperty = DependencyProperty.RegisterAttached(
+        "Sheen", typeof(bool), typeof(Motion), new PropertyMetadata(false, (d, e) => { if ((bool)e.NewValue) PlaySheen((Border)d); }));
 
     /// <summary>Set by the style of a primary button: a soft light in the button's own colour under the pointer.</summary>
     public static readonly DependencyProperty GlowProperty = DependencyProperty.RegisterAttached(
@@ -61,6 +69,10 @@ public static class Motion
     public static void SetAngle(DependencyObject d, double value) => d.SetValue(AngleProperty, value);
     public static bool GetPressed(DependencyObject d) => (bool)d.GetValue(PressedProperty);
     public static void SetPressed(DependencyObject d, bool value) => d.SetValue(PressedProperty, value);
+    public static bool GetRaised(DependencyObject d) => (bool)d.GetValue(RaisedProperty);
+    public static void SetRaised(DependencyObject d, bool value) => d.SetValue(RaisedProperty, value);
+    public static bool GetSheen(DependencyObject d) => (bool)d.GetValue(SheenProperty);
+    public static void SetSheen(DependencyObject d, bool value) => d.SetValue(SheenProperty, value);
     public static bool GetGlow(DependencyObject d) => (bool)d.GetValue(GlowProperty);
     public static void SetGlow(DependencyObject d, bool value) => d.SetValue(GlowProperty, value);
 
@@ -84,10 +96,32 @@ public static class Motion
         Move(part, scale, ScaleTransform.ScaleYProperty, to);
     }
 
-    private static double PressedScale(Size size)
+    private static void ApplyTouch(UIElement part)
     {
-        var side = Math.Max(size.Width, size.Height);
-        return side > 0 ? Math.Max(0.85, 1 - 3 / side) : 1;
+        var side = Math.Max(part.RenderSize.Width, part.RenderSize.Height);
+        var change = side > 0 ? Math.Min(0.15, 3 / side) : 0;
+        ApplyScale(part, GetPressed(part) ? 1 - change : GetRaised(part) ? 1 + change : 1);
+    }
+
+    private static void PlaySheen(Border part)
+    {
+        if (!CanAnimate(part)) return;
+        var clear = Color.FromArgb(0, 255, 255, 255);
+        var move = new TranslateTransform(1, 0);
+        var band = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 0.3),
+            RelativeTransform = move,
+            GradientStops = { new GradientStop(clear, 0.3), new GradientStop(Color.FromArgb(0x80, 255, 255, 255), 0.5), new GradientStop(clear, 0.7) }
+        };
+        var cross = new DoubleAnimation(-1, 1, TimeSpan.FromMilliseconds(650), FillBehavior.Stop) { EasingFunction = Ease };
+        cross.Completed += (_, _) =>
+        {
+            if (ReferenceEquals(part.Background, band)) part.ClearValue(Border.BackgroundProperty);
+        };
+        part.Background = band;
+        move.BeginAnimation(TranslateTransform.XProperty, cross);
     }
 
     private static void ApplyFill(Border part)
