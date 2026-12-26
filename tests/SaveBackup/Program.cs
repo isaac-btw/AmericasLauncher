@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // Checks the save scanner and the 10-slot backup store against the sample saves in saves/ of the repository.
 // Run: dotnet run --project tests/SaveBackup
+using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Text;
 using AmericasLauncher.Services;
 
 static void Check(bool ok, string description)
@@ -90,6 +92,79 @@ try
     var recovered = store.List();
     Check(recovered.Count == 9 && recovered.All(e => e.Locked && e.Source == "Recovered"), "A lost index is rebuilt from the zips, locked");
     Check(recovered.Any(e => e.Progress == s100.Progress && e.Title == "The End of the Road"), "Recovered backups keep progress and title");
+
+    // ---- Shifted header blobs (issue #1203: extra blobs before Save Game Header) ----
+    static byte[] BuildManifest(params string[] entries)
+    {
+        using var ms = new MemoryStream();
+        using var bw = new BinaryWriter(ms, Encoding.UTF8, leaveOpen: true);
+        foreach (var entry in entries)
+        {
+            var bytes = Encoding.UTF8.GetBytes(entry);
+            bw.Write(bytes.Length);
+            bw.Write(bytes);
+        }
+        return ms.ToArray();
+    }
+
+    static byte[] BuildHeader(long unixSeconds, uint rawProgress, string title)
+    {
+        var header = new byte[296];
+        BinaryPrimitives.WriteInt64LittleEndian(header.AsSpan(16), unixSeconds);
+        BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(24), rawProgress);
+        Encoding.Unicode.GetBytes(title).CopyTo(header, 36);
+        return header;
+    }
+
+    var modernSaves = Path.Combine(work, "src", "modern");
+    var s0 = Directory.CreateDirectory(Path.Combine(modernSaves, "0009000000000001", "00000000-0000-0000-0000-00007952987a", "SARC0000~f3a9b4e1a0576c96", "v1")).FullName;
+    File.WriteAllBytes(Path.Combine(s0, "0"), new byte[1024]);
+    File.WriteAllBytes(Path.Combine(s0, "1"), BuildHeader(1797300000, 0x04189375, "Gone Fishing"));
+    File.WriteAllBytes(Path.Combine(s0, "manifest"), BuildManifest("SARC0000", "SARC0000", "Save Game Data", "Save Game Header"));
+
+    // Simulate a Vodka slot with extra Leonida Exchange blobs shifting Save Game Data -> 15 and Save Game Header -> 16.
+    var s15 = Directory.CreateDirectory(Path.Combine(modernSaves, "0009000000000001", "00000000-0000-0000-0000-00007952987a", "SARC0015~f3ad35e1a05a7da0", "v855")).FullName;
+    var manifestNames = new List<string> { "SARC0015", "SARC0015" };
+    for (int i = 0; i < 15; i++)
+    {
+        var blobName = i == 0 ? "Leonida Exchange 0.1" : $"Leonida Exchange 0.1 p{i + 1}";
+        manifestNames.Add(blobName);
+        File.WriteAllBytes(Path.Combine(s15, i.ToString()), new byte[4096]);
+    }
+    manifestNames.Add("Save Game Data");
+    manifestNames.Add("Save Game Header");
+    File.WriteAllBytes(Path.Combine(s15, "15"), new byte[422032]);
+    File.WriteAllBytes(Path.Combine(s15, "16"), BuildHeader(1798049763, 0x3eb42000, "(Autosave) Thrillbillies"));
+    File.WriteAllBytes(Path.Combine(s15, "manifest"), BuildManifest(manifestNames.ToArray()));
+    File.WriteAllBytes(Path.Combine(s15, "blobs"), [17, 0, 0, 0]);
+
+    var modern = SaveScanner.Scan(modernSaves, identifySlots: true);
+    Check(modern.HasSaves && modern.Slots.Count == 2, "Modern SARC save with shifted Save Game Header is counted alongside legacy slot");
+    var modernSlot = modern.Slots.Single(x => x.Container == "SARC0015");
+    Check(modern.Title == "Thrillbillies" && modernSlot.Version == 855 && modernSlot.IsAutosave, "Newest shifted SARC slot supplies title and version");
+    Check(SaveScanner.FormatProgress(modern.Progress) == "24.5%", "Shifted SARC slot progress is parsed accurately");
+    Check(modern.SavedAtUtc == DateTimeOffset.FromUnixTimeSeconds(1798049763).UtcDateTime, "Shifted SARC slot timestamp matches header");
+    Check(modernSlot.Identity.Contains(Path.Combine("v855", "16"), StringComparison.OrdinalIgnoreCase), "Slot identity points to manifest header blob 16");
+
+    var modernZipPath = Path.Combine(work, "modern.zip");
+    ZipFile.CreateFromDirectory(modernSaves, modernZipPath, CompressionLevel.NoCompression, includeBaseDirectory: true);
+    var modernZipped = SaveScanner.ScanZip(modernZipPath);
+    Check(modernZipped.Slots.Count == 2 && modernZipped.Title == "Thrillbillies"
+        && modernZipped.Progress == modern.Progress && modernZipped.SavedAtUtc == modern.SavedAtUtc,
+        "Zip scanner resolves shifted Save Game Header identically to folder scanner");
+
+    // Fallback when manifest is absent or corrupt.
+    File.Delete(Path.Combine(s15, "manifest"));
+    var fallbackDir = SaveScanner.Scan(modernSaves);
+    Check(fallbackDir.Slots.Count == 2 && fallbackDir.Title == "Thrillbillies", "Missing manifest falls back to locating the 296-byte header blob");
+    File.WriteAllBytes(Path.Combine(s15, "manifest"), [0xff, 0xff, 0xff, 0xff]);
+    var corruptDir = SaveScanner.Scan(modernSaves);
+    Check(corruptDir.Slots.Count == 2 && corruptDir.Title == "Thrillbillies", "Corrupt manifest falls back cleanly without throwing");
+
+    var corruptZipPath = Path.Combine(work, "corrupt.zip");
+    ZipFile.CreateFromDirectory(modernSaves, corruptZipPath, CompressionLevel.NoCompression, includeBaseDirectory: true);
+    var corruptZip = SaveScanner.ScanZip(corruptZipPath);
+    Check(corruptZip.Slots.Count == 2 && corruptZip.Title == "Thrillbillies", "Zip scanner falls back cleanly when manifest is corrupt");
 
     Console.WriteLine("All save backup checks passed.");
 }
