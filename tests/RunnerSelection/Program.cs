@@ -112,7 +112,7 @@ static void CheckRegistry()
     var registry = new RunnerRegistry([darner, custom, userProfile]);
     Check(registry.FindProfile("DARNER") == darner && registry.FindProfile("unknown") == null, "Incorrect ID lookup.");
     Check(registry.DedicatedProfiles.Select(profile => profile.Id)
-        .SequenceEqual(["tequila", "coroq", "darner", "foxhound", "revictory", "minixs"]),
+        .SequenceEqual(["tequila", "coroq", "anachronic", "darner", "foxhound", "revictory", "minixs"]),
         "Dedicated cards are missing or out of order.");
     foreach (var profile in registry.DedicatedProfiles)
         Check(profile.Definition.Offers(InstallationKind.DedicatedRelease) && registry.FindProfile(profile.Definition.Id) == profile, "Two instances of " + profile.Id);
@@ -137,7 +137,7 @@ static void CheckRegistry()
     Check(choices.Take(4).All(card => card.Cnf != null && card.Profile == null),
         "An edited CNF row opened a generic profile setup.");
     var steam = edited.SteamCards([]).ToDictionary(card => card.RunnerId);
-    Check(steam.Count == choices.Length + 4 && steam.ContainsKey("coroq") && steam.ContainsKey("tequila") && steam.ContainsKey("foxhound") && steam.ContainsKey("revictory")
+    Check(steam.Count == choices.Length + 5 && steam.ContainsKey("coroq") && steam.ContainsKey("anachronic") && steam.ContainsKey("tequila") && steam.ContainsKey("foxhound") && steam.ContainsKey("revictory")
         && choices.All(card => steam.ContainsKey(card.RunnerId)), "Steam and Home disagree on available runners.");
     Check(!steam.ContainsKey(custom.Id) && edited.SteamCards(["CUSTOM2"]).Count(card => card.Profile == custom) == 1,
         "Steam should only offer custom slots added to Other Runners.");
@@ -222,7 +222,7 @@ static void CheckSetupOrder()
         [.. panels, "minixs", "hand-edited", "vodka", "darner"]),
         "Quick Play changed the order of the configured profiles.");
     Check(registry.SteamCards(["custom2"]).Select(card => card.RunnerId).SequenceEqual(
-        [.. panels, "minixs", "custom2", "hand-edited", "vodka", "darner", "tequila", "coroq", "foxhound", "revictory"]),
+        [.. panels, "minixs", "custom2", "hand-edited", "vodka", "darner", "tequila", "coroq", "anachronic", "foxhound", "revictory"]),
         "Steam should append only the dedicated downloads missing from runners.json.");
 }
 
@@ -246,14 +246,14 @@ static void CheckRunnerLists()
         CheckOptions(id, canCloseOnStart: true, canCloseOnExit: true);
     foreach (var id in new[] { "cnf-original", "cnf-community", "cnf-amd", "cnf-gimzzy" })
         CheckOptions(id, canCloseOnStart: false, canCloseOnExit: true);
-    foreach (var id in new[] { "darner", "foxhound", "revictory", "minixs" })
+    foreach (var id in new[] { "darner", "foxhound", "anachronic", "revictory", "minixs" })
         CheckOptions(id, canCloseOnStart: false, canCloseOnExit: false);
 
     var launch = registry.LaunchGameCards;
     // A stale or duplicated ID in the added slots must not enqueue another check.
     var other = registry.OtherRunnerCards(["custom3", "custom", "CUSTOM3", "vodka", "missing"]).ToList();
     Check(launch.Select(card => card.RunnerId).SequenceEqual(
-        ["vodka", "vodka-rdna", "cnf-community", "cnf-amd", "victory-bogdy", "lmb", "tequila", "coroq", "darner"]),
+        ["vodka", "vodka-rdna", "cnf-community", "cnf-amd", "victory-bogdy", "lmb", "tequila", "coroq", "anachronic", "darner"]),
         "Launch Game includes a hidden runner or lost its default order. Got: " + string.Join(", ", launch.Select(card => card.RunnerId)));
     Check(other.Select(card => card.RunnerId).SequenceEqual(
         ["sandbar", "hand-edited", "foxhound", "revictory", "minixs", "cnf-original", "cnf-gimzzy", "custom3", "custom"]),
@@ -276,7 +276,7 @@ static void CheckRunnerLists()
     Check(registry.FindCard("kovak") is { Page: RunnerPage.LaunchGame, Profile: not null }, "A legacy shortcut lost its detail panel.");
     Check(registry.OtherRunnerCards([]).All(card => !card.IsCustom), "Removed slots stayed in the list.");
     var minimal = new RunnerRegistry([]);
-    Check(minimal.LaunchGameCards.Select(card => card.RunnerId).SequenceEqual(["cnf-community", "cnf-amd", "lmb", "tequila", "coroq"]),
+    Check(minimal.LaunchGameCards.Select(card => card.RunnerId).SequenceEqual(["cnf-community", "cnf-amd", "lmb", "tequila", "coroq", "anachronic"]),
         "A missing profile caused an extra check or hid a standalone card. Got: " + string.Join(", ", minimal.LaunchGameCards.Select(card => card.RunnerId)));
     Check(minimal.DefaultLaunchGameCard == minimal.LaunchGameCards.First(),
         "Launch Game chose a missing profile instead of its first available card.");

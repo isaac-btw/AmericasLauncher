@@ -148,6 +148,7 @@ The launcher updates itself: it checks for a new version on startup, and the opt
 | **Larp Based Runners** | Four cards: Larpcity (Community), Larp-AMD, Original CNF and Vodka. See below. |
 | **Darner** | Darner (Old Nvidia-VIctory) has its own page with **Install last** (newest `darner.exe` from the [releases](https://git.gtahub.st/TrustNo1/Darner/releases)) and **Install old** (pick an earlier release). **Check for updates** tells you if there is a newer one, and **Play with Framegen** starts the game. Once in the game, press **F1** for the game's own settings menu. |
 | **FoxHound** | A card on the **Launch** page. Runs as a separate program. **Install** downloads its zip from the latest release and unpacks it. **Launch Game** starts `Foxhound.exe`, which has its own settings window. **Settings** opens the same settings in the launcher. |
+| **Anachronic** | A card on the **Launch** page, for GeForce RTX cards. **Install** downloads the newest stable release and unpacks it. The button then opens Anachronic's own launcher, which prepares and starts the game. An update keeps its saves, settings and mods. |
 | **ReVIctory** | A card on the **Launch** page, with the same install, update and play steps as the other runners. Its log and input line are under the buttons, and the gear holds its delete options. |
 
 ### Larp Based Runners
@@ -210,6 +211,7 @@ The Home screen lists the runners recommended for each graphics card:
 | Runner | Link |
 |---|---|
 | Darner (Old Nvidia-VIctory) | [git.gtahub.st/TrustNo1/Darner](https://git.gtahub.st/TrustNo1/Darner) |
+| Anachronic | [git.gtahub.st/LITH/anachronic](https://git.gtahub.st/LITH/anachronic) |
 | FoxHound | [git.gtahub.st/github/readmet3xt-lab--foxhound](https://git.gtahub.st/github/readmet3xt-lab--foxhound) |
 | ReVIctory | [github.com/ReTerryDavis/ReVIctory](https://github.com/ReTerryDavis/ReVIctory) |
 | CNF (Original) | [git.gtahub.st/recklessfish/CNF-Larp](https://git.gtahub.st/recklessfish/CNF-Larp) |

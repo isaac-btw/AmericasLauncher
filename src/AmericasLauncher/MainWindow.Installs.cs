@@ -52,7 +52,7 @@ public partial class MainWindow
     /// <summary>Folders the player brought: every delete and clean-up tool has to leave them alone.</summary>
     private IEnumerable<string> LinkedFolders() =>
         RunnerService.Linked.Values.Select(InstallFinder.RootOf)
-            .Concat([MiniXsService.LinkedDir, FoxHoundFolderOverride, CnfFolderOverride, CnfCommunityFolderOverride,
+            .Concat([MiniXsService.LinkedDir, FoxHoundFolderOverride, _config.AnachronicFolder, CnfFolderOverride, CnfCommunityFolderOverride,
                 CnfAmdFolderOverride, _config.CnfTag == "manual" ? CnfDefaultFolder : "",
                 _config.CnfCommunityTag == "manual" ? CnfCommunityDefaultFolder : "",
                 _config.CnfAmdTag == "manual" ? CnfAmdDefaultFolder : ""])

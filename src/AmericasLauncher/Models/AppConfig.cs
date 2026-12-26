@@ -33,6 +33,8 @@ public sealed class AppConfig
 
     /// <summary>FoxHound: the release tag of the FoxHound zip that was unpacked.</summary>
     public string FoxHoundTag { get; set; } = "";
+    /// <summary>Anachronic: the release tag of the zip that was unpacked.</summary>
+    public string AnachronicTag { get; set; } = "";
     public string ReVIctoryTag { get; set; } = "";
     public string CnfTag { get; set; } = "";
     public string CnfCommunityTag { get; set; } = "";
@@ -73,6 +75,8 @@ public sealed class AppConfig
     /// <summary>Runners the player already had: runner id to its exe.</summary>
     public Dictionary<string, string> LinkedRunners { get; set; } = new();
     public string FoxHoundFolder { get; set; } = "";
+    /// <summary>The folder the player picked for Anachronic. Empty: the launcher's own.</summary>
+    public string AnachronicFolder { get; set; } = "";
     // A player can explicitly adopt an existing copy even in a launcher's default folder.
     public List<string> PlayerRunnerFolders { get; set; } = new();
     // Older configs did not distinguish downloads from manually supplied executables.

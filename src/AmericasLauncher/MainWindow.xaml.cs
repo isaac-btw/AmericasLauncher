@@ -2636,6 +2636,7 @@ public partial class MainWindow : Window
         {
             (BuiltInRunners.Darner.Title, DarnerRepositoryUrl),
             (BuiltInRunners.FoxHound.Title, FoxHoundPage),
+            (BuiltInRunners.Anachronic.Title, AnachronicPage),
             (BuiltInRunners.ReVictory.Title, ReVIctoryRepositoryUrl),
             ("CNF", CnfRepositoryUrl(CnfRunner.Original)),
             (BuiltInRunners.Sandbar.Title, "https://github.com/SandBar-developer/VIctory-SandBar"),

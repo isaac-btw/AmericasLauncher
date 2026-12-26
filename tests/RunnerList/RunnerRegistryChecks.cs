@@ -38,7 +38,7 @@ internal static class RunnerRegistryChecks
         // The sidebar and the individual cards use the same runner IDs on both pages.
         var launchBadges = registry.LaunchGameCards.Where(card => card.IsNew).Select(card => card.NewTagKey);
         var otherBadges = registry.OtherRunnerCards([]).Where(card => card.IsNew).Select(card => card.NewTagKey);
-        CheckIds("Launch Game badges", ["runner:coroq", "runner:tequila", "runner:vodka", "runner:vodka-continued", "runner:vodka-rdna"], launchBadges);
+        CheckIds("Launch Game badges", ["runner:anachronic", "runner:coroq", "runner:tequila", "runner:vodka", "runner:vodka-continued", "runner:vodka-rdna"], launchBadges);
         CheckIds("Other Runners badges", ["runner:minixs", "runner:cnf-gimzzy"], otherBadges);
 
         foreach (var runner in Enum.GetValues<CnfRunner>())
@@ -97,7 +97,7 @@ internal static class RunnerRegistryChecks
         Check(RunnerIds.CnfGimzzy, "--play cnf-gimzzy --exit-on-close --tray");
         Check(RunnerIds.CnfAmd, "--play cnf-amd --console s --exit-on-close --tray");
         Check(RunnerIds.Lmb, "--play lmb --console s --close-on-start --tray");
-        foreach (var id in new[] { RunnerIds.Darner, RunnerIds.FoxHound, RunnerIds.ReVictory, RunnerIds.MiniXs })
+        foreach (var id in new[] { RunnerIds.Darner, RunnerIds.FoxHound, RunnerIds.Anachronic, RunnerIds.ReVictory, RunnerIds.MiniXs })
             Check(id, desktop: $"--play {id} --tray", steam: $"--play {id} --exit-on-close --tray");
     }
 
