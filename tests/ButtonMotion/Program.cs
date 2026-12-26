@@ -8,8 +8,8 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using AmericasLauncher.Controls;
 
-// The button states are eased by code (Controls/Motion.cs). A mistake there does not fail the build: a part name or type
-// that does not fit throws when the pointer first touches the button, and an interrupted fade can leave it half lit.
+// The control states are eased by code (Controls/Motion.cs). A mistake there does not fail the build: a part name or type
+// that does not fit throws when the pointer first touches the control, and an interrupted fade can leave it half lit.
 internal static class Program
 {
     private static int _failed;
@@ -33,7 +33,9 @@ internal static class Program
 
         FillReturnsToTheme(host);
         SwitchIsPlacedBeforeItIsShown(host);
-        StylesReturnToRest(host, ButtonStyles(app.Resources.MergedDictionaries[1]));
+        ThumbStopsUnderTheChosenOption(host);
+        RevealEndsWhereItBelongs(host);
+        StylesReturnToRest(host, ControlStyles(app.Resources.MergedDictionaries[1]));
 
         window.Close();
         Console.WriteLine(_failed == 0 ? "Button motion checks passed." : $"{_failed} button motion checks failed.");
@@ -73,6 +75,39 @@ internal static class Program
         Check(knob.RenderTransform.Value.OffsetX == 18, "a switch that is already on opens in the on position");
     }
 
+    private static void ThumbStopsUnderTheChosenOption(Border host)
+    {
+        var options = new UniformGrid { Rows = 1, Children = { new Button(), new Button(), new Button() } };
+        var thumb = new Border { Width = 74 };
+        thumb.SetResourceReference(FrameworkElement.StyleProperty, "ConsoleThumb");
+        var track = new Grid { Width = 240, Height = 44, HorizontalAlignment = HorizontalAlignment.Left, Children = { thumb, options } };
+
+        Motion.Choose(options, thumb, 1);
+        Check(thumb.RenderTransform.Value.OffsetX == 80, "a saved choice is in place before the switch is shown");
+        host.Child = track;
+        Wait(50);
+
+        Motion.Choose(options, thumb, 2);
+        Wait(40);   // a second click while the thumb is still moving, and the refresh that follows it
+        Motion.Choose(options, thumb, 0);
+        Motion.Choose(options, thumb, 0);
+        Check(Reaches(() => thumb.RenderTransform.Value.IsIdentity), "the thumb ends under the last option clicked, in its own shape");
+        Check(options.Children.Cast<UIElement>().Select(Motion.GetChosen).SequenceEqual([true, false, false]), "only that option is marked as chosen");
+    }
+
+    private static void RevealEndsWhereItBelongs(Border host)
+    {
+        var tab = new Border { Visibility = Visibility.Collapsed };
+        Motion.SetReveal(tab, 10);
+        host.Child = tab;
+        Wait(50);
+        tab.Visibility = Visibility.Visible;
+        Wait(40);   // left and opened again before it has finished
+        tab.Visibility = Visibility.Collapsed;
+        tab.Visibility = Visibility.Visible;
+        Check(Reaches(() => tab.Opacity == 1 && tab.RenderTransform.Value.IsIdentity), "a page that is opened twice quickly ends fully visible and in place");
+    }
+
     /// <summary>All styles go through the states side by side, so the waits are shared.</summary>
     private static void StylesReturnToRest(Border host, IEnumerable<(string Key, Style Style)> styles)
     {
@@ -81,35 +116,35 @@ internal static class Program
         var cells = new List<Cell>();
         foreach (var (key, style) in styles)
         {
-            var button = (ButtonBase)Activator.CreateInstance(style.TargetType!)!;
-            button.Style = style;
-            button.Content = "Label";
-            var box = new Border { Padding = new Thickness(24), Background = Brushes.Black, Child = button };
+            var control = (Control)Activator.CreateInstance(style.TargetType!)!;
+            control.Style = style;
+            if (control is ContentControl labelled) labelled.Content = "Label";
+            var box = new Border { Padding = new Thickness(24), Background = Brushes.Black, Child = control };
             panel.Children.Add(box);
-            cells.Add(new Cell(key, button, box));
+            cells.Add(new Cell(key, control, box));
         }
         Wait(300);
         foreach (var cell in cells) cell.Rest = Pixels(cell.Box);
 
-        Each(cells, c => Hover(c.Button, true));
+        Each(cells, c => Hover(c.Control, true));
         Wait(30);
-        Each(cells, c => Press(c.Button, true));
+        Each(cells, c => Press(c.Control, true));
         Wait(30);
-        Each(cells, c => { Press(c.Button, false); Hover(c.Button, false); });
+        Each(cells, c => { Press(c.Control, false); Hover(c.Control, false); });
         Each(cells, c => Check(Reaches(() => c.IsAtRest), $"{c.Key}: back at rest after a quick click"));
 
-        cells.RemoveAll(c => c.Button is not ToggleButton);
-        Each(cells, c => ((ToggleButton)c.Button).IsChecked = true);
+        cells.RemoveAll(c => c.Control is not (ToggleButton or ListBoxItem));
+        Each(cells, c => TurnOn(c.Control, true));
         Each(cells, c => Check(Reaches(() => !c.IsAtRest), $"{c.Key}: shows that it is on"));
-        Each(cells, c => ((ToggleButton)c.Button).IsChecked = false);
+        Each(cells, c => TurnOn(c.Control, false));
         Wait(30);
-        Each(cells, c => ((ToggleButton)c.Button).IsChecked = true);
+        Each(cells, c => TurnOn(c.Control, true));
         Wait(30);
-        Each(cells, c => ((ToggleButton)c.Button).IsChecked = false);
+        Each(cells, c => TurnOn(c.Control, false));
         Each(cells, c => Check(Reaches(() => c.IsAtRest), $"{c.Key}: back at rest after it is switched off"));
     }
 
-    private sealed record Cell(string Key, ButtonBase Button, Border Box)
+    private sealed record Cell(string Key, Control Control, Border Box)
     {
         public byte[] Rest { get; set; } = [];
         public bool IsAtRest => Rest.SequenceEqual(Pixels(Box));
@@ -122,17 +157,28 @@ internal static class Program
             catch (Exception ex) { Check(false, $"{cell.Key}: {(ex.InnerException ?? ex).Message}"); }
     }
 
-    private static IEnumerable<(string Key, Style Style)> ButtonStyles(ResourceDictionary theme) =>
+    private static IEnumerable<(string Key, Style Style)> ControlStyles(ResourceDictionary theme) =>
         from object key in theme.Keys
         let style = theme[key] as Style
-        where style?.TargetType != null && typeof(ButtonBase).IsAssignableFrom(style.TargetType)
+        where style?.TargetType != null
+            && new[] { typeof(ButtonBase), typeof(ListBoxItem), typeof(TextBox) }.Any(type => type.IsAssignableFrom(style.TargetType))
         let name = key as string ?? style.TargetType.Name
         orderby name
         select (name, style);
 
     // The pointer states have no public setter.
-    private static void Hover(ButtonBase button, bool on) => SetReadOnly(button, typeof(UIElement), "IsMouseOverPropertyKey", on);
-    private static void Press(ButtonBase button, bool on) => SetReadOnly(button, typeof(ButtonBase), "IsPressedPropertyKey", on);
+    private static void Hover(Control control, bool on) => SetReadOnly(control, typeof(UIElement), "IsMouseOverPropertyKey", on);
+
+    private static void Press(Control control, bool on)
+    {
+        if (control is ButtonBase) SetReadOnly(control, typeof(ButtonBase), "IsPressedPropertyKey", on);
+    }
+
+    private static void TurnOn(Control control, bool on)
+    {
+        if (control is ToggleButton toggle) toggle.IsChecked = on;
+        else ((ListBoxItem)control).IsSelected = on;
+    }
 
     private static void SetReadOnly(DependencyObject target, Type owner, string field, bool value) =>
         target.SetValue((DependencyPropertyKey)owner.GetField(field, BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!, value);

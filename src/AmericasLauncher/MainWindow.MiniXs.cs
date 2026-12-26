@@ -68,19 +68,9 @@ public partial class MainWindow
         RunnerColorLegendText.SetBinding(TextBlock.TextProperty,
             new System.Windows.Data.Binding(nameof(TextBlock.Text)) { Source = MiniXsStatusText });
 
-    /// <summary>Slides the Series S / Series X thumb to the console the switch shows (same travel as Larpcity's switch).</summary>
-    private void ApplyMiniXsConsoleThumb(bool seriesS)
-    {
-        MiniXsSeriesSButton.SetResourceReference(Control.ForegroundProperty, seriesS ? "Text.OnAccent" : "Text.Secondary");
-        MiniXsSeriesXButton.SetResourceReference(Control.ForegroundProperty, seriesS ? "Text.Secondary" : "Text.OnAccent");
-        double target = seriesS ? 0 : 101;
-        if (Math.Abs(MiniXsConsoleThumbOffset.X - target) < 0.5) return;
-        var anim = new System.Windows.Media.Animation.DoubleAnimation(target, TimeSpan.FromMilliseconds(180))
-        {
-            EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
-        };
-        MiniXsConsoleThumbOffset.BeginAnimation(TranslateTransform.XProperty, anim);
-    }
+    /// <summary>Slides the Series S / Series X thumb to the console the switch shows.</summary>
+    private void ApplyMiniXsConsoleThumb(bool seriesS) =>
+        Controls.Motion.Choose(MiniXsConsoleOptions, MiniXsConsoleThumb, seriesS ? 0 : 1);
 
     /// <summary>The Direct3D Agility SDK is what MiniXS cannot run without: Play waits for it.</summary>
     private async Task<bool> MiniXsRuntimeReadyAsync()

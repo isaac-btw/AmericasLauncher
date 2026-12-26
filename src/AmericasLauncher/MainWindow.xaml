@@ -117,7 +117,7 @@
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Root" Property="controls:Motion.Fill" Value="{DynamicResource Accent.GoldSoft}"/>
-                                <Setter TargetName="Root" Property="BorderBrush" Value="#59F0C850"/>
+                                <Setter TargetName="Root" Property="controls:Motion.Line" Value="#59F0C850"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
@@ -188,21 +188,22 @@
                             </Border>
                             <!-- The stop on the thread: a small filled dot; the selected one is accent with a soft halo -->
                             <Ellipse x:Name="Halo" Width="17" Height="17" HorizontalAlignment="Left" Margin="7,0,0,0"
-                                     Fill="{DynamicResource Accent.Light}" Opacity="0.18" Visibility="Collapsed"/>
+                                     Fill="{DynamicResource Accent.Light}" Opacity="0" controls:Motion.Scale="0.4"/>
                             <Ellipse x:Name="Dot" Width="7" Height="7" HorizontalAlignment="Left" Margin="12,0,0,0"
                                      Fill="{DynamicResource Border.Strong}"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Nav.Hover}"/>
+                                <Setter TargetName="Root" Property="controls:Motion.Fill" Value="{DynamicResource Nav.Hover}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
-                                <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Text.Secondary}"/>
+                                <Setter TargetName="Dot" Property="controls:Motion.Fill" Value="{DynamicResource Text.Secondary}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Nav.Checked}"/>
+                                <Setter TargetName="Root" Property="controls:Motion.Fill" Value="{DynamicResource Nav.Checked}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource Text.Heading}"/>
-                                <Setter TargetName="Halo" Property="Visibility" Value="Visible"/>
-                                <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Accent.Light}"/>
+                                <Setter TargetName="Halo" Property="controls:Motion.Opacity" Value="0.18"/>
+                                <Setter TargetName="Halo" Property="controls:Motion.Scale" Value="1"/>
+                                <Setter TargetName="Dot" Property="controls:Motion.Fill" Value="{DynamicResource Accent.Light}"/>
                                 <Setter TargetName="Dot" Property="Width" Value="9"/>
                                 <Setter TargetName="Dot" Property="Height" Value="9"/>
                                 <Setter TargetName="Dot" Property="Margin" Value="11,0,0,0"/>
@@ -710,7 +711,7 @@
             <Grid x:Name="PageArea" Grid.Column="1" Margin="24,20,0,20">
 
                 <!-- The two libraries alternate on the left. UpdateRunnerView binds the shared actions and console to the visible card on the right. -->
-                <Grid x:Name="RunnerView" Visibility="Collapsed" Margin="0,0,24,0">
+                <Grid x:Name="RunnerView" controls:Motion.Reveal="14" Visibility="Collapsed" Margin="0,0,24,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
@@ -1147,42 +1148,29 @@
                                                 <!-- Series S / Series X slider, the same as MiniXS. -->
                                                 <Grid x:Name="VodkaConsoleSwitch" Width="200" Height="44" HorizontalAlignment="Left">
                                                     <Border CornerRadius="22" Background="{DynamicResource Surface.Input}" BorderBrush="{DynamicResource Border.Input}" BorderThickness="1"/>
-                                                    <Border CornerRadius="18" Width="96" Height="36" Margin="3,0,0,0" HorizontalAlignment="Left" Background="{DynamicResource Accent.Red}" IsHitTestVisible="False">
-                                                        <Border.RenderTransform>
-                                                            <TranslateTransform x:Name="VodkaConsoleThumbOffset" X="0"/>
-                                                        </Border.RenderTransform>
-                                                    </Border>
-                                                    <Grid>
+                                                    <Border x:Name="VodkaConsoleThumb" Style="{StaticResource ConsoleThumb}" Width="94"/>
+                                                    <Grid x:Name="VodkaConsoleOptions">
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="*"/>
                                                             <ColumnDefinition Width="*"/>
                                                         </Grid.ColumnDefinitions>
-                                                        <Button x:Name="VodkaSeriesSButton" Grid.Column="0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text.OnAccent}"
-                                                                Content="Series S" FontWeight="SemiBold" Cursor="Hand" Click="VodkaConsole_Click"/>
-                                                        <Button x:Name="VodkaSeriesXButton" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text.OnAccent}"
-                                                                Content="Series X" FontWeight="SemiBold" Cursor="Hand" Click="VodkaConsole_Click"/>
+                                                        <Button x:Name="VodkaSeriesSButton" Grid.Column="0" Style="{StaticResource ConsoleOption}" Content="Series S" Click="VodkaConsole_Click"/>
+                                                        <Button x:Name="VodkaSeriesXButton" Grid.Column="1" Style="{StaticResource ConsoleOption}" Content="Series X" Click="VodkaConsole_Click"/>
                                                     </Grid>
                                                 </Grid>
                                                 <!-- VODKA only: Series S / Series X / PS5 Pro. PS5 Pro starts as Series X with the PS5 Pro settings. -->
                                                 <Grid x:Name="VodkaConsoleSwitch3" Width="240" Height="44" HorizontalAlignment="Left" Visibility="Collapsed">
                                                     <Border CornerRadius="22" Background="{DynamicResource Surface.Input}" BorderBrush="{DynamicResource Border.Input}" BorderThickness="1"/>
-                                                    <Border CornerRadius="18" Width="76" Height="36" Margin="3,0,0,0" HorizontalAlignment="Left" Background="{DynamicResource Accent.Red}" IsHitTestVisible="False">
-                                                        <Border.RenderTransform>
-                                                            <TranslateTransform x:Name="VodkaConsole3ThumbOffset" X="0"/>
-                                                        </Border.RenderTransform>
-                                                    </Border>
-                                                    <Grid>
+                                                    <Border x:Name="VodkaConsole3Thumb" Style="{StaticResource ConsoleThumb}" Width="74"/>
+                                                    <Grid x:Name="VodkaConsole3Options">
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="*"/>
                                                             <ColumnDefinition Width="*"/>
                                                             <ColumnDefinition Width="*"/>
                                                         </Grid.ColumnDefinitions>
-                                                        <Button x:Name="VodkaConsole3SeriesSButton" Tag="s" Grid.Column="0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text.OnAccent}"
-                                                                Content="Series S" FontWeight="SemiBold" Cursor="Hand" Click="VodkaConsole3_Click"/>
-                                                        <Button x:Name="VodkaConsole3SeriesXButton" Tag="x" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text.OnAccent}"
-                                                                Content="Series X" FontWeight="SemiBold" Cursor="Hand" Click="VodkaConsole3_Click"/>
-                                                        <Button x:Name="VodkaConsole3Ps5ProButton" Tag="pro" Grid.Column="2" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text.OnAccent}"
-                                                                Content="PS5 Pro" FontWeight="SemiBold" Cursor="Hand" Click="VodkaConsole3_Click"/>
+                                                        <Button x:Name="VodkaConsole3SeriesSButton" Tag="s" Grid.Column="0" Style="{StaticResource ConsoleOption}" Content="Series S" Click="VodkaConsole3_Click"/>
+                                                        <Button x:Name="VodkaConsole3SeriesXButton" Tag="x" Grid.Column="1" Style="{StaticResource ConsoleOption}" Content="Series X" Click="VodkaConsole3_Click"/>
+                                                        <Button x:Name="VodkaConsole3Ps5ProButton" Tag="pro" Grid.Column="2" Style="{StaticResource ConsoleOption}" Content="PS5 Pro" Click="VodkaConsole3_Click"/>
                                                     </Grid>
                                                 </Grid>
                                             </StackPanel>
@@ -1253,20 +1241,14 @@
                                             <!-- MiniXS only: Series S / Series X slider. Play starts the console it shows. -->
                                             <Grid x:Name="MiniXsConsoleSwitch" Width="200" Height="44" Margin="0,0,10,8" VerticalAlignment="Center" Visibility="Collapsed">
                                                 <Border CornerRadius="22" Background="{DynamicResource Surface.Input}" BorderBrush="{DynamicResource Border.Input}" BorderThickness="1"/>
-                                                <Border CornerRadius="18" Width="96" Height="36" Margin="3,0,0,0" HorizontalAlignment="Left" Background="{DynamicResource Accent.Red}" IsHitTestVisible="False">
-                                                    <Border.RenderTransform>
-                                                        <TranslateTransform x:Name="MiniXsConsoleThumbOffset" X="0"/>
-                                                    </Border.RenderTransform>
-                                                </Border>
-                                                <Grid>
+                                                <Border x:Name="MiniXsConsoleThumb" Style="{StaticResource ConsoleThumb}" Width="94"/>
+                                                <Grid x:Name="MiniXsConsoleOptions">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="*"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <Button x:Name="MiniXsSeriesSButton" Grid.Column="0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text.OnAccent}"
-                                                            Content="Series S" FontWeight="SemiBold" Cursor="Hand" Click="MiniXsSeriesS_Click"/>
-                                                    <Button x:Name="MiniXsSeriesXButton" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text.OnAccent}"
-                                                            Content="Series X" FontWeight="SemiBold" Cursor="Hand" Click="MiniXsSeriesX_Click"/>
+                                                    <Button x:Name="MiniXsSeriesSButton" Grid.Column="0" Style="{StaticResource ConsoleOption}" Content="Series S" Click="MiniXsSeriesS_Click"/>
+                                                    <Button x:Name="MiniXsSeriesXButton" Grid.Column="1" Style="{StaticResource ConsoleOption}" Content="Series X" Click="MiniXsSeriesX_Click"/>
                                                 </Grid>
                                             </Grid>
                                             <!-- MiniXS status line: shown in the card's legend text (MainWindow.MiniXs.cs) -->
@@ -1688,21 +1670,14 @@
                                                 <!-- Console switch: one sliding thumb under the two labels. Play uses the selected console. -->
                                                 <Grid x:Name="CnfConsoleSwitch" Width="200" Height="44" Margin="0,0,10,8" VerticalAlignment="Center">
                                                     <Border CornerRadius="22" Background="{DynamicResource Surface.Input}" BorderBrush="{DynamicResource Border.Input}" BorderThickness="1"/>
-                                                    <Border x:Name="CnfConsoleThumb" Width="96" Height="36" Margin="3,0,0,0" HorizontalAlignment="Left" CornerRadius="18"
-                                                            Background="{DynamicResource Accent.Red}" IsHitTestVisible="False">
-                                                        <Border.RenderTransform>
-                                                            <TranslateTransform x:Name="CnfConsoleThumbOffset" X="0"/>
-                                                        </Border.RenderTransform>
-                                                    </Border>
-                                                    <Grid>
+                                                    <Border x:Name="CnfConsoleThumb" Style="{StaticResource ConsoleThumb}" Width="94"/>
+                                                    <Grid x:Name="CnfConsoleOptions">
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="*"/>
                                                             <ColumnDefinition Width="*"/>
                                                         </Grid.ColumnDefinitions>
-                                                        <Button x:Name="CnfConsoleSButton" Grid.Column="0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text.OnAccent}"
-                                                                Content="Series S" FontWeight="SemiBold" Cursor="Hand" Click="CnfConsoleS_Click"/>
-                                                        <Button x:Name="CnfConsoleXButton" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text.OnAccent}"
-                                                                Content="Series X" FontWeight="SemiBold" Cursor="Hand" Click="CnfConsoleX_Click"/>
+                                                        <Button x:Name="CnfConsoleSButton" Grid.Column="0" Style="{StaticResource ConsoleOption}" Content="Series S" Click="CnfConsoleS_Click"/>
+                                                        <Button x:Name="CnfConsoleXButton" Grid.Column="1" Style="{StaticResource ConsoleOption}" Content="Series X" Click="CnfConsoleX_Click"/>
                                                     </Grid>
                                                 </Grid>
                                                 <!-- Stop only appears while CNF runs; idle, a dimmed button would just be noise on the art -->
@@ -1852,7 +1827,7 @@
                      primary action, then a header row over three borderless cards, then a quiet footer line. -->
                 <!-- Home is one screen: the banner and play time take the height that is left, so nothing has to be scrolled to.
                      The scroller only matters when the window is smaller than the minimum heights. -->
-                <ScrollViewer x:Name="HomeView" Visibility="Visible" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto"
+                <ScrollViewer x:Name="HomeView" controls:Motion.Reveal="14" Visibility="Visible" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto"
                               Margin="8,8,14,4" Padding="0,0,18,0">
                     <Grid Height="{Binding ViewportHeight, ElementName=HomeView}" MinHeight="460">
                         <Grid.ColumnDefinitions>
@@ -2079,7 +2054,7 @@
                 </ScrollViewer>
 
 <!-- Darner settings and actions. Its console is on Other Runners. -->
-                <Grid x:Name="DarnerView" Visibility="Collapsed">
+                <Grid x:Name="DarnerView" controls:Motion.Reveal="14" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
@@ -2397,7 +2372,7 @@
                 <!-- RELEASE NOTES: a version timeline on the left, the chosen release on the right.
                      The notes are still the release-notes/*.md files; LoadReleaseNotes only reads them into
                      areas (the "CNF:" before each line), links, bold and code, and draws them. -->
-                <Grid x:Name="ReleaseNotesView" Visibility="Collapsed" Margin="0,0,24,0">
+                <Grid x:Name="ReleaseNotesView" controls:Motion.Reveal="14" Visibility="Collapsed" Margin="0,0,24,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -2437,7 +2412,7 @@
                 </Grid>
 
                 <!-- VIEW 2: PORT STATUS (the top 10 of "The race" on portwatch-vi.xyz) -->
-                <Grid x:Name="PortStatusView" Visibility="Collapsed" Margin="0,0,24,0">
+                <Grid x:Name="PortStatusView" controls:Motion.Reveal="14" Visibility="Collapsed" Margin="0,0,24,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -2616,7 +2591,7 @@
                 </Grid>
 
                 <!-- VIEW: SAVE (Darner & Victory Based Runners in one page) -->
-                <ScrollViewer x:Name="SaveView" Visibility="Collapsed" Margin="8,8,14,4" VerticalScrollBarVisibility="Disabled">
+                <ScrollViewer x:Name="SaveView" controls:Motion.Reveal="14" Visibility="Collapsed" Margin="8,8,14,4" VerticalScrollBarVisibility="Disabled">
                     <!-- Three tabs instead of one long page: the backups, the saves to install, the folders -->
                     <Grid Margin="0,0,0,4">
                         <Grid.RowDefinitions>
@@ -2636,7 +2611,7 @@
                         </StackPanel>
 
                         <!-- LIBRARY: pick a save on the left, act on it on the right -->
-                        <Grid x:Name="SaveLibraryPanel" Grid.Row="1" Visibility="Collapsed" Margin="0,0,18,0">
+                        <Grid x:Name="SaveLibraryPanel" controls:Motion.Reveal="10" Grid.Row="1" Visibility="Collapsed" Margin="0,0,18,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="16"/>
@@ -2686,8 +2661,8 @@
                                                             <Setter TargetName="Installed" Property="Visibility" Value="Collapsed"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                                                            <Setter TargetName="Tile" Property="Background" Value="{DynamicResource Accent.BlueSoft}"/>
-                                                            <Setter TargetName="TileIcon" Property="Foreground" Value="{DynamicResource Accent.Light}"/>
+                                                            <Setter TargetName="Tile" Property="controls:Motion.Fill" Value="{DynamicResource Accent.BlueSoft}"/>
+                                                            <Setter TargetName="TileIcon" Property="controls:Motion.Ink" Value="{DynamicResource Accent.Light}"/>
                                                         </DataTrigger>
                                                     </DataTemplate.Triggers>
                                                 </DataTemplate>
@@ -2732,7 +2707,7 @@
                         </Grid>
 
                         <!-- BACKUPS (built in MainWindow.SaveBackup.cs): the state on top, then the history and the saves found -->
-                        <Grid x:Name="SaveBackupView" Grid.Row="1" Margin="0,0,18,0">
+                        <Grid x:Name="SaveBackupView" controls:Motion.Reveal="10" Grid.Row="1" Margin="0,0,18,0">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
@@ -2769,7 +2744,7 @@
                         </Grid>
 
                         <!-- FOLDERS: one card per runner -->
-                        <ScrollViewer x:Name="SaveFoldersPanel" Grid.Row="1" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0"
+                        <ScrollViewer x:Name="SaveFoldersPanel" controls:Motion.Reveal="10" Grid.Row="1" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0"
                                       IsVisibleChanged="SaveFoldersPanel_IsVisibleChanged">
                             <Border Style="{StaticResource FolderListCard}" VerticalAlignment="Top">
                                 <StackPanel>
@@ -2935,7 +2910,7 @@
                 </ScrollViewer>
 
 <!-- VIEW: MODS (Darner & Victory Based Runners in one page) -->
-                <ScrollViewer x:Name="RuntimeView" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="RuntimeView" controls:Motion.Reveal="14" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,0,16">
                         <Grid Margin="0,0,0,24">
                             <Grid.ColumnDefinitions>
@@ -2952,7 +2927,7 @@
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
-                <ScrollViewer x:Name="ModsView" Visibility="Collapsed" Margin="8,8,14,4" VerticalScrollBarVisibility="Disabled">
+                <ScrollViewer x:Name="ModsView" controls:Motion.Reveal="14" Visibility="Collapsed" Margin="8,8,14,4" VerticalScrollBarVisibility="Disabled">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -2979,7 +2954,7 @@
                         </StackPanel>
                         <Grid x:Name="ModsLibrary" Grid.Row="1" Margin="0,0,18,4">
                             <!-- MODS: pick one on the left, its buttons and status on the right -->
-                            <Grid x:Name="ModsInstallerPanel">
+                            <Grid x:Name="ModsInstallerPanel" controls:Motion.Reveal="10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="600"/>
                                     <ColumnDefinition Width="14"/>
@@ -3208,7 +3183,7 @@
                                         </StackPanel>
                                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                                             <Grid>
-                                        <Border x:Name="ModDetailWorldSmith" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailWorldSmith" controls:Motion.Reveal="10" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="WorldSmithInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
@@ -3250,7 +3225,7 @@
                                                 <TextBlock Text="Works with: Darner, Larpcity (Community), Larp More Better, Larp-AMD, Vodka, Vodka-RDNA, Vodka Continued, VIctory - Bogdy, Tequila" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                                                                <Border x:Name="ModDetailOberDriver" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                                                                <Border x:Name="ModDetailOberDriver" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="OberDriverInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="OberDriverInstall_Click"/>
@@ -3280,7 +3255,7 @@
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, MiniXS, Gimzzy, ReVIctory, Darner, VIctory - Bogdy, Tequila" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailLeonida" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailLeonida" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="LeonidaInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
@@ -3319,7 +3294,7 @@
                                                 <TextBlock Text="Delete removes only the files the launcher installed and restores the files it replaced. Your saves and LeonidaExchange.history are kept." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailExitGame" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailExitGame" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="ExitGameInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="ExitGameInstall_Click"/>
@@ -3348,7 +3323,7 @@
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, VIctory - Bogdy, Tequila. It changes the game&apos;s own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_exit_game.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailJfPcNativeControls" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailJfPcNativeControls" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="JfPcInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="JfPcInstall_Click"/>
@@ -3380,7 +3355,7 @@
                                                 <TextBlock Text="Do not use it together with another keyboard and mouse mod (for example Truekeys). They change the same controls and fight." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="#FFD60A" FontWeight="SemiBold" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailSkipInputs" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailSkipInputs" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="SkipInputsInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="SkipInputsInstall_Click"/>
@@ -3410,7 +3385,7 @@
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game&apos;s own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_skip_player_inputs.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailPandaMart" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailPandaMart" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="PandaMartInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="PandaMartInstall_Click"/>
@@ -3440,7 +3415,7 @@
                                                 <TextBlock Text="PandaMart works together with the VISE mod. Install VISE 0.9.8 or newer first." FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Status.Attention}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailTrueKeys" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailTrueKeys" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="TrueKeysInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="TrueKeysInstall_Click"/>
@@ -3470,7 +3445,7 @@
                                                 <TextBlock Text="Truekeys does not work in some missions and may prevent you from completing them. Mod makers are working on these issues." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Status.Attention}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailMenyoo" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailMenyoo" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="MenyooInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="MenyooInstall_Click"/>
@@ -3503,7 +3478,7 @@
                                                 <TextBlock Text="Menyoo may trigger a virus warning as a false positive. If you cannot download it, try another mod. Mod makers are working on this issue." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Status.Attention}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailVise" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailVise" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="ViseInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="ViseInstall_Click"/>
@@ -3533,7 +3508,7 @@
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, MiniXS, Gimzzy, ReVIctory, Darner, VIctory - Bogdy, Tequila" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailRadio" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailRadio" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="RadioInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
@@ -3574,7 +3549,7 @@
                                                 <TextBlock Text="Works with: Vodka, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, Tequila" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailModmee" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailModmee" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="ModmeeInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
@@ -3615,7 +3590,7 @@
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Vodka Continued, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory, Tequila" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailVarIable" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailVarIable" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="VarIableInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
@@ -3653,7 +3628,7 @@
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Vodka Continued, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS, Tequila" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailSixm" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailSixm" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="SixmInstallButton" IsEnabled="False" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
@@ -3691,7 +3666,7 @@
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Vodka Continued, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS, Tequila" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailVimp" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailVimp" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="VimpInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
@@ -3731,7 +3706,7 @@
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Vodka Continued, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS, Tequila" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailAchievements" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailAchievements" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="AchievementsInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
@@ -3771,7 +3746,7 @@
                                                 <TextBlock Text="Works with: Vodka, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, MiniXS, Tequila" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailViceX" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailViceX" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="ViceXInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="ViceXInstall_Click"/>
@@ -3798,7 +3773,7 @@
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, Darner, Tequila" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailX3Gps" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailX3Gps" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="X3GpsInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="X3GpsInstall_Click"/>
@@ -3825,7 +3800,7 @@
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, Darner, Tequila" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
-                                        <Border x:Name="ModDetailKerosene" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                        <Border x:Name="ModDetailKerosene" controls:Motion.Reveal="10" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="KeroseneInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="KeroseneInstall_Click"/>
@@ -3862,7 +3837,7 @@
                                 </Border>
                             </Grid>
                             <!-- FOLDERS: where each runner loads mods from, one card per runner -->
-                            <ScrollViewer x:Name="ModsFoldersPanel" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0">
+                            <ScrollViewer x:Name="ModsFoldersPanel" controls:Motion.Reveal="10" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0">
                                 <Border Style="{StaticResource FolderListCard}" VerticalAlignment="Top">
                                 <StackPanel>
                                 <Border Style="{StaticResource FolderListRow}">
@@ -4005,7 +3980,7 @@
                             </Border>
                             </ScrollViewer>
                             <!-- SERVERS: VI:MP's public servers, from masterlist.vimp.app; shown once VI:MP is installed (MainWindow.VimpServers.cs) -->
-                            <Grid x:Name="ModsServersPanel" Visibility="Collapsed" Margin="0,0,18,0">
+                            <Grid x:Name="ModsServersPanel" controls:Motion.Reveal="10" Visibility="Collapsed" Margin="0,0,18,0">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
@@ -4137,7 +4112,7 @@
                 </ScrollViewer>
 
                 <!-- VIEW 3: SETTINGS -->
-                <Grid x:Name="SettingsView" Visibility="Collapsed" Margin="8,8,14,4">
+                <Grid x:Name="SettingsView" controls:Motion.Reveal="14" Visibility="Collapsed" Margin="8,8,14,4">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -4158,7 +4133,7 @@
                     <ScrollViewer x:Name="SettingsScroller" Grid.Column="2" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0">
                     <Grid Margin="0,0,0,16" MaxWidth="980" HorizontalAlignment="Stretch">
                         <StackPanel>
-                            <StackPanel x:Name="SettingsUpdatesPanel">
+                            <StackPanel x:Name="SettingsUpdatesPanel" controls:Motion.Reveal="10">
                                 <TextBlock Text="Launcher settings" Style="{StaticResource PanelTitle}"/>
                                 <TextBlock Text="The version you have, when the launcher looks for a new one, where the game is, and the launch options of each runner." Style="{StaticResource PageNote}" Margin="0,4,0,14"/>
                                 <Border Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
@@ -4488,7 +4463,7 @@
                             </StackPanel>
                                 </Border>
                             </StackPanel>
-                            <StackPanel x:Name="SettingsStoragePanel" Visibility="Collapsed">
+                            <StackPanel x:Name="SettingsStoragePanel" controls:Motion.Reveal="10" Visibility="Collapsed">
                                 <TextBlock Text="Storage &amp; Cache" Style="{StaticResource PanelTitle}"/>
                                 <TextBlock Text="What the launcher keeps on this PC, and how to free space." Style="{StaticResource PageNote}" Margin="0,4,0,14"/>
                                 <Border Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
@@ -4824,7 +4799,7 @@
                                 </Border>
                                 </Border>
                             </StackPanel>
-                            <StackPanel x:Name="SettingsSteamPanel" Visibility="Collapsed">
+                            <StackPanel x:Name="SettingsSteamPanel" controls:Motion.Reveal="10" Visibility="Collapsed">
                                 <TextBlock Text="Steam" Style="{StaticResource PanelTitle}"/>
                                 <TextBlock Text="Add the launcher to your Steam library, or a runner that starts the game straight away." Style="{StaticResource PageNote}" Margin="0,4,0,14"/>
                                 <Border Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
@@ -4893,7 +4868,7 @@
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
-                                                        <StackPanel x:Name="SettingsGeneralPanel" Visibility="Collapsed">
+                                                        <StackPanel x:Name="SettingsGeneralPanel" controls:Motion.Reveal="10" Visibility="Collapsed">
                                 <TextBlock Text="General" Style="{StaticResource PanelTitle}"/>
                                 <TextBlock Text="Language, size and how the launcher behaves." Style="{StaticResource PageNote}" Margin="0,4,0,14"/>
                                 <Border Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
@@ -5043,7 +5018,7 @@
         </Border>
 
         <!-- Shown over the launcher while a game runs (MainWindow.Session.cs) -->
-        <Grid x:Name="SessionView" Grid.Row="2" Visibility="Collapsed" Panel.ZIndex="90" Margin="24,20,24,24">
+        <Grid x:Name="SessionView" controls:Motion.Reveal="14" Grid.Row="2" Visibility="Collapsed" Panel.ZIndex="90" Margin="24,20,24,24">
             <Grid.Resources>
                 <!-- One shortcut per row: icon, then words -->
                 <Style x:Key="SessionRow" TargetType="Button">
@@ -5068,7 +5043,7 @@
                                         <Setter TargetName="Face" Property="controls:Motion.Fill" Value="{DynamicResource Surface.Pressed}"/>
                                     </Trigger>
                                     <Trigger Property="IsKeyboardFocused" Value="True">
-                                        <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Accent.Light}"/>
+                                        <Setter TargetName="Face" Property="controls:Motion.Line" Value="{DynamicResource Accent.Light}"/>
                                     </Trigger>
                                     <Trigger Property="IsEnabled" Value="False">
                                         <Setter TargetName="Face" Property="Opacity" Value="0.4"/>
@@ -5180,7 +5155,7 @@
                 <!-- The log of a game the launcher started; otherwise what has been played -->
                 <Border Grid.Column="4" Style="{StaticResource FolderListCard}" Padding="18,14">
                     <Grid>
-                        <Grid x:Name="SessionLogPanel">
+                        <Grid x:Name="SessionLogPanel" controls:Motion.Reveal="10">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
@@ -5198,7 +5173,7 @@
                                          ToolTip="Type here to answer a question from the runner, then press Enter." KeyDown="SessionInput_KeyDown"/>
                             </DockPanel>
                         </Grid>
-                        <DockPanel x:Name="SessionHistoryPanel" Visibility="Collapsed">
+                        <DockPanel x:Name="SessionHistoryPanel" controls:Motion.Reveal="10" Visibility="Collapsed">
                             <TextBlock DockPanel.Dock="Top" Text="Play time by runner" Style="{StaticResource CardHeading}" Margin="0,0,0,4"/>
                             <TextBlock DockPanel.Dock="Bottom" Text="This game was already running, so its live log and input are not available here." Style="{StaticResource PanelNote}" Margin="0,10,0,0"/>
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -5211,7 +5186,7 @@
         </Grid>
 
         <!-- While a game runs and the player is elsewhere in the launcher: what is running, and why Play is locked -->
-        <Border x:Name="NowPlayingBar" Grid.Row="2" Visibility="Collapsed" Panel.ZIndex="95" VerticalAlignment="Bottom" Height="68"
+        <Border x:Name="NowPlayingBar" controls:Motion.Reveal="24" Grid.Row="2" Visibility="Collapsed" Panel.ZIndex="95" VerticalAlignment="Bottom" Height="68"
                 Background="{DynamicResource Surface.CardAlt}" BorderBrush="{DynamicResource Border.Strong}" BorderThickness="0,1,0,0">
             <DockPanel Margin="20,0">
                 <Button x:Name="NowPlayingStopButton" DockPanel.Dock="Right" Style="{StaticResource DangerButton}" Content="Stop game" Height="38" MinWidth="120" Click="SessionStop_Click"/>

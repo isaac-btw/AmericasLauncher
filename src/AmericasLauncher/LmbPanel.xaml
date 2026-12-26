@@ -51,13 +51,8 @@
                                                Foreground="{DynamicResource Text.BodyMuted}" Margin="0,0,0,6"/>
                                     <Grid Width="500" Height="44" HorizontalAlignment="Left">
                                         <Border CornerRadius="22" Background="{DynamicResource Surface.Input}" BorderBrush="{DynamicResource Border.Input}" BorderThickness="1"/>
-                                        <Border CornerRadius="18" Width="94" Height="36" Margin="3,0,0,0" HorizontalAlignment="Left"
-                                                Background="{DynamicResource Accent.Red}" IsHitTestVisible="False">
-                                            <Border.RenderTransform>
-                                                <TranslateTransform x:Name="ThumbOffset" X="0"/>
-                                            </Border.RenderTransform>
-                                        </Border>
-                                        <Grid>
+                                        <Border x:Name="ConsoleThumb" Style="{StaticResource ConsoleThumb}" Width="94"/>
+                                        <Grid x:Name="ConsoleOptions">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="*"/>
@@ -65,16 +60,11 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
-                                                <Button x:Name="SeriesSButton" Grid.Column="0" Background="Transparent" BorderThickness="0"
-                                                        Foreground="{DynamicResource Text.OnAccent}" Content="Series S" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="SeriesS_Click"/>
-                                                <Button x:Name="SeriesXButton" Grid.Column="1" Background="Transparent" BorderThickness="0"
-                                                        Foreground="{DynamicResource Text.OnAccent}" Content="Series X" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="SeriesX_Click"/>
-                                                <Button x:Name="Ps5ProButton" Grid.Column="2" Background="Transparent" BorderThickness="0"
-                                                        Foreground="{DynamicResource Text.OnAccent}" Content="PS5 Pro" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="Ps5Pro_Click"/>
-                                                <Button x:Name="LowSpecButton" Grid.Column="3" Background="Transparent" BorderThickness="0"
-                                                        Foreground="{DynamicResource Text.OnAccent}" Content="Low-Spec 8GB" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="LowSpec_Click"/>
-                                                <Button x:Name="HighEndPcButton" Grid.Column="4" Background="Transparent" BorderThickness="0"
-                                                        Foreground="{DynamicResource Text.OnAccent}" Content="High-End PC" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="HighEndPc_Click"/>
+                                                <Button x:Name="SeriesSButton" Grid.Column="0" Style="{StaticResource ConsoleOption}" Content="Series S" FontSize="12" Click="SeriesS_Click"/>
+                                                <Button x:Name="SeriesXButton" Grid.Column="1" Style="{StaticResource ConsoleOption}" Content="Series X" FontSize="12" Click="SeriesX_Click"/>
+                                                <Button x:Name="Ps5ProButton" Grid.Column="2" Style="{StaticResource ConsoleOption}" Content="PS5 Pro" FontSize="12" Click="Ps5Pro_Click"/>
+                                                <Button x:Name="LowSpecButton" Grid.Column="3" Style="{StaticResource ConsoleOption}" Content="Low-Spec 8GB" FontSize="12" Click="LowSpec_Click"/>
+                                                <Button x:Name="HighEndPcButton" Grid.Column="4" Style="{StaticResource ConsoleOption}" Content="High-End PC" FontSize="12" Click="HighEndPc_Click"/>
                                         </Grid>
                                     </Grid>
                                 </StackPanel>

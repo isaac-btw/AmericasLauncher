@@ -41,7 +41,7 @@ public partial class LmbPanel : UserControl
         if (cover != null) MainWindow.AddKeyArt(Banner, BannerText, cover);
 
         _selection = LmbSelection();
-        ThumbOffset.X = SlotOffset(_selection);
+        Controls.Motion.Choose(ConsoleOptions, ConsoleThumb, SlotOf(_selection));
 
         ShowState();
         _ = RefreshLatestAsync();
@@ -64,13 +64,13 @@ public partial class LmbPanel : UserControl
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return "S"; }
     }
 
-    /// <summary>The thumb's position: five slots, 100 px each.</summary>
-    private static double SlotOffset(string selection) => selection switch
+    /// <summary>The option of the switch that shows this selection.</summary>
+    private static int SlotOf(string selection) => selection switch
     {
-        "X" => 100,
-        "PS5P" => 200,
-        "LOW8" => 300,
-        "HEPC" => 400,
+        "X" => 1,
+        "PS5P" => 2,
+        "LOW8" => 3,
+        "HEPC" => 4,
         _ => 0
     };
 
@@ -200,7 +200,7 @@ public partial class LmbPanel : UserControl
     private void SetSelection(string selection)
     {
         _selection = selection;
-        ThumbOffset.X = SlotOffset(selection);
+        Controls.Motion.Choose(ConsoleOptions, ConsoleThumb, SlotOf(selection));
         LmbSaveSelection(selection);
     }
 

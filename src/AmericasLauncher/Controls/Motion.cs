@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Shapes;
 
 namespace AmericasLauncher.Controls;
 
 /// <summary>
-/// Eased versions of the values a button template changes in its triggers. A trigger sets Motion.Fill instead of
+/// Eased versions of the values a template changes in its triggers. A trigger sets Motion.Fill instead of
 /// Background (or Motion.Opacity instead of Opacity) and keeps its meaning: the same trigger decides the same state,
 /// the part just moves there instead of jumping. When animations are turned off in Windows, or the part is not on screen
 /// yet, it is put in the new state at once. No animation is held, so the part always rests on its real value.
@@ -17,9 +19,20 @@ public static class Motion
     private static readonly Duration Time = TimeSpan.FromMilliseconds(140);
     private static readonly IEasingFunction Ease = CreateEase();
 
-    /// <summary>The background of a <see cref="Border"/>. Unset, it returns to the Background the template gives it.</summary>
+    /// <summary>The background of a <see cref="Border"/> or the fill of a shape. Unset, it returns to the one the template gives it.</summary>
     public static readonly DependencyProperty FillProperty = DependencyProperty.RegisterAttached(
-        "Fill", typeof(Brush), typeof(Motion), new PropertyMetadata(null, (d, _) => ApplyFill((Border)d)));
+        "Fill", typeof(Brush), typeof(Motion), new PropertyMetadata(null,
+            (d, e) => ApplyBrush((UIElement)d, d is Shape ? Shape.FillProperty : Border.BackgroundProperty, e.Property)));
+
+    /// <summary>The outline of a <see cref="Border"/> or a shape.</summary>
+    public static readonly DependencyProperty LineProperty = DependencyProperty.RegisterAttached(
+        "Line", typeof(Brush), typeof(Motion), new PropertyMetadata(null,
+            (d, e) => ApplyBrush((UIElement)d, d is Shape ? Shape.StrokeProperty : Border.BorderBrushProperty, e.Property)));
+
+    /// <summary>The colour of the text in the part.</summary>
+    public static readonly DependencyProperty InkProperty = DependencyProperty.RegisterAttached(
+        "Ink", typeof(Brush), typeof(Motion), new PropertyMetadata(null,
+            (d, e) => ApplyBrush((UIElement)d, TextElement.ForegroundProperty, e.Property)));
 
     /// <summary>Opacity of a layer that is hidden at rest: the part starts with Opacity="0" and goes back to it.</summary>
     public static readonly DependencyProperty OpacityProperty = DependencyProperty.RegisterAttached(
@@ -57,8 +70,30 @@ public static class Motion
     public static readonly DependencyProperty GlowProperty = DependencyProperty.RegisterAttached(
         "Glow", typeof(bool), typeof(Motion), new PropertyMetadata(false));
 
+    /// <summary>
+    /// The part fades in whenever it comes on screen, and moves up this many pixels to its place (down for a negative
+    /// value). Parts inside it that have their own reveal wait for a change of their own.
+    /// </summary>
+    public static readonly DependencyProperty RevealProperty = DependencyProperty.RegisterAttached(
+        "Reveal", typeof(double), typeof(Motion), new PropertyMetadata(0.0, (d, _) => WatchReveal((UIElement)d)));
+
+    private static readonly DependencyProperty IsRevealingProperty = DependencyProperty.RegisterAttached(
+        "IsRevealing", typeof(bool), typeof(Motion), new PropertyMetadata(false));
+
+    /// <summary>The chosen option of a sliding switch, set by <see cref="Choose"/>.</summary>
+    public static readonly DependencyProperty ChosenProperty = DependencyProperty.RegisterAttached(
+        "Chosen", typeof(bool), typeof(Motion), new PropertyMetadata(false));
+
     public static Brush? GetFill(DependencyObject d) => (Brush?)d.GetValue(FillProperty);
     public static void SetFill(DependencyObject d, Brush? value) => d.SetValue(FillProperty, value);
+    public static Brush? GetLine(DependencyObject d) => (Brush?)d.GetValue(LineProperty);
+    public static void SetLine(DependencyObject d, Brush? value) => d.SetValue(LineProperty, value);
+    public static Brush? GetInk(DependencyObject d) => (Brush?)d.GetValue(InkProperty);
+    public static void SetInk(DependencyObject d, Brush? value) => d.SetValue(InkProperty, value);
+    public static double GetReveal(DependencyObject d) => (double)d.GetValue(RevealProperty);
+    public static void SetReveal(DependencyObject d, double value) => d.SetValue(RevealProperty, value);
+    public static bool GetChosen(DependencyObject d) => (bool)d.GetValue(ChosenProperty);
+    public static void SetChosen(DependencyObject d, bool value) => d.SetValue(ChosenProperty, value);
     public static double GetOpacity(DependencyObject d) => (double)d.GetValue(OpacityProperty);
     public static void SetOpacity(DependencyObject d, double value) => d.SetValue(OpacityProperty, value);
     public static double GetScale(DependencyObject d) => (double)d.GetValue(ScaleProperty);
@@ -124,12 +159,83 @@ public static class Motion
         move.BeginAnimation(TranslateTransform.XProperty, cross);
     }
 
-    private static void ApplyFill(Border part)
+    /// <summary>
+    /// Shows option <paramref name="index"/> of a switch as chosen and slides the thumb under it. The options share the
+    /// track equally, and the thumb with its side margins is as wide as one of them.
+    /// </summary>
+    public static void Choose(Panel options, FrameworkElement thumb, int index, bool animate = true)
     {
-        var from = part.Background;
-        part.ClearValue(Border.BackgroundProperty);
-        var fill = GetFill(part);
-        var to = fill ?? part.Background;
+        for (var i = 0; i < options.Children.Count; i++) SetChosen(options.Children[i], i == index);
+
+        var to = index * (thumb.Width + thumb.Margin.Left + thumb.Margin.Right);
+        var (scale, _, shift) = Parts(thumb);
+        var from = shift.X;
+        // The pages refresh their switches often: a thumb that is already on its way there keeps moving.
+        if ((double)shift.GetAnimationBaseValue(TranslateTransform.XProperty) == to && animate) return;
+        shift.X = to;
+        if (!animate || !CanAnimate(thumb))
+        {
+            foreach (var property in new[] { ScaleTransform.ScaleXProperty, ScaleTransform.ScaleYProperty }) scale.BeginAnimation(property, null);
+            shift.BeginAnimation(TranslateTransform.XProperty, null);
+            return;
+        }
+        var time = TimeSpan.FromMilliseconds(320);
+        shift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(from, to, time, FillBehavior.Stop) { EasingFunction = Ease });
+        // It stretches a little on the way, like a drop, and is round again when it arrives.
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, Swell(1.16, time));
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, Swell(0.9, time));
+    }
+
+    private static DoubleAnimationUsingKeyFrames Swell(double peak, TimeSpan time) => new()
+    {
+        FillBehavior = FillBehavior.Stop,
+        KeyFrames =
+        {
+            new EasingDoubleKeyFrame(peak, KeyTime.FromTimeSpan(time * 0.3), Ease),
+            new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(time), Ease),
+        }
+    };
+
+    /// <summary>Lets every dialog's content fade in. The main window has its own start (MainWindow.Intro.cs).</summary>
+    public static void RevealDialogs() =>
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((sender, _) =>
+        {
+            if (sender is Window { Owner: not null, Content: UIElement content }) PlayReveal(content, 10);
+        }));
+
+    /// <summary>Fades the part in and moves it up (down for a negative distance) to its place.</summary>
+    public static void PlayReveal(UIElement part, double distance)
+    {
+        if (!SystemParameters.ClientAreaAnimation) return;
+        Duration time = TimeSpan.FromMilliseconds(240);
+        var fade = new DoubleAnimation(0, (double)part.GetAnimationBaseValue(UIElement.OpacityProperty), time, FillBehavior.Stop) { EasingFunction = Ease };
+        fade.Completed += (_, _) => part.ClearValue(IsRevealingProperty);
+        part.SetValue(IsRevealingProperty, true);
+        part.BeginAnimation(UIElement.OpacityProperty, fade);
+        Parts(part).Shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(distance, 0, time, FillBehavior.Stop) { EasingFunction = Ease });
+    }
+
+    private static void WatchReveal(UIElement part)
+    {
+        part.IsVisibleChanged -= Reveal;
+        if (GetReveal(part) != 0) part.IsVisibleChanged += Reveal;
+    }
+
+    private static void Reveal(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        var part = (UIElement)sender;
+        if (!(bool)e.NewValue) return;
+        for (var at = VisualTreeHelper.GetParent(part); at != null; at = VisualTreeHelper.GetParent(at))
+            if ((bool)at.GetValue(IsRevealingProperty)) return;   // it already comes in with the page around it
+        PlayReveal(part, GetReveal(part));
+    }
+
+    /// <summary>Fades <paramref name="property"/> of the part to the brush in <paramref name="wanted"/>, or back to the template's own.</summary>
+    private static void ApplyBrush(UIElement part, DependencyProperty property, DependencyProperty wanted)
+    {
+        var from = (Brush?)part.GetValue(property);
+        part.ClearValue(property);
+        var to = (Brush?)part.GetValue(wanted) ?? (Brush?)part.GetValue(property);
         if (CanAnimate(part) && Colour(from) is { } start && Colour(to) is { } end && start != end)
         {
             // A see-through colour has no hue of its own ("Transparent" is white): fade in the hue of the other one.
@@ -139,20 +245,20 @@ public static class Motion
             var animation = new ColorAnimation(start, end, Time, FillBehavior.Stop) { EasingFunction = Ease };
             animation.Completed += (_, _) =>
             {
-                if (ReferenceEquals(part.Background, brush)) Rest(part);
+                if (ReferenceEquals(part.GetValue(property), brush)) Rest(part, property, wanted);
             };
-            part.Background = brush;
+            part.SetValue(property, brush);
             brush.BeginAnimation(SolidColorBrush.ColorProperty, animation);
             return;
         }
-        Rest(part);
+        Rest(part, property, wanted);
     }
 
-    /// <summary>The end of a fade: the theme's own brush, or the template's Background when no fill is set.</summary>
-    private static void Rest(Border part)
+    /// <summary>The end of a fade: the theme's own brush, or the template's when none is wanted.</summary>
+    private static void Rest(UIElement part, DependencyProperty property, DependencyProperty wanted)
     {
-        if (GetFill(part) is { } fill) part.Background = fill;
-        else part.ClearValue(Border.BackgroundProperty);
+        if (part.GetValue(wanted) is Brush brush) part.SetValue(property, brush);
+        else part.ClearValue(property);
     }
 
     private static Color? Colour(Brush? brush) => brush switch
