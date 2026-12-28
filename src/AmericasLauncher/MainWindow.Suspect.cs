@@ -373,5 +373,5 @@ public partial class MainWindow
     /// <summary>The "Installed in" bar: the active Suspect edition's folder, with Open only.</summary>
     private Spot SuspectSpot() => new(RunnerIds.Suspect, "Suspect",
         SuspectPackage.DirFor(SuspectIsNative),
-        SuspectInstalled ? SpotState.Installed : SpotState.NotInstalled, null, null, []);
+        SuspectPackage.IsInstalled(SuspectIsNative) ? SpotState.Installed : SpotState.NotInstalled, null, null, []);
 }
