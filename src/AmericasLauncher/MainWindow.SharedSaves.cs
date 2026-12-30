@@ -39,7 +39,7 @@ public partial class MainWindow
         var redirected = IsRedirectedSaveTarget(RunnerIds.Vodka);
         void ConfirmSelection()
         {
-            if (selected.Any(runner => runner.Id == "vodka") && ReadSaveProfiles().Selected != null)
+            if (selected.Any(runner => runner.Id == RunnerIds.Vodka) && ReadSaveProfiles().Selected != null)
                 throw new IOException(Localizer.T("Select Default before adding Vodka to Shared Saves."));
             if (selected.Except(SaveRunners()).Any() || selected.Any(r => r.Id == RunnerIds.Vodka
                 && !ConfirmSaveTarget(RunnerIds.Vodka, r.Folder, redirected, useNamed: false)))

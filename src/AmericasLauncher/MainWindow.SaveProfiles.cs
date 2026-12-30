@@ -86,7 +86,7 @@ public partial class MainWindow
         try { sharing = _sharedSaves.Read(); }
         catch (JsonException error) { throw new IOException("Cannot verify the Shared Saves configuration.", error); }
         if (sharing != null &&
-            (sharing.Busy || sharing.Runners.Any(runner => runner.Id == "vodka"
+            (sharing.Busy || sharing.Runners.Any(runner => runner.Id == RunnerIds.Vodka
                 || StringComparer.OrdinalIgnoreCase.Equals(runner.Folder, target.DefaultSaves))))
             throw new IOException("Select Default to use the existing Shared Saves configuration.");
     }

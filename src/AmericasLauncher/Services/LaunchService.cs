@@ -90,7 +90,7 @@ public sealed class LaunchService
         }
         if (namedDataRoot != null)
         {
-            if (profile.Id != "vodka" || guarded == null || verifiedExecutable == null)
+            if (profile.Id != RunnerIds.Vodka || guarded == null || verifiedExecutable == null)
                 throw new IOException("Cannot route the named save profile safely.");
             if (profile.LaunchArgs != "run \"{gameExe}\" --execute" || !NamedVodkaArgumentsAllowed(options.ExtraArgs))
                 throw new IOException("Select Default or remove custom launch arguments to use a named Vodka profile.");
