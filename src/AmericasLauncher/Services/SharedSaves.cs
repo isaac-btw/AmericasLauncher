@@ -207,8 +207,9 @@ internal sealed partial class SharedSaves(string root)
         {
             ObjectDisposedException.ThrowIf(!gate.CanRead, this);
             var protects = store.Protection();
+            if (protects(target)) throw new ProtectedTargetException(target);
             string resolved = RunnerCleanup.ResolveFolderAliases(target);
-            if (protects(target) || protects(resolved))
+            if (protects(resolved))
                 throw new ProtectedTargetException(target);
             if (NamedProfileHome(CatalogRoot, resolved) is { } profile)
             {
@@ -385,6 +386,7 @@ internal sealed partial class SharedSaves(string root)
         foreach (var runner in runners)
         {
             var path = runner.Folder;
+            ProfileLaunchPaths.VerifyOutsideProfiles(Path.Combine(Path.GetDirectoryName(root)!, "save-profiles"), path);
             if (!ValidPath(path) || !PathsEqual.Equals(runner.Title, title) || Overlap(path, root)
                 || Overlap(path, DataFolder(saved)) || Overlap(runner.Original, DataFolder(saved))
                 || runners.Any(other => other != runner && Overlap(path, other.Folder)))
@@ -429,6 +431,7 @@ internal sealed partial class SharedSaves(string root)
             throw new IOException("Shared saves is not enabled.");
         if (saved.Runners.Any(r => PathsEqual.Equals(r.Folder, runner.Folder) || PathsEqual.Equals(r.Id, runner.Id)))
             return;
+        ProfileLaunchPaths.VerifyOutsideProfiles(Path.Combine(Path.GetDirectoryName(root)!, "save-profiles"), runner.Folder);
         if (!ValidPath(runner.Folder) || !PathsEqual.Equals(runner.Title, saved.Title)
             || Overlap(runner.Folder, root) || Overlap(runner.Folder, DataFolder(saved))
             || Overlap(runner.Original, DataFolder(saved))

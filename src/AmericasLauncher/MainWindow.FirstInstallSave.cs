@@ -61,6 +61,7 @@ public partial class MainWindow
                         MessageBoxImage.Question);
                     if (join == MessageBoxResult.Yes)
                     {
+                        ProfileLaunchPaths.VerifyOutsideProfiles(SaveProfileRoot, savesDir);
                         Directory.CreateDirectory(savesDir);
                         var runnerId = runnerName.ToLowerInvariant().Replace(' ', '-');
                         _sharedSaves.AddRunner(new SharedSaves.Runner(runnerId, runnerName, savesDir));
@@ -93,7 +94,13 @@ public partial class MainWindow
         var targetSaves = Path.Combine(dataDir, "7952987A", "saves");
         try
         {
-            ExtractBackupZipToSaves(chosen.Store.PathOf(chosen.Entry), targetSaves);
+            using (var mutation = _sharedSaves.BeginPrivateMutation())
+            {
+                ProfileLaunchPaths.VerifyOutsideProfiles(SaveProfileRoot, targetSaves);
+                mutation.VerifyTarget(targetSaves);
+                if (Directory.Exists(targetSaves)) FolderTransfer.Measure(targetSaves);
+                ExtractBackupZipToSaves(chosen.Store.PathOf(chosen.Entry), targetSaves);
+            }
             var title = string.IsNullOrWhiteSpace(chosen.Entry.Title) ? "Save" : chosen.Entry.Title;
             var msg = $"Copied \"{title}\" ({chosen.Entry.Progress:0.0}%) into {targetSaves}.";
             log?.Invoke(msg);

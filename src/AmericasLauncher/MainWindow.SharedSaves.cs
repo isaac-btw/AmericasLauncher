@@ -129,7 +129,15 @@ public partial class MainWindow
         if (chosen == null) return;
         try
         {
-            await ChangeSharedSavesAsync(() => _sharedSaves.AddRunner(chosen));
+            void Confirm()
+            {
+                if (chosen.Id == RunnerIds.Vodka && ReadSaveProfiles().Selected != null)
+                    throw new IOException(Localizer.T("Select Default before adding Vodka to Shared Saves."));
+                if (!SaveRunners().Contains(chosen))
+                    throw new IOException("A runner's saves folder changed. Refresh and choose the runner again.");
+            }
+            Confirm();
+            await ChangeSharedSavesAsync(() => _sharedSaves.AddRunner(chosen, () => Dispatcher.Invoke(Confirm)));
             LocBox.Show($"{chosen.Name} joined Shared saves.", "Shared saves", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)

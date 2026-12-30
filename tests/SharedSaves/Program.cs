@@ -255,6 +255,12 @@ try
         Blocked(lease.VerifyVodkaMigration, "Vodka migration while sharing is active");
     Check(store.Protects(a.Folder) && store.Protects(b.Original) && store.Protects(Path.GetDirectoryName(c.Folder)!)
         && store.Protects(store.Folder) && !store.Protects(other.Folder), "storage protects only shared locations and their parents");
+    var reservedSaves = Directory.CreateDirectory(Path.Combine(temp.FullName,
+        "save-profiles", Guid.NewGuid().ToString("N"), "data", "7952987A", "saves")).FullName;
+    Blocked(() => store.AddRunner(new SharedSaves.Runner("alternate", "Alternate runner", reservedSaves)),
+        "Shared Saves rejects joining a reserved named save root");
+    Check(Directory.Exists(reservedSaves) && new DirectoryInfo(reservedSaves).LinkTarget == null,
+        "rejected enrollment leaves named saves private");
     var incoming = Directory.CreateDirectory(Path.Combine(temp.FullName, "incoming")).FullName;
     Blocked(() => store.Replace(incoming, invalid.Folder, ".replaced"), "replacement with an invalid target");
     Check(Directory.Exists(incoming), "invalid destination leaves the incoming save in place");

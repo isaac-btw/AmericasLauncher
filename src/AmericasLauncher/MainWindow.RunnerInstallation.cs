@@ -191,7 +191,8 @@ public partial class MainWindow
             if (SelectedProfile == profile && profile.Supports(RunnerCapability.FirstInstallPresets))
                 ShowVodkaPreSettings(profile);
             if (VodkaDataHome(profile) is { } dataHome)
-                OfferSaveCopyOnFirstInstall(profile.DisplayName, dataHome, _runnerLogs.WriterFor(profile.Id));
+                if (!TryNamedVodkaTarget(profile, out _))
+                    OfferSaveCopyOnFirstInstall(profile.DisplayName, dataHome, _runnerLogs.WriterFor(profile.Id));
         });
     }
 
