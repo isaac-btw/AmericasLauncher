@@ -1108,6 +1108,8 @@ public partial class MainWindow : Window
     private void LoadDarnerSettings()
     {
         if (NvDlssBox == null) return;
+        // The Runtime window has the same download, with a box that shows it on every card.
+        NvGetDlssButton.Visibility = RuntimeFilter.FitsGpu("DLSS") ? Visibility.Visible : Visibility.Collapsed;
         NvWatchSettingsFile();
         _nvFileStamp = NvSettingsStamp();
         // The file is created by the game's first run: without it the settings stay locked.
