@@ -259,8 +259,8 @@ public partial class MainWindow
     }
 
     private static void VerifyTequilaProfilePaths() =>
-        ProfileLaunchPaths.VerifyOutsideProfiles(SaveProfileRoot, TequilaService.RunnerDir,
-            TequilaService.GameDirFile, TequilaSettings.OptionsPath, TequilaSettings.SettingsPath,
+        ProfileLaunchPaths.VerifyOutsideProfiles(SaveProfileRoot, TequilaService.DataDir,
+            Path.Combine(TequilaService.Dir, "tequila.json"), TequilaSettings.SettingsPath,
             Path.Combine(Path.GetDirectoryName(TequilaSettings.SettingsPath)!, "saves"));
 
     private CancellationTokenSource? _tqCts;

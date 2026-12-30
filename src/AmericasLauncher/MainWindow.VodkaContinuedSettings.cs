@@ -797,6 +797,7 @@ public partial class MainWindow
                     extraArgs = SetExtraArgValue(extraArgs, "--stream-budget", streamBudgetBox.Text);
                     extraArgs = SetExtraArgValue(extraArgs, "--card-budget", cardBudgetBox.Text);
 
+                    ProfileLaunchPaths.VerifyOutsideProfiles(SaveProfileRoot, path);
                     _launchStore.Set(profile.Id, new RunnerLaunchOptions { Env = env, ExtraArgs = extraArgs });
                     var launchErr = _launchStore.Save();
 
@@ -836,6 +837,7 @@ public partial class MainWindow
                         status.Text = "settings.ini does not exist yet. Start Vodka Continued once first.";
                         return;
                     }
+                    ProfileLaunchPaths.VerifyOutsideProfiles(SaveProfileRoot, path);
                     Process.Start(new ProcessStartInfo("notepad.exe", $"\"{path}\"") { UseShellExecute = true });
                 }
                 catch (Exception ex) { status.Text = "Could not open file: " + ex.Message; }

@@ -162,6 +162,8 @@ public partial class MainWindow
     /// <summary>Why a direct shortcut cannot be made now (runner not installed, no game set), or null.</summary>
     private string? DirectShortcutProblem(RunnerProfile profile)
     {
+        if (TryNamedVodkaTarget(profile, out _))
+            return Localizer.T("Use the launcher shortcut to play a named Vodka save profile.");
         if (!RunnerInstalled(profile) || !File.Exists(RunnerService.ExePath(profile)))
             return $"{profile.DisplayName} is not installed. Install it in the launcher first.";
         if (GamePathProblem() is { } problem) return problem;

@@ -303,6 +303,7 @@ public partial class MainWindow
                         status.Text = "settings.ini does not exist yet. Start Tequila once or click Save to create it.";
                         return;
                     }
+                    ProfileLaunchPaths.VerifyOutsideProfiles(SaveProfileRoot, path);
                     Process.Start(new ProcessStartInfo("notepad.exe", $"\"{path}\"") { UseShellExecute = true });
                 }
                 catch (Exception ex) { status.Text = "Could not open file: " + ex.Message; }

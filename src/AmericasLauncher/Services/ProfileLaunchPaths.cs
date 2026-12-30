@@ -75,7 +75,7 @@ internal static class ProfileLaunchPaths
             FolderTransfer.CheckPath(path);
             string destination = Identity(path);
             if (Under(destination, reserved) || Under(reserved, destination))
-                throw new IOException("This Tequila path overlaps launcher-owned save profiles.");
+                throw new IOException("This runner path overlaps launcher-owned save profiles.");
         }
     }
 
