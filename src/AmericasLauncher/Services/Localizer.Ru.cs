@@ -4479,5 +4479,7 @@ Save Game Data ||| Данные сохранения
 Local (offline) progress. Nothing is sent anywhere. ||| Локальный прогресс (офлайн). Данные никуда не отправляются.
 Synced {n0} new places from {1} ({2}). ||| Синхронизировано новых мест: {n0} из {1} ({2}).
 Connected to {0} ({1}) — progress is already up to date. ||| Подключено к {0} ({1}) — прогресс уже актуален.
+Show all runtimes ||| Показать все runtime
+Runtimes for NVIDIA cards are hidden because an AMD or Intel graphics card was detected. ||| Runtime для видеокарт NVIDIA скрыты, потому что обнаружена видеокарта AMD или Intel.
 """;
 }

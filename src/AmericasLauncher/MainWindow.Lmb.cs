@@ -321,6 +321,10 @@ public partial class MainWindow
             }
         }
 
+        var showAll = ShowAllRuntimesBox(LmbRuntimes.Select(r => r.Key));
+        showAll.Margin = new Thickness(0, 0, 14, 8);
+        bool Wanted(string key) => showAll.IsChecked == true || RuntimeFilter.FitsGpu(key);
+
         void Refresh()
         {
             downloadAll.IsEnabled = !busy;
@@ -334,6 +338,8 @@ public partial class MainWindow
                     DlssNeuralRendering.Key => DlssNeuralRendering.InstalledForLmb(LmbService.BinDir),
                     _ => LmbRuntimeInstalled(runtime),
                 };
+                // An installed file stays listed, so it can still be uninstalled.
+                if (!installed && !Wanted(runtime.Key)) continue;
                 var grid = new System.Windows.Controls.Grid { Margin = new Thickness(0, 0, 0, 8) };
                 grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = GridLength.Auto });
@@ -397,8 +403,9 @@ public partial class MainWindow
             }
         }
 
+        showAll.Click += (_, _) => Refresh();
         downloadAll.Click += async (_, _) => await RunAsync(LmbRuntimes.Select(r => r.Key)
-            .Where(k => k != DlssNeuralRendering.Key && !(RuntimeUninstall.IsRtx50 && k == MfgKey))
+            .Where(k => Wanted(k) && k != DlssNeuralRendering.Key && !(RuntimeUninstall.IsRtx50 && k == MfgKey))
             .ToArray());
         heap.Click += async (_, _) => await HeapAsync();
         ultimate.Click += (_, _) =>
@@ -422,6 +429,7 @@ public partial class MainWindow
         tools.Children.Add(heap);
         tools.Children.Add(ultimate);
         tools.Children.Add(vice);
+        tools.Children.Add(showAll);
         var top = new System.Windows.Controls.StackPanel();
         top.Children.Add(note);
         top.Children.Add(intro);

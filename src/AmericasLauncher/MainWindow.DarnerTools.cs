@@ -35,8 +35,13 @@ public partial class MainWindow
             status.Text = Localizer.T(ok ? "SDL3.dll is in the Darner folder." : "SDL3 download failed. See the log.");
             sdl.IsEnabled = true;
         };
+        var showAll = ShowAllRuntimesBox(["DLSS"]);
+        void Refresh() => dlss.Visibility =
+            showAll.IsChecked == true || RuntimeFilter.FitsGpu("DLSS") ? Visibility.Visible : Visibility.Collapsed;
+        showAll.Click += (_, _) => Refresh();
+        Refresh();
         var window = NewDialog(BuiltInRunners.Darner.Title + " - Runtime", 420, 300);
-        window.Content = new StackPanel { Margin = new Thickness(20), Children = { dlss, fsr, sdl, status } };
+        window.Content = new StackPanel { Margin = new Thickness(20), Children = { dlss, fsr, sdl, showAll, status } };
         window.ShowDialog();
     }
 

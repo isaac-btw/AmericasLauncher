@@ -315,6 +315,22 @@ public partial class MainWindow
 
     private string? _runtimeNotice;
 
+    /// <summary>
+    /// The "Show all runtimes" box of a Runtime window. It is only visible when the window leaves out some of
+    /// <paramref name="keys"/> for the detected graphics card.
+    /// </summary>
+    private CheckBox ShowAllRuntimesBox(IEnumerable<string> keys)
+    {
+        return new CheckBox
+        {
+            Content = "Show all runtimes",
+            Foreground = Themed("Text.Body"),
+            VerticalAlignment = VerticalAlignment.Center,
+            Visibility = keys.All(RuntimeFilter.FitsGpu) ? Visibility.Collapsed : Visibility.Visible,
+            ToolTip = "Runtimes for NVIDIA cards are hidden because an AMD or Intel graphics card was detected."
+        };
+    }
+
     private static string FileName(string path) => path.Replace('/', '\\').Split('\\')[^1];
 
     /// <summary>

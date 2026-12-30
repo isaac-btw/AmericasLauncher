@@ -2740,5 +2740,7 @@ Uninstall runtime ||| 解除安裝 runtime
 Download Game ||| 下載遊戲
 Check setup ||| 檢查設定
 Like ||| 讚
+Show all runtimes ||| 顯示所有執行階段檔案
+Runtimes for NVIDIA cards are hidden because an AMD or Intel graphics card was detected. ||| 偵測到 AMD 或 Intel 顯示卡，因此已隱藏 NVIDIA 顯示卡的執行階段檔案。
 """;
 }

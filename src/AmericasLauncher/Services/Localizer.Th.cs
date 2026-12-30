@@ -2741,5 +2741,7 @@ Uninstall runtime ||| ถอนการติดตั้ง runtime
 Download Game ||| ดาวน์โหลดเกม
 Check setup ||| ตรวจสอบการตั้งค่า
 Like ||| ถูกใจ
+Show all runtimes ||| แสดง runtime ทั้งหมด
+Runtimes for NVIDIA cards are hidden because an AMD or Intel graphics card was detected. ||| ซ่อน runtime สำหรับการ์ดจอ NVIDIA ไว้ เพราะตรวจพบการ์ดจอ AMD หรือ Intel
 """;
 }

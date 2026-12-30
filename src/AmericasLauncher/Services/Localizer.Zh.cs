@@ -2750,5 +2750,7 @@ Uninstall runtime ||| 卸载 runtime
 Download Game ||| 下载游戏
 Check setup ||| 检查配置
 Like ||| 点赞
+Show all runtimes ||| 显示所有运行库
+Runtimes for NVIDIA cards are hidden because an AMD or Intel graphics card was detected. ||| 检测到 AMD 或 Intel 显卡，因此已隐藏 NVIDIA 显卡的运行库。
 """;
 }
