@@ -116,6 +116,7 @@ internal sealed partial class RunnerStorageService
                 _config.ReVIctoryFolder = folder;
                 break;
             case RunnerIds.FoxHound: _config.FoxHoundFolder = folder; break;
+            case RunnerIds.Anachronic: _config.AnachronicFolder = folder; break;
             default: throw new ArgumentOutOfRangeException(nameof(id));
         }
         RememberPlayerFolder(folder);

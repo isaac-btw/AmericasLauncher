@@ -25,6 +25,7 @@
     <InternalsVisibleTo Include="RunnerListChecks" />
     <InternalsVisibleTo Include="RunnerLogChecks" />
     <InternalsVisibleTo Include="CustomOrigin" />
+    <InternalsVisibleTo Include="AnachronicLaunchChecks" />
     <InternalsVisibleTo Include="LauncherUpdateChecks" />
     <InternalsVisibleTo Include="ConfigSaveChecks" />
     <InternalsVisibleTo Include="VodkaBuildChecks" />

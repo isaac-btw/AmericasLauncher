@@ -20,6 +20,7 @@ internal static class RunnerIds
     public const string MiniXs = "minixs";
     public const string Tequila = "tequila";
     public const string Coroq = "coroq";
+    public const string Anachronic = "anachronic";
     public const string WingVIn = "wingvin";
     public const string Suspect = "suspect";
     public const string Lmb = "lmb";

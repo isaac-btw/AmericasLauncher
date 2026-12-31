@@ -294,7 +294,7 @@ public partial class MainWindow
             CnfCommunityFolder, LmbService.Root, WingVInService.Dir, CnfAmdFolder, CnfGimzzyFolder, MiniXsService.Dir };
         var installation = Paths.IsPortable && AtOrUnder(folder, Paths.DataHome) ? null : AppContext.BaseDirectory;
         var protectedPaths = new[] { _config.GameFolder, _config.GameExe, Paths.Root, installation, VodkaDataHome(), RedirectedVodkaRoot(RuntimeVodkaProfile()),
-            DarnerInstallFolder, ReVictoryInstallFolder, ReVIctoryLocalFolder, FoxHoundRoot,
+            DarnerInstallFolder, ReVictoryInstallFolder, ReVIctoryLocalFolder, FoxHoundRoot, AnachronicRoot,
             RunnerService.CustomCacheRoot, RunnerService.CustomRunnersRoot,
             Environment.GetEnvironmentVariable("VICTORY_DATA_DIR"), Environment.GetEnvironmentVariable("DARNER_DATA_DIR"),
             Environment.GetEnvironmentVariable("LARP_DATA_DIR"), Environment.GetEnvironmentVariable("LARP_MNK_BINDINGS") };

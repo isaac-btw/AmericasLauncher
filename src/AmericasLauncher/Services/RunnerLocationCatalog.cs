@@ -25,6 +25,7 @@ internal static class RunnerLocationCatalog
         if (id == RunnerIds.WingVIn) return [One(paths.WingVInRoot, ["WingVIn.exe"])];
         if (id == RunnerIds.Tequila) return [One(TequilaService.Dir, ["tequila.exe"])];
         if (id == RunnerIds.FoxHound) return [One(paths.FoxHoundRoot, ["Foxhound.exe"])];
+        if (id == RunnerIds.Anachronic) return [One(paths.AnachronicRoot, [AnachronicPackage.Exe])];
         if (id == RunnerIds.MiniXs) return [One(MiniXsService.Dir, ["MiniXS.exe"])];
         if (id is RunnerIds.Darner or RunnerIds.ReVictory)
         {

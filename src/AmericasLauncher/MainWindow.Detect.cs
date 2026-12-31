@@ -49,6 +49,7 @@ public partial class MainWindow
         AddBuiltIn(BuiltInRunners.Darner, () => DarnerExe is { Length: > 0 } d && Path.GetDirectoryName(d) is { } dir ? Path.Combine(dir, "native", "darner.exe") : "");
         AddBuiltIn(BuiltInRunners.Darner, () => DarnerExe is { Length: > 0 } d && Path.GetDirectoryName(d) is { } dir ? Path.Combine(dir, "game_scarlett_master.exe") : "");
         AddBuiltIn(BuiltInRunners.ReVictory, () => ReVIctoryExe);
+        AddBuiltIn(BuiltInRunners.Anachronic, () => AnachronicGame.Program);
         foreach (var cnf in Enum.GetValues<CnfRunner>())
             AddBuiltIn(RunnerRegistry.GetCnfRunner(cnf), () => Path.Combine(CnfFolderFor(cnf), "bin", "larp.exe"));
         foreach (var profile in _runnerRegistry.ExecutableProfiles)

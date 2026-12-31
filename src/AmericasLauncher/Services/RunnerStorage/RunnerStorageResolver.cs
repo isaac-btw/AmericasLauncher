@@ -39,6 +39,12 @@ internal sealed class RunnerStorageResolver(AppConfig config, string? dataHome =
     internal string FoxHoundRoot => RunnerInstallPaths.ResolveDedicated(RunnerIds.FoxHound,
         Path.Combine(DataHome, "AmericasLauncher", "foxhound"), config.FoxHoundFolder);
 
+    // No removal is resolved for it: its saves can be in "data-series-s", which RunnerCleanup does not keep.
+    // The default folder stays protected when another one is in use: it can still hold them.
+    internal string AnachronicDefault => Path.Combine(DataHome, "AmericasLauncher", "anachronic");
+    internal string AnachronicRoot => RunnerInstallPaths.ResolveDedicated(RunnerIds.Anachronic,
+        AnachronicDefault, config.AnachronicFolder);
+
     internal string Executable(string id)
     {
         string Folder(string configured)
@@ -175,7 +181,7 @@ internal sealed class RunnerStorageResolver(AppConfig config, string? dataHome =
     // Older configurations do not distinguish a moved folder from an imported one.
     // Keep both protected, including for reset and mod cleanup.
     private IEnumerable<string> Overrides() =>
-        [config.FoxHoundFolder, config.CnfFolder, config.CnfCommunityFolder, config.CnfAmdFolder];
+        [config.FoxHoundFolder, config.AnachronicFolder, config.CnfFolder, config.CnfCommunityFolder, config.CnfAmdFolder];
 
     internal IEnumerable<string> ProtectedFolders() => PlayerFolders().Concat(Overrides())
         .Where(f => !string.IsNullOrWhiteSpace(f));

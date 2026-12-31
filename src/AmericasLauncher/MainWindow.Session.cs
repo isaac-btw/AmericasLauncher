@@ -105,6 +105,7 @@ public partial class MainWindow
         if (key == RunnerIds.Lmb) return LmbService.Root;
         if (key == RunnerIds.Tequila) return TequilaService.Dir;
         if (key == RunnerIds.Coroq) return CoroqService.Dir;
+        if (key == RunnerIds.Anachronic) return AnachronicRoot;
         if (key == RunnerIds.WingVIn) return WingVInService.Dir;
         if (SessionCnf(key) is { } cnf) return CnfFolderFor(cnf);
         return SessionProfile(key) is { } profile ? RunnerService.RunDir(profile) : "";
@@ -195,6 +196,7 @@ public partial class MainWindow
             : key == RunnerIds.Lmb ? LmbService.InstalledVersion()
             : key == RunnerIds.Tequila ? TequilaService.LoadState().Tag
             : key == RunnerIds.Coroq ? CoroqService.LoadState().Tag
+            : key == RunnerIds.Anachronic ? _config.AnachronicTag
             : key == RunnerIds.WingVIn ? WingVInService.LoadState().Tag
             : SessionCnf(key) switch
             {
@@ -344,6 +346,7 @@ public partial class MainWindow
         else if (key == RunnerIds.ReVictory) ReVIctoryStop_Click(sender, e);
         else if (key == RunnerIds.Tequila) TequilaStop();
         else if (key == RunnerIds.Coroq) CoroqStop();
+        else if (key == RunnerIds.Anachronic) AnachronicStop();
         else if (key == RunnerIds.WingVIn) WingVInStop();
         else if (SessionCnf(key) != null) CnfStop_Click(sender, e);
         else StopGame();

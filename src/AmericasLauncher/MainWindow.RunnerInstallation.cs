@@ -90,7 +90,8 @@ public partial class MainWindow
         CoroqGameSettingsButton.Visibility = profile?.Definition.Id == RunnerIds.Coroq ? Visibility.Visible : Visibility.Collapsed;
         WingVInGameSettingsButton.Visibility = profile?.Definition.Id == RunnerIds.WingVIn ? Visibility.Visible : Visibility.Collapsed;
         SuspectGameSettingsButton.Visibility = profile?.Definition.Id == RunnerIds.Suspect ? Visibility.Visible : Visibility.Collapsed;
-        VodkaGameSettingsButton.Visibility = IsBogdy(profile) || profile?.Definition.Id is RunnerIds.Coroq or RunnerIds.WingVIn or RunnerIds.Suspect ? Visibility.Collapsed : Visibility.Visible;   // VIctory - Bogdy has its own, on its action dock
+        AnachronicGameSettingsButton.Visibility = profile?.Definition.Id == RunnerIds.Anachronic ? Visibility.Visible : Visibility.Collapsed;
+        VodkaGameSettingsButton.Visibility = IsBogdy(profile) || profile?.Definition.Id is RunnerIds.Coroq or RunnerIds.WingVIn or RunnerIds.Suspect or RunnerIds.Anachronic ? Visibility.Collapsed : Visibility.Visible;   // VIctory - Bogdy has its own, on its action dock
         ApplyConsolePicker(profile);
         ApplyBogdyGpu(profile);
         UpdateRuntimeButtonColor(profile);

@@ -16,6 +16,7 @@ A button identifies an operation on a resource. Re-resolve the resource after co
 | Coroq | Dedicated installation with a single Storage row and card uninstall | Keep player files by default. Both Coroq and Continued exclude retained player files alone from repeat uninstall. |
 | Vodka-RDNA, legacy Kovak | Source with external data | As for legacy Vodka source, no retention checkbox for the source directory. |
 | MiniXS | Move managed directory or disconnect a linked copy | No card uninstall. Reject nonempty move targets. |
+| Anachronic | Select a folder, or move the whole installation to an empty folder on the same drive with rollback (`AnachronicPackage.Move`) | No uninstall and no Cool Start: saves can be in `data-series-s`, which `RunnerCleanup` does not keep. Protect the default and the chosen folder. |
 | Bogdy, LMB | Dedicated packages | No generic package removal. Cool Start may clean a legacy Bogdy source directory. |
 | Pipeline cache | Default or custom directory | Custom selection removes the whole directory after a warning. Protect other data and installation roots. |
 | Cool Start | Batch of default builds and caches | Only confirmed eligible paths under the data home. Exclude custom roots, protect linked copies and preserve user files. |

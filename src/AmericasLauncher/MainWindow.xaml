@@ -1421,6 +1421,11 @@
                                                             Content="Game Settings" Visibility="Collapsed"
                                                             ToolTip="Coroq's Game Settings: quick settings, graphics, display, controls, sound, overlay and system."
                                                             Click="CoroqGameSettings_Click"/>
+                                                    <!-- Anachronic only: what is chosen before its start (MainWindow.Anachronic.cs) -->
+                                                    <Button x:Name="AnachronicGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;"
+                                                            Content="Game Settings" Visibility="Collapsed"
+                                                            ToolTip="Console mode, DLSS models, mods and editions for the next start. All graphics settings are in the game, under F10."
+                                                            Click="AnachronicSettings_Click"/>
                                                     <!-- WingVIn only: its modern tabbed Game Settings dialog (MainWindow.WingVInSettings.cs) -->
                                                     <Button x:Name="WingVInGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;"
                                                             Content="Game Settings" Visibility="Collapsed"

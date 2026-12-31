@@ -81,6 +81,7 @@ internal static class RunnerInstallPaths
         Models.RunnerIds.Vodka => Path.Combine(localHome, "vodka"),
         Models.RunnerIds.VodkaContinued => Path.Combine(localHome, "vodka-continued"),
         Models.RunnerIds.FoxHound => Path.Combine(dataHome, "AmericasLauncher", "foxhound"),
+        Models.RunnerIds.Anachronic => Path.Combine(dataHome, "AmericasLauncher", "anachronic"),
         Models.RunnerIds.CnfOriginal => Path.Combine(dataHome, "CNF-Larp"),
         Models.RunnerIds.CnfCommunity => Path.Combine(dataHome, "CNF-Larp-Community"),
         Models.RunnerIds.CnfAmd => Path.Combine(dataHome, "CNF-Larp-AMD"),

@@ -61,6 +61,9 @@ internal sealed class RunnerRegistry
             launcherOptions: new(CanCloseOnStart: false, CanCloseOnExit: false)),
         new(RunnerIds.Coroq, RunnerPage.LaunchGame, [DedicatedRelease],
             launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true)),
+        new(RunnerIds.Anachronic, RunnerPage.LaunchGame, [DedicatedRelease],
+            launcherOptions: new(CanCloseOnStart: false, CanCloseOnExit: false),
+            existingInstallation: new(Folder, "Anachronic.exe", AllowEmptyFolder: true)),
         new(RunnerIds.WingVIn, RunnerPage.LaunchGame, [DedicatedRelease],
             launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true)),
         new(RunnerIds.Darner, RunnerPage.LaunchGame, [DedicatedRelease],
@@ -289,6 +292,11 @@ internal sealed class RunnerRegistry
         {
             Id = RunnerIds.Coroq, Author = "  by InternalEXE", IsNew = true, GitUrl = "https://git.gtahub.st/InternalEXE/coroq",
             Notes = "Installs Coroq-windows-x64.zip into %LOCALAPPDATA%\\coroq. Launch Game starts native\\coroq-engine.exe directly with your Game Executable from Settings."
+        });
+        AddDefault(new RunnerProfile
+        {
+            Id = RunnerIds.Anachronic, Author = "  by LITH", IsNew = true, GitUrl = "https://git.gtahub.st/LITH/anachronic",
+            Notes = "For GeForce RTX cards. Install downloads and unpacks it. The first Launch Game prepares the shaders, every later one starts the Game Folder from Settings right away. It needs about 25 GB: choose its folder first if your system drive is small."
         });
         AddDefault(new RunnerProfile
         {

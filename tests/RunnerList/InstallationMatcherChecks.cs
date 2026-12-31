@@ -138,7 +138,7 @@ internal static class InstallationMatcherChecks
             "a known community build could be renamed and configured as Original CNF");
 
         foreach (var (id, name) in new[] { ("darner", "darner.exe"), ("revictory", "victory.exe"),
-                     ("foxhound", "Foxhound.exe"), ("minixs", "MiniXS.exe") })
+                     ("foxhound", "Foxhound.exe"), ("anachronic", "Anachronic.exe"), ("minixs", "MiniXS.exe") })
         {
             var exe = Put(id, name);
             Check(Find(id, Dir(id), repositories)?.Exe == exe, $"{id} rejected its own installation");

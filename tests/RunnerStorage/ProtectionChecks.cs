@@ -56,7 +56,20 @@ internal static partial class StorageChecks
                 "process redirects protect cache");
         }
         finally { Environment.SetEnvironmentVariable("LARP_MODS_DIR", old); }
-        foreach (var id in new[] { RunnerIds.Bogdy, RunnerIds.Lmb, RunnerIds.MiniXs, "..", "unknown" })
+
+        // Anachronic keeps saves in "data-series-s", which RunnerCleanup would delete: nothing may remove or clear its folder.
+        var anachronic = f.At("home", "AmericasLauncher", "anachronic");
+        f.Put(Path.Combine(anachronic, "Anachronic.exe"));
+        f.Put(Path.Combine(anachronic, "data-series-s", "save"));
+        Check(CacheProtected(anachronic) && CacheProtected(Path.Combine(anachronic, "data-series-s")), "Anachronic's default folder cannot be a cache");
+        f.Storage.UsePlayerFolder(RunnerIds.Anachronic, f.At("own-anachronic"));
+        Check(f.Paths.AnachronicRoot == f.At("own-anachronic") && Protected(f.At("own-anachronic")), "a chosen Anachronic folder is protected");
+        f.Storage.SetInstallFolder(RunnerIds.Anachronic, f.At("located-anachronic"));
+        Check(f.Paths.AnachronicRoot == f.At("located-anachronic") && Protected(f.At("located-anachronic")), "a folder saved under Runner locations is used and protected");
+        f.Storage.SetInstallFolder(RunnerIds.Anachronic, null);
+        Check(f.Paths.AnachronicRoot == f.At("own-anachronic"), "without it the chosen Anachronic folder counts again");
+        Check(!f.Storage.PlanReset().Any(t => t.Folder.StartsWith(anachronic, StringComparison.OrdinalIgnoreCase)), "Cool Start leaves Anachronic alone");
+        foreach (var id in new[] { RunnerIds.Anachronic, RunnerIds.Bogdy, RunnerIds.Lmb, RunnerIds.MiniXs, "..", "unknown" })
             Check(!f.Storage.PlanRemoval(new(id, StorageTarget.Installation)).Allowed, $"no generic removal for {id}");
     }
 
