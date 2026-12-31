@@ -19,6 +19,8 @@ public sealed class GitHubRateLimitException(string message) : HttpRequestExcept
 /// </summary>
 public sealed class GitHubRateLimitHandler : DelegatingHandler
 {
+    // Some callers need metadata that the release pages cannot supply.
+    internal static readonly HttpRequestOptionsKey<bool> RequireApi = new("AmericasLauncher.RequireGitHubApi");
     private const string GtahubPrimary = "git.gtahub.st";
     private const string GtahubMirror = "git.gtahub.pk";
     private static volatile bool _preferGtahubMirror;
@@ -64,6 +66,8 @@ public sealed class GitHubRateLimitHandler : DelegatingHandler
         if (!IsRateLimited(request, resp)) return resp;
         var message = $"GitHub's request limit for this network was reached{ResetNote(resp)}. Please try again later.";
         resp.Dispose();
+        if (request.Options.TryGetValue(RequireApi, out bool required) && required)
+            throw new GitHubRateLimitException(message);
         if (request.Method == HttpMethod.Get && GitHubReleasePages.ParseApiRequest(request.RequestUri) is { } api)
         {
             try

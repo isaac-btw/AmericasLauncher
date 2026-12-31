@@ -200,10 +200,7 @@ internal sealed class PortwatchPackage : IDisposable
             if (old.Size > remaining) continue;
             remaining -= old.Size;
             using var archive = await client.DownloadAsync(old, null, token).ConfigureAwait(false);
-            using var prior = Read(archive, old.Name, _runner, token);
-            var previous = prior._parts.Where(p => IsCode(p.Relative)).ToArray();
-            if (previous.Length != 1 || !IgnoreCase.Equals(previous[0].Target, entry.Target) ||
-                Digest(previous[0].Content) != installed) continue;
+            if (!MatchesInstalled(archive, old.Name, entry.Target, installed, token)) continue;
             PreviousTag = old.Tag;
             Replacement = entry.Target;
             _originalHash = installed;
@@ -212,6 +209,23 @@ internal sealed class PortwatchPackage : IDisposable
             return;
         }
         throw new IOException("Could not verify this file against recent releases from this creator. No files were changed.\n" + entry.Target);
+    }
+
+    private bool MatchesInstalled(Stream archive, string name, string target, string installed, CancellationToken token)
+    {
+        try
+        {
+            using var prior = Read(archive, name, _runner, token);
+            var previous = prior._parts.Where(p => IsCode(p.Relative)).ToArray();
+            return previous.Length == 1 && IgnoreCase.Equals(previous[0].Target, target) &&
+                Digest(previous[0].Content) == installed;
+        }
+        catch (Exception ex) when (ex is InvalidDataException or BadImageFormatException or DecoderFallbackException)
+        {
+            // Skip only invalid historical formats. Download verification, I/O and cancellation still fail the review.
+            token.ThrowIfCancellationRequested();
+            return false;
+        }
     }
 
     private void CheckTarget(string path)

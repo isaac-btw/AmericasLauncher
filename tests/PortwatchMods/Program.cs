@@ -327,14 +327,38 @@ try
         ("plugins/NativeQuit/defaults.json", script));
     var nextAsset = new PortwatchAsset("sample/NativeQuit", "v2", "new.zip", nextZip.Length,
         Convert.ToHexString(SHA256.HashData(nextZip.ToArray())));
-    var history = $$"""
-        [{"tag_name":"v2"},{"tag_name":"v1","assets":[{"name":"old.zip","size":{{quitZip.Length}},
-        "state":"uploaded","digest":"sha256:{{Convert.ToHexString(SHA256.HashData(quitZip.ToArray()))}}"}]}]
-        """;
+    // Release-list HTML omits exact lengths. A rate limit must not look like an unknown install.
+    using var limited = new HttpClient(new GitHubRateLimitHandler(new FakeHandler(uri =>
+        uri.Host == "api.github.com" ? new(HttpStatusCode.TooManyRequests)
+            : throw new Exception("Unexpected history fallback " + uri))));
+    try
+    {
+        await new PortwatchClient(limited).PreviousAsync(nextAsset, default);
+        throw new Exception("Rate limit hidden by release history.");
+    }
+    catch (GitHubRateLimitException) { checks++; }
+
+    // A release can contain several variants before the one the player installed.
+    using var setup = Archive(("setup.exe", library));
+    var candidates = new Dictionary<string, byte[]>
+    {
+        ["bundle.zip"] = setup.ToArray(), ["broken.zip"] = script,
+        ["other.asi"] = x86, ["old.zip"] = quitZip.ToArray()
+    };
+    var history = JsonSerializer.Serialize(new object[]
+    {
+        new { tag_name = "v2" },
+        new { tag_name = "v1", assets = candidates.Select(pair => new
+        {
+            name = pair.Key, size = pair.Value.Length, state = "uploaded",
+            digest = "sha256:" + Convert.ToHexString(SHA256.HashData(pair.Value))
+        }) }
+    });
     using var updates = new HttpClient(new FakeHandler(uri => uri.AbsoluteUri switch
     {
         "https://api.github.com/repos/sample/NativeQuit/releases?per_page=20" => new() { Content = new StringContent(history) },
-        "https://github.com/sample/NativeQuit/releases/download/v1/old.zip" => new() { Content = new ByteArrayContent(quitZip.ToArray()) },
+        string url when url.StartsWith("https://github.com/sample/NativeQuit/releases/download/v1/", StringComparison.Ordinal)
+            => new() { Content = new ByteArrayContent(candidates[uri.Segments.Last()]) },
         "https://github.com/sample/NativeQuit/releases/download/v2/new.zip" => new() { Content = new ByteArrayContent(nextZip.ToArray()) },
         _ => throw new Exception("Unexpected request " + uri)
     }));
