@@ -194,7 +194,7 @@
                 </StackPanel>
                 <ScrollViewer x:Name="ReviewScroll" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,10,0">
-                        <TextBlock Text="Review installation" Style="{StaticResource PanelTitle}"/>
+                        <TextBlock x:Name="ReviewTitle" Text="Review installation" Style="{StaticResource PanelTitle}"/>
                         <TextBlock x:Name="PreviewName" FlowDirection="LeftToRight" TextWrapping="Wrap" FontSize="18" FontWeight="SemiBold" Margin="0,10,0,5"/>
                         <TextBlock x:Name="PreviewSource" Style="{StaticResource Note}" FlowDirection="LeftToRight"/>
                         <Border Background="{DynamicResource Status.DangerSurface}" CornerRadius="10" Margin="0,12,0,10" Padding="14,12">
@@ -204,7 +204,7 @@
                                 <TextBlock x:Name="PreviewCompatibility" Style="{StaticResource Note}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Border>
-                        <TextBlock Text="Files to add" Style="{StaticResource PanelTitle}"/>
+                        <TextBlock x:Name="FilesTitle" Text="Files to add" Style="{StaticResource PanelTitle}"/>
                         <ItemsControl x:Name="InstallPaths" FlowDirection="LeftToRight" Margin="0,6,0,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -213,7 +213,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="Existing files will not be replaced." Style="{StaticResource Note}"/>
+                        <TextBlock x:Name="FilePolicy" Text="Existing files will not be replaced." Style="{StaticResource Note}" TextWrapping="Wrap"/>
                         <TextBlock x:Name="PreviewDigest" Style="{StaticResource Note}" FlowDirection="LeftToRight" Margin="0,10,0,0"/>
                     </StackPanel>
                 </ScrollViewer>

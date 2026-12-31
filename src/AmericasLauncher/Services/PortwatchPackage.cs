@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.IO;
 using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -76,6 +77,12 @@ internal sealed class PortwatchPackage : IDisposable
     private readonly PortwatchRunner _runner;
     private PortwatchPackage(PortwatchRunner runner) => _runner = runner;
     internal IEnumerable<string> Paths => _parts.Select(p => p.Target);
+    internal string? PreviousTag { get; private set; }
+    internal string? Backup { get; private set; }
+    internal string? Replacement { get; private set; }
+    private string? _originalHash;
+    private readonly HashSet<string> _keep = new(StringComparer.OrdinalIgnoreCase);
+    internal bool Keeps(string path) => _keep.Contains(path);
     internal bool UsesModsFolder => _runner.Mods != null &&
         Paths.Any(path => path.StartsWith(_runner.Mods + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
     private const long ExpandedLimit = 192L * 1024 * 1024;
@@ -90,6 +97,17 @@ internal sealed class PortwatchPackage : IDisposable
     }
 
     internal static PortwatchPackage Prepare(Stream file, string assetName, PortwatchRunner runner, CancellationToken token)
+    {
+        var package = Read(file, assetName, runner, token);
+        try
+        {
+            foreach (var path in package.Paths) CheckFree(path);
+            return package;
+        }
+        catch { package.Dispose(); throw; }
+    }
+
+    private static PortwatchPackage Read(Stream file, string assetName, PortwatchRunner runner, CancellationToken token)
     {
         var package = new PortwatchPackage(runner);
         try
@@ -124,6 +142,92 @@ internal sealed class PortwatchPackage : IDisposable
             return package;
         }
         catch { package.Dispose(); throw; }
+    }
+
+    internal static async Task<PortwatchPackage> ReviewAsync(PortwatchClient client, PortwatchAsset asset,
+        PortwatchRunner runner, IProgress<long>? progress, CancellationToken token)
+    {
+        using var file = await client.DownloadAsync(asset, progress, token).ConfigureAwait(false);
+        var package = Read(file, asset.Name, runner, token);
+        try
+        {
+            await package.PlanAsync(client, asset, token).ConfigureAwait(false);
+            return package;
+        }
+        catch { package.Dispose(); throw; }
+    }
+
+    private static string Digest(Stream stream)
+    {
+        stream.Position = 0;
+        return Convert.ToHexString(SHA256.HashData(stream));
+    }
+
+    private static string InstalledDigest(string path)
+    {
+        CheckLinks(path);
+        using var file = File.OpenRead(path);
+        if (file.Length > ExpandedLimit) throw PortwatchRunner.Manual();
+        return Digest(file);
+    }
+
+    private async Task PlanAsync(PortwatchClient client, PortwatchAsset asset, CancellationToken token)
+    {
+        // Publish a single verified entry point last. Never guess which files in a
+        // bundle belong to this project, or overwrite a player's edited script.
+        var code = _parts.Where(p => IsCode(p.Relative)).ToArray();
+        if (code.Length != 1 || !File.Exists(code[0].Target))
+        {
+            foreach (var path in Paths) CheckFree(path);
+            return;
+        }
+        var entry = code[0];
+        foreach (var part in _parts.Where(p => p != entry))
+        {
+            if (File.Exists(part.Target) && Path.GetExtension(part.Target).ToLowerInvariant()
+                is ".ini" or ".cfg" or ".toml" or ".json" or ".txt")
+                _keep.Add(part.Target);
+            else CheckFree(part.Target);
+        }
+        var installed = InstalledDigest(entry.Target);
+        if (installed == Digest(entry.Content))
+            throw new IOException("This mod already matches the selected release. No files were changed.");
+
+        long remaining = 32L * 1024 * 1024;
+        foreach (var old in await client.PreviousAsync(asset, token).ConfigureAwait(false))
+        {
+            token.ThrowIfCancellationRequested();
+            if (old.Size > remaining) continue;
+            remaining -= old.Size;
+            using var archive = await client.DownloadAsync(old, null, token).ConfigureAwait(false);
+            using var prior = Read(archive, old.Name, _runner, token);
+            var previous = prior._parts.Where(p => IsCode(p.Relative)).ToArray();
+            if (previous.Length != 1 || !IgnoreCase.Equals(previous[0].Target, entry.Target) ||
+                Digest(previous[0].Content) != installed) continue;
+            PreviousTag = old.Tag;
+            Replacement = entry.Target;
+            _originalHash = installed;
+            Backup = entry.Target + "." + Guid.NewGuid().ToString("N") + ".bak";
+            CheckFree(Backup);
+            return;
+        }
+        throw new IOException("Could not verify this file against recent releases from this creator. No files were changed.\n" + entry.Target);
+    }
+
+    private void CheckTarget(string path)
+    {
+        if (path == Replacement)
+        {
+            CheckFree(Backup!);
+            if (InstalledDigest(path) != _originalHash)
+                throw new IOException("The installed mod changed. Review the files again.");
+        }
+        else if (Keeps(path))
+        {
+            CheckLinks(path);
+            if (!File.Exists(path)) throw new IOException("A settings file moved. Review the files again.");
+        }
+        else CheckFree(path);
     }
 
     private static string Area(string path)
@@ -209,7 +313,7 @@ internal sealed class PortwatchPackage : IDisposable
     {
         string target = Destination(relative);
         if (_parts.Any(p => IgnoreCase.Equals(p.Target, target))) throw new InvalidDataException("Duplicate mod file in the archive.");
-        CheckFree(target);
+        CheckLinks(target);
         var file = new FileStream(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()), FileMode.CreateNew,
             FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose);
         _parts.Add(new(relative, target, file));
@@ -268,17 +372,17 @@ internal sealed class PortwatchPackage : IDisposable
             {
                 if (!IgnoreCase.Equals(Destination(part.Relative), part.Target))
                     throw new IOException("The runner’s mod loader changed. Review the files again.");
-                CheckFree(part.Target);
+                CheckTarget(part.Target);
             }
         }
 
         Recheck();
         try
         {
-            foreach (var part in _parts)
+            foreach (var part in _parts.Where(p => !Keeps(p.Target)).OrderBy(p => p.Target == Replacement))
             {
                 token.ThrowIfCancellationRequested();
-                CheckFree(part.Target);
+                CheckTarget(part.Target);
                 var parent = new DirectoryInfo(Path.GetDirectoryName(part.Target)!);
                 var missing = new Stack<string>();
                 for (var dir = parent; dir != null && !dir.Exists; dir = dir.Parent) missing.Push(dir.FullName);
@@ -287,7 +391,7 @@ internal sealed class PortwatchPackage : IDisposable
                     Directory.CreateDirectory(dir);
                     created.Push(dir);
                 }
-                CheckFree(part.Target);
+                CheckTarget(part.Target);
                 var temp = Path.Combine(parent.FullName, Path.GetRandomFileName() + ".tmp");
                 using var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
                 staged.Add((temp, part.Target));
@@ -298,7 +402,13 @@ internal sealed class PortwatchPackage : IDisposable
             foreach (var (temp, target) in staged)
             {
                 token.ThrowIfCancellationRequested();
-                CheckFree(target);
+                CheckTarget(target);
+                if (target == Replacement)
+                {
+                    // Last operation. Leave the original beside the mod with a non-loadable extension.
+                    File.Replace(temp, target, Backup);
+                    return;
+                }
                 File.Move(temp, target); // No overwrite, including files created after the preview.
                 added.Push(target);
             }

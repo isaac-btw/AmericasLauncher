@@ -320,6 +320,56 @@ try
     quit.Install(() => runner, default);
     Check(File.ReadAllBytes(quitIni).SequenceEqual(script) && File.ReadAllBytes(Path.Combine(plugins, "NativeQuit.asi")).SequenceEqual(library),
         "Paired plugin and INI not installed together.");
+    // A legacy install has no receipt. A matching name alone must never authorize replacement.
+    var quitAsi = Path.Combine(plugins, "NativeQuit.asi");
+    var nextLibrary = library.Append((byte)1).ToArray();
+    using var nextZip = Archive(("plugins/NativeQuit.ini", script), ("plugins/NativeQuit.asi", nextLibrary),
+        ("plugins/NativeQuit/defaults.json", script));
+    var nextAsset = new PortwatchAsset("sample/NativeQuit", "v2", "new.zip", nextZip.Length,
+        Convert.ToHexString(SHA256.HashData(nextZip.ToArray())));
+    var history = $$"""
+        [{"tag_name":"v2"},{"tag_name":"v1","assets":[{"name":"old.zip","size":{{quitZip.Length}},
+        "state":"uploaded","digest":"sha256:{{Convert.ToHexString(SHA256.HashData(quitZip.ToArray()))}}"}]}]
+        """;
+    using var updates = new HttpClient(new FakeHandler(uri => uri.AbsoluteUri switch
+    {
+        "https://api.github.com/repos/sample/NativeQuit/releases?per_page=20" => new() { Content = new StringContent(history) },
+        "https://github.com/sample/NativeQuit/releases/download/v1/old.zip" => new() { Content = new ByteArrayContent(quitZip.ToArray()) },
+        "https://github.com/sample/NativeQuit/releases/download/v2/new.zip" => new() { Content = new ByteArrayContent(nextZip.ToArray()) },
+        _ => throw new Exception("Unexpected request " + uri)
+    }));
+    var updateClient = new PortwatchClient(updates);
+    PortwatchPackage ReviewUpdate() =>
+        PortwatchPackage.ReviewAsync(updateClient, nextAsset, runner, null, default).GetAwaiter().GetResult();
+    File.WriteAllText(quitAsi, "different mod");
+    Reject(() => ReviewUpdate().Dispose(), "Unverified local plugin accepted.");
+    File.WriteAllBytes(quitAsi, library);
+    File.WriteAllText(quitIni, "my preferences");
+    using var update = ReviewUpdate();
+    string defaults = Path.Combine(plugins, "NativeQuit", "defaults.json");
+    Check(update.PreviousTag == "v1" && update.Replacement == quitAsi && update.Keeps(quitIni)
+        && !File.Exists(update.Backup) && !File.Exists(defaults), "Wrong preview or early writes.");
+    Reject(() => update.Install(() => other, default), "Stale update runner accepted.");
+    Reject(() => update.Install(() => runner, new CancellationToken(true)), "Cancelled update installed.");
+    calls = 0;
+    Reject(() => update.Install(() =>
+    {
+        if (++calls == 2) File.WriteAllText(quitAsi, "changed during staging");
+        return runner;
+    }, default), "Update ignored a changed plugin.");
+    Check(File.ReadAllText(quitAsi) == "changed during staging" && !File.Exists(defaults)
+        && !Directory.EnumerateFiles(plugins, "*.tmp", SearchOption.AllDirectories).Any(), "Incomplete staging cleanup.");
+    File.WriteAllBytes(quitAsi, library);
+    File.WriteAllText(quitIni, "edited during preview");
+    using (File.Open(quitAsi, FileMode.Open, FileAccess.Read, FileShare.Read))
+        Reject(() => update.Install(() => runner, default), "Locked mod replaced.");
+    Check(!File.Exists(defaults) && File.ReadAllBytes(quitAsi).SequenceEqual(library), "Failed update left new data.");
+    update.Install(() => runner, default);
+    Check(File.ReadAllBytes(quitAsi).SequenceEqual(nextLibrary) && File.ReadAllBytes(update.Backup!).SequenceEqual(library)
+        && File.ReadAllText(quitIni) == "edited during preview" && File.ReadAllBytes(defaults).SequenceEqual(script),
+        "Update lost settings, backup or new files.");
+    Reject(() => ReviewUpdate().Dispose(), "Identical release offered for update.");
+
     using var asi = PortwatchPackage.Prepare(new MemoryStream(library), "Plugin.asi", runner, default);
     Check(asi.Paths.Single() == Path.Combine(plugins, "Plugin.asi"), "VISE plugin path.");
     File.WriteAllText(Path.Combine(runner.Mods!, "ViceHook.dll"), "");

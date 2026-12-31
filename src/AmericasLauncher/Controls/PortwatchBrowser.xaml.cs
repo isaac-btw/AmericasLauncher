@@ -194,7 +194,7 @@ internal partial class PortwatchBrowser : UserControl
             : !mod.CanCheckRelease ? T("Follow the creator’s setup instructions for this project.")
             : Build == null ? T(Runner.Items.Count == 1 ? "Install a supported runner, then refresh." : "Choose a runner to review the install.")
             : Compatibility(mod);
-        Review.Content = T(mod.BuiltIn != null ? "Open installer" : mod.CanCheckRelease ? "Review install" : "View project");
+        Review.Content = T(mod.BuiltIn != null ? "Open installer" : mod.CanCheckRelease ? "Review install or update" : "View project");
         Review.IsEnabled = !mod.CanCheckRelease || Build != null;
     }
 
@@ -243,20 +243,28 @@ internal partial class PortwatchBrowser : UserControl
             {
                 if (_operation?.Token == token) Progress.Value = (double)bytes / asset.Size;
             });
-            using var file = await _client.DownloadAsync(asset, progress, token);
-            var ready = await Task.Run(() => PortwatchPackage.Prepare(file, asset.Name, runner, token), token);
+            var ready = await Task.Run(() => PortwatchPackage.ReviewAsync(_client, asset, runner, progress, token), token);
             try
             {
                 token.ThrowIfCancellationRequested();
                 if (mod != Selected || Build != build || _current(build) != runner)
                     throw new IOException("The runner changed or is busy. Check the selection and try again.");
-                PreviewName.Text = $"{mod.Name}  {asset.Tag}   →   {runner.Name}";
+                bool update = ready.Replacement != null;
+                ReviewTitle.Text = T(update ? "Review update" : "Review installation");
+                Install.Content = T(update ? "Update" : "Install");
+                var version = update ? $"{ready.PreviousTag} → {asset.Tag}" : asset.Tag;
+                PreviewName.Text = $"{mod.Name}  {version}   →   {runner.Name}";
                 PreviewSource.Text = $"{mod.RepoUrl}  ·  {asset.Label}";
                 PreviewDigest.Text = "SHA-256  " + asset.Sha256;
                 PreviewCompatibility.Text = Compatibility(mod);
                 if (runner.Build is "revictory" or "victory-bogdy" or "victory-sandbar" && ready.UsesModsFolder)
                     PreviewCompatibility.Text += "\n" + T("VIctory runners share their mods folder.");
-                InstallPaths.ItemsSource = ready.Paths.ToList();
+                FilesTitle.Text = T(update ? "File changes" : "Files to add");
+                InstallPaths.ItemsSource = ready.Paths.Select(path => !update ? path :
+                    T(ready.Keeps(path) ? "Keep" : path == ready.Replacement ? "Replace" : "Add") + "  ·  " + path).ToList();
+                FilePolicy.Text = update
+                    ? T("Your existing settings will be kept. The previous mod file will be backed up here.") + "\n" + ready.Backup
+                    : T("Existing files will not be replaced.");
             }
             catch { ready.Dispose(); throw; }
             _package = ready;
@@ -279,13 +287,14 @@ internal partial class PortwatchBrowser : UserControl
     private async void Install_Click(object sender, RoutedEventArgs e)
     {
         if (_package is not { } package || _destination is not { } runner || _operation != null) return;
-        await RunAsync("Installing…", async token =>
+        bool update = package.Replacement != null;
+        await RunAsync(update ? "Updating…" : "Installing…", async token =>
         {
             InstallingChanged?.Invoke(true);
             try
             {
                 await Task.Run(() => package.Install(() => Dispatcher.Invoke(() => _current(runner.Build)), token), token);
-                Notify(T("Installed") + "  ·  " + Selected?.Name + "  →  " + runner.Name);
+                Notify(T(update ? "Updated" : "Installed") + "  ·  " + Selected?.Name + "  →  " + runner.Name);
             }
             finally
             {

@@ -67,6 +67,23 @@ internal sealed class PortwatchClient
     {
         if (!mod.CanCheckRelease || !Repository.IsMatch(mod.Repo)) return [];
         var release = await JsonAsync($"https://api.github.com/repos/{mod.Repo}/releases/latest", token).ConfigureAwait(false);
+        return Assets(mod.Repo, release);
+    }
+
+    // Legacy installs have no receipt. Bound the work needed to identify a copy and
+    // only consider releases listed after the selected stable release, never a newer one.
+    internal async Task<IEnumerable<PortwatchAsset>> PreviousAsync(PortwatchAsset selected, CancellationToken token)
+    {
+        if (!Repository.IsMatch(selected.Repo)) return [];
+        var releases = await JsonAsync($"https://api.github.com/repos/{selected.Repo}/releases?per_page=20", token)
+            .ConfigureAwait(false);
+        if (releases.ValueKind != JsonValueKind.Array) return [];
+        return releases.EnumerateArray().SkipWhile(r => Text(r, "tag_name", 128) != selected.Tag).Skip(1)
+            .SelectMany(r => Assets(selected.Repo, r)).Take(8).ToList();
+    }
+
+    private static IReadOnlyList<PortwatchAsset> Assets(string repo, JsonElement release)
+    {
         var tag = Text(release, "tag_name", 128);
         if (Flag(release, "draft") || Flag(release, "prerelease") || !SafeSegment(tag)) return [];
         var result = new List<PortwatchAsset>();
@@ -76,7 +93,7 @@ internal sealed class PortwatchClient
             if (Text(asset, "state") != "uploaded" || !SupportedName(name) || !ValidDigest(digest) ||
                 Field(asset, "size") is not { ValueKind: JsonValueKind.Number } size ||
                 !size.TryGetInt64(out long length) || length is <= 0 or > MaxBytes) continue;
-            result.Add(new(mod.Repo, tag, name, length, digest[7..]));
+            result.Add(new(repo, tag, name, length, digest[7..]));
         }
         return result;
     }
