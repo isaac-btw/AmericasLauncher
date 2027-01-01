@@ -320,6 +320,7 @@ public partial class MainWindow
             Padding = new Thickness(14, 8, 14, 8),
             IsCancel = true,
         };
+        var showAll = ShowAllRuntimesBox(["MFG"]);
 
         void RefreshRow()
         {
@@ -332,7 +333,7 @@ public partial class MainWindow
 
         installBtn.Click += async (_, _) =>
         {
-            installBtn.IsEnabled = false;
+            installBtn.IsEnabled = showAll.IsEnabled = false;
             removeBtn.IsEnabled = false;
             status.Text = "Fetching latest MFG Unlocker release...";
             status.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
@@ -401,7 +402,7 @@ public partial class MainWindow
             }
             finally
             {
-                installBtn.IsEnabled = true;
+                installBtn.IsEnabled = showAll.IsEnabled = true;
                 removeBtn.IsEnabled = File.Exists(dllPath);
             }
         };
@@ -444,6 +445,13 @@ public partial class MainWindow
                 },
             },
         };
+
+        // An installed file stays listed on every graphics card, so it can still be removed.
+        void ShowCard() => card.Visibility = File.Exists(dllPath) || showAll.IsChecked == true || RuntimeFilter.FitsGpu("MFG")
+            ? Visibility.Visible : Visibility.Collapsed;
+        showAll.Click += (_, _) => ShowCard();
+        removeBtn.Click += (_, _) => ShowCard();
+        ShowCard();
 
         var dlcDllPath = Path.Combine(binDir, "AVRT.dll");
         var dlcStatus = Txt(
@@ -594,6 +602,7 @@ public partial class MainWindow
                 Txt("Original CNF Runtime", 15, "Text.Heading"),
                 card,
                 dlcCard,
+                showAll,
             },
             closeBtn);
         win.ShowDialog();
