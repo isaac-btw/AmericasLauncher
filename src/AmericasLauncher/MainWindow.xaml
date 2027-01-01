@@ -1227,7 +1227,8 @@
                                                     </Grid>
                                                 </Grid>
                                             </StackPanel>
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Orientation="Horizontal">
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Orientation="Horizontal"
+                                                        Visibility="{Binding Visibility, ElementName=VodkaGameSettingsButton}">
                                                 <Button x:Name="VodkaGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings"
                                                         HorizontalAlignment="Left" Margin="0,0,0,0" Click="VodkaGameSettings_Click"
                                                         ToolTip="Resolution and the game's graphics settings."/>
