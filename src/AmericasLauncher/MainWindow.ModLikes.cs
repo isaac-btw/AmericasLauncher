@@ -283,7 +283,7 @@ public partial class MainWindow
 
         var query = (ModSearchBox?.Text ?? "").Trim();
         bool MatchesSearch(ModLikeEntry e) =>
-            query.Length == 0 || e.ModName.Contains(query, StringComparison.OrdinalIgnoreCase);
+            Models.ModRunnerSupport.Supports(e.Pick.Name, _modRunnerId) && (query.Length == 0 || e.ModName.Contains(query, StringComparison.OrdinalIgnoreCase) || Localizer.T(e.ModName).Contains(query, StringComparison.OrdinalIgnoreCase));
 
         if (all)
         {
@@ -334,6 +334,23 @@ public partial class MainWindow
 
             foreach (var (group, tab) in groups)
                 group.Visibility = tab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        // Do not show the detail of a hidden or incompatible mod after changing the filter.
+        var visible = _modLikeEntries.Where(e => MatchesSearch(e) &&
+            (all || e.OriginalGroup.Parent is StackPanel group && group.Visibility == Visibility.Visible)).ToList();
+        if (ModRunnerFilterCount != null)
+            ModRunnerFilterCount.Text = $"{visible.Count} matching mods";
+        if (ModRunnerEmptyText != null)
+            ModRunnerEmptyText.Visibility = visible.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (!visible.Any(e => e.Pick.IsChecked == true))
+        {
+            foreach (var entry in _modLikeEntries)
+            {
+                entry.Pick.IsChecked = false;
+                entry.Detail.Visibility = Visibility.Collapsed;
+            }
+            if (visible.Count > 0) visible[0].Pick.IsChecked = true;
         }
     }
 }

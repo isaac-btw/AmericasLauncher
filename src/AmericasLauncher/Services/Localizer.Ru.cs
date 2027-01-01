@@ -16,6 +16,12 @@ Check for all updates ||| Проверить все сборки
 Checks installed runners in this list ||| Проверка установленных сборок из списка
 No installed runners ||| Нет установленных сборок
 Not checked ||| Не проверено
+# ---- Runner filter
+Filter by runner ||| Фильтр по раннеру
+All runners ||| Все раннеры
+{n0} matching mods ||| Найдено модов: {n0}
+No matching mods for the selected runner and category. ||| Для выбранного раннера и категории подходящих модов нет.
+Targets are listed by the launcher. In-game compatibility is not guaranteed. ||| Показаны цели установки, заявленные лаунчером. Совместимость в игре не гарантируется.
 # ---- sidebar and window
 - New Update available ||| - Доступно обновление
 Minimize ||| Свернуть

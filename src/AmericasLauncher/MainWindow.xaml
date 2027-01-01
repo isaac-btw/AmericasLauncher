@@ -3284,6 +3284,38 @@
                                         <RadioButton x:Name="ModGroupFunTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Margin="0,0,18,0" Content="Fun" Checked="ModGroup_Checked"/>
                                         <RadioButton x:Name="ModGroupMultiplayerTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Margin="0,0,4,0" Content="Multiplayer" Checked="ModGroup_Checked"/>
                                     </WrapPanel>
+                                    <Expander Header="Filter by runner" IsExpanded="True" Margin="0,8,0,0">
+                                        <StackPanel Margin="0,5,0,0">
+                                            <WrapPanel>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="All runners" Tag="" IsChecked="True" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="WingVIn" Tag="wingvin" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Vodka" Tag="vodka" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Vodka-RDNA" Tag="vodka-rdna" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Vodka Continued" Tag="vodka-continued" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="VIctory - Bogdy" Tag="victory-bogdy" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Darner" Tag="darner" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Suspect" Tag="suspect" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Tequila" Tag="tequila" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Coroq" Tag="coroq" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Original CNF" Tag="cnf-original" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Larpcity (Community)" Tag="cnf-community" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Larp-AMD" Tag="cnf-amd" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Larp More Better" Tag="lmb" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Gimzzy" Tag="cnf-gimzzy" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="MiniXS" Tag="minixs" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="ReVIctory" Tag="revictory" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="FoxHound" Tag="foxhound" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Project-Kovak" Tag="kovak" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="VIctory - SandBar" Tag="sandbar" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Custom Runner 1" Tag="custom" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Custom Runner 2" Tag="custom2" Checked="ModRunnerFilter_Checked"/>
+                                                <RadioButton GroupName="ModRunnerFilters" Style="{StaticResource PageTab}" Margin="0,0,12,3" Content="Custom Runner 3" Tag="custom3" Checked="ModRunnerFilter_Checked"/>
+                                            </WrapPanel>
+                                            <TextBlock Text="Targets are listed by the launcher. In-game compatibility is not guaranteed." Foreground="{DynamicResource Text.Muted}" FontSize="11.5" TextWrapping="Wrap" Margin="2,3,0,0"/>
+                                            <TextBlock x:Name="ModRunnerFilterCount" Foreground="{DynamicResource Text.Muted}" FontSize="11.5" TextWrapping="Wrap" Margin="2,3,0,0"/>
+                                        </StackPanel>
+                                    </Expander>
+                                    <TextBlock x:Name="ModRunnerEmptyText" Text="No matching mods for the selected runner and category." Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource Text.Muted}" Margin="2,8,0,0"/>
                                     <Grid Margin="0,10,48,0">
                                         <TextBox x:Name="ModSearchBox" Style="{StaticResource ModernTextBox}" Height="32" FontSize="12.5" Padding="32,4,10,4"
                                                  VerticalContentAlignment="Center" TextChanged="ModSearchBox_TextChanged" ToolTip="Search mods by name"/>
