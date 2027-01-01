@@ -35,6 +35,27 @@ try
     Check(File.ReadAllText(At("leonida.exe")) == "v2" && File.Exists(At("shader-replace/new.dxil"))
         && File.ReadAllText(At("mandy.json")).Contains("v2"), "a failed update restores the previous version");
 
+    // The script refuses a whole request when it does not know one of the names.
+    var script = File.ReadAllText(MandyService.RuntimeScriptPath);
+    Check(RuntimeScript.Unknown(script, MandyService.Runtimes.Select(r => r.Key)) is [DlssNeuralRendering.Key], "the script knows every runtime in the list but DLSS 5");
+
+    // DLSS without Streamline needs its frame generation beside nvngx_dlss.dll. Removing one component keeps the others.
+    string[] runtimes = ["streamline/sl.interposer.dll", "streamline/nvngx_dlssg.dll", "dlss/nvngx_dlssd.dll"];
+    foreach (var name in runtimes) Put(At(name), "runtime");
+    MandyService.ShareFrameGeneration(dir);
+    Check(!File.Exists(At("dlss/nvngx_dlssg.dll")), "frame generation is not added without DLSS");
+    Put(At("dlss/nvngx_dlss.dll"), "runtime");
+    MandyService.ShareFrameGeneration(dir);
+    Check(File.Exists(At("dlss/nvngx_dlssg.dll")), "DLSS has its frame generation");
+    MandyService.RemoveRuntime(dir, MandyService.Runtimes.First(r => r.Key == "DLSS"));
+    Check(!File.Exists(At("dlss/nvngx_dlss.dll")) && !File.Exists(At("dlss/nvngx_dlssg.dll")) && runtimes.All(name => File.Exists(At(name))),
+        "removing DLSS keeps Ray Reconstruction and Streamline");
+
+    string[] neural = ["dlss/nvngx_dlssnr.dll", "dlss-nr-compat/nvngx_dlssnr.dll"];
+    foreach (var name in neural) Put(At(name), "runtime");
+    MandyService.RemoveRuntime(dir, MandyService.Runtimes.First(r => r.Key == DlssNeuralRendering.Key));
+    Check(!neural.Any(name => File.Exists(At(name))) && File.Exists(At("dlss/nvngx_dlssd.dll")), "DLSS 5 is removed for every card");
+
     using var json = JsonDocument.Parse("""
         [{"tag_name":"v2.9.0","prerelease":false,"assets":[{"name":"mandy-win64.zip","browser_download_url":"u","digest":"sha256:ab"}]},
          {"tag_name":"v2.10.0","prerelease":false,"assets":[{"name":"Mandy.exe","browser_download_url":"u"},{"name":"mandy-win64.zip","browser_download_url":"u","digest":"sha256:cd"}]},

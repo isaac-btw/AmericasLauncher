@@ -22,6 +22,7 @@ public static class MandyService
     private const string OwnLauncher = "mandy-launcher.exe";
     private const string StateName = "mandy.json";
     private const string FileListName = "mandy-files.txt";
+    private const string FrameGenerationDll = "nvngx_dlssg.dll";
 
     public static string Dir => RunnerInstallPaths.ResolveDedicated(RunnerIds.Mandy,
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "mandy"));
@@ -34,6 +35,52 @@ public static class MandyService
     public static string ModsDir => Path.Combine(Dir, "mods");
 
     public static bool IsInstalled => File.Exists(ExePath);
+
+    /// <summary>A component to download, with a file that shows it is there. Download all skips the optional ones.</summary>
+    public sealed record Runtime(string Key, string Label, string Marker, bool Optional = false);
+
+    // The script puts them in the folders leonida.exe reads, in the versions Mandy's own launcher downloads.
+    public static readonly Runtime[] Runtimes =
+    [
+        new("D3D12", "Direct3D 12 Agility SDK", @"D3D12\D3D12Core.dll"),
+        new("DLSS", "NVIDIA DLSS", @"dlss\nvngx_dlss.dll"),
+        new("DLSSRR", "NVIDIA DLSS Ray Reconstruction", @"dlss\nvngx_dlssd.dll"),
+        new("Streamline", "NVIDIA Streamline (DLSS frame generation)", @"streamline\sl.interposer.dll"),
+        new("FSR", "AMD FidelityFX", @"fsr\amd_fidelityfx_loader_dx12.dll"),
+        new("SDL3", "SDL3 (controllers)", "SDL3.dll"),
+        new("XeSS", "Intel XeSS (optional)", @"xess\libxess.dll", Optional: true),
+        new("MFG", "Universal MFG-Unlocker, for RTX 20 and 30 (optional)", @"mfg\MFGUnlocker.dll", Optional: true),
+        // Not in the script: its own archive, and a file that depends on the card.
+        new(DlssNeuralRendering.Key, "NVIDIA DLSS 5 Neural Rendering (optional)", "", Optional: true),
+    ];
+
+    public static string RuntimeScriptPath => Path.Combine(AppContext.BaseDirectory, "assets", "lmb", "get-runtimes.ps1");
+
+    public static bool HasRuntime(Runtime runtime) => runtime.Key == DlssNeuralRendering.Key
+        ? DlssNeuralRendering.Installed(Dir)
+        : File.Exists(Path.Combine(Dir, runtime.Marker));
+
+    /// <summary>
+    /// Without Streamline, DLSS looks for its frame generation beside nvngx_dlss.dll and falls back to the driver's older
+    /// file, which fails. The script only puts that file in the Streamline folder.
+    /// </summary>
+    internal static void ShareFrameGeneration(string folder)
+    {
+        var source = Path.Combine(folder, "streamline", FrameGenerationDll);
+        var dlss = Path.Combine(folder, "dlss");
+        if (File.Exists(source) && File.Exists(Path.Combine(dlss, "nvngx_dlss.dll")))
+            File.Copy(source, Path.Combine(dlss, FrameGenerationDll), overwrite: true);
+    }
+
+    internal static void RemoveRuntime(string folder, Runtime runtime)
+    {
+        RuntimeUninstall.Remove(folder, runtime.Key, runtime.Marker);
+        if (runtime.Key is "DLSS" or "Streamline")
+            RuntimeUninstall.TryDeleteFile(Path.Combine(folder, "dlss", FrameGenerationDll));
+        // RuntimeUninstall only knows the RTX 50 file. RTX 20, 30 and 40 cards have theirs in this folder.
+        if (runtime.Key == DlssNeuralRendering.Key)
+            RuntimeUninstall.TryDeleteFile(Path.Combine(folder, "dlss-nr-compat", "nvngx_dlssnr.dll"));
+    }
 
     public sealed record Release(string Tag, bool PreRelease, string Url, string? Sha256);
 
