@@ -152,7 +152,7 @@ internal sealed partial class RunnerStorageService
     internal RemovalOptions GetRowRemovalOptions(StorageEntry entry)
     {
         if (entry.Bytes == null) return new([], [new(StorageBlockReason.Missing)]);
-        if (entry.RunnerId is not (RunnerIds.Coroq or RunnerIds.WingVIn) && RunnerRegistry.CnfFromId(entry.RunnerId) == null)
+        if (entry.RunnerId is not (RunnerIds.Coroq or RunnerIds.WingVIn or RunnerIds.Mandy) && RunnerRegistry.CnfFromId(entry.RunnerId) == null)
             return GetProfileRemovalOptions(entry.RunnerId);
 
         var decision = PlanRemoval(new(entry.RunnerId, StorageTarget.Installation));

@@ -295,7 +295,7 @@ public partial class MainWindow
     private bool DedicatedModsFolder(string folder, string? rdnaRoot = null)
     {
         var roots = new[] { VictoryHome(), VictoryBasedHome(), RunnerService.VodkaRootDirectory, CnfOriginalFolder,
-            CnfCommunityFolder, LmbService.Root, WingVInService.Dir, CnfAmdFolder, CnfGimzzyFolder, MiniXsService.Dir };
+            CnfCommunityFolder, LmbService.Root, WingVInService.Dir, MandyService.Dir, CnfAmdFolder, CnfGimzzyFolder, MiniXsService.Dir };
         var installation = Paths.IsPortable && AtOrUnder(folder, Paths.DataHome) ? null : AppContext.BaseDirectory;
         var protectedPaths = new[] { _config.GameFolder, _config.GameExe, Paths.Root, installation, VodkaDataHome(), RedirectedVodkaRoot(RuntimeVodkaProfile()),
             DarnerInstallFolder, ReVictoryInstallFolder, ReVIctoryLocalFolder, FoxHoundRoot,

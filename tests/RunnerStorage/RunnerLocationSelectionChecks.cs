@@ -34,6 +34,10 @@ internal static class RunnerLocationSelectionChecks
             && f.Paths.WingVInRoot == WingVInService.Dir
             && Pick(root, Target(RunnerIds.WingVIn, ["WingVIn.exe"])) == Path.Combine(root, "wingvin"),
             "WingVIn uses the shared root and can be selected");
+        Check(MandyService.Dir == Path.Combine(f.Config.CustomRunnersDir, "mandy")
+            && f.Paths.MandyRoot == MandyService.Dir
+            && Pick(root, Target(RunnerIds.Mandy, ["leonida.exe"])) == Path.Combine(root, "mandy"),
+            "Mandy uses the shared root and can be selected");
         var customRoot = f.At("My library");
         Check(Pick(customRoot, bogdy, customRoot) == Path.Combine(customRoot, "victory-bogdy"),
             "a configured shared root can have any name");

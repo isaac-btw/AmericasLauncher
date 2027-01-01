@@ -13,7 +13,7 @@ public partial class MainWindow
     // Dedicated packages and profile installations have their own roots.
     // Single-file runners and shared folders use their existing move actions.
     private static bool CanMoveLocation(RunnerLocationTarget target) =>
-        (target.Key is RunnerIds.Bogdy or RunnerInstallPaths.BogdyNvidiaKey or RunnerIds.Suspect or RunnerIds.Coroq or RunnerIds.WingVIn or RunnerIds.Tequila
+        (target.Key is RunnerIds.Bogdy or RunnerInstallPaths.BogdyNvidiaKey or RunnerIds.Suspect or RunnerIds.Coroq or RunnerIds.WingVIn or RunnerIds.Mandy or RunnerIds.Tequila
             || (target.Repository is { Length: > 0 } || target.ReleaseRepository is { Length: > 0 })
                 && target.Key != RunnerIds.Vodka)
         && RunnerDirectoryDiscovery.Matches(target.Folder, target);

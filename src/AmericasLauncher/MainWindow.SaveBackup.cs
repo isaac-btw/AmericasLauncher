@@ -91,6 +91,7 @@ public partial class MainWindow
             DataFolderSource(BuiltInRunners.Tequila, TequilaService.DataDir),
             DataFolderSource(BuiltInRunners.Coroq, Path.Combine(CoroqService.Dir, "data")),
             DataFolderSource(BuiltInRunners.WingVIn, WingVInService.SavesDir),
+            DataFolderSource(BuiltInRunners.Mandy, MandyService.DataDir),
             SuspectSaveSource("Suspect Classic", native: false),
             SuspectSaveSource("Suspect Native", native: true),
             new("VIctory - Bogdy (NVIDIA)", FindSavesFolderIn(BogdyPackage.DataRootFor(nvidia: true)), BogdyPackage.DataRootFor(nvidia: true), false),

@@ -21,6 +21,7 @@ internal static class RunnerIds
     public const string Tequila = "tequila";
     public const string Coroq = "coroq";
     public const string WingVIn = "wingvin";
+    public const string Mandy = "mandy";
     public const string Suspect = "suspect";
     public const string SuspectClassic = "suspect-classic";
     public const string Lmb = "lmb";

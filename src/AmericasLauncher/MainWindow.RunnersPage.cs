@@ -142,6 +142,8 @@ public partial class MainWindow
             Add(RunnerIds.Coroq, BuiltInRunners.Coroq.Title, CoroqService.Dir);
         if (WingVInService.IsInstalled)
             Add(RunnerIds.WingVIn, BuiltInRunners.WingVIn.Title, WingVInService.Dir, [WingVInService.CacheDir]);
+        if (MandyService.IsInstalled)
+            Add(RunnerIds.Mandy, BuiltInRunners.Mandy.Title, MandyService.Dir, [MandyService.CacheDir]);
         if (File.Exists(BogdyPackage.ExePathFor(nvidia: false)))
             Add(RunnerIds.Bogdy, "VIctory - Bogdy (AMD)", BogdyPackage.Root,
                 BogdyPackage.IsDeluxeInstalled() ? [BogdyPackage.DeluxeCacheRoot] : null);

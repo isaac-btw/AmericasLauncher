@@ -15,7 +15,7 @@ internal static partial class StorageChecks
         var registry = new RunnerRegistry([.. profiles, f.Custom]);
         var profileIds = profiles.Select(p => p.Id).ToArray();
         var cnfIds = registry.Cards.Where(card => card.Cnf != null).Select(card => card.Definition.Id);
-        var expected = profileIds.Concat(cnfIds).Append(RunnerIds.Coroq).Append(RunnerIds.WingVIn).Append(f.Custom.Id).ToArray();
+        var expected = profileIds.Concat(cnfIds).Append(RunnerIds.Coroq).Append(RunnerIds.WingVIn).Append(RunnerIds.Mandy).Append(f.Custom.Id).ToArray();
         var actual = f.Paths.Inventory(registry).Select(entry => entry.RunnerId).ToArray();
         Check(actual.Distinct().Count() == actual.Length && actual.Order().SequenceEqual(expected.Order()),
             "Storage lists each configured build and package once");

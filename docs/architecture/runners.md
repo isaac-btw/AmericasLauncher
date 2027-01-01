@@ -141,7 +141,7 @@ Existing matching installations at legacy locations
 are retained as overrides. Changing the default also retains detected installations
 at their previous paths until the player moves or reselects them.
 
-For Bogdy, Suspect, Coroq, Tequila and supported profile installations, **Move existing**
+For Bogdy, Suspect, Coroq, Mandy, Tequila and supported profile installations, **Move existing**
 copies the dedicated runner folder to an empty destination, saves the new location
 and then removes the original.
 Shared saves, linked folders and overlapping runner or game folders are protected.

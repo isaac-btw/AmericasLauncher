@@ -75,6 +75,7 @@ internal static class RunnerInstallPaths
         Models.RunnerIds.Suspect => Path.Combine(localHome, "Suspect"),
         Models.RunnerIds.Coroq => Path.Combine(localHome, "coroq"),
         Models.RunnerIds.WingVIn => Path.Combine(localHome, "wingvin"),
+        Models.RunnerIds.Mandy => Path.Combine(localHome, "mandy"),
         Models.RunnerIds.Tequila => Path.Combine(localHome, "tequila-n"),
         Models.RunnerIds.Lmb => Path.Combine(localHome, "larp-more-better"),
         Models.RunnerIds.MiniXs => Path.Combine(localHome, "minixs"),
