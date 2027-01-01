@@ -16,8 +16,6 @@ public partial class MainWindow
 
     private void NvGetFsr_Click(object sender, RoutedEventArgs e) => RunDarnerCommand("get-fsr");
 
-    private void DarnerRuntime_Click(object sender, RoutedEventArgs e) => ShowDarnerRuntimeDialog();
-
     /// <summary>The Darner card's Runtime window: NVIDIA's and AMD's files through darner.exe, and SDL3.dll beside it.</summary>
     private void ShowDarnerRuntimeDialog()
     {

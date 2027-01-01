@@ -57,12 +57,14 @@ public partial class MainWindow
         }
     }
 
+    private bool _bogdySettingsLoading;
+
     private async Task BogdyNvidiaGameSettingsAsync()
     {
         const string title = "Game Settings";
         if (!File.Exists(BogdyPackage.ExePathFor(nvidia: true)))
         {
-            LocBox.Show("Install VIctory - Bogdy first (Install / Update).", "Not Installed", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("Install VIctory - Bogdy first.", "Not Installed", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         if (BogdyPackage.IsNvidiaNative())
@@ -70,11 +72,11 @@ public partial class MainWindow
             ShowBogdyNvidiaNativeSettings();
             return;
         }
-        if (!RequireGamePaths()) return;
+        if (_bogdySettingsLoading || !RequireGamePaths()) return;
 
         IReadOnlyList<BogdyNvidiaSettings.Setting> settings;
         IReadOnlyDictionary<string, string> values;
-        BogdyGameSettingsButton.IsEnabled = false;
+        _bogdySettingsLoading = true;
         try
         {
             settings = BogdyNvidiaSettings.Catalogue(await BogdyCliAsync("settings --scope all", CancellationToken.None));
@@ -87,7 +89,7 @@ public partial class MainWindow
         }
         finally
         {
-            BogdyGameSettingsButton.IsEnabled = true;
+            _bogdySettingsLoading = false;
         }
 
         var stack = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };

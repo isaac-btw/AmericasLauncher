@@ -57,6 +57,27 @@ Dedicated downloads use [PageRunnerActions](../../src/AmericasLauncher/MainWindo
 to connect their install, status and process handlers to shared controls.
 CNF and LMB have separate package and launch flows.
 
+### Buttons on the card
+
+[MainWindow.RunnerMenu.cs](../../src/AmericasLauncher/MainWindow.RunnerMenu.cs)
+holds what every card shares. Extend it before adding a button for one runner.
+
+- **Main button.** Installs until the runner is installed, then plays. The smaller
+  Install button is hidden until then and says Reinstall afterwards (`InstallLabel`). Runners built from source keep
+  Install / Update or Build there.
+  `MainButtonInstalls` lists the exceptions: Review Before Build, a linked copy and
+  a custom runner that offers a release as well as source. Shortcuts and Quick Play
+  share the click handlers; for CNF and profiles without `PageRunnerActions`,
+  only a click on the button itself installs.
+- **Menu beside it.** [RunnerMenu](../../src/AmericasLauncher/Controls/RunnerMenu.xaml.cs)
+  has Game Settings, Runtime and Create Shortcut. `GameSettingsAction` and
+  `RuntimeAction` choose the window; null hides the entry. A dedicated runner sets
+  `OpenSettings`, `HasGameSettings` and `OpenRuntime` in its `PageRunnerActions`.
+- **Install menus.** Open them with `OpenInstallMenu`, which places the menu at the
+  visible button and closes it when another card is selected.
+- **Open native launcher.** Shown when [NativeLauncher](../../src/AmericasLauncher/Services/NativeLauncher.cs)
+  finds the runner's own launcher beside its executable.
+
 ### Connecting an existing copy
 
 Detection and import answer different questions. `DetectableExecutables` can

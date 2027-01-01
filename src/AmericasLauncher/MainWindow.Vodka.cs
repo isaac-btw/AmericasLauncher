@@ -141,7 +141,7 @@ public partial class MainWindow
     {
         LostSavesButton.Visibility = Visibility.Visible;
         VodkaSourceStableButton.Content = "Install Stable";
-        InstallButton.Content = RunnerService.UsesRelease(profile) ? "Update" : "Install";
+        InstallButton.Content = InstallLabel(RunnerService.UsesRelease(profile));
         InstallButton.ToolTip = $"Download the newest stable Vodka release (its Windows zip) into {RunnerService.VodkaReleaseDir}. Nothing is built.";
     }
 
@@ -261,7 +261,7 @@ public partial class MainWindow
                 {
                     _config.VodkaLegacyFolderMoved = false;
                     RunnerService.VodkaRoot = _config.VodkaRoot = priorRoot;
-                    throw new IOException("Could not save the Vodka migration status. Retry Install / Update.", ex);
+                    throw new IOException("Could not save the Vodka migration status. Install Vodka again.", ex);
                 }
             }
         }
@@ -370,7 +370,7 @@ public partial class MainWindow
                 break;
             case UpdateStatus.UpdateAvailable:
                 if (showing) SetStatus("New release available", "Status.WarningVivid");
-                log("A newer stable release is available. Use Install / Update to get it.");
+                log("A newer stable release is available. Use Reinstall to get it.");
                 break;
             case UpdateStatus.NotChecked:
                 if (showing) SetStatus("Pre-release installed", "Text.StatusIdle");
@@ -699,34 +699,12 @@ public partial class MainWindow
         _runnerLogs.Get(profile.Id).Write($"Console: {(mode == "x" ? "Xbox Series X" : "Xbox Series S")}. It applies from the next launch.");
     }
 
-    /// <summary>Gold while no runtime file is downloaded yet, the normal grey once at least one is.</summary>
-    private void UpdateRuntimeButtonColor(RunnerProfile? profile)
+    private void ShowDirectRuntime(RunnerProfile profile)
     {
-        var isSuspect = profile?.Definition.Id == RunnerIds.Suspect;
-        var seenSuspect = isSuspect && _config.SeenNewTags.Contains("runtime:suspect");
-        var dir = profile?.Supports(RunnerCapability.DirectRuntime) == true ? VodkaOutputDir(profile) : null;
-        var anyInstalled = seenSuspect || (dir != null && VodkaRuntimes.Any(r => RuntimeInstalled(dir, r)));
-        if (anyInstalled)
-        {
-            RuntimeButton.ClearValue(Control.BackgroundProperty);
-            RuntimeButton.ClearValue(Control.ForegroundProperty);
-            RuntimeButton.ClearValue(Control.BorderBrushProperty);
-            return;
-        }
-        RuntimeButton.SetResourceReference(Control.BackgroundProperty, "Badge.AttentionSurface");
-        RuntimeButton.SetResourceReference(Control.ForegroundProperty, "Status.AttentionStrong");
-        RuntimeButton.SetResourceReference(Control.BorderBrushProperty, "Accent.Gold");
-    }
-
-    private void Runtime_Click(object sender, RoutedEventArgs e)
-    {
-        if (SelectedProfile is { } mini && IsMiniXs(mini)) { ShowMiniXsRuntimeDialog(); return; }
-        if (SelectedProfile?.Definition.Id == RunnerIds.Tequila) { ShowTequilaRuntimeDialog(); return; }
-        if (SelectedProfile is not { } profile || !profile.Supports(RunnerCapability.DirectRuntime)) return;
         if (profile.Definition.Id == RunnerIds.Suspect)
         {
             Opened("runtime:suspect");
-            UpdateRuntimeButtonColor(profile);
+            UpdateRuntimeNotice(profile);
         }
         ShowVodkaRuntimeDialog(profile);
     }
@@ -950,7 +928,7 @@ public partial class MainWindow
             shaderReplace.IsEnabled = !busy && _launchCts == null && (!isRdna || hasSource);
             if (!hasSource)
             {
-                status.Text = IsBogdy(profile) ? "VIctory - Bogdy is not installed. Click Install / Update first."
+                status.Text = IsBogdy(profile) ? "VIctory - Bogdy is not installed. Click Install first."
                     : isSuspect ? "Suspect is not installed. Click Install first."
                     : $"{profile.DisplayName}'s source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.";
                 status.Foreground = Themed("Status.Attention");
@@ -1070,7 +1048,7 @@ public partial class MainWindow
             status
         }, close);
         win.ShowDialog();
-        UpdateRuntimeButtonColor(profile);
+        UpdateRuntimeNotice(profile);
     }
 
     private bool _vodkaD3D12Downloading;
@@ -1102,7 +1080,7 @@ public partial class MainWindow
         finally
         {
             _vodkaD3D12Downloading = false;
-            UpdateRuntimeButtonColor(profile);
+            UpdateRuntimeNotice(profile);
         }
 
         log($"Launch failed. Install the {d3d12.Label} in 'Runtime' before starting the game.");

@@ -33,9 +33,9 @@ internal static class RunnerPreflight
 
         // The runner.
         items.Add(new(runnerName, Shown(runnerExe),
-            !File.Exists(runnerExe) ? $"Click 'Install / Update' to install {runnerName}."
+            !File.Exists(runnerExe) ? $"Click 'Install' to install {runnerName}."
             : !CanRead(runnerExe) ? "Windows does not let the launcher read this file. Check that your antivirus has not " +
-                                    $"quarantined it, then click 'Install / Update' for {runnerName}."
+                                    $"quarantined it, then click 'Install' for {runnerName}."
             : null));
         if (d3d12Marker != null)
         {

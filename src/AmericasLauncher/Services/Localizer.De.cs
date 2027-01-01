@@ -2560,7 +2560,7 @@ Input: ||| Eingabe:
 Install " ||| Installieren "
 Install Larp More Better first. ||| Installiere zuerst Larp More Better.
 Install VISE into the runners you pick. Runners that are not installed cannot be picked. ||| Installiere VISE in die gewählten Runner. Nicht installierte Runner können nicht gewählt werden.
-Install VIctory - Bogdy first (Install / Update). ||| Installiere zuerst VIctory - Bogdy (Installieren / Aktualisieren).
+Install VIctory - Bogdy first. ||| Installiere zuerst VIctory - Bogdy.
 Install ViceX ||| ViceX installieren
 Install Vodka first. PandaMart goes into the mods folder beside vodka.exe. ||| Installiere zuerst Vodka. PandaMart kommt in den Mods-Ordner neben vodka.exe.
 Install cancelled because a game, backup, or folder operation started while downloading. ||| Installation abgebrochen, weil während des Herunterladens ein Spiel, eine Sicherung oder ein Ordnervorgang gestartet wurde.
@@ -2744,6 +2744,9 @@ DLC: Vice City Pack ||| DLC: Vice City Pack
 Uninstall runtime ||| Runtime deinstallieren
 Download Game ||| Spiel herunterladen
 Check setup ||| Einrichtung prüfen
+Reinstall ▾ ||| Neu installieren ▾
+Open native launcher ||| Nativen Launcher öffnen
+Open runner native launcher ||| Öffnet den eigenen Launcher dieses Runners.
 Like ||| Gefällt mir
 """;
 }

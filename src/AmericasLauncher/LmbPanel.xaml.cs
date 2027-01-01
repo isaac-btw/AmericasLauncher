@@ -37,6 +37,8 @@ public partial class LmbPanel : UserControl
         Func<RunnerLaunchOptions?>? getLaunchOptions = null)
     {
         InitializeComponent();
+        IsVisibleChanged += (_, e) => { if (!(bool)e.NewValue) InstallMenu.IsOpen = false; };
+        ActionsMenu.SetActions(RunnerIds.Lmb, null, () => RuntimeRequested?.Invoke(), () => ShortcutRequested?.Invoke(_selection));
         _log = log;
         _gameFolder = gameFolder;
         _gameExe = gameExe;
@@ -123,6 +125,13 @@ public partial class LmbPanel : UserControl
         PathText.Text = LmbService.Root;
         PathText.ToolTip = LmbService.Root;
         ManageButton.Visibility = installed == null ? Visibility.Collapsed : Visibility.Visible;
+        // The same check as Launch_Click. A copied folder can have the files without the version file.
+        var canPlay = LmbService.IsInstalled;
+        InstallButton.Content = MainWindow.InstallLabel(canPlay);
+        InstallButton.Visibility = canPlay ? Visibility.Visible : Visibility.Collapsed;   // not installed: the main button installs
+        LaunchButton.Content = canPlay ? "▶  Launch Game" : MainWindow.InstallLabel(installed: false);
+        LaunchButton.ContentTemplate = canPlay ? null : (DataTemplate)FindResource("MenuLabelContent");
+        NativeLauncherButton.Visibility = File.Exists(LmbService.LauncherExe) ? Visibility.Visible : Visibility.Collapsed;
         StateChanged?.Invoke();
     }
 
@@ -140,7 +149,7 @@ public partial class LmbPanel : UserControl
     private void SetBusy(bool busy)
     {
         _busy = busy;
-        LaunchButton.IsEnabled = RuntimeButton.IsEnabled = CheckButton.IsEnabled = InstallButton.IsEnabled = !busy;
+        ActionsMenu.RuntimeEnabled = LaunchButton.IsEnabled = CheckButton.IsEnabled = InstallButton.IsEnabled = NativeLauncherButton.IsEnabled = !busy;
         InstallLastButton.IsEnabled = InstallPickButton.IsEnabled = !busy;
     }
 
@@ -243,28 +252,23 @@ public partial class LmbPanel : UserControl
         HighEndPcButton.SetResourceReference(Control.ForegroundProperty, selection == "HEPC" ? "Text.OnAccent" : "Text.Secondary");
     }
 
-    private void Launch_Click(object sender, RoutedEventArgs e) => _ = Run(async () =>
+    private void Launch_Click(object sender, RoutedEventArgs e)
     {
-        if (!LmbService.IsInstalled)
+        if (!LmbService.IsInstalled) { Install_Click(sender, e); return; }
+        _ = Run(async () =>
         {
-            LocBox.Show("Install Larp More Better first.", BuiltInRunners.Lmb.Title, MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        Say("Launching " + LabelFor(_selection) + "...");
-        var options = _getLaunchOptions?.Invoke();
-        var code = await LmbService.PlayAsync(ProfileFor(_selection), Say, "The game has closed.", options?.Env, options?.ExtraArgs);
-        Say(code == 0 ? "Launch finished." : $"Launch ended with exit code {code}.");
-    });
+            Say("Launching " + LabelFor(_selection) + "...");
+            var options = _getLaunchOptions?.Invoke();
+            var code = await LmbService.PlayAsync(ProfileFor(_selection), Say, "The game has closed.", options?.Env, options?.ExtraArgs);
+            Say(code == 0 ? "Launch finished." : $"Launch ended with exit code {code}.");
+        });
+    }
 
     /// <summary>Raised when Shortcut is pressed, with the console the panel shows; the window creates the shortcut.</summary>
     public event Action<string>? ShortcutRequested;
 
-    private void Shortcut_Click(object sender, RoutedEventArgs e) => ShortcutRequested?.Invoke(_selection);
-
     /// <summary>Raised when Runtime is pressed; the window shows the runtime files dialog.</summary>
     public event Action? RuntimeRequested;
-
-    private void Runtime_Click(object sender, RoutedEventArgs e) => RuntimeRequested?.Invoke();
 
     /// <summary>The newest release: the drop-in over the installed version when there is one, else the full zip.</summary>
     private Task InstallLatest(LmbService.Release release)
@@ -276,7 +280,7 @@ public partial class LmbPanel : UserControl
     private void Install_Click(object sender, RoutedEventArgs e)
     {
         if (!LmbService.IsInstalled && ConfirmInstallLocation?.Invoke() == false) return;
-        InstallMenu.PlacementTarget = InstallButton;
+        InstallMenu.PlacementTarget = LmbService.IsInstalled ? InstallButton : LaunchButton;
         InstallMenu.IsOpen = true;
     }
 
@@ -332,6 +336,19 @@ public partial class LmbPanel : UserControl
         catch (Exception ex) when (ex is IOException or System.ComponentModel.Win32Exception)
         {
             Say("Could not open the folder: " + ex.Message);
+        }
+    }
+
+    private void NativeLauncher_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo(LmbService.LauncherExe) { WorkingDirectory = LmbService.Root, UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or System.ComponentModel.Win32Exception)
+        {
+            Say("Could not open the native launcher: " + ex.Message);
         }
     }
 

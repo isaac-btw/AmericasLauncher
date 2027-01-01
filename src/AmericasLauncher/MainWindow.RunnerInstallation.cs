@@ -86,16 +86,9 @@ public partial class MainWindow
     {
         DarnerActionDock.Visibility = profile != null && IsDarnerProfile(profile) ? Visibility.Visible : Visibility.Collapsed;   // Darner's own actions only
         LostSavesButton.Visibility = Visibility.Collapsed;
-        BogdyGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
-        CoroqGameSettingsButton.Visibility = profile?.Definition.Id == RunnerIds.Coroq ? Visibility.Visible : Visibility.Collapsed;
-        WingVInGameSettingsButton.Visibility = profile?.Definition.Id == RunnerIds.WingVIn ? Visibility.Visible : Visibility.Collapsed;
-        SuspectGameSettingsButton.Visibility = profile?.Definition.Id is RunnerIds.Suspect or RunnerIds.SuspectClassic ? Visibility.Visible : Visibility.Collapsed;
-        VodkaGameSettingsButton.Visibility = IsBogdy(profile) || profile?.Definition.Id is RunnerIds.Coroq or RunnerIds.WingVIn or RunnerIds.Suspect or RunnerIds.SuspectClassic ? Visibility.Collapsed : Visibility.Visible;   // VIctory - Bogdy has its own, on its action dock
         ApplyConsolePicker(profile);
         ApplyBogdyGpu(profile);
-        UpdateRuntimeButtonColor(profile);
-        RuntimeButton.Visibility = profile?.Supports(RunnerCapability.DirectRuntime) == true
-            ? Visibility.Visible : Visibility.Collapsed;
+        UpdateRuntimeNotice(profile);
         SetupCheckButton.Visibility = Visibility.Collapsed;
         VodkaNoteBorder.Visibility = Visibility.Collapsed;
         VodkaSslNote.Visibility = Visibility.Collapsed;
@@ -110,6 +103,8 @@ public partial class MainWindow
         InstallButton.ClearValue(Control.BackgroundProperty);
         InstallButton.ClearValue(Control.ForegroundProperty);
         InstallButton.Tag = "\uE896";
+        InstallButton.Content = InstallLabel(profile != null && _runners.IsInstalled(profile));   // source builds replace it below
+        InstallButton.ToolTip = null;
 
         UpdateSourceButton.Visibility = Visibility.Collapsed;
         if (profile != null && RunnerService.LinkedExe(profile) == null)
@@ -132,15 +127,13 @@ public partial class MainWindow
 
     private Task ShowVodkaInstallMenuAsync(Button target)
     {
-        VodkaSourceMenu.PlacementTarget = target;
-        VodkaSourceMenu.IsOpen = true;
+        OpenInstallMenu(VodkaSourceMenu, target);
         return Task.CompletedTask;
     }
 
     private Task ShowBogdyInstallMenuAsync()
     {
-        BogdyInstallMenu.PlacementTarget = InstallButton;
-        BogdyInstallMenu.IsOpen = true;
+        OpenInstallMenu(BogdyInstallMenu, InstallButton);
         return Task.CompletedTask;
     }
 
@@ -205,7 +198,7 @@ public partial class MainWindow
             if (!RunnerService.HasSource(profile))
             {
                 _runnerLogs.Get(profile.Id).Write("To download the source, pick 'Install Stable' in the 'Install Source' menu, then click 'Build'.");
-                VodkaSourceMenu.IsOpen = true;
+                await ShowSourceChannelMenuAsync();
                 return;
             }
             // A failed build or a deleted executable still needs a rebuild, even if

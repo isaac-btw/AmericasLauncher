@@ -122,7 +122,7 @@ public partial class MainWindow
                 UpdateStatus.NotInstalled => "Not installed yet. Click Install.",
                 UpdateStatus.NotChecked => $"The installed version is unknown. Latest release: {update.LatestTag}. Click Install to get it.",
                 UpdateStatus.UpToDate => $"Up to date ({update.InstalledTag}).",
-                UpdateStatus.UpdateAvailable => $"A new release is available ({update.InstalledTag} -> {update.LatestTag}). Click Install / Update.",
+                UpdateStatus.UpdateAvailable => $"A new release is available ({update.InstalledTag} -> {update.LatestTag}). Click Reinstall.",
                 _ => "No release with a zip was found."
             });
         }
@@ -139,13 +139,11 @@ public partial class MainWindow
     // Bogdy installs runtimes from the Runtime page. The card only offers its package menu.
     private void ApplyBogdyButtons()
     {
-        RuntimeButton.Visibility = Visibility.Collapsed;
         SetupCheckButton.Visibility = Visibility.Collapsed;
         RunnerCheckButton.ToolTip = "Checks the newest VIctory - Bogdy release against the installed one. Nothing is downloaded.";
-        BogdyGameSettingsButton.IsEnabled = true;
         var nvidia = RunnerService.BogdyNvidia;
         var installed = File.Exists(BogdyPackage.ExePathFor(nvidia));
-        InstallButton.Content = installed ? "↻  Update" : "⬇  Install";
+        InstallButton.Content = InstallLabel(installed);
         InstallButton.ToolTip = "Downloads the newest VIctory - Bogdy release and unpacks it into " + BogdyPackage.RootFor(nvidia) +
             ". Your saves, settings, data and mods are kept.";
     }
@@ -195,7 +193,7 @@ public partial class MainWindow
             var playNvPs1 = Path.Combine(root, "scripts", "PLAY_NVIDIA.ps1");
             if (!File.Exists(playNvPs1))
             {
-                BogdyLog($"[!!] scripts\\PLAY_NVIDIA.ps1 is not in {root}. Click Install / Update again.");
+                BogdyLog($"[!!] scripts\\PLAY_NVIDIA.ps1 is not in {root}. Install VIctory - Bogdy again.");
                 return;
             }
             var mode = BogdyPackage.PictureMode(!seriesX);
@@ -224,7 +222,7 @@ public partial class MainWindow
         var cli = Path.Combine(root, BogdyPackage.NvidiaExe);
         if (!File.Exists(cli))
         {
-            BogdyLog($"[!!] {BogdyPackage.NvidiaExe} is not in {root}. Click Install / Update again.");
+            BogdyLog($"[!!] {BogdyPackage.NvidiaExe} is not in {root}. Install VIctory - Bogdy again.");
             return;
         }
         var environment = BogdyNvidiaEnvironment();
@@ -268,7 +266,7 @@ public partial class MainWindow
         var playPs1 = Path.Combine(BogdyPackage.Root, "scripts", "PLAY_AMD.ps1");
         if (!File.Exists(play) && !File.Exists(playPs1))
         {
-            BogdyLog($"[!!] {BogdyPackage.Play} is not in {BogdyPackage.Root}. Click Install / Update again.");
+            BogdyLog($"[!!] {BogdyPackage.Play} is not in {BogdyPackage.Root}. Install VIctory - Bogdy again.");
             return;
         }
         if (RunnerInstallPaths.TryGet(RunnerIds.Bogdy, out _) || !string.IsNullOrWhiteSpace(RunnerService.CustomRunnersRoot))
@@ -351,11 +349,11 @@ public partial class MainWindow
     private static async Task<bool> RunBogdyRuntimeAsync(string[] keys, Action<string> log)
     {
         if (keys.Contains("XeSS") && !File.Exists(Path.Combine(BogdyPackage.Root, "xess", "libxess.dll")))
-            log("[!!] XeSS is part of the package: click Install / Update to get it again.");
+            log("[!!] XeSS is part of the package: install VIctory - Bogdy again to get it.");
         var script = Path.Combine(BogdyPackage.Root, "scripts", "CHECK_DEPS_AMD.ps1");
         if (!File.Exists(script))
         {
-            log("[!!] scripts\\CHECK_DEPS_AMD.ps1 is not in the install folder. Click Install / Update again.");
+            log("[!!] scripts\\CHECK_DEPS_AMD.ps1 is not in the install folder. Install VIctory - Bogdy again.");
             return false;
         }
         log("=== Runtime: checking the files, downloading the missing pinned ones ===");

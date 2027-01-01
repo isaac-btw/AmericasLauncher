@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
@@ -31,6 +33,12 @@ public partial class MainWindow
         public string? ConsoleTip { get; init; }
         public string? InstallToolTip { get; init; }
         public StorageRequest? Uninstall { get; init; }
+        /// <summary>False when OpenSettings shows something other than the runner's game settings.</summary>
+        public bool HasGameSettings { get; init; } = true;
+        /// <summary>For runners whose runtime files do not use the shared dialog (RunnerCapability.DirectRuntime).</summary>
+        public Action? OpenRuntime { get; init; }
+        /// <summary>Prepares the runner's folders and returns the variables its native launcher needs to use the same files.</summary>
+        public Func<IReadOnlyDictionary<string, string?>>? NativeLauncherEnvironment { get; init; }
 
         public RunnerPrimaryAction GetPrimaryAction(bool installed, bool running)
         {
@@ -104,6 +112,7 @@ public partial class MainWindow
         ReleasesUrl: DarnerReleasesUrl)
     {
         Folders = DarnerFolderActions(),
+        OpenRuntime = ShowDarnerRuntimeDialog,
         Uninstall = DarnerRemoval
     };
 
@@ -143,6 +152,7 @@ public partial class MainWindow
         ReleasesUrl: $"{ReVIctoryRepositoryUrl}/releases")
     {
         Folders = ReVictoryFolderActions(),
+        HasGameSettings = false,
         InstallToolTip = "Install last downloads the newest victory.exe. Install old lets you pick any release.",
         Uninstall = ReVictoryRemoval
     };
@@ -155,13 +165,15 @@ public partial class MainWindow
         GetVersionTag: () => MiniXsService.LoadState().Tag ?? "",
         CheckInstalledVersionAsync: CheckMiniXsChannelAsync,
         ShowStatus: _ => BindMiniXsStatus(),
-        Install: () => MiniXsInstallMenu.IsOpen = true,
+        Install: ShowMiniXsInstallMenu,
         CheckForUpdatesAsync: CheckMiniXsAsync,
         Play: MiniXsPlay_Click,
         // MiniXS launches the Game Executable chosen in the launcher settings.
         OpenSettings: _ => ShowGameSettings())
     {
         Folders = MiniXsFolderActions(),
+        HasGameSettings = false,
+        OpenRuntime = ShowMiniXsRuntimeDialog,
         PlayLabel = "▶  Play"
     };
 
@@ -178,10 +190,46 @@ public partial class MainWindow
         }
     }
 
+    private string? NativeLauncherPath(RunnerProfile profile) => NativeLauncher.Find(profile.Definition.Id,
+        DedicatedActionsFor(profile) is { } actions ? actions.GetExecutablePath() : RunnerService.ExePath(profile));
+
+    private void ApplyNativeLauncherButton(RunnerProfile? profile, bool idle)
+    {
+        NativeLauncherButton.Visibility = profile != null && NativeLauncherPath(profile) != null
+            ? Visibility.Visible : Visibility.Collapsed;
+        NativeLauncherButton.IsEnabled = idle;
+    }
+
+    private void NativeLauncher_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectedProfile is not { } profile || RunnerOperationInProgress) return;
+        var actions = DedicatedActionsFor(profile);
+        if (actions != null && (actions.IsBusy() || actions.IsRunning())) return;
+        try
+        {
+            if (NativeLauncherPath(profile) is not { } exe)
+            {
+                UpdatePageRunnerUi();   // The file was removed after the card was drawn.
+                return;
+            }
+            var environment = actions == null
+                ? LaunchService.FolderEnvironment(profile, _launchStore.Get(profile.Id), _config.GameFolder, _config.GameExe,
+                    _runnerLogs.Get(profile.Id).Write)
+                : actions.NativeLauncherEnvironment?.Invoke();
+            var start = new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe)! };
+            if (environment != null) LaunchOptionsService.Apply(start.Environment, environment);
+            using var process = Process.Start(start);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            _runnerLogs.Get(profile.Id).Write("ERROR: Could not open the native launcher: " + ex.Message);
+        }
+    }
+
     private void BeginPageRunnerInstall(RunnerProfile profile)
     {
-        // Suspect downloads releases without needing a game path. Play still validates it.
-        if (profile.Id is not (RunnerIds.Suspect or RunnerIds.SuspectClassic) && !RequireGamePaths()) return;
+        // Suspect and Tequila download releases without needing a game path. Play still validates it.
+        if (profile.Id is not (RunnerIds.Suspect or RunnerIds.SuspectClassic or RunnerIds.Tequila) && !RequireGamePaths()) return;
         // On first install the main button is visible. Later installs use the action
         // bar. A shortcut can select a card and request installation before WPF has
         // positioned either button. Wait for layout and recheck the selected card.
@@ -191,11 +239,7 @@ public partial class MainWindow
         });
     }
 
-    private void ShowInstallMenu(Popup menu)
-    {
-        menu.PlacementTarget = InstallButton.IsVisible ? InstallButton : LaunchButton;
-        menu.IsOpen = true;
-    }
+    private void ShowInstallMenu(Popup menu) => OpenInstallMenu(menu, InstallButton);
 
 
     private void ShowReVictorySettings(RunnerProfile profile)

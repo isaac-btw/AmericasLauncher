@@ -2559,7 +2559,7 @@ Input: ||| Intrare:
 Install " ||| Instalează „
 Install Larp More Better first. ||| Instalează mai întâi Larp More Better.
 Install VISE into the runners you pick. Runners that are not installed cannot be picked. ||| Instalează VISE în runner-ele alese. Runner-ele neinstalate nu pot fi alese.
-Install VIctory - Bogdy first (Install / Update). ||| Instalează mai întâi VIctory - Bogdy (Instalează / Actualizează).
+Install VIctory - Bogdy first. ||| Instalează mai întâi VIctory - Bogdy.
 Install ViceX ||| Instalează ViceX
 Install Vodka first. PandaMart goes into the mods folder beside vodka.exe. ||| Instalează mai întâi Vodka. PandaMart merge în folderul de mod-uri de lângă vodka.exe.
 Install cancelled because a game, backup, or folder operation started while downloading. ||| Instalare anulată deoarece a pornit un joc, o copie de rezervă sau o operație pe folder în timpul descărcării.
@@ -2738,6 +2738,9 @@ DLC: Vice City Pack ||| DLC: Vice City Pack
 Uninstall runtime ||| Dezinstalează runtime
 Download Game ||| Descarcă jocul
 Check setup ||| Verifică configurarea
+Reinstall ▾ ||| Reinstalează ▾
+Open native launcher ||| Deschide launcherul nativ
+Open runner native launcher ||| Deschide launcherul propriu al acestui runner.
 Like ||| Îmi place
 """;
 }

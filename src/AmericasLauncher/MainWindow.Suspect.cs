@@ -151,7 +151,6 @@ public partial class MainWindow
             Placement = PlacementMode.Bottom,
             StaysOpen = false,
             AllowsTransparency = true,
-            PlacementTarget = InstallButton,
             Child = new Border
             {
                 Style = (Style)FindResource("MenuSurface"),
@@ -170,7 +169,7 @@ public partial class MainWindow
             await SuspectSelectVersionAsync(native);
         };
         _suspectInstallMenu = menu;
-        menu.IsOpen = true;
+        OpenInstallMenu(menu, InstallButton);
     }
 
     private async Task SuspectSelectVersionAsync(bool native)
@@ -272,7 +271,7 @@ public partial class MainWindow
             if (!wasInstalled && _runnerRegistry.FindProfile(id) is { } suspectProfile)
             {
                 Opened(native ? "runtime:suspect" : "runtime:suspect-classic");
-                UpdateRuntimeButtonColor(suspectProfile);
+                UpdateRuntimeNotice(suspectProfile);
                 _ = Dispatcher.BeginInvoke(() =>
                 {
                     ShowVodkaRuntimeDialog(suspectProfile);

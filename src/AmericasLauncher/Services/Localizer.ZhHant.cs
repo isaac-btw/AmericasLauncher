@@ -2560,7 +2560,7 @@ Input: ||| 輸入：
 Install " ||| 安裝「
 Install Larp More Better first. ||| 請先安裝 Larp More Better。
 Install VISE into the runners you pick. Runners that are not installed cannot be picked. ||| 將 VISE 安裝至你所選的 Runner。未安裝的 Runner 無法選擇。
-Install VIctory - Bogdy first (Install / Update). ||| 請先安裝 VIctory - Bogdy（安裝／更新）。
+Install VIctory - Bogdy first. ||| 請先安裝 VIctory - Bogdy。
 Install ViceX ||| 安裝 ViceX
 Install Vodka first. PandaMart goes into the mods folder beside vodka.exe. ||| 請先安裝 Vodka。PandaMart 會放入 vodka.exe 旁的模組資料夾。
 Install cancelled because a game, backup, or folder operation started while downloading. ||| 安裝已取消，因為在下載期間開始了遊戲、備份或資料夾作業。
@@ -2739,6 +2739,9 @@ DLC: Vice City Pack ||| DLC: Vice City Pack
 Uninstall runtime ||| 解除安裝 runtime
 Download Game ||| 下載遊戲
 Check setup ||| 檢查設定
+Reinstall ▾ ||| 重新安裝 ▾
+Open native launcher ||| 開啟原生啟動器
+Open runner native launcher ||| 開啟此執行器內建的啟動器。
 Like ||| 讚
 """;
 }

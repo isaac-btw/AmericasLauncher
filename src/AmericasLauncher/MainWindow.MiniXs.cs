@@ -52,13 +52,14 @@ public partial class MainWindow
     {
         bool playable = installed && _mxReady && File.Exists(MiniXsGameExe);
         LaunchButton.IsEnabled = installed ? idle && playable : idle;
-        // MiniXS's own rows (Runtime, Install, Check for updates) sit under Play; the shared dock and Runtime button stay hidden.
+        // MiniXS's own row (Install, Check for updates) sits under Play; the shared dock stays hidden.
         LaunchActionDock.Visibility = Visibility.Collapsed;
-        RuntimeButton.Visibility = Visibility.Collapsed;
         SetupCheckButton.Visibility = Visibility.Collapsed;
         MiniXsCardRows.Visibility = Visibility.Visible;
         MiniXsNotesCard.Visibility = FirstLaunchNoticeShown(RunnerIds.MiniXs) ? Visibility.Visible : Visibility.Collapsed;
-        MiniXsLaunchRuntimeDot.Visibility = _mxReady ? Visibility.Collapsed : Visibility.Visible;
+        UpdateRuntimeNotice(SelectedProfile);
+        MiniXsInstallButton.Content = InstallLabel(installed);
+        MiniXsInstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;   // not installed: the main button installs
         MiniXsInstallButton.IsEnabled = idle;
         MiniXsCheckButton.IsEnabled = installed && idle;
         MiniXsConsoleSwitch.Visibility = Visibility.Visible;
@@ -151,8 +152,10 @@ public partial class MainWindow
     private void MiniXsInstall_Click(object sender, RoutedEventArgs e)
     {
         if (!MiniXsService.IsInstalled && !ConfirmFirstInstallLocation(RunnerIds.MiniXs)) return;
-        MiniXsInstallMenu.IsOpen = true;
+        ShowMiniXsInstallMenu();
     }
+
+    private void ShowMiniXsInstallMenu() => OpenInstallMenu(MiniXsInstallMenu, MiniXsInstallButton);
 
     private async void MiniXsInstallStable_Click(object sender, RoutedEventArgs e)
     {
@@ -277,11 +280,6 @@ public partial class MainWindow
             _mxBusy = false;
             await RefreshMiniXsPageAsync();
         }
-    }
-
-    private void MiniXsRuntime_Click(object sender, RoutedEventArgs e)
-    {
-        if (IsMiniXs(SelectedProfile)) ShowMiniXsRuntimeDialog();
     }
 
     /// <summary>Downloads the given runtime components straight into the MiniXS folder, with Vodka's runtime script.</summary>

@@ -37,7 +37,6 @@ public static class TequilaService
     /// <summary>Tequila loads mods from the mods folder beside tequila.exe.</summary>
     public static string ModsDir => Path.Combine(Dir, "mods");
     public static string EngineExe => Path.Combine(Dir, "tequila.exe");
-    public static string OwnLauncherExe => Path.Combine(Dir, "tequila-launcher.exe");
     public static string RuntimeScriptPath => Path.Combine(Dir, "scripts", "get-runtimes.ps1");
     private static string PortableMarker => Path.Combine(Dir, "tequila-portable.txt");
     private static string StatePath => Path.Combine(Dir, "tequila.json");

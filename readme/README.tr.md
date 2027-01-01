@@ -58,7 +58,7 @@ Bu bölüm, launcher'ı daha önce hiç kullanmamış kişiler için adım adım
 
 ### 3. Runner'ı kurun (indirin ve derleyin)
 
-Launch sayfasında **Install / Update** düğmesine tıklayın. Launcher her şeyi sizin yerinize yapar:
+Launch sayfasında **Install** düğmesine tıklayın. Launcher her şeyi sizin yerinize yapar:
 
 - Runner'ın ihtiyaç duyduğu araçları (Git, Visual Studio C++ Build Tools ve Rust) kontrol eder, eksik olanları `winget` ile kurar. İlk seferde birkaç dakika sürebilir.
 - Çoğu runner bir **kaynak kod projesidir**: launcher kodu `git` ile GitHub veya git.gtahub.st'den indirir ve bilgisayarınızda **derler**. Her adımı alttaki günlük kutusunda izleyebilirsiniz.
@@ -131,7 +131,7 @@ _Custom Runner'lar sizin eklediğiniz üçüncü taraf projelerdir; çalıştır
 
 1. Sol menüden **Settings**'i açın ve **Game Folder** ile **Game Executable** (`Game.exe`) yollarını seçin.
 2. **Launch** sekmesine gidin ve kullanmak istediğiniz runner kartına tıklayın.
-3. Bağımlılıkları kurmak ve runner'ı derlemek için **Install / Update** butonuna tıklayın.
+3. Bağımlılıkları kurmak ve runner'ı derlemek için **Install** butonuna tıklayın.
 4. **Launch Game** butonuna tıklayın. *(İlk kez shader/pipeline derlemesi birkaç dakika sürebilir.)*
 
 ## Lisans

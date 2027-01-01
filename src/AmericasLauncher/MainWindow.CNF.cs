@@ -199,6 +199,8 @@ public partial class MainWindow
         CnfStatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, dot);
         CnfStatusLineDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, dot);
 
+        CnfInstallButton.Content = InstallLabel(installed);
+        CnfInstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;   // not installed: the main button installs
         CnfInstallButton.IsEnabled = !_cnfBusy && !_cnfRunning;
         if (CnfGitHubButton != null) CnfGitHubButton.ToolTip = CnfRepositoryUrl(CnfActive);
         BindReleasesLink(CnfReleasesButton, CnfReleasesUrl(CnfActive));
@@ -213,16 +215,16 @@ public partial class MainWindow
             CnfConsoleSwitch.Visibility = CnfActive == CnfRunner.Original ? Visibility.Collapsed : Visibility.Visible;
         if (CnfGameSettingsButton != null)
             CnfGameSettingsButton.Visibility = CnfActive == CnfRunner.Original ? Visibility.Collapsed : Visibility.Visible;
-        if (CnfDockGameSettingsButton != null)
-            CnfDockGameSettingsButton.Visibility = CnfActive == CnfRunner.Original ? Visibility.Collapsed : Visibility.Visible;
-        if (CnfRuntimeButton != null)
-            CnfRuntimeButton.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         if (CnfTransferSaveButton != null)
             CnfTransferSaveButton.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
+        var original = CnfActive == CnfRunner.Original;
+        CnfRunnerMenu.SetActions(CnfActive.ToString(), original ? null : () => ShowCnfGameSettings(CnfActive), original ? ShowCnfRuntime : null, CreateCnfShortcut);
         if (CnfOriginalNoSupportText != null)
             CnfOriginalNoSupportText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
-        CnfPlayButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
+        CnfPlayButton.Content = installed ? "Play" : InstallLabel(installed);
+        CnfPlayButton.ContentTemplate = installed ? (DataTemplate)FindResource("PlayIconContent") : (DataTemplate)FindResource("MenuLabelContent");
+        CnfPlayButton.IsEnabled = !_cnfBusy && !_cnfRunning;
         ApplyCnfFirstLaunchName();
         CnfFirstLaunchCard.Visibility = FirstLaunchNoticeShown(RunnerRegistry.CnfId(CnfActive)) ? Visibility.Visible : Visibility.Collapsed;
         ApplyCnfConsoleThumb(animate: false);
@@ -286,7 +288,7 @@ public partial class MainWindow
             : CnfReadError("Could not read the community releases", ex, CnfApiUrl(runner));
     }
 
-    private void CnfRuntime_Click(object sender, RoutedEventArgs e)
+    private void ShowCnfRuntime()
     {
         var binDir = Path.Combine(CnfFolderPath, "bin");
         var dllPath = Path.Combine(binDir, "winmm.dll");
@@ -767,7 +769,7 @@ public partial class MainWindow
     {
         if (!RequireGamePaths()) return;
         if (!CnfInstalled && !ConfirmFirstInstallLocation(RunnerRegistry.CnfId(CnfActive))) return;
-        CnfInstallMenu.IsOpen = true;
+        OpenInstallMenu(CnfInstallMenu, CnfInstallButton, CnfPlayButton);
     }
 
     private async void CnfInstallLast_Click(object sender, RoutedEventArgs e)
@@ -1092,8 +1094,12 @@ public partial class MainWindow
     private void CnfPlayS_Click(object sender, RoutedEventArgs e) => _ = CnfRunAsync("series-s.cmd");
 
     /// <summary>Play starts the console the switch shows: Series X when the switch is on X, otherwise Series S.</summary>
-    private void CnfPlay_Click(object sender, RoutedEventArgs e) =>
+    private void CnfPlay_Click(object sender, RoutedEventArgs e)
+    {
+        // A shortcut or Quick Play calls this too; only a click on the button itself installs.
+        if (sender == CnfPlayButton && !CnfInstalled) { CnfInstall_Click(sender, e); return; }
         _ = CnfRunAsync(CnfActive == CnfRunner.Gimzzy ? "play.cmd" : CnfSelectedIsX() ? "series-x.cmd" : "series-s.cmd");
+    }
 
     private bool CnfSelectedIsX() => CnfActive == CnfRunner.Gimzzy ? ReadGimzzyChoice().Console == 0 : _config.OneClickCnfConsole == "x";
 

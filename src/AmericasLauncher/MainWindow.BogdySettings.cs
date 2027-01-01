@@ -157,7 +157,7 @@ public partial class MainWindow
 
     private static string BogdySettingsPath() => BogdyPackage.SettingsIni;
 
-    private async void BogdyGameSettings_Click(object sender, RoutedEventArgs e)
+    private async void ShowBogdyGameSettings()
     {
         if (RunnerService.BogdyNvidia)
         {

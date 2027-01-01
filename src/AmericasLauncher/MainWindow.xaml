@@ -1034,7 +1034,7 @@
                                         </DockPanel>
                                     </Border>
 
-                                    <!-- Every runner: its settings or options, the same as the gear on its card (MainWindow.RunnerList.cs) -->
+                                    <!-- Runners with settings or options of their own, the same as the gear on its card (MainWindow.RunnerList.cs) -->
                                     <Button x:Name="RunnerGearButton" Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource GlassIconButton}"
                                             Visibility="Collapsed" ToolTip="More options" AutomationProperties.Name="Runner options" Click="RunnerGear_Click">
                                         <TextBlock Text="&#xE713;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"/>
@@ -1179,10 +1179,6 @@
                                         </StackPanel>
                                         <!-- Vodka only: the console and resolution it starts with -->
                                         <Grid x:Name="VodkaConsolePanel" Visibility="Collapsed" Margin="0,8,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*" MaxWidth="270"/>
-                                            </Grid.ColumnDefinitions>
                                             <StackPanel Margin="0,0,12,0">
                                                 <TextBlock Text="Console" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Text.BodyMuted}" Margin="0,0,0,6"/>
                                                 <!-- Series S / Series X slider, the same as MiniXS. -->
@@ -1226,14 +1222,6 @@
                                                                 Content="PS5 Pro" FontWeight="SemiBold" Cursor="Hand" Click="VodkaConsole3_Click"/>
                                                     </Grid>
                                                 </Grid>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Orientation="Horizontal">
-                                                <Button x:Name="VodkaGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings"
-                                                        HorizontalAlignment="Left" Margin="0,0,0,0" Click="VodkaGameSettings_Click"
-                                                        ToolTip="Resolution and the game's graphics settings."/>
-                                                <Border Tag="new:vodkasettings" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,8" VerticalAlignment="Center">
-                                                    <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
-                                                </Border>
                                             </StackPanel>
                                         </Grid>
                                         <!-- Vodka only: shown after an SSL failure of a release download -->
@@ -1291,6 +1279,7 @@
                                                 </Button.ContentTemplate>
                                             </Button>
                                             </Border>
+                                            <controls:RunnerMenu x:Name="LaunchRunnerMenu" Margin="0,0,10,8"/>
                                             <!-- MiniXS only: Series S / Series X slider. Play starts the console it shows. -->
                                             <Grid x:Name="MiniXsConsoleSwitch" Width="200" Height="44" Margin="0,0,10,8" VerticalAlignment="Center" Visibility="Collapsed">
                                                 <Border CornerRadius="22" Background="{DynamicResource Surface.Input}" BorderBrush="{DynamicResource Border.Input}" BorderThickness="1"/>
@@ -1312,23 +1301,10 @@
                                             </Grid>
                                             <!-- MiniXS status line: shown in the card's legend text (MainWindow.MiniXs.cs) -->
                                             <TextBlock x:Name="MiniXsStatusText" Visibility="Collapsed"/>
-                                            <!-- Desktop / Start menu shortcut that starts this runner from the command line (MainWindow.Shortcuts.cs) -->
-                                            <Button x:Name="LaunchShortcutButton" Style="{StaticResource DockLinkButton}" Tag="&#xE71B;" Content="Shortcut" Margin="0,0,10,8"
-                                                    ToolTip="Create a Desktop or Start menu shortcut that starts the game with this runner."
-                                                    Click="LaunchShortcut_Click"/>
-                                            <!-- Tequila only: full-width spacers start a new line on the card (MainWindow.Tequila.cs) -->
-                                            <Border x:Name="TequilaBreakA" Height="0" Visibility="Collapsed" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=WrapPanel}}"/>
-                                            <StackPanel x:Name="TequilaToolRow" Orientation="Horizontal" Visibility="Collapsed">
-                                                <Button x:Name="TequilaGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings" Margin="0,0,10,8" Visibility="Collapsed" ToolTip="Start options and graphics settings of Tequila." Click="TequilaGameSettings_Click"/>
-                                                <Button x:Name="TequilaRuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE70F;" Content="Runtime" Margin="0,0,10,8" Visibility="Collapsed" ToolTip="Download the Tequila runtime files with the script that comes with Tequila." Click="TequilaRuntime_Click"/>
-                                            </StackPanel>
-                                            <Border x:Name="TequilaBreakB" Height="0" Visibility="Collapsed" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=WrapPanel}}"/>
-                                            <Button x:Name="RuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE70F;" Content="Runtime" Margin="0,0,10,8"
-                                                    Visibility="Collapsed" ToolTip="Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe."
-                                                    Click="Runtime_Click"/>
-                                            <Button x:Name="SuspectGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings" Margin="0,0,10,8"
-                                                    Visibility="Collapsed" ToolTip="Edit the key settings in Suspect's settings.ini."
-                                                    Click="SuspectGameSettings_Click"/>
+                                            <!-- Runners that ship their own launcher (Services/NativeLauncher.cs finds it) -->
+                                            <Button x:Name="NativeLauncherButton" Style="{StaticResource DockButton}" Tag="&#xE8A7;" Content="Open native launcher" Margin="0,0,10,8"
+                                                    Visibility="Collapsed" ToolTip="Open runner native launcher"
+                                                    Click="NativeLauncher_Click"/>
                                             <Button x:Name="SetupCheckButton" Style="{StaticResource DockButton}" Tag="&#xE9D5;" Content="Check setup" Margin="0,0,10,8"
                                                     Visibility="Collapsed" ToolTip="Look at the runner, the game paths and the save folder before Play. Nothing is changed."
                                                     Click="SetupCheck_Click"/>
@@ -1419,21 +1395,6 @@
                                                     <!-- Vodka only: moves the saves from the old larp folder into the Vodka folder (MainWindow.Vodka.cs) -->
                                                     <Button x:Name="LostSavesButton" Style="{StaticResource DockButton}" Tag="&#xE81C;" Content="Lost your saves? Click here"
                                                             Visibility="Collapsed" ToolTip="Moves your saves from the old larp folder into the Vodka folder." Click="LostSaves_Click"/>
-                                                    <!-- VIctory - Bogdy only: its F10 settings file (MainWindow.BogdySettings.cs) -->
-                                                    <Button x:Name="BogdyGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;"
-                                                            Content="Game Settings" Visibility="Collapsed"
-                                                            ToolTip="The game's F10 menu: picture, upscaling, latency, ray tracing and the rest."
-                                                            Click="BogdyGameSettings_Click"/>
-                                                    <!-- Coroq only: its Game Settings dialog (MainWindow.CoroqSettings.cs) -->
-                                                    <Button x:Name="CoroqGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;"
-                                                            Content="Game Settings" Visibility="Collapsed"
-                                                            ToolTip="Coroq's Game Settings: quick settings, graphics, display, controls, sound, overlay and system."
-                                                            Click="CoroqGameSettings_Click"/>
-                                                    <!-- WingVIn only: its modern tabbed Game Settings dialog (MainWindow.WingVInSettings.cs) -->
-                                                    <Button x:Name="WingVInGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;"
-                                                            Content="Game Settings" Visibility="Collapsed"
-                                                            ToolTip="WingVIn's Game Settings: display, graphics, quality of life, advanced graphics and general system settings."
-                                                            Click="WingVInGameSettings_Click"/>
                                                 </WrapPanel>
                                             </Border>
 <!-- Darner: its own actions, on its card (MainWindow.RunnerList.cs). Same buttons and handlers as before. -->
@@ -1455,21 +1416,12 @@
                                                             <Button x:Name="DarnerCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" ToolTip="Checks whether the runner has a newer release." Click="RunnerCheck_Click"/>
                                                             <Button x:Name="DarnerPreloadButton" Style="{StaticResource DockButton}" Tag="&#xE945;" Content="Preload shaders"
                                                             ToolTip="Preloads the shaders once, for this start only, then launches the game." Click="DarnerPreload_Click"/>
-                                                            <Button x:Name="DarnerGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings" Click="DarnerGameSettings_Click"/>
-                                                            <Button x:Name="DarnerRuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Runtime" ToolTip="Download the DLSS, FSR and SDL3 files Darner can use." Click="DarnerRuntime_Click"/>
                                                         </WrapPanel>
                                                     </Border>
 </WrapPanel>
                                         </WrapPanel>
-                                        <!-- MiniXS only: Runtime under Play (yellow while the Direct3D Agility SDK is missing), then the dock with Install and Check for updates -->
+                                        <!-- MiniXS only: the dock with Install and Check for updates -->
                                         <StackPanel x:Name="MiniXsCardRows" Visibility="Collapsed" Margin="0,4,0,0">
-                                            <StackPanel Orientation="Horizontal">
-                                                <Button x:Name="MiniXsRuntimeButton" Style="{StaticResource SecondaryButton}" Content="Runtime" Margin="0,0,10,8"
-                                                        ToolTip="Download the runtime files MiniXS uses, into its folder." Click="MiniXsRuntime_Click"/>
-                                                <Ellipse x:Name="MiniXsLaunchRuntimeDot" Width="8" Height="8" Fill="{DynamicResource Status.Attention}" Margin="-4,0,0,8"
-                                                         VerticalAlignment="Center" Visibility="Collapsed"
-                                                         ToolTip="Direct3D Agility SDK is missing. Download it in Runtime to enable Play."/>
-                                            </StackPanel>
                                             <Border x:Name="MiniXsActionDock" Style="{StaticResource ActionDock}" Margin="0,0,0,8" HorizontalAlignment="Left">
                                                 <WrapPanel>
                                                     <Button x:Name="MiniXsInstallButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Install" Click="MiniXsInstall_Click"/>
@@ -1740,6 +1692,7 @@
                                                 <Button x:Name="CnfPlayButton" Style="{StaticResource PlayButton}" ContentTemplate="{StaticResource PlayIconContent}" Content="Play"
                                                         Padding="28,11" MinWidth="176" MinHeight="44" Margin="0,0,12,8" FontSize="{StaticResource Type.Subtitle}" Click="CnfPlay_Click"/>
                                                 </Border>
+                                                <controls:RunnerMenu x:Name="CnfRunnerMenu" Margin="0,0,10,8"/>
                                                 <!-- Console switch: one sliding thumb under the two labels. Play uses the selected console. -->
                                                 <Grid x:Name="CnfConsoleSwitch" Width="200" Height="44" Margin="0,0,10,8" VerticalAlignment="Center">
                                                     <Border CornerRadius="22" Background="{DynamicResource Surface.Input}" BorderBrush="{DynamicResource Border.Input}" BorderThickness="1"/>
@@ -1772,11 +1725,6 @@
                                                         </Style>
                                                     </Button.Style>
                                                 </Button>
-                                                <!-- Desktop / Start menu shortcut that starts this CNF version from the command line (MainWindow.Shortcuts.cs) -->
-                                                <Button x:Name="CnfShortcutButton" Style="{StaticResource DockLinkButton}" Tag="&#xE71B;" Content="Shortcut" Margin="0,0,10,8"
-                                                        VerticalAlignment="Center"
-                                                        ToolTip="Create a Desktop or Start menu shortcut that starts the game with this CNF version and console."
-                                                        Click="CnfShortcut_Click"/>
                                             </WrapPanel>
                                             <!-- Getting and updating the version: one dock -->
                                             <WrapPanel>
@@ -1793,9 +1741,7 @@
                                                         <Border Style="{StaticResource DockDivider}" Visibility="{Binding Visibility, ElementName=CnfPlatformBox}"/>
                                                         <Button x:Name="CnfInstallButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Install ▾" Click="CnfInstall_Click"/>
                                                         <Button x:Name="CnfCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" Click="CnfCheck_Click"/>
-                                                        <Button x:Name="CnfRuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Runtime" Visibility="Collapsed" ToolTip="Manage Original CNF runtime files (MFG Unlocker)." Click="CnfRuntime_Click"/>
                                                         <Button x:Name="CnfTransferSaveButton" Style="{StaticResource DockButton}" Tag="&#xE8C8;" Content="Transfer your save" Visibility="Collapsed" ToolTip="Copy a backup save into Original CNF's GameSave folder format." Click="CnfTransferSave_Click"/>
-                                                        <Button x:Name="CnfDockGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings" Click="CnfGameSettings_Click"/>
                                                     </WrapPanel>
                                                 </Border>
                                                 <Border Style="{StaticResource ActionDock}" Margin="0,0,10,8" Visibility="{Binding Visibility, ElementName=CnfUninstallButton}">

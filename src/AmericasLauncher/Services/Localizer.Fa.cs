@@ -2575,7 +2575,7 @@ Input: ||| ورودی:
 Install " ||| نصب "
 Install Larp More Better first. ||| ابتدا Larp More Better را نصب کنید.
 Install VISE into the runners you pick. Runners that are not installed cannot be picked. ||| VISE را در رانرهای انتخابی نصب کنید. رانرهایی که نصب نشده‌اند قابل انتخاب نیستند.
-Install VIctory - Bogdy first (Install / Update). ||| ابتدا VIctory - Bogdy را نصب کنید (Install / Update).
+Install VIctory - Bogdy first. ||| ابتدا VIctory - Bogdy را نصب کنید.
 Install ViceX ||| نصب ViceX
 Install Vodka first. PandaMart goes into the mods folder beside vodka.exe. ||| ابتدا Vodka را نصب کنید. PandaMart در پوشه mods کنار vodka.exe قرار می‌گیرد.
 Install cancelled because a game, backup, or folder operation started while downloading. ||| نصب لغو شد، زیرا هنگام دانلود، یک بازی، پشتیبان‌گیری یا عملیات پوشه شروع شد.
@@ -2832,6 +2832,9 @@ DLC: Vice City Pack ||| DLC: Vice City Pack
 Uninstall runtime ||| حذف runtime
 Download Game ||| دانلود بازی
 Check setup ||| بررسی راه‌اندازی
+Reinstall ▾ ||| نصب مجدد ▾
+Open native launcher ||| باز کردن لانچر اصلی
+Open runner native launcher ||| لانچر اختصاصی این رانر را باز می‌کند.
 Like ||| پسندیدن
 """;
 }

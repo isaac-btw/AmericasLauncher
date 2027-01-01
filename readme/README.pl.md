@@ -139,7 +139,7 @@ Zakładka **Port Status** pobiera dane na żywo z **[Portwatch VI](https://portw
 - **Runners:** Adresy GitHub poszczególnych runnerów. Kliknij dowolny, aby otworzyć jego stronę w przeglądarce.
 - **Recommended Settings i Launch Options:** Ustawienia zalecane przez projekt danego runnera dla GPU wybranego na stronie Launch. Twoje własne opcje uruchamiania mają pierwszeństwo przed zalecanymi.
 - **Storage & Cache:** Pokazuje miejsce na dysku zajęte przez zainstalowane runnery i pamięć podręczną shaderów. **Cool Start (Reset)** usuwa wszystkie zainstalowane runnery, pamięć podręczną pipeline, foldery runnerów CNF oraz folder ReVIctory i czyści zapisany stan instalacji. Ustawienia Folderu gry i Pliku wykonywalnego pozostają zachowane.
-- **Review Before Build:** Rozdziela Install / Update na dwa kroki: **Update Source** pobiera kod runnera bez budowania, a **Build** kompiluje pobrany kod. Pozwala to przejrzeć kod przed kompilacją.
+- **Review Before Build:** Rozdziela Install na dwa kroki: **Update Source** pobiera kod runnera bez budowania, a **Build** kompiluje pobrany kod. Pozwala to przejrzeć kod przed kompilacją.
 
 ## Wymagania
 

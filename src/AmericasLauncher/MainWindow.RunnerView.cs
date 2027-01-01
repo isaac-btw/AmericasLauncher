@@ -122,6 +122,7 @@ public partial class MainWindow
 
     private void UpdateRunnerView()
     {
+        CloseInstallMenu();
         ++_refreshCounter; // Ignore results still in flight for the previous card.
         if (_selection.Current is not { } card)
         {

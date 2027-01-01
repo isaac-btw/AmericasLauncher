@@ -56,7 +56,7 @@ Un *runner* è il programma che avvia il gioco. Vai su **Launch** e clicca sulla
 
 ### 3. Installa (scarica e compila) il runner
 
-Clicca **Install / Update** nella pagina Launch. Il launcher fa tutto per te:
+Clicca **Install** nella pagina Launch. Il launcher fa tutto per te:
 
 - Controlla gli strumenti necessari a un runner (Git, Visual Studio C++ Build Tools e Rust) e installa con `winget` quelli mancanti. La prima volta può richiedere diversi minuti.
 - La maggior parte dei runner sono **progetti sorgente**: il launcher scarica il codice da GitHub o git.gtahub.st con `git` e lo **compila** sul tuo PC. Puoi seguire ogni passo nel riquadro del log in basso.
@@ -129,7 +129,7 @@ _I Custom Runner sono progetti di terze parti che aggiungi tu; controlla il loro
 
 1. Apri **Settings** e seleziona **Game Folder** e **Game Executable** (`Game.exe`).
 2. Vai su **Launch** e seleziona il runner desiderato.
-3. Clicca su **Install / Update** per installare le dipendenze e compilare.
+3. Clicca su **Install** per installare le dipendenze e compilare.
 4. Clicca su **Launch Game**.
 
 ## Licenza

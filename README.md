@@ -137,7 +137,7 @@ The launcher updates itself: it checks for a new version on startup, and the opt
 
 **2. Pick a runner.** Open **Launch** in the sidebar and select a runner card (**FoxHound** and **ReVIctory** are cards there), or open one of the pages under it: **Larp Based Runners** or **Darner**.
 
-**3. Install and play.** Each page has its own **Install** / **Check for updates** and **Play** buttons. Read the log box at the bottom of the page to follow what the launcher is doing. Click **Stop** (or **Stop Game**) to close the game.
+**3. Install and play.** The green button says **Install** until the runner is installed, then **Play** or **Launch Game**. An installed runner also has **Reinstall** (the newest or another version; **Install / Update** or **Build** when it is built from source) and **Check for updates**. The menu (☰) beside the green button has **Game Settings**, **Runtime** and **Create Shortcut**, as far as the runner supports them. Read the log box at the bottom of the page to follow what the launcher is doing. Click **Stop** (or **Stop Game**) to close the game.
 
 **4. Quick Play (optional).** On **Home**, **Quick Play** lets you set one runner up once, then use **Check Update / Update**, **Build** and **Play** from the front page. The gear has **Change Console**, **Change Settings**, **New Setup** and **Delete Setup**.
 
@@ -161,13 +161,13 @@ The page has a card for each runner at the top. Click a card to open its steps a
 | **Larpcity (Community)** | A separate runner in `%LOCALAPPDATA%\CNF-Larp-Community`. **Install last** selects the Windows NVIDIA package from [larpcity/larp](https://github.com/larpcity/larp) (either `-windows-nvidia-FULL.zip` or `-windows-FULL.zip`). When that build is already installed, **Install last** downloads the release's small `-UPDATE.zip` over it instead, and falls back to the FULL zip if the update cannot be applied. Use **Install old** to select an older release or its Linux or Windows AMD build; it always downloads a FULL zip. The build box picks which build Install fetches. |
 | **Larp-AMD** | A separate runner in `%LOCALAPPDATA%\CNF-Larp-AMD`. It installs the release zip from [iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd). Update zips are skipped. |
 | **Original CNF** | The original CNF build. Its folder is `%LOCALAPPDATA%\CNF-Larp` by default. |
-| **Vodka** | Built from source from [skuza/vodka](https://git.gtahub.st/skuza/vodka), releases at [skuza/vodka/releases](https://git.gtahub.st/skuza/vodka/releases). **Install / Update** offers **Install Stable** (the release GitHub marks as Latest) and **Select Version** (any release, pre-releases included; the launcher builds the chosen one). Pick the console and resolution it starts with. Its panel (banner, actions and log) is the same as the Launch pages. |
+| **Vodka** | Built from source from [skuza/vodka](https://git.gtahub.st/skuza/vodka), releases at [skuza/vodka/releases](https://git.gtahub.st/skuza/vodka/releases). **Install** (**Reinstall** once installed) offers **Install Stable** (the release GitHub marks as Latest) and **Select Version** (any release, pre-releases included; the launcher builds the chosen one). Pick the console and resolution it starts with. Its panel (banner, actions and log) is the same as the Launch pages. |
 
 Each of the three Larp runners has the same steps:
 
-1. **Get the runner:** **Install** (the newest release, or **Install old** to pick an earlier one), **Check for updates** and the **GitHub** button.
-2. **Play:** one **Play** button with a **Series S / Series X** switch (Play uses the selected console) and **Stop**. These run `series-s.cmd` or `series-x.cmd` in the runner's folder.
-3. **Game Settings:** open this after the first run to edit the title's settings for its next start (details below).
+1. **Get the runner:** the green **Install** button (the newest release, or an earlier one), **Check for updates** and the **GitHub** button.
+2. **Play:** once installed, the green button is **Play**, with a **Series S / Series X** switch (Play uses the selected console) and **Stop**. These run `series-s.cmd` or `series-x.cmd` in the runner's folder.
+3. **Game Settings:** open this from the menu (☰) beside **Play** after the first run to edit the title's settings for its next start (details below).
 
 Below the steps is the log box with an input line at the bottom, so you can type into the running game.
 
@@ -248,7 +248,7 @@ Settings has four tabs: **Launcher updates**, **Game**, **Runners & Storage** an
 | **Runners** | The GitHub addresses of the runners. Click one to open its page in your browser. |
 | **Recommended Settings & Launch Options** | What each runner's project recommends, for the GPU you choose on the Launch page. Your own launch options win over the recommended ones. |
 | **Storage & Cache** | Shows the disk space used by installed runners and the shader cache. **Cool Start (Reset)** removes all installed runners, the pipeline cache, the CNF runner folders and the ReVIctory folder, and clears the saved install state. Your Game Folder and Game Executable settings are kept, and so are the saves (`data`) and `mods` folders of every runner. In a runners folder you chose yourself, only the launcher's `sources` folder is removed. |
-| **Review Before Build** | Splits Install / Update into two steps: **Update Source** downloads the runner's code without building it, and **Build** builds the downloaded code. This lets you check the code before it is built. |
+| **Review Before Build** | Splits installing a runner that is built from source into two steps: **Update Source** downloads the runner's code without building it, and **Build** builds the downloaded code. This lets you check the code before it is built. |
 
 ### Portable launcher data
 
@@ -257,6 +257,8 @@ Close the launcher and create an empty `portable.txt` next to `AmericasLauncher.
 This setting covers the launcher and runners that support these folder choices. Fixed locations such as Gimzzy, Darner and ReVIctory, Windows components, and build tools can still use AppData. Custom folders and game paths keep their saved absolute paths. Check them after changing drives.
 
 ### Start a runner from a shortcut
+
+To make a shortcut, open the menu (☰) beside **Play** and click **Create Shortcut**.
 
 The launcher can start a runner directly, for example from a desktop shortcut or a non-Steam game in Steam (for Steam Remote Play). It does the same as the Play button: the Series S/X choice, HDR and monitor placement. A shortcut keeps working after you move the CNF folder.
 

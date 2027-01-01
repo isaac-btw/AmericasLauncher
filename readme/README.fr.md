@@ -81,7 +81,7 @@ Un *runner* est le programme qui lance votre jeu. Allez dans **Launch** et cliqu
 
 ### 3. Installer (télécharger et compiler) le runner
 
-Cliquez sur **Install / Update** sur la page Launch. Le launcher fait tout pour vous :
+Cliquez sur **Install** sur la page Launch. Le launcher fait tout pour vous :
 
 - Il vérifie les outils dont un runner a besoin (Git, Visual Studio C++ Build Tools et Rust) et installe ceux qui manquent avec `winget`. La première fois, cela peut prendre plusieurs minutes.
 - La plupart des runners sont des **projets sources** : le launcher télécharge le code source depuis GitHub ou git.gtahub.st avec `git`, puis le **compile** sur votre PC. Vous pouvez suivre chaque étape dans la zone de log en bas.
@@ -190,7 +190,7 @@ dotnet publish -c Release -r win-x64 --self-contained false -o publish
 
 1. Ouvrez **Settings** dans la barre latérale et sélectionnez votre **Game Folder** et votre **Game Executable** (`Game.exe`).
 2. Allez dans **Launch** et cliquez sur la carte du runner que vous voulez utiliser.
-3. Cliquez sur **Install / Update** pour installer les dépendances et compiler le runner. Suivez la zone de log en bas.
+3. Cliquez sur **Install** pour installer les dépendances et compiler le runner. Suivez la zone de log en bas.
 4. Cliquez sur **Launch Game**. Un court avertissement s'affiche d'abord. *(Le jeu collecte son cache de shaders/pipelines pendant que vous jouez ; la deuxième ou troisième fois, il tourne mieux.)* Avec **XCL**, le premier lancement prépare les shaders du jeu dans la fenêtre de XCL avant l'apparition du jeu ; les lancements suivants réutilisent ce cache.
 5. Cliquez sur **Stop Game** (le même bouton) pour fermer le jeu à tout moment.
 

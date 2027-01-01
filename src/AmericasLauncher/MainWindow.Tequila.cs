@@ -36,10 +36,15 @@ public partial class MainWindow
         Install: ShowTequilaInstallMenu,
         CheckForUpdatesAsync: CheckTequilaAsync,
         Play: TequilaPlay_Click,
-        // Play reads the Game Folder from Settings, so Settings opens the same window as the other runners.
-        OpenSettings: _ => ShowGameSettings())
+        OpenSettings: _ => ShowTequilaGameSettings())
     {
         PlayLabel = "▶  Play",
+        OpenRuntime = ShowTequilaRuntimeDialog,
+        NativeLauncherEnvironment = () =>
+        {
+            TequilaService.PrepareFolder();
+            return TequilaService.PathEnvironment(_config?.GameFolder ?? "");
+        },
     };
 
     /// <summary>Compares the installed tag with the newest release in the install's channel.</summary>
@@ -101,7 +106,6 @@ public partial class MainWindow
             Placement = PlacementMode.Bottom,
             StaysOpen = false,
             AllowsTransparency = true,
-            PlacementTarget = InstallButton,
             Child = new Border
             {
                 Style = (Style)FindResource("MenuSurface"),
@@ -119,7 +123,7 @@ public partial class MainWindow
             await TequilaSelectVersionAsync();
         };
         _tqInstallMenu = menu;
-        menu.IsOpen = true;
+        OpenInstallMenu(menu, InstallButton);
     }
 
     private async Task TequilaSelectVersionAsync()
@@ -436,42 +440,24 @@ public partial class MainWindow
                 "Uninstall Tequila", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
-    /// <summary>Hides the Tequila rows for other runners.</summary>
-    private void HideTequilaCardRows()
-    {
-        TequilaBreakA.Visibility = Visibility.Collapsed;
-        TequilaToolRow.Visibility = Visibility.Collapsed;
-        TequilaBreakB.Visibility = Visibility.Collapsed;
-        TequilaGameSettingsButton.Visibility = Visibility.Collapsed;
-        TequilaRuntimeButton.Visibility = Visibility.Collapsed;
-        TequilaUninstallButton.Visibility = Visibility.Collapsed;
-    }
-
     /// <summary>
-    /// The LMB-style card: Install and Check for updates are always there, Launch Game stays off until Tequila is installed,
+    /// The LMB-style card: Check for updates is always there, the main button installs Tequila until it can start it,
     /// and the version and GitHub link show under them.
     /// </summary>
     private void ApplyTequilaCardLayout(bool installed, bool idle, string versionTag)
     {
-        if (_launchCts == null) SetLaunchButtonAction(RunnerPrimaryAction.Play, "▶  Play");
+        if (_launchCts == null) SetLaunchButtonAction(installed ? RunnerPrimaryAction.Play : RunnerPrimaryAction.Install, "▶  Play");
         LaunchButton.Visibility = Visibility.Visible;
-        LaunchButton.IsEnabled = installed && idle;
+        LaunchButton.IsEnabled = idle;
 
-        InstallButton.Visibility = Visibility.Visible;
-        InstallButton.Content = "Install ▾";
+        InstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+        InstallButton.Content = InstallLabel(installed);
         InstallButton.ToolTip = "Install Stable gets the newest stable release. Select Version lists every release.";
         InstallButton.IsEnabled = idle;
 
         RunnerCheckButton.Visibility = Visibility.Visible;
         RunnerGithubButton.Visibility = Visibility.Visible;
-        // Tequila has its own Runtime button in the tool row; the shared one stays hidden.
-        RuntimeButton.Visibility = Visibility.Collapsed;
-        TequilaBreakA.Visibility = Visibility.Visible;
-        TequilaToolRow.Visibility = Visibility.Visible;
-        TequilaGameSettingsButton.Visibility = Visibility.Visible;
-        TequilaRuntimeButton.Visibility = Visibility.Visible;
         TequilaUninstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
-        TequilaBreakB.Visibility = Visibility.Visible;
 
         VersionText.Visibility = Visibility.Visible;
         VersionText.Text = "Version: " + (installed && !string.IsNullOrWhiteSpace(versionTag) ? versionTag : "-");
