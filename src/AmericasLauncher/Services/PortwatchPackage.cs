@@ -79,7 +79,8 @@ internal sealed class PortwatchPackage : IDisposable
     internal IEnumerable<string> Paths => _parts.Select(p => p.Target);
     internal string? PreviousTag { get; private set; }
     internal string? Backup { get; private set; }
-    internal string? Replacement { get; private set; }
+    private string? _verifiedEntry;
+    internal string? Replacement => Backup == null ? null : _verifiedEntry;
     private string? _originalHash;
     private readonly HashSet<string> _keep = new(StringComparer.OrdinalIgnoreCase);
     internal bool Keeps(string path) => _keep.Contains(path);
@@ -190,20 +191,29 @@ internal sealed class PortwatchPackage : IDisposable
             else CheckFree(part.Target);
         }
         var installed = InstalledDigest(entry.Target);
-        if (installed == Digest(entry.Content))
+        bool sameCode = installed == Digest(entry.Content);
+        if (sameCode && _keep.Count == _parts.Count - 1)
             throw new IOException("This mod already matches the selected release. No files were changed.");
 
         long remaining = 32L * 1024 * 1024;
+        int downloads = 0;
         foreach (var old in await client.PreviousAsync(asset, token).ConfigureAwait(false))
         {
             token.ThrowIfCancellationRequested();
+            if (downloads == 8 || remaining == 0) break;
             if (old.Size > remaining) continue;
+            downloads++;
             remaining -= old.Size;
             using var archive = await client.DownloadAsync(old, null, token).ConfigureAwait(false);
             if (!MatchesInstalled(archive, old.Name, entry.Target, installed, token)) continue;
             PreviousTag = old.Tag;
-            Replacement = entry.Target;
+            _verifiedEntry = entry.Target;
             _originalHash = installed;
+            if (sameCode)
+            {
+                _keep.Add(entry.Target);
+                return;
+            }
             Backup = entry.Target + "." + Guid.NewGuid().ToString("N") + ".bak";
             CheckFree(Backup);
             return;
@@ -230,9 +240,9 @@ internal sealed class PortwatchPackage : IDisposable
 
     private void CheckTarget(string path)
     {
-        if (path == Replacement)
+        if (path == _verifiedEntry)
         {
-            CheckFree(Backup!);
+            if (Backup != null) CheckFree(Backup);
             if (InstalledDigest(path) != _originalHash)
                 throw new IOException("The installed mod changed. Review the files again.");
         }

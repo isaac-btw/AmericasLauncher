@@ -249,7 +249,7 @@ internal partial class PortwatchBrowser : UserControl
                 token.ThrowIfCancellationRequested();
                 if (mod != Selected || Build != build || _current(build) != runner)
                     throw new IOException("The runner changed or is busy. Check the selection and try again.");
-                bool update = ready.Replacement != null;
+                bool update = ready.PreviousTag != null;
                 ReviewTitle.Text = T(update ? "Review update" : "Review installation");
                 Install.Content = T(update ? "Update" : "Install");
                 var version = update ? $"{ready.PreviousTag} → {asset.Tag}" : asset.Tag;
@@ -262,7 +262,7 @@ internal partial class PortwatchBrowser : UserControl
                 FilesTitle.Text = T(update ? "File changes" : "Files to add");
                 InstallPaths.ItemsSource = ready.Paths.Select(path => !update ? path :
                     T(ready.Keeps(path) ? "Keep" : path == ready.Replacement ? "Replace" : "Add") + "  ·  " + path).ToList();
-                FilePolicy.Text = update
+                FilePolicy.Text = ready.Backup != null
                     ? T("Your existing settings will be kept. The previous mod file will be backed up here.") + "\n" + ready.Backup
                     : T("Existing files will not be replaced.");
             }
@@ -287,7 +287,7 @@ internal partial class PortwatchBrowser : UserControl
     private async void Install_Click(object sender, RoutedEventArgs e)
     {
         if (_package is not { } package || _destination is not { } runner || _operation != null) return;
-        bool update = package.Replacement != null;
+        bool update = package.PreviousTag != null;
         await RunAsync(update ? "Updating…" : "Installing…", async token =>
         {
             InstallingChanged?.Invoke(true);

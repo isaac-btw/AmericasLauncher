@@ -81,7 +81,7 @@ internal sealed class PortwatchClient
             .ConfigureAwait(false);
         if (releases.ValueKind != JsonValueKind.Array) return [];
         return releases.EnumerateArray().SkipWhile(r => Text(r, "tag_name", 128) != selected.Tag).Skip(1)
-            .SelectMany(r => Assets(selected.Repo, r)).Take(8).ToList();
+            .SelectMany(r => Assets(selected.Repo, r));
     }
 
     private static IReadOnlyList<PortwatchAsset> Assets(string repo, JsonElement release)

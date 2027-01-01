@@ -345,18 +345,33 @@ try
         ["bundle.zip"] = setup.ToArray(), ["broken.zip"] = script,
         ["other.asi"] = x86, ["old.zip"] = quitZip.ToArray()
     };
-    var history = JsonSerializer.Serialize(new object[]
+    // Oversized assets ahead of the matching release do not consume download slots.
+    string History(int size) => JsonSerializer.Serialize(new object[]
     {
         new { tag_name = "v2" },
+        new { tag_name = "variants", assets = Enumerable.Range(1, 8).Select(i => new
+        {
+            name = $"variant-{i}.zip", size, state = "uploaded",
+            digest = "sha256:" + Convert.ToHexString(SHA256.HashData(script))
+        }) },
         new { tag_name = "v1", assets = candidates.Select(pair => new
         {
             name = pair.Key, size = pair.Value.Length, state = "uploaded",
             digest = "sha256:" + Convert.ToHexString(SHA256.HashData(pair.Value))
         }) }
     });
+    var history = History(33 * 1024 * 1024);
+    int variants = 0;
+    HttpResponseMessage Variant()
+    {
+        variants++;
+        return new() { Content = new ByteArrayContent(script) };
+    }
     using var updates = new HttpClient(new FakeHandler(uri => uri.AbsoluteUri switch
     {
         "https://api.github.com/repos/sample/NativeQuit/releases?per_page=20" => new() { Content = new StringContent(history) },
+        string url when url.StartsWith("https://github.com/sample/NativeQuit/releases/download/variants/", StringComparison.Ordinal)
+            => Variant(),
         string url when url.StartsWith("https://github.com/sample/NativeQuit/releases/download/v1/", StringComparison.Ordinal)
             => new() { Content = new ByteArrayContent(candidates[uri.Segments.Last()]) },
         "https://github.com/sample/NativeQuit/releases/download/v2/new.zip" => new() { Content = new ByteArrayContent(nextZip.ToArray()) },
@@ -370,6 +385,11 @@ try
     File.WriteAllBytes(quitAsi, library);
     File.WriteAllText(quitIni, "my preferences");
     using var update = ReviewUpdate();
+    Check(variants == 0, "Oversized candidates were downloaded.");
+    history = History(script.Length);
+    Reject(() => ReviewUpdate().Dispose(), "A ninth historical download was allowed.");
+    Check(variants == 8, "Expected exactly eight historical downloads.");
+    history = History(33 * 1024 * 1024);
     string defaults = Path.Combine(plugins, "NativeQuit", "defaults.json");
     Check(update.PreviousTag == "v1" && update.Replacement == quitAsi && update.Keeps(quitIni)
         && !File.Exists(update.Backup) && !File.Exists(defaults), "Wrong preview or early writes.");
@@ -393,6 +413,24 @@ try
         && File.ReadAllText(quitIni) == "edited during preview" && File.ReadAllBytes(defaults).SequenceEqual(script),
         "Update lost settings, backup or new files.");
     Reject(() => ReviewUpdate().Dispose(), "Identical release offered for update.");
+
+    // Same code, new defaults. Keep both the installed plugin and edited INI in place.
+    File.Delete(defaults);
+    using var beforeDefaults = Archive(("NativeQuit.asi", nextLibrary), ("NativeQuit.ini", script));
+    candidates["old.zip"] = beforeDefaults.ToArray();
+    history = History(33 * 1024 * 1024);
+    using var dataUpdate = ReviewUpdate();
+    Check(dataUpdate.PreviousTag == "v1" && dataUpdate.Keeps(quitAsi) && dataUpdate.Keeps(quitIni)
+        && dataUpdate.Backup == null && dataUpdate.Replacement == null, "Data-only update planned a replacement.");
+    File.WriteAllBytes(quitAsi, library);
+    Reject(() => dataUpdate.Install(() => runner, default), "Stale code accepted during data-only update.");
+    Check(!File.Exists(defaults), "Stale update wrote defaults.");
+    File.WriteAllBytes(quitAsi, nextLibrary);
+    using (File.Open(quitAsi, FileMode.Open, FileAccess.Read, FileShare.Read))
+        dataUpdate.Install(() => runner, default);
+    Check(File.ReadAllBytes(defaults).SequenceEqual(script) && File.ReadAllText(quitIni) == "edited during preview"
+        && File.ReadAllBytes(quitAsi).SequenceEqual(nextLibrary), "Data-only update changed existing files.");
+    Reject(() => ReviewUpdate().Dispose(), "Completed data-only update offered again.");
 
     using var asi = PortwatchPackage.Prepare(new MemoryStream(library), "Plugin.asi", runner, default);
     Check(asi.Paths.Single() == Path.Combine(plugins, "Plugin.asi"), "VISE plugin path.");
