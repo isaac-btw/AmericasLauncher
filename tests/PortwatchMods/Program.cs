@@ -343,7 +343,7 @@ try
     var candidates = new Dictionary<string, byte[]>
     {
         ["bundle.zip"] = setup.ToArray(), ["broken.zip"] = script,
-        ["other.asi"] = x86, ["old.zip"] = quitZip.ToArray()
+        ["other.asi"] = x86, ["alternative.dll"] = library, ["old.zip"] = quitZip.ToArray()
     };
     // Oversized assets ahead of the matching release do not consume download slots.
     string History(int size) => JsonSerializer.Serialize(new object[]
@@ -384,6 +384,13 @@ try
     Reject(() => ReviewUpdate().Dispose(), "Unverified local plugin accepted.");
     File.WriteAllBytes(quitAsi, library);
     File.WriteAllText(quitIni, "my preferences");
+    // An earlier DLL variant needs a mods folder, but the matching VISE plugin does not.
+    var viseOnly = runner with { Mods = null };
+    using (var verified = await PortwatchPackage.ReviewAsync(updateClient, nextAsset, viseOnly, null, default))
+        Check(verified.PreviousTag == "v1" && verified.Replacement == quitAsi && verified.Keeps(quitIni),
+            "A DLL variant blocked the VISE-only update.");
+    Reject(() => PortwatchPackage.ReviewAsync(updateClient, nextAsset, runner with { Mods = "relative" }, null, default)
+        .GetAwaiter().GetResult().Dispose(), "An invalid configured mods path was ignored.");
     using var update = ReviewUpdate();
     Check(variants == 0, "Oversized candidates were downloaded.");
     history = History(script.Length);

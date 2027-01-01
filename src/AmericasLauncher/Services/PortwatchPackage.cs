@@ -45,9 +45,11 @@ internal sealed record PortwatchRunner(string Build, string Name, string Exe, st
         string folder;
         if (area == "mods")
         {
-            if (mods == null || !Path.IsPathFullyQualified(mods) ||
-                !Path.GetFileName(mods).Equals("mods", StringComparison.OrdinalIgnoreCase))
-                throw new IOException("This runner has no dedicated mods folder. Check its settings or use the creator’s instructions.");
+            const string noMods = "This runner has no dedicated mods folder. Check its settings or use the creator’s instructions.";
+            // A VISE-only runner cannot use this package variant. A malformed configured path still stops verification.
+            if (mods == null) throw new InvalidDataException(noMods);
+            if (!Path.IsPathFullyQualified(mods) || !Path.GetFileName(mods).Equals("mods", StringComparison.OrdinalIgnoreCase))
+                throw new IOException(noMods);
             if (ext == ".asi" && !viceHook) throw new InvalidDataException("This package needs ViceHook in the runner’s mods folder.");
             folder = mods;
         }
