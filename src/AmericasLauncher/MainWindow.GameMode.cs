@@ -36,12 +36,7 @@ public partial class MainWindow
         if (shouldLimit == _gameModeLimited) return;
         _gameModeLimited = shouldLimit;
 
-        try
-        {
-            using var proc = Process.GetCurrentProcess();
-            proc.PriorityClass = shouldLimit ? ProcessPriorityClass.BelowNormal : ProcessPriorityClass.Normal;
-        }
-        catch { }
+        // Do not lower the launcher's priority class here: Windows passes BelowNormal on to every game started from it.
 
         if (_detectTimer != null)
             _detectTimer.Interval = shouldLimit ? DetectTickInGame : DetectTick;

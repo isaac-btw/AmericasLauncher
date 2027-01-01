@@ -7558,7 +7558,7 @@
                                                       Unchecked="LimitUsageWhilePlaying_Changed">
                                             <StackPanel>
                                                 <TextBlock Text="Limit usage while playing"/>
-                                                <TextBlock Text="While a game is running (game time counter active), lowers launcher CPU priority, switches WPF to software rendering to free GPU/VRAM, slows background polling, and trims cached RAM." Style="{StaticResource SettingsRowNote}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="While a game is running (game time counter active), switches WPF to software rendering to free GPU/VRAM, slows background polling, and trims cached RAM." Style="{StaticResource SettingsRowNote}" TextWrapping="Wrap"/>
                                             </StackPanel>
                                         </ToggleButton>
                                         <ToggleButton x:Name="DiscordRpcToggle"
