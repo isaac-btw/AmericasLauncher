@@ -48,17 +48,37 @@ public partial class MainWindow
         || File.Exists(Path.Combine(exeDir, "packages", "gtomod_multi", "scripts", "main.luau"))
         || File.Exists(Path.Combine(exeDir, "packages", "gtomod_multi", "vise.mod.json"));
 
+    private static bool IsSuspectNativeTarget(ViseTarget t) =>
+        t.Runner.Id == RunnerIds.Suspect
+        && string.Equals(t.Label, "Suspect Native", StringComparison.OrdinalIgnoreCase);
+
+    private static string SuspectNativeModsDir() => Path.Combine(SuspectPackage.NativeDir, "mods");
+
     private string? EffectiveGtoRunnerDir(ViseTarget t)
     {
+        if (IsSuspectNativeTarget(t))
+            return Directory.Exists(SuspectPackage.NativeDir) ? SuspectPackage.NativeDir : null;
         var dir = ViseRunnerDir(t);
         if (dir == null) return null;
         return t.Runner.Id == RunnerIds.Darner ? (DarnerInstalledViseDir(dir) ?? dir) : dir;
     }
 
+    private static bool ExtractGtoSingleFile(string zipPath, string entrySuffix, string destPath)
+    {
+        using var archive = ZipFile.OpenRead(zipPath);
+        var entry = archive.Entries.FirstOrDefault(e =>
+            !string.IsNullOrEmpty(e.Name)
+            && e.FullName.Replace('\\', '/').EndsWith(entrySuffix, StringComparison.OrdinalIgnoreCase));
+        if (entry == null) return false;
+        Directory.CreateDirectory(Path.GetDirectoryName(destPath)!);
+        entry.ExtractToFile(destPath, overwrite: true);
+        return true;
+    }
+
     private bool RunnerHasViseForGto(ViseTarget t, string dir) =>
         t.Runner.Id == RunnerIds.WingVIn
         || ViseInstalledVersion(dir) != null
-        || (t.Runner.Id == RunnerIds.Suspect && (ViseInstalledVersion(SuspectPackage.Root) != null || ViseInstalledVersion(SuspectPackage.ModsDir) != null));
+        || (t.Runner.Id == RunnerIds.Suspect && (ViseInstalledVersion(SuspectPackage.NativeDir) != null || ViseInstalledVersion(SuspectPackage.Root) != null || ViseInstalledVersion(SuspectPackage.ModsDir) != null));
 
     private List<(ViseTarget T, string Dir)> GtoZombieInstalledRows()
     {
@@ -359,6 +379,8 @@ public partial class MainWindow
                 if (Directory.Exists(dstPackage))
                     try { Directory.Delete(dstPackage, recursive: true); } catch { }
                 CopyDirectoryContents(gtoDir, dstPackage);
+                if (IsSuspectNativeTarget(target))
+                    ExtractGtoSingleFile(zipPath, "setup/suspect/gto-early.asi", Path.Combine(SuspectNativeModsDir(), "gto-early.asi"));
                 if (!string.IsNullOrWhiteSpace(_gtoZombieLatestTag))
                     _config.GtoZombieInstalled[BatchViseTargetKey(target)] = _gtoZombieLatestTag;
             }
@@ -430,11 +452,14 @@ public partial class MainWindow
             }
 
             var pkgKind = useUpdate ? "updated via Update ZIP" : "installed";
+            var suspectNote = picked.Any(p => IsSuspectNativeTarget(p.T))
+                ? " For Suspect Native, start the game one extra time through Suspect so wound holes activate."
+                : "";
             GtoZombieLogText.Text = includeCharacters
                 ? (charNotes.Count == 0
-                    ? $"Installed full {_gtoZombieLatestTag} (with custom characters) into {picked.Count} runner(s). Press HOME to start/stop, END for settings."
-                    : $"Installed {_gtoZombieLatestTag} into {picked.Count} runner(s) with notes: {string.Join(" | ", charNotes)}")
-                : $"GTO - Zombie Mod {_gtoZombieLatestTag} {pkgKind} in {picked.Count} runner(s). Press HOME to start/stop, END for settings.";
+                    ? $"Installed full {_gtoZombieLatestTag} (with custom characters) into {picked.Count} runner(s). Press HOME to start/stop, END for settings.{suspectNote}"
+                    : $"Installed {_gtoZombieLatestTag} into {picked.Count} runner(s) with notes: {string.Join(" | ", charNotes)}{suspectNote}")
+                : $"GTO - Zombie Mod {_gtoZombieLatestTag} {pkgKind} in {picked.Count} runner(s). Press HOME to start/stop, END for settings.{suspectNote}";
         }
         catch (Exception ex) { GtoZombieLogText.Text = "Install failed: " + ex.Message; }
         finally
@@ -462,6 +487,11 @@ public partial class MainWindow
             {
                 var p = Path.Combine(dir, "plugins", asi);
                 try { if (File.Exists(p)) File.Delete(p); } catch { }
+            }
+            if (IsSuspectNativeTarget(t))
+            {
+                var earlyAsi = Path.Combine(SuspectNativeModsDir(), "gto-early.asi");
+                try { if (File.Exists(earlyAsi)) File.Delete(earlyAsi); } catch { }
             }
             _config.GtoZombieInstalled.Remove(BatchViseTargetKey(t));
         }
@@ -598,6 +628,8 @@ public partial class MainWindow
                         if (Directory.Exists(dstPkg))
                             try { Directory.Delete(dstPkg, recursive: true); } catch { }
                         CopyDirectoryContents(gtoDir, dstPkg);
+                        if (IsSuspectNativeTarget(t))
+                            ExtractGtoSingleFile(gtoZip, "setup/suspect/gto-early.asi", Path.Combine(SuspectNativeModsDir(), "gto-early.asi"));
                         if (!string.IsNullOrWhiteSpace(_gtoZombieLatestTag))
                             _config.GtoZombieInstalled[BatchViseTargetKey(t)] = _gtoZombieLatestTag;
                     }
