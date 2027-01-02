@@ -112,7 +112,7 @@ That number is Windows' "graphics device removed" error (`0x887A0005`): the grap
 
 **LarpCity shows the wrong build for my graphics card**
 
-Check the first line of `BUILD.txt` in the LarpCity folder. It tells you which package is installed. On **Launch → Larp Based → Larpcity (Community)**, choose the build for your graphics card. Changing this choice sets the next download. To replace the installed build, choose **Install → Stable Last**. A switch to another platform needs the full package, even when the version number is unchanged.
+Check the first line of `BUILD.txt` in the LarpCity folder. It tells you which package is installed. On **Launch → Larp Based → Larpcity (Community)**, choose the build for your graphics card. Changing this choice sets the next download. To replace the installed build, choose **Reinstall → Stable Last**. A switch to another platform needs the full package, even when the version number is unchanged.
 
 For [v1.3.1](https://github.com/larpcity/larp/releases/tag/v1.3.1), the NVIDIA package ends in `-windows-FULL.zip`. The AMD and Intel Arc packages end in `-windows-amd-FULL.zip` and `-windows-arc-FULL.zip`. A different build is one thing to check after [a graphics device error](https://github.com/isaac-btw/AmericasLauncher/issues/784). The exit code alone does not identify the cause.
 

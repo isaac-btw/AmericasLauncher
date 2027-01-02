@@ -110,9 +110,8 @@ public partial class MainWindow
         if (updated != text) File.WriteAllText(path, updated);
     }
 
-    private void VodkaGameSettings_Click(object sender, RoutedEventArgs e)
+    private void ShowVodkaGameSettings()
     {
-        Opened("vodkasettings");   // the New badge beside the button goes away once it is opened
         var profile = SelectedProfile is { } selected && selected.Supports(RunnerCapability.VodkaSettings) ? selected : RuntimeVodkaProfile();
         // The settings dialog can outlive the card that opened it. Keep the resolution
         // and log attached to the same profile as the settings file.

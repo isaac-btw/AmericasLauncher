@@ -262,7 +262,7 @@ public partial class MainWindow
             if (runnerId == RunnerIds.Vodka)
             {
                 if (VodkaReleaseSwap.IsPending(RunnerService.VodkaReleaseDir))
-                    throw new IOException("Finish the interrupted Vodka update from Install / Update before playing.");
+                    throw new IOException("Install Vodka again to finish the interrupted update before playing.");
                 if (defaultRoot != null && !string.Equals(defaultRoot, RunnerService.VodkaDataRootFor(null), StringComparison.OrdinalIgnoreCase))
                     throw new IOException("The Vodka data folder changed. Start Play again.");
             }

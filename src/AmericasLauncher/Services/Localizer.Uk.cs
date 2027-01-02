@@ -2569,7 +2569,7 @@ Input: ||| Вхід:
 Install " ||| Встановити "
 Install Larp More Better first. ||| Спочатку встановіть Larp More Better.
 Install VISE into the runners you pick. Runners that are not installed cannot be picked. ||| Встановіть VISE у вибрані раннери. Раннери, які не встановлені, вибрати не можна.
-Install VIctory - Bogdy first (Install / Update). ||| Спочатку встановіть VIctory - Bogdy (Install / Update).
+Install VIctory - Bogdy first. ||| Спочатку встановіть VIctory - Bogdy.
 Install ViceX ||| Встановити ViceX
 Install Vodka first. PandaMart goes into the mods folder beside vodka.exe. ||| Спочатку встановіть Vodka. PandaMart піде в папку модів поруч із vodka.exe.
 Install cancelled because a game, backup, or folder operation started while downloading. ||| Встановлення скасовано, бо під час завантаження розпочалася гра, резервне копіювання або операція з папкою.
@@ -2826,6 +2826,9 @@ DLC: Vice City Pack ||| DLC: Vice City Pack
 Uninstall runtime ||| Видалити runtime
 Download Game ||| Завантажити гру
 Check setup ||| Перевірити налаштування
+Reinstall ▾ ||| Перевстановити ▾
+Open native launcher ||| Відкрити рідний лаунчер
+Open runner native launcher ||| Відкриває власний лаунчер цього ранера.
 Like ||| Подобається
 """;
 }

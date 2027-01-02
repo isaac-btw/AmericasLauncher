@@ -158,10 +158,6 @@ public partial class MainWindow
         new("picture", "nvapi_cvv", "NVAPI CPU-Visible VRAM (CVV)", "Uses NVAPI CPU-Visible VRAM optimization on RTX cards.", OnOff),
     ];
 
-    private void TequilaGameSettings_Click(object sender, RoutedEventArgs e) => ShowTequilaGameSettings();
-
-    private void TequilaRuntime_Click(object sender, RoutedEventArgs e) => ShowTequilaRuntimeDialog();
-
     private void ShowTequilaGameSettings()
     {
         try { TequilaService.PrepareFolder(); }

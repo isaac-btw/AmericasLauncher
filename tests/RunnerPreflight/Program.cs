@@ -27,7 +27,7 @@ try
     // Nothing installed or selected: every missing item names its path and a next step; a save folder that a first run
     // would create is fine.
     var empty = RunnerPreflight.Check("Vodka", runner, marker, "", "", saves);
-    Expect(Item(empty, "Vodka") is { Ok: false, Fix: { } f1 } && f1.Contains("Install / Update") && Item(empty, "Vodka").Path == runner, "missing runner");
+    Expect(Item(empty, "Vodka") is { Ok: false, Fix: { } f1 } && f1.Contains("'Install'") && Item(empty, "Vodka").Path == runner, "missing runner");
     Expect(!Item(empty, "Direct3D 12 Agility SDK").Ok && Item(empty, "Direct3D 12 Agility SDK").Path == Path.Combine(runnerDir, marker), "missing D3D12");
     Expect(Item(empty, "Game Folder") is { Ok: false, Path: RunnerPreflight.NotSelected }, "unselected folder");
     Expect(!Item(empty, "Game Exe").Ok, "unselected exe");

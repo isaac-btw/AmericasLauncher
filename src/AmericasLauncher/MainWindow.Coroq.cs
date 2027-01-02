@@ -104,7 +104,6 @@ public partial class MainWindow
             Placement = PlacementMode.Bottom,
             StaysOpen = false,
             AllowsTransparency = true,
-            PlacementTarget = InstallButton,
             Child = new Border
             {
                 Style = (Style)FindResource("MenuSurface"),
@@ -122,7 +121,7 @@ public partial class MainWindow
             await CoroqSelectVersionAsync();
         };
         _coroqInstallMenu = menu;
-        menu.IsOpen = true;
+        OpenInstallMenu(menu, InstallButton);
     }
 
     private async Task CoroqSelectVersionAsync()

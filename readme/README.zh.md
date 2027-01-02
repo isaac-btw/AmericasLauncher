@@ -56,7 +56,7 @@
 
 ### 3. 安装（下载并编译）runner
 
-在 Launch 页面点击 **Install / Update**。启动器会替你完成全部操作：
+在 Launch 页面点击 **Install**。启动器会替你完成全部操作：
 
 - 检查 runner 需要的工具（Git、Visual Studio C++ Build Tools 和 Rust），缺少的会通过 `winget` 自动安装。首次可能需要几分钟。
 - 大多数 runner 是**源代码项目**：启动器通过 `git` 从 GitHub 或 git.gtahub.st 下载源代码，并在你的电脑上**编译**。每一步都可以在底部的日志框中看到。
@@ -129,7 +129,7 @@ _Custom Runner 是由您自行添加的第三方项目，运行前请先检查�
 
 1. 打开 **Settings**，选择 **Game Folder** 和 **Game Executable** (`Game.exe`)。
 2. 转到 **Launch** 页面并点击想要使用的 Runner 卡片。
-3. 点击 **Install / Update** 安装依赖并编译 Runner。
+3. 点击 **Install** 安装依赖并编译 Runner。
 4. 点击 **Launch Game** 启动游戏。
 
 ## 许可证

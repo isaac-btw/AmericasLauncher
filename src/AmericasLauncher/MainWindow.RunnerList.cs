@@ -331,8 +331,7 @@ public partial class MainWindow
     private void ApplyPageRunnerUi()
     {
         if (PageRunnerOpenButton == null || UninstallButton == null) return;
-        // Before any early return below: the Tequila rows must not stay visible from a previous Tequila selection.
-        if (SelectedProfile?.Definition.Id != RunnerIds.Tequila) HideTequilaCardRows();
+        TequilaUninstallButton.Visibility = Visibility.Collapsed;   // ApplyTequilaCardLayout shows it
         UninstallButton.Visibility = Visibility.Collapsed;
         // Profiles with shared install controls return early, so clear MiniXS controls before choosing the new layout.
         if (!IsMiniXs(SelectedProfile))
@@ -347,21 +346,16 @@ public partial class MainWindow
         var actions = DedicatedActionsFor(profile);
         var isFoxHound = IsFoxHound(profile);
         CustomReleaseButton.Visibility = Visibility.Collapsed;   // Custom Runners with releases only (set below)
-        // The gear on the banner is the gear on the card: the runner's settings or options.
-        RunnerGearButton.Visibility = profile != null ? Visibility.Visible : Visibility.Collapsed;
-        RunnerGearButton.ToolTip = isFoxHound ? "Settings"
-            : IsReVIctory(profile) ? "More options"
-            : actions != null ? "Open its page: settings, updates and the log."
-            : "Launch options for this runner";
+        // The menu beside Play opens a dedicated runner's settings. ReVIctory's gear holds its delete actions instead.
+        RunnerGearButton.Visibility = profile != null && (actions == null || IsReVIctory(profile)) ? Visibility.Visible : Visibility.Collapsed;
+        RunnerGearButton.ToolTip = actions != null ? "More options" : "Launch options for this runner";
         LaunchButton.ToolTip = isFoxHound && FoxHoundInstalled
             ? "Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window." : null;
         LaunchButton.Style = (Style)FindResource("PlayButton");
         if (actions == null || profile == null)
         {
             // Dedicated downloads hide these controls until their first installation.
-            InstallButton.Visibility = Visibility.Visible;
             VersionText.Visibility = Visibility.Visible;
-            if (_launchCts == null) SetLaunchButtonAction(RunnerPrimaryAction.Play);
             PageRunnerOpenButton.Visibility = Visibility.Collapsed;
             RunnerCheckButton.Visibility = Visibility.Visible;
             BindReleasesLink(PageRunnerReleasesButton, null);
@@ -370,10 +364,10 @@ public partial class MainWindow
             SyncRunnerCheckButton();
             System.Windows.Data.BindingOperations.ClearBinding(RunnerColorLegendText, TextBlock.TextProperty);
             ApplyCustomReleaseButton();
-            LaunchButton.IsEnabled = LaunchButtonEnabled(profile);
-            if (profile != null && profile.Definition.DefaultInstallationMethod != InstallationKind.GitSource)
-                LaunchButton.Style = (Style)FindResource(RunnerInstalled(profile) ? "PlayButton" : "DockButton");
+            ApplyPrimaryAction(profile);
             ApplySourceUninstallButton();
+            ApplyNativeLauncherButton(profile, !RunnerOperationInProgress);
+            ApplyRunnerMenu(profile, !RunnerOperationInProgress);
             SyncActionDock(LaunchActionDock);
             return;
         }
@@ -399,7 +393,7 @@ public partial class MainWindow
         if (_launchCts == null) SetLaunchButtonAction(primaryAction, actions.PlayLabel);
         LaunchButton.IsEnabled = idle || primaryAction == RunnerPrimaryAction.Stop;
         // Darner's Install goes to its page; FoxHound's and ReVIctory's opens their menu here (Install last / Install old).
-        InstallButton.Content = isDarner ? "Install / Update" : "Install ▾";
+        InstallButton.Content = InstallLabel(installed);
         InstallButton.Tag = "\uE896";
         InstallButton.ToolTip = actions.InstallToolTip;
         InstallButton.Visibility = installed && !isDarner ? Visibility.Visible : Visibility.Collapsed;   // not installed: the primary button installs
@@ -408,6 +402,8 @@ public partial class MainWindow
         UninstallButton.Visibility = installed && canUninstall && RunnerService.LinkedExe(profile) == null
             ? Visibility.Visible : Visibility.Collapsed;
         UninstallButton.IsEnabled = idle;
+        ApplyNativeLauncherButton(profile, idle);
+        ApplyRunnerMenu(profile, (installed || IsMiniXs(profile)) && idle);   // MiniXS can get its runtime files first
 
         // Darner and MiniXS bind this line to live controls. A different card
         // must never keep receiving progress from the previous runner.
@@ -419,10 +415,8 @@ public partial class MainWindow
         VersionText.Visibility = hasVersion ? Visibility.Visible : Visibility.Collapsed;
         SyncActionDock(LaunchActionDock);
         if (IsMiniXs(profile)) MiniXsApplyLaunchUi(installed, idle);
-        else RuntimeButton.Visibility = profile?.Supports(RunnerCapability.DirectRuntime) == true ? Visibility.Visible : Visibility.Collapsed;
         SetupCheckButton.Visibility = Visibility.Collapsed;
         if (profile?.Definition.Id == RunnerIds.Tequila) ApplyTequilaCardLayout(installed, idle, versionTag);
-        else HideTequilaCardRows();
         if (running) SetStatus("Running...", "Accent.Light");
         else if (busy) SetStatus("Working...", "Accent.Light");
         else if (installed) SetStatus("Installed", "Status.SuccessVivid");

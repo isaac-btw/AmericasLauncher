@@ -79,8 +79,7 @@ public partial class MainWindow
             : installedRelease != null && string.Equals(latestRelease.Tag, installedRelease.Tag, StringComparison.OrdinalIgnoreCase)
                 ? $"Reinstall latest release ({latestRelease.Tag})"
                 : $"Install latest release ({latestRelease.Tag})";
-        CustomReleaseMenu.PlacementTarget = CustomReleaseButton.IsVisible ? CustomReleaseButton : LaunchButton;
-        CustomReleaseMenu.IsOpen = true;
+        OpenInstallMenu(CustomReleaseMenu, CustomReleaseButton);
         return Task.CompletedTask;
     }
 

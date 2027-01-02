@@ -468,7 +468,8 @@ public partial class MainWindow : Window
         DarnerFramegenButton.IsEnabled = !_darnerBusy && !_darnerRunning && installed;
         DarnerStopButton.IsEnabled = _darnerRunning;
         DarnerPreloadButton.IsEnabled = !_darnerBusy && !_darnerRunning && installed;
-        DarnerRuntimeButton.IsEnabled = !_darnerBusy && !_darnerRunning && installed;
+        DarnerInstallButton.Content = InstallLabel(installed);
+        DarnerInstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;   // not installed: the main button installs
         DarnerUninstallButton.Visibility = installed && _storage.CanRemoveFromCard(DarnerRemoval)
             ? Visibility.Visible : Visibility.Collapsed;
         DarnerUninstallButton.IsEnabled = !_darnerBusy && !_darnerRunning;
@@ -573,7 +574,7 @@ public partial class MainWindow : Window
     {
         if (!RequireGamePaths()) return;
         if (!DarnerInstalled && !ConfirmFirstInstallLocation(RunnerIds.Darner)) return;
-        DarnerInstallMenu.IsOpen = true;
+        OpenInstallMenu(DarnerInstallMenu, DarnerInstallButton);
     }
 
     private void DarnerGear_Click(object sender, RoutedEventArgs e) => DarnerGearMenu.IsOpen = true;
@@ -2580,17 +2581,23 @@ public partial class MainWindow : Window
 
     private RunnerPrimaryAction _launchButtonAction = RunnerPrimaryAction.Play;
 
-    private void SetLaunchButtonAction(RunnerPrimaryAction action, string? playLabel = null)
+    private DataTemplate? _launchLabelTemplate;
+
+    private void SetLaunchButtonAction(RunnerPrimaryAction action, string? playLabel = null, bool installMenu = true)
     {
         // The localizer and the button template can change the caption and icon.
         // Session locks only need to know which action this button performs.
         LaunchButton.Content = action switch
         {
             RunnerPrimaryAction.Stop => "■  Stop Game",
-            RunnerPrimaryAction.Install => "Install",
+            RunnerPrimaryAction.Install => installMenu ? InstallLabel(installed: false) : "Install",
             RunnerPrimaryAction.Play => playLabel ?? "▶  Launch Game",
             _ => throw new ArgumentOutOfRangeException(nameof(action))
         };
+        // The caret of an install menu needs its own template; the button's normal one draws the Play and Stop icons.
+        _launchLabelTemplate ??= LaunchButton.ContentTemplate;
+        LaunchButton.ContentTemplate = action == RunnerPrimaryAction.Install && installMenu
+            ? (DataTemplate)FindResource("MenuLabelContent") : _launchLabelTemplate;
 
         if (_launchButtonAction == action) return;
         _launchButtonAction = action;
@@ -2615,17 +2622,16 @@ public partial class MainWindow : Window
         var profile = SelectedProfile;
         var idle = !RunnerOperationInProgress;
         OtherRunnersBox.IsEnabled = idle;
-        RuntimeButton.IsEnabled = idle;
+        LaunchRunnerMenu.RuntimeEnabled = idle;
+        NativeLauncherButton.IsEnabled = idle;
         Progress.IsIndeterminate = !idle;
         if (DedicatedActionsFor(profile) != null)
         {
             UpdatePageRunnerUi();   // its own rules; refreshed here so its buttons come back when a game or a build ends
             return;
         }
-        var canInstall = idle && profile != null && profile.HealthState != RunnerHealthState.Broken && !IsMissingCustomUrl(profile);
-        UpdateSourceButton.IsEnabled = canInstall;
-        InstallButton.IsEnabled = canInstall;
-        LaunchButton.IsEnabled = LaunchButtonEnabled(profile);
+        UpdateSourceButton.IsEnabled = InstallButton.IsEnabled = CanInstall(profile);
+        ApplyPrimaryAction(profile);
         SyncRunnerCheckButton();
     }
 
@@ -2936,6 +2942,8 @@ public partial class MainWindow : Window
 
         if (SelectedProfile is not { } profile) return;
         if (DedicatedActionsFor(profile) != null) { InvokePageRunnerPrimaryAction(profile); return; }
+        // A shortcut or Quick Play calls this too; only a click on the button itself installs.
+        if (sender == LaunchButton && _launchButtonAction == RunnerPrimaryAction.Install) { Install_Click(sender, e); return; }
         if (BlockedByRunningGame()) return;
         var log = _runnerLogs.WriterFor(profile.Id);
         FlushLaunchOptionsSave();
@@ -2956,14 +2964,14 @@ public partial class MainWindow : Window
             }
             if (!method.Value.RequiresBuild())
             {
-                log("Click 'Install / Update' first.");
+                log("Not installed yet. Click Install.");
                 return;
             }
             if (profile.UsesSourceChannels && !RunnerService.HasSource(profile))
             {
                 // Nothing downloaded yet: open the menu the first step is in, rather than only naming it.
                 log("Pick 'Install Stable' in the 'Install Source' menu, then click 'Build'.");
-                VodkaSourceMenu.IsOpen = true;
+                await ShowSourceChannelMenuAsync();
                 return;
             }
             if (CustomHasReleases(profile))
@@ -2976,7 +2984,7 @@ public partial class MainWindow : Window
                 return;
             }
             log(profile.UsesSourceChannels ? "The source is downloaded but not built. Click 'Build' first."
-                : _config.ReviewBeforeBuild ? "Click 'Update Source', then 'Build' first." : "Click 'Install / Update' first.");
+                : _config.ReviewBeforeBuild ? "Click 'Update Source', then 'Build' first." : "Not installed yet. Click Install.");
             return;
         }
         if (GamePathProblem() is { } pathProblem)
@@ -2993,7 +3001,7 @@ public partial class MainWindow : Window
         if (profile.Supports(RunnerCapability.RequiresD3D12) && !await EnsureVodkaD3D12Async(profile)) return;
         if (IsBogdy(profile) && !File.Exists(RunnerService.ExePath(profile)))
         {
-            LocBox.Show("Install VIctory - Bogdy first (Install / Update).", "Not Installed", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("Install VIctory - Bogdy first.", "Not Installed", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 

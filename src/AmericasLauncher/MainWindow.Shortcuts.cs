@@ -21,15 +21,15 @@ public partial class MainWindow
     private const string ShortcutCaption = "Create shortcut";
 
     /// <summary>Create a shortcut for the profile shown in the shared launch panel.</summary>
-    private void LaunchShortcut_Click(object sender, RoutedEventArgs e)
+    private void CreateSelectedRunnerShortcut()
     {
         if (_selection.Current is not { Profile: { } profile } card) return;
         var console = card.AcceptsConsoleArgument ? ConsoleModeFor(profile) : null;
         CreatePlayShortcut(card, console);
     }
 
-    /// <summary>Beside Play on a CNF page: the CNF version shown, with the console its switch shows.</summary>
-    private void CnfShortcut_Click(object sender, RoutedEventArgs e)
+    /// <summary>The menu on a CNF page: the CNF version shown, with the console its switch shows.</summary>
+    private void CreateCnfShortcut()
     {
         var card = _runnerRegistry.CnfCard(CnfActive);
         CreatePlayShortcut(card, CnfSelectedIsX() ? "x" : "s");

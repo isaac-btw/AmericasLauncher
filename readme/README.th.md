@@ -81,7 +81,7 @@ Launcher สำหรับ Windows ยุคใหม่ ที่ช่วย�
 
 ### 3. ติดตั้ง (ดาวน์โหลดและ build) runner
 
-คลิก **Install / Update** บนหน้า Launch แล้ว launcher จะจัดการทุกอย่างให้:
+คลิก **Install** บนหน้า Launch แล้ว launcher จะจัดการทุกอย่างให้:
 
 - ตรวจสอบเครื่องมือที่ runner ต้องใช้ (Git, Visual Studio C++ Build Tools และ Rust) และติดตั้งตัวที่ขาดด้วย `winget` ครั้งแรกอาจใช้เวลาหลายนาที
 - runner ส่วนใหญ่เป็น **โปรเจกต์แบบซอร์สโค้ด**: launcher จะดาวน์โหลดซอร์สโค้ดจาก GitHub หรือ Codefloe ด้วย `git` แล้ว **build** บนพีซีของคุณ คุณสามารถดูทุกขั้นตอนได้ในกล่อง log ด้านล่าง
@@ -190,7 +190,7 @@ dotnet publish -c Release -r win-x64 --self-contained false -o publish
 
 1. เปิด **Settings** จากแถบด้านซ้าย แล้วเลือก **Game Folder** และ **Game Executable** (`Game.exe`)
 2. ไปที่ **Launch** แล้วคลิกการ์ด runner ที่ต้องการใช้
-3. คลิก **Install / Update** เพื่อติดตั้ง dependency และ build runner ดูความคืบหน้าได้ในกล่อง log ด้านล่าง
+3. คลิก **Install** เพื่อติดตั้ง dependency และ build runner ดูความคืบหน้าได้ในกล่อง log ด้านล่าง
 4. คลิก **Launch Game** จะมีข้อความแจ้งสั้น ๆ ขึ้นมาก่อน *(เกมจะสะสม shader/pipeline cache ระหว่างที่คุณเล่น ดังนั้นการเล่นครั้งที่สองหรือสามจะลื่นขึ้น)* สำหรับ **XCL** การเปิดครั้งแรกจะเตรียม shader ของเกมในหน้าต่างของ XCL เองก่อนที่เกมจะปรากฏ และครั้งต่อ ๆ ไปจะใช้ cache นั้นซ้ำ
 5. คลิก **Stop Game** (ปุ่มเดียวกัน) เมื่อใดก็ได้ที่ต้องการปิดเกม
 

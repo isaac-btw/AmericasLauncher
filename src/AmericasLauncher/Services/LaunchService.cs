@@ -69,18 +69,7 @@ public sealed class LaunchService
         if (prefix != null)
         {
             ApplyVodkaResolution(env, resolution, prefix);
-            // A rebuild can replace everything beside the executable. Point the runner at the
-            // same persistent cache, data and mods folders that the launcher manages. Vodka and
-            // Vodka-RDNA read LARP_* variables, Project-Kovak reads KOVAK_*. TryAdd preserves
-            // any paths already supplied by a preset or the player's launch options.
-            if (RunnerService.SeparateDataRoot(profile) is { } root)
-            {
-                env.TryAdd(prefix + "CACHE_DIR", Path.Combine(root, "cache"));
-                if (!env.ContainsKey(prefix + "DATA_DIR"))
-                    env[prefix + "DATA_DIR"] = RunnerService.VodkaDataRootFor(profile);
-            }
-            if (RunnerService.SeparateModsFolder(profile) is { } mods)
-                env.TryAdd(prefix + "MODS_DIR", mods);
+            AddManagedFolders(profile, prefix, env);
             if (profile.Definition.LaunchOptions == LaunchOptionFormat.Larp)
             {
                 env.TryAdd("LARP_DSTORAGE_CACHE_GB", "256");
@@ -145,6 +134,43 @@ public sealed class LaunchService
         var diagnosis = new RunDiagnosis(gameExe);
         _ = Task.Run(() => FollowGameAsync(process, diagnosis, log, onExited, onProblem, ct, guarded));
         return process;
+    }
+
+    // A rebuild can replace everything beside the executable. Point the runner at the
+    // same persistent cache, data and mods folders that the launcher manages. Vodka and
+    // Vodka-RDNA read LARP_* variables, Project-Kovak reads KOVAK_*. TryAdd preserves
+    // any paths already supplied by a preset or the player's launch options.
+    private static void AddManagedFolders(RunnerProfile profile, string prefix, Dictionary<string, string?> env)
+    {
+        if (RunnerService.SeparateDataRoot(profile) is { } root)
+        {
+            env.TryAdd(prefix + "CACHE_DIR", Path.Combine(root, "cache"));
+            if (!env.ContainsKey(prefix + "DATA_DIR"))
+                env[prefix + "DATA_DIR"] = RunnerService.VodkaDataRootFor(profile);
+        }
+        if (RunnerService.SeparateModsFolder(profile) is { } mods)
+            env.TryAdd(prefix + "MODS_DIR", mods);
+    }
+
+    /// <summary>
+    /// The folders Play gives a runner, for the runner's own launcher. Only paths are passed: any other launch
+    /// option would override what the player picks in that launcher.
+    /// </summary>
+    internal static Dictionary<string, string?> FolderEnvironment(RunnerProfile profile, RunnerLaunchOptions? options,
+        string gameFolder, string gameExe, Action<string> log)
+    {
+        var folders = new RunnerLaunchOptions();
+        foreach (var (name, value) in options?.Env ?? [])
+            if (name.EndsWith("_DIR", StringComparison.OrdinalIgnoreCase) || name.EndsWith("_PATH", StringComparison.OrdinalIgnoreCase)
+                || name.EndsWith("_BINDINGS", StringComparison.OrdinalIgnoreCase))
+                folders.Env[name] = value;
+        var env = LaunchOptionsService.ResolveEnv(folders, RunnerService.RunDir(profile), gameFolder, gameExe, log);
+        if (profile.Definition.EnvironmentPrefix is { } prefix)
+        {
+            AddManagedFolders(profile, prefix, env);
+            if (!string.IsNullOrWhiteSpace(gameFolder)) env.TryAdd(prefix + "GAME_DIR", gameFolder.Trim().Trim('"'));
+        }
+        return env;
     }
 
     private static Process StartProcess(ProcessStartInfo psi)
