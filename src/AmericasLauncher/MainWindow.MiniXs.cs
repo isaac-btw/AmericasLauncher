@@ -325,6 +325,10 @@ public partial class MainWindow
 
         var panel = new StackPanel { Margin = new Thickness(20) };
         panel.Children.Add(rows);
+        var showAll = ShowAllRuntimesBox(MiniXsService.Runtimes.Select(r => r.Key));
+        showAll.Margin = new Thickness(0, 12, 0, 0);
+        bool Wanted(string key) => showAll.IsChecked == true || RuntimeFilter.FitsGpu(key);
+        panel.Children.Add(showAll);
         panel.Children.Add(downloadAll);
         panel.Children.Add(note);
         panel.Children.Add(nvRow);
@@ -343,13 +347,15 @@ public partial class MainWindow
 
         async Task Refresh()
         {
-            rows.Children.Clear();
             var result = await MiniXsRuntimeStatusAsync();
+            // Cleared after the wait: two refreshes at once would otherwise both add their rows.
+            rows.Children.Clear();
             foreach (var (key, label) in MiniXsService.Runtimes)
             {
                 var component = result?.Components.FirstOrDefault(c => c.Name == key);
                 int ok = component?.Ok ?? 0, total = component?.Total ?? 0;
                 bool done = total > 0 && ok == total;
+                if (ok == 0 && !Wanted(key)) continue;
 
                 var line = new Grid { Margin = new Thickness(0, 5, 0, 5) };
                 line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -370,8 +376,9 @@ public partial class MainWindow
                     var install = new Button { Content = "Install", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(12, 3, 12, 4), FontSize = 12, Margin = new Thickness(12, 0, 0, 0) };
                     install.Click += async (_, _) =>
                     {
-                        install.IsEnabled = false;
+                        install.IsEnabled = showAll.IsEnabled = false;
                         await DownloadMiniXsRuntimeAsync(new[] { key }, msg => note.Text = msg);
+                        showAll.IsEnabled = true;
                         await Refresh();
                     };
                     Grid.SetColumn(install, 2);
@@ -381,11 +388,12 @@ public partial class MainWindow
             }
         }
 
+        showAll.Click += async (_, _) => await Refresh();
         downloadAll.Click += async (_, _) =>
         {
-            downloadAll.IsEnabled = false;
-            await DownloadMiniXsRuntimeAsync(MiniXsService.Runtimes.Select(r => r.Key).ToArray(), msg => note.Text = msg);
-            downloadAll.IsEnabled = true;
+            downloadAll.IsEnabled = showAll.IsEnabled = false;
+            await DownloadMiniXsRuntimeAsync(MiniXsService.Runtimes.Select(r => r.Key).Where(Wanted).ToArray(), msg => note.Text = msg);
+            downloadAll.IsEnabled = showAll.IsEnabled = true;
             await Refresh();
         };
         window.Closed += (_, _) => _ = RefreshMiniXsPageAsync();

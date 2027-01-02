@@ -2739,5 +2739,7 @@ Uninstall runtime ||| Dezinstalează runtime
 Download Game ||| Descarcă jocul
 Check setup ||| Verifică configurarea
 Like ||| Îmi place
+Show all runtimes ||| Arată toate fișierele runtime
+Runtimes for NVIDIA cards are hidden because an AMD or Intel graphics card was detected. ||| Fișierele runtime pentru plăcile NVIDIA sunt ascunse deoarece a fost detectată o placă grafică AMD sau Intel.
 """;
 }

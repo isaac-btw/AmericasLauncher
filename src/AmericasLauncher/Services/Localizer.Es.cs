@@ -2757,5 +2757,7 @@ Uninstall runtime ||| Desinstalar runtime
 Download Game ||| Descargar juego
 Check setup ||| Comprobar configuración
 Like ||| Me gusta
+Show all runtimes ||| Mostrar todos los runtimes
+Runtimes for NVIDIA cards are hidden because an AMD or Intel graphics card was detected. ||| Los runtimes para tarjetas NVIDIA están ocultos porque se ha detectado una tarjeta gráfica AMD o Intel.
 """;
 }

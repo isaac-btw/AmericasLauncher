@@ -2833,5 +2833,7 @@ Uninstall runtime ||| حذف runtime
 Download Game ||| دانلود بازی
 Check setup ||| بررسی راه‌اندازی
 Like ||| پسندیدن
+Show all runtimes ||| نمایش همهٔ runtimeها
+Runtimes for NVIDIA cards are hidden because an AMD or Intel graphics card was detected. ||| runtimeهای مخصوص کارت‌های NVIDIA پنهان شده‌اند، چون کارت گرافیک AMD یا Intel شناسایی شد.
 """;
 }

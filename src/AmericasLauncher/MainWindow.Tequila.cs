@@ -308,7 +308,10 @@ public partial class MainWindow
         var rows = new StackPanel();
         var note = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0), FontSize = 12, Foreground = ThemeBrushes.Get("Text.Muted") };
         var downloadAll = new Button { Content = "Download all", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(14, 6, 14, 7), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 16, 0, 0) };
-        var panel = new StackPanel { Margin = new Thickness(20), Children = { rows, downloadAll, note } };
+        var showAll = ShowAllRuntimesBox(TequilaService.Runtimes.Select(r => r.Key));
+        showAll.Margin = new Thickness(0, 12, 0, 0);
+        bool Wanted(string key) => showAll.IsChecked == true || RuntimeFilter.FitsGpu(key);
+        var panel = new StackPanel { Margin = new Thickness(20), Children = { rows, showAll, downloadAll, note } };
         var window = new Window
         {
             Title = "Tequila runtime",
@@ -329,6 +332,8 @@ public partial class MainWindow
             {
                 var (key, label) = (runtime.Key, runtime.Label);
                 bool done = TequilaService.HasRuntime(runtime);
+                // An installed file stays listed, so it can still be uninstalled.
+                if (!done && !Wanted(key)) continue;
 
                 var line = new Grid { Margin = new Thickness(0, 5, 0, 5) };
                 line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -351,8 +356,9 @@ public partial class MainWindow
                     install.Click += async (_, _) =>
                     {
                         if (key == RuntimeUninstall.MfgKey && !RuntimeUninstall.ConfirmMfgInstall(window)) return;
-                        install.IsEnabled = false;
+                        install.IsEnabled = showAll.IsEnabled = false;
                         await DownloadTequilaRuntimeAsync(new[] { key }, msg => note.Text = msg);
+                        showAll.IsEnabled = true;
                         await Refresh();
                     };
                     Grid.SetColumn(install, 2);
@@ -384,14 +390,15 @@ public partial class MainWindow
             return Task.CompletedTask;
         }
 
+        showAll.Click += async (_, _) => await Refresh();
         downloadAll.Click += async (_, _) =>
         {
-            downloadAll.IsEnabled = false;
+            downloadAll.IsEnabled = showAll.IsEnabled = false;
             var keys = TequilaService.Runtimes
-                .Where(r => !r.Optional && !(RuntimeUninstall.IsRtx50 && r.Key == RuntimeUninstall.MfgKey))
+                .Where(r => Wanted(r.Key) && !r.Optional && !(RuntimeUninstall.IsRtx50 && r.Key == RuntimeUninstall.MfgKey))
                 .Select(r => r.Key).ToArray();
             await DownloadTequilaRuntimeAsync(keys, msg => note.Text = msg);
-            downloadAll.IsEnabled = true;
+            downloadAll.IsEnabled = showAll.IsEnabled = true;
             await Refresh();
         };
         window.Closed += (_, _) => UpdatePageRunnerUi();

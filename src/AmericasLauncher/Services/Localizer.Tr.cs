@@ -2800,5 +2800,7 @@ Uninstall runtime ||| Runtime kaldır
 Download Game ||| Oyunu İndir
 Check setup ||| Kurulumu kontrol et
 Like ||| Beğen
+Show all runtimes ||| Tüm runtime'ları göster
+Runtimes for NVIDIA cards are hidden because an AMD or Intel graphics card was detected. ||| AMD veya Intel ekran kartı algılandığı için NVIDIA kartlarına yönelik runtime'lar gizlendi.
 """;
 }

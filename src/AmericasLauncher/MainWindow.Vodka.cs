@@ -908,6 +908,9 @@ public partial class MainWindow
             Content = "Close", Style = (Style)FindResource("SecondaryButton"),
             Padding = new Thickness(18, 8, 18, 8), IsCancel = true
         };
+        var showAll = ShowAllRuntimesBox(VodkaRuntimes.Select(r => r.Key));
+        showAll.Margin = new Thickness(0, 0, 0, 10);
+        bool Wanted(string key) => showAll.IsChecked == true || RuntimeFilter.FitsGpu(key);
 
         async Task RunAsync(string[] keys)
         {
@@ -958,6 +961,8 @@ public partial class MainWindow
             foreach (var runtime in VodkaRuntimes)
             {
                 var installed = dir != null && RuntimeInstalled(dir, runtime);
+                // An installed file stays listed, so it can still be uninstalled.
+                if (!installed && !Wanted(runtime.Key)) continue;
                 var grid = new Grid { Margin = new Thickness(0, 0, 0, 8) };
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -1056,8 +1061,9 @@ public partial class MainWindow
         win.Closing += (_, e) => { if (applyingProfile) e.Cancel = true; };
         // Neural Rendering is left out of "download all": it is experimental, off by default and a 745 MB archive.
         // RTX 50 series GPUs support MFG natively, so MFG Unlocker is skipped automatically on those cards.
+        showAll.Click += (_, _) => Refresh();
         downloadAll.Click += async (_, _) => await RunAsync(VodkaRuntimes.Select(r => r.Key)
-            .Where(k => k != DlssNeuralRendering.Key && !(RuntimeUninstall.IsRtx50 && k == RuntimeUninstall.MfgKey))
+            .Where(k => Wanted(k) && k != DlssNeuralRendering.Key && !(RuntimeUninstall.IsRtx50 && k == RuntimeUninstall.MfgKey))
             .ToArray());
 
         Refresh();
@@ -1066,6 +1072,7 @@ public partial class MainWindow
             Txt($"Download the runtime files that {profile.DisplayName} uses. \"Download all\" puts every file next to {exeName}. " +
                 "Each file is checked against its SHA-256 before it is kept.", 13, "Text.Heading"),
             new WrapPanel { Children = { downloadAll, driver, ownedDurables, shaderReplace } },
+            showAll,
             new ScrollViewer { Content = rows, Height = 310, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
             status
         }, close);
