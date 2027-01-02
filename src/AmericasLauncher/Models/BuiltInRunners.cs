@@ -29,6 +29,7 @@ internal static class BuiltInRunners
     public static readonly BuiltInRunner Tequila = Register(RunnerIds.Tequila, "Tequila");
     public static readonly BuiltInRunner Coroq = Register(RunnerIds.Coroq, "Coroq");
     public static readonly BuiltInRunner WingVIn = Register(RunnerIds.WingVIn, "WingVIn");
+    public static readonly BuiltInRunner Mandy = Register(RunnerIds.Mandy, "Mandy");
     public static readonly BuiltInRunner Suspect = Register(RunnerIds.Suspect, "Suspect");
     public static readonly BuiltInRunner SuspectClassic = Register(RunnerIds.SuspectClassic, "Suspect Classic");
 

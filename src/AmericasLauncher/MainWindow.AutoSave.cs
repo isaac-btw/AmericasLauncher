@@ -25,7 +25,7 @@ public partial class MainWindow
     private static readonly BuiltInRunner[] AutoSaveRunners =
     [
         BuiltInRunners.Darner, BuiltInRunners.Vodka, BuiltInRunners.VodkaRdna,
-        BuiltInRunners.VodkaContinued, BuiltInRunners.Tequila, BuiltInRunners.Coroq, BuiltInRunners.WingVIn,
+        BuiltInRunners.VodkaContinued, BuiltInRunners.Tequila, BuiltInRunners.Coroq, BuiltInRunners.WingVIn, BuiltInRunners.Mandy,
         BuiltInRunners.Suspect, BuiltInRunners.ReVictory, BuiltInRunners.MiniXs,
         BuiltInRunners.CnfOriginal, BuiltInRunners.CnfCommunity, BuiltInRunners.CnfAmd,
         BuiltInRunners.CnfGimzzy, BuiltInRunners.Bogdy, BuiltInRunners.Lmb
@@ -34,7 +34,7 @@ public partial class MainWindow
     private static readonly string[] AutoSaveSourceIds =
     [
         RunnerIds.Darner, SaveSourceIds.VictoryBased, RunnerIds.Vodka, RunnerIds.VodkaRdna, RunnerIds.VodkaContinued,
-        RunnerIds.Tequila, RunnerIds.Coroq, RunnerIds.WingVIn, RunnerIds.Suspect, RunnerIds.ReVictory, RunnerIds.MiniXs,
+        RunnerIds.Tequila, RunnerIds.Coroq, RunnerIds.WingVIn, RunnerIds.Mandy, RunnerIds.Suspect, RunnerIds.ReVictory, RunnerIds.MiniXs,
         RunnerIds.Lmb, RunnerIds.Bogdy, RunnerIds.CnfOriginal, RunnerIds.CnfCommunity,
         RunnerIds.CnfAmd, RunnerIds.CnfGimzzy
     ];
@@ -95,6 +95,7 @@ public partial class MainWindow
             RunnerIds.Tequila => ResolveData(TequilaService.DataDir, forWrite),
             RunnerIds.Coroq => ResolveData(Path.Combine(CoroqService.Dir, "data"), forWrite),
             RunnerIds.WingVIn => ResolveData(WingVInService.SavesDir, forWrite),
+            RunnerIds.Mandy => ResolveData(MandyService.DataDir, forWrite),
             RunnerIds.ReVictory => ResolveData(Path.Combine(ReVictoryInstallFolder, "data"), forWrite),
             RunnerIds.MiniXs => ResolveData(Path.Combine(MiniXsService.Dir, "data"), forWrite),
             RunnerIds.Bogdy => ResolveData(BogdyPackage.DataRootFor(RunnerService.BogdyNvidia), forWrite),
@@ -116,6 +117,7 @@ public partial class MainWindow
         RunnerIds.Tequila => TequilaService.IsInstalled,
         RunnerIds.Coroq => CoroqService.IsInstalled,
         RunnerIds.WingVIn => WingVInService.IsInstalled,
+        RunnerIds.Mandy => MandyService.IsInstalled,
         RunnerIds.Suspect => SuspectPackage.IsInstalled(false) || SuspectPackage.IsInstalled(true),
         RunnerIds.ReVictory => !string.IsNullOrWhiteSpace(ReVictoryInstallFolder) && File.Exists(Path.Combine(ReVictoryInstallFolder, "victory.exe")),
         RunnerIds.MiniXs => !string.IsNullOrWhiteSpace(MiniXsService.Exe) && File.Exists(MiniXsService.Exe),

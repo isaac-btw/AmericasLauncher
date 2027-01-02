@@ -62,6 +62,7 @@ public partial class MainWindow
             RunnerIds.ReVictory => _reviSend,
             RunnerIds.Coroq => _coroqSend,
             RunnerIds.WingVIn => _wingVinSend,
+            RunnerIds.Mandy => _mandySend,
             RunnerIds.Suspect => _suspectSend,
             RunnerIds.SuspectClassic => _suspectClassicSend,
             // Configure locks the CNF card. During play the user can browse other cards.

@@ -33,6 +33,7 @@ internal static class RunnerLocationSelection
                 RunnerIds.Suspect => "Suspect",
                 RunnerIds.Coroq => "coroq",
                 RunnerIds.WingVIn => "wingvin",
+                RunnerIds.Mandy => "mandy",
                 RunnerIds.Tequila => "tequila-n",
                 RunnerIds.FoxHound => "foxhound",
                 RunnerIds.MiniXs => "minixs",

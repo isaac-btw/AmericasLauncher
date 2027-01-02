@@ -65,6 +65,8 @@ public partial class MainWindow
                 "Delete Coroq's installed files? Clearing the checkbox also deletes saves, settings and mods in this folder.",
             StorageTarget.Installation when plan.Request.RunnerId == RunnerIds.WingVIn =>
                 "Delete WingVIn's installed files? Clearing the checkbox also deletes saves, settings and mods in this folder.",
+            StorageTarget.Installation when plan.Request.RunnerId == RunnerIds.Mandy =>
+                "Delete Mandy's installed files? Clearing the checkbox also deletes saves, settings and mods in this folder.",
             StorageTarget.Installation when plan.Request.RunnerId == RunnerIds.FoxHound => "Delete FoxHound's installed files?",
             StorageTarget.Installation when plan.Request.RunnerId is RunnerIds.Darner or RunnerIds.ReVictory =>
                 $"Remove {name} and its local files? The game folder is kept."
@@ -139,7 +141,8 @@ public partial class MainWindow
     private async Task<bool> ConfirmAndRemoveAsync(RemovalPlan plan, string name)
     {
         bool RunnerBusy() => (plan.Request.RunnerId == RunnerIds.Coroq && (_coroqBusy || _coroqRunning))
-            || (plan.Request.RunnerId == RunnerIds.WingVIn && (_wingVinBusy || _wingVinRunning));
+            || (plan.Request.RunnerId == RunnerIds.WingVIn && (_wingVinBusy || _wingVinRunning))
+            || (plan.Request.RunnerId == RunnerIds.Mandy && (_mandyBusy || _mandyRunning));
         if (RunnerBusy() || !StorageIdle()) return false;
         var keep = plan.CanKeepPlayerFiles ? KeepPlayerFiles() : null;
         var confirmed = ConfirmRemoval(RemovalDetail(plan, name), plan.DisplayPaths, keep);
@@ -191,9 +194,9 @@ public partial class MainWindow
                 await CheckAllRunnersHealthAsync();
                 return;
             }
-            if (request.RunnerId == RunnerIds.WingVIn)
+            if (request.RunnerId is RunnerIds.WingVIn or RunnerIds.Mandy)
             {
-                _wingVinStatus = "";
+                _wingVinStatus = _mandyStatus = "";
                 SyncPageRunnerStates();
                 RefreshLocationBars();
                 await RefreshStorageAsync();

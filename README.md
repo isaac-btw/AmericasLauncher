@@ -217,6 +217,7 @@ The Home screen lists the runners recommended for each graphics card:
 | CNF (Original) | [git.gtahub.st/recklessfish/CNF-Larp](https://git.gtahub.st/recklessfish/CNF-Larp) |
 | Larpcity (Community) | [github.com/larpcity/larp](https://github.com/larpcity/larp) |
 | Larp-AMD | [github.com/iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd) |
+| Mandy | [github.com/MandyFR/mandy](https://github.com/MandyFR/mandy) |
 | Vodka | [git.gtahub.st/skuza/vodka](https://git.gtahub.st/skuza/vodka) |
 | VIctory - SandBar | [github.com/SandBar-developer/VIctory-SandBar](https://github.com/SandBar-developer/VIctory-SandBar) |
 | VIctory-bogdy | [github.com/ByBogdy/victory-bogdy](https://github.com/ByBogdy/victory-bogdy) |

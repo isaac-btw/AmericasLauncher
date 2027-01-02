@@ -56,6 +56,7 @@ public partial class MainWindow
             [RunnerIds.Tequila] = window => window.TequilaActions(),
             [RunnerIds.Coroq] = window => window.CoroqActions(),
             [RunnerIds.WingVIn] = window => window.WingVInActions(),
+            [RunnerIds.Mandy] = window => window.MandyActions(),
             [RunnerIds.Suspect] = window => window.SuspectActions(),
             [RunnerIds.SuspectClassic] = window => window.SuspectClassicActions(),
         };

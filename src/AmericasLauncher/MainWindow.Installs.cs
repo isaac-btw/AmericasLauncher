@@ -80,6 +80,7 @@ public partial class MainWindow
         if (definition.Cnf is { } runner) return CnfSpot(runner);
         if (definition.Id == RunnerIds.Tequila) return TequilaSpot();
         if (definition.Id == RunnerIds.WingVIn) return WingVInSpot();
+        if (definition.Id == RunnerIds.Mandy) return MandySpot();
         if (definition.Id == RunnerIds.Suspect) return SuspectSpot();
         if (definition.Id == RunnerIds.SuspectClassic) return SuspectClassicSpot();
         if (definition.ExistingInstallation.Kind == ExistingInstallationKind.Folder)
