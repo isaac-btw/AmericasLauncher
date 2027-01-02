@@ -35,6 +35,12 @@ public partial class MainWindow
         else
             ApplyModGroupLayout(all: false);
         ModsListScroll.ScrollToTop();
+        // The initialized layout already selects only a visible matching card.
+        if (_modLikesInitialized && _allModsSortedPanel != null)
+        {
+            if (Services.Localizer.Translating) Services.Localizer.ApplyAll();
+            return;
+        }
         foreach (var (tab, group) in groups)
         {
             if (!ReferenceEquals(sender, tab)) continue;
@@ -64,6 +70,17 @@ public partial class MainWindow
         if (Services.Localizer.Translating) Services.Localizer.ApplyAll();
     }
 
+    // Runner selection is independent of the category and text search.
+    private string? _modRunnerId;
+    private void ModRunnerFilter_Checked(object sender, RoutedEventArgs e)
+    {
+        if (sender is not RadioButton { Tag: string runnerId }) return;
+        _modRunnerId = string.IsNullOrEmpty(runnerId) ? null : runnerId;
+        if (ModGroupMultiplayer == null) return;
+        ApplyModSearchFilter();
+        if (Services.Localizer.Translating) Services.Localizer.ApplyAll();
+    }
+
     private void ModSearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (ModSearchHint != null)
@@ -84,7 +101,7 @@ public partial class MainWindow
         foreach (var (modName, pick, _) in AllModStatusEntries())
         {
             if (pick == null) continue;
-            var match = query.Length == 0 || modName.Contains(query, StringComparison.OrdinalIgnoreCase);
+            var match = Models.ModRunnerSupport.Supports(pick.Name, _modRunnerId) && (query.Length == 0 || modName.Contains(query, StringComparison.OrdinalIgnoreCase) || Services.Localizer.T(modName).Contains(query, StringComparison.OrdinalIgnoreCase));
             pick.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
         }
     }
