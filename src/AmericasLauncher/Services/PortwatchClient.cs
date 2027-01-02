@@ -43,11 +43,11 @@ internal sealed class PortwatchClient
         }
     }
 
-    private async Task<JsonElement> JsonAsync(string url, CancellationToken token)
+    private async Task<JsonElement> JsonAsync(string url, CancellationToken token, bool requireApi = false)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(15));
-        using var response = await GetAsync(new Uri(url), timeout.Token).ConfigureAwait(false);
+        using var response = await GetAsync(new Uri(url), timeout.Token, requireApi).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         using var bytes = new MemoryStream();
         await CopyAsync(response, bytes, 5 * 1024 * 1024, null, timeout.Token).ConfigureAwait(false);
@@ -55,9 +55,10 @@ internal sealed class PortwatchClient
         return doc.RootElement.Clone();
     }
 
-    private async Task<HttpResponseMessage> GetAsync(Uri url, CancellationToken token)
+    private async Task<HttpResponseMessage> GetAsync(Uri url, CancellationToken token, bool requireApi = false)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        if (requireApi) request.Options.Set(GitHubRateLimitHandler.RequireApi, true);
         request.Headers.UserAgent.ParseAdd("AmericasLauncher");
         return await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
     }
@@ -67,6 +68,24 @@ internal sealed class PortwatchClient
     {
         if (!mod.CanCheckRelease || !Repository.IsMatch(mod.Repo)) return [];
         var release = await JsonAsync($"https://api.github.com/repos/{mod.Repo}/releases/latest", token).ConfigureAwait(false);
+        return Assets(mod.Repo, release);
+    }
+
+    // Legacy installs have no receipt. Bound the work needed to identify a copy and
+    // only consider releases listed after the selected stable release, never a newer one.
+    internal async Task<IEnumerable<PortwatchAsset>> PreviousAsync(PortwatchAsset selected, CancellationToken token)
+    {
+        if (!Repository.IsMatch(selected.Repo)) return [];
+        // The HTML list fallback omits asset sizes needed to enforce the verification budget.
+        var releases = await JsonAsync($"https://api.github.com/repos/{selected.Repo}/releases?per_page=20", token, requireApi: true)
+            .ConfigureAwait(false);
+        if (releases.ValueKind != JsonValueKind.Array) return [];
+        return releases.EnumerateArray().SkipWhile(r => Text(r, "tag_name", 128) != selected.Tag).Skip(1)
+            .SelectMany(r => Assets(selected.Repo, r));
+    }
+
+    private static IReadOnlyList<PortwatchAsset> Assets(string repo, JsonElement release)
+    {
         var tag = Text(release, "tag_name", 128);
         if (Flag(release, "draft") || Flag(release, "prerelease") || !SafeSegment(tag)) return [];
         var result = new List<PortwatchAsset>();
@@ -76,7 +95,7 @@ internal sealed class PortwatchClient
             if (Text(asset, "state") != "uploaded" || !SupportedName(name) || !ValidDigest(digest) ||
                 Field(asset, "size") is not { ValueKind: JsonValueKind.Number } size ||
                 !size.TryGetInt64(out long length) || length is <= 0 or > MaxBytes) continue;
-            result.Add(new(mod.Repo, tag, name, length, digest[7..]));
+            result.Add(new(repo, tag, name, length, digest[7..]));
         }
         return result;
     }

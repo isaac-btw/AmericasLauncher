@@ -320,6 +320,125 @@ try
     quit.Install(() => runner, default);
     Check(File.ReadAllBytes(quitIni).SequenceEqual(script) && File.ReadAllBytes(Path.Combine(plugins, "NativeQuit.asi")).SequenceEqual(library),
         "Paired plugin and INI not installed together.");
+    // A legacy install has no receipt. A matching name alone must never authorize replacement.
+    var quitAsi = Path.Combine(plugins, "NativeQuit.asi");
+    var nextLibrary = library.Append((byte)1).ToArray();
+    using var nextZip = Archive(("plugins/NativeQuit.ini", script), ("plugins/NativeQuit.asi", nextLibrary),
+        ("plugins/NativeQuit/defaults.json", script));
+    var nextAsset = new PortwatchAsset("sample/NativeQuit", "v2", "new.zip", nextZip.Length,
+        Convert.ToHexString(SHA256.HashData(nextZip.ToArray())));
+    // Release-list HTML omits exact lengths. A rate limit must not look like an unknown install.
+    using var limited = new HttpClient(new GitHubRateLimitHandler(new FakeHandler(uri =>
+        uri.Host == "api.github.com" ? new(HttpStatusCode.TooManyRequests)
+            : throw new Exception("Unexpected history fallback " + uri))));
+    try
+    {
+        await new PortwatchClient(limited).PreviousAsync(nextAsset, default);
+        throw new Exception("Rate limit hidden by release history.");
+    }
+    catch (GitHubRateLimitException) { checks++; }
+
+    // A release can contain several variants before the one the player installed.
+    using var setup = Archive(("setup.exe", library));
+    var candidates = new Dictionary<string, byte[]>
+    {
+        ["bundle.zip"] = setup.ToArray(), ["broken.zip"] = script,
+        ["other.asi"] = x86, ["alternative.dll"] = library, ["old.zip"] = quitZip.ToArray()
+    };
+    // Oversized assets ahead of the matching release do not consume download slots.
+    string History(int size) => JsonSerializer.Serialize(new object[]
+    {
+        new { tag_name = "v2" },
+        new { tag_name = "variants", assets = Enumerable.Range(1, 8).Select(i => new
+        {
+            name = $"variant-{i}.zip", size, state = "uploaded",
+            digest = "sha256:" + Convert.ToHexString(SHA256.HashData(script))
+        }) },
+        new { tag_name = "v1", assets = candidates.Select(pair => new
+        {
+            name = pair.Key, size = pair.Value.Length, state = "uploaded",
+            digest = "sha256:" + Convert.ToHexString(SHA256.HashData(pair.Value))
+        }) }
+    });
+    var history = History(33 * 1024 * 1024);
+    int variants = 0;
+    HttpResponseMessage Variant()
+    {
+        variants++;
+        return new() { Content = new ByteArrayContent(script) };
+    }
+    using var updates = new HttpClient(new FakeHandler(uri => uri.AbsoluteUri switch
+    {
+        "https://api.github.com/repos/sample/NativeQuit/releases?per_page=20" => new() { Content = new StringContent(history) },
+        string url when url.StartsWith("https://github.com/sample/NativeQuit/releases/download/variants/", StringComparison.Ordinal)
+            => Variant(),
+        string url when url.StartsWith("https://github.com/sample/NativeQuit/releases/download/v1/", StringComparison.Ordinal)
+            => new() { Content = new ByteArrayContent(candidates[uri.Segments.Last()]) },
+        "https://github.com/sample/NativeQuit/releases/download/v2/new.zip" => new() { Content = new ByteArrayContent(nextZip.ToArray()) },
+        _ => throw new Exception("Unexpected request " + uri)
+    }));
+    var updateClient = new PortwatchClient(updates);
+    PortwatchPackage ReviewUpdate() =>
+        PortwatchPackage.ReviewAsync(updateClient, nextAsset, runner, null, default).GetAwaiter().GetResult();
+    File.WriteAllText(quitAsi, "different mod");
+    Reject(() => ReviewUpdate().Dispose(), "Unverified local plugin accepted.");
+    File.WriteAllBytes(quitAsi, library);
+    File.WriteAllText(quitIni, "my preferences");
+    // An earlier DLL variant needs a mods folder, but the matching VISE plugin does not.
+    var viseOnly = runner with { Mods = null };
+    using (var verified = await PortwatchPackage.ReviewAsync(updateClient, nextAsset, viseOnly, null, default))
+        Check(verified.PreviousTag == "v1" && verified.Replacement == quitAsi && verified.Keeps(quitIni),
+            "A DLL variant blocked the VISE-only update.");
+    Reject(() => PortwatchPackage.ReviewAsync(updateClient, nextAsset, runner with { Mods = "relative" }, null, default)
+        .GetAwaiter().GetResult().Dispose(), "An invalid configured mods path was ignored.");
+    using var update = ReviewUpdate();
+    Check(variants == 0, "Oversized candidates were downloaded.");
+    history = History(script.Length);
+    Reject(() => ReviewUpdate().Dispose(), "A ninth historical download was allowed.");
+    Check(variants == 8, "Expected exactly eight historical downloads.");
+    history = History(33 * 1024 * 1024);
+    string defaults = Path.Combine(plugins, "NativeQuit", "defaults.json");
+    Check(update.PreviousTag == "v1" && update.Replacement == quitAsi && update.Keeps(quitIni)
+        && !File.Exists(update.Backup) && !File.Exists(defaults), "Wrong preview or early writes.");
+    Reject(() => update.Install(() => other, default), "Stale update runner accepted.");
+    Reject(() => update.Install(() => runner, new CancellationToken(true)), "Cancelled update installed.");
+    calls = 0;
+    Reject(() => update.Install(() =>
+    {
+        if (++calls == 2) File.WriteAllText(quitAsi, "changed during staging");
+        return runner;
+    }, default), "Update ignored a changed plugin.");
+    Check(File.ReadAllText(quitAsi) == "changed during staging" && !File.Exists(defaults)
+        && !Directory.EnumerateFiles(plugins, "*.tmp", SearchOption.AllDirectories).Any(), "Incomplete staging cleanup.");
+    File.WriteAllBytes(quitAsi, library);
+    File.WriteAllText(quitIni, "edited during preview");
+    using (File.Open(quitAsi, FileMode.Open, FileAccess.Read, FileShare.Read))
+        Reject(() => update.Install(() => runner, default), "Locked mod replaced.");
+    Check(!File.Exists(defaults) && File.ReadAllBytes(quitAsi).SequenceEqual(library), "Failed update left new data.");
+    update.Install(() => runner, default);
+    Check(File.ReadAllBytes(quitAsi).SequenceEqual(nextLibrary) && File.ReadAllBytes(update.Backup!).SequenceEqual(library)
+        && File.ReadAllText(quitIni) == "edited during preview" && File.ReadAllBytes(defaults).SequenceEqual(script),
+        "Update lost settings, backup or new files.");
+    Reject(() => ReviewUpdate().Dispose(), "Identical release offered for update.");
+
+    // Same code, new defaults. Keep both the installed plugin and edited INI in place.
+    File.Delete(defaults);
+    using var beforeDefaults = Archive(("NativeQuit.asi", nextLibrary), ("NativeQuit.ini", script));
+    candidates["old.zip"] = beforeDefaults.ToArray();
+    history = History(33 * 1024 * 1024);
+    using var dataUpdate = ReviewUpdate();
+    Check(dataUpdate.PreviousTag == "v1" && dataUpdate.Keeps(quitAsi) && dataUpdate.Keeps(quitIni)
+        && dataUpdate.Backup == null && dataUpdate.Replacement == null, "Data-only update planned a replacement.");
+    File.WriteAllBytes(quitAsi, library);
+    Reject(() => dataUpdate.Install(() => runner, default), "Stale code accepted during data-only update.");
+    Check(!File.Exists(defaults), "Stale update wrote defaults.");
+    File.WriteAllBytes(quitAsi, nextLibrary);
+    using (File.Open(quitAsi, FileMode.Open, FileAccess.Read, FileShare.Read))
+        dataUpdate.Install(() => runner, default);
+    Check(File.ReadAllBytes(defaults).SequenceEqual(script) && File.ReadAllText(quitIni) == "edited during preview"
+        && File.ReadAllBytes(quitAsi).SequenceEqual(nextLibrary), "Data-only update changed existing files.");
+    Reject(() => ReviewUpdate().Dispose(), "Completed data-only update offered again.");
+
     using var asi = PortwatchPackage.Prepare(new MemoryStream(library), "Plugin.asi", runner, default);
     Check(asi.Paths.Single() == Path.Combine(plugins, "Plugin.asi"), "VISE plugin path.");
     File.WriteAllText(Path.Combine(runner.Mods!, "ViceHook.dll"), "");
