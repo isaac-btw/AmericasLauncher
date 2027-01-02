@@ -65,7 +65,7 @@ internal sealed class RunnerRegistry
         new(RunnerIds.WingVIn, RunnerPage.LaunchGame, [DedicatedRelease],
             launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true)),
         new(RunnerIds.Mandy, RunnerPage.LaunchGame, [DedicatedRelease],
-            launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
+            launcherOptions: new(CanCloseOnStart: false, CanCloseOnExit: true),
             capabilities: ConsolePicker | ConsoleArgument),
         new(RunnerIds.Darner, RunnerPage.LaunchGame, [DedicatedRelease],
             launcherOptions: new(CanCloseOnStart: false, CanCloseOnExit: false),

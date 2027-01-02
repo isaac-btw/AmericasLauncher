@@ -386,6 +386,7 @@ public partial class MainWindow
             UpdatePageRunnerUi();
             DiscordRpcService.ClearBuild();
             if (PlayTimeStop(RunnerIds.Mandy) is { } played) MandyLog(played);
+            CommandLineGameEnded();
         }
     }
 
